@@ -2,7 +2,7 @@
 
 ## Summary
 
-We establish a zero-trust, computer-assisted enclosure for the Hausdorff dimension $d = \dim_H(\Lambda)$ of the classical Lorenz attractor $\Lambda = \overline{W^u(0)}$ ($\sigma = 10$, $\rho = 28$, $\beta = 8/3$):
+We establish a reproducible computer-assisted enclosure for the Hausdorff dimension $d = \dim_H(\Lambda)$ of the classical Lorenz attractor $\Lambda = \overline{W^u(0)}$ ($\sigma = 10$, $\rho = 28$, $\beta = 8/3$):
 
 $$\frac{2053}{1000} \le \dim_H(\Lambda) \le \frac{2401313}{1000000}, \qquad \text{i.e., } d \in [2.053,\, 2.401313].$$
 
