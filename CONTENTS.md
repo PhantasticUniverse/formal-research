@@ -1,6 +1,6 @@
 # Contents
 
-Complete index of the 13 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
+Complete index of the 15 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
 
 ## 1. Machine-Checked Papers (`papers/`)
 
@@ -26,6 +26,7 @@ Each directory contains `README.md`, standalone hardened verifier `run.py`, and 
 | [`couette-2d-global-stability-reynolds`](physics/couette-2d-global-stability-reynolds/) | `[0, 1/210]` | Certified global asymptotic stability of 2D plane Couette flow for every $Re \in (0, 210]$ at $L = 1659/1000$ (8 exact `mpmath.iv` Gram–Schmidt modes, resolved–tail coupling, pure `mpmath.iv` Cholesky residual PD certification) |
 | [`classical-henon-map-attracting-periodic-orbit`](physics/classical-henon-map-attracting-periodic-orbit/) | `[0, 1/38]` | Exhaustive exclusion of attracting periodic orbits up to period $37$ in Hénon's trapping quadrilateral ($a=1.4, b=0.3$) via $L=20$ SFT minimal-rotation enumeration and $O(p^2)$ Centered-Quadratic Krawczyk contraction |
 | [`growth-constant-polyiamonds-honeycomb-site-animals`](physics/growth-constant-polyiamonds-honeycomb-site-animals/) | `[7427/2500, 16117/5000]` | Certified two-sided enclosure $2.9708 \le \lambda_T \le 3.2234$ for the growth constant of polyiamonds / honeycomb site animals (100% exact integer arithmetic: $W=25$ compressed twisted cylinder + 988-pattern Bellman convolutional recurrence) |
+| [`hausdorff-dimension-classical-lorenz-attractor`](physics/hausdorff-dimension-classical-lorenz-attractor/) | `[2053/1000, 2401313/1000000]` | Certified Hausdorff dimension enclosure $2.053 \le \dim_H(\Lambda) \le 2.401313$ for the classical Lorenz attractor (validated QR-Lohner first-return enclosures, 15-state SCC Perron–Frobenius + weak-limit Frostman bound, explicit inclusion in Immler's 800-rectangle AFP trapping region $N$) |
 | [`henon-map-topological-entropy`](physics/henon-map-topological-entropy/) | `[46469/100000, 1309/2000]` | Certified upper bound $h_{\mathrm{top}}(H) \le 0.6545$ for the classical Hénon map ($a=1.4, b=0.3$) via exact dyadic spatial transitions, 30-digit directed `mpmath.iv` projective-cone lift, and exact `int64` cohomological potential (closing $99.41\%$ of the gap to $\log|\lambda_1(p_+)|$) |
 
 ## 4. Lean 4 Formalization Writeups (`formalizations/`)
@@ -36,3 +37,4 @@ Each directory contains `README.md`, standalone hardened verifier `run.py`, and 
 | [`aist-border-rank-3x3-matrix-multiplication.md`](formalizations/aist-border-rank-3x3-matrix-multiplication.md) | Machine-checked proof of border rank bounds for $3 \times 3$ matrix multiplication |
 | [`aist-real-grothendieck-constant.md`](formalizations/aist-real-grothendieck-constant.md) | Formal analytic reduction of the real Grothendieck constant |
 | [`wpc-smale-6-central-configurations.md`](formalizations/wpc-smale-6-central-configurations.md) | Smale's 6th problem (`R2.H1.R1.H2`) via Cohen–Hörmander Tarski–Seidenberg quantifier elimination over $\mathbb{R}$ and central-configuration semialgebraic lifting (`PR #220359`, CI `SUCCESS`) |
+| [`burdzy-percolation-dimension-planar-brownian-trace.md`](formalizations/burdzy-percolation-dimension-planar-brownian-trace.md) | Universal measurability of the rational-time small-arc event (`R1.H1`) via Borel Hausdorff-dimension covers and self-contained Choquet–Lusin theorem `ArcBorel.analyticSet_nullMeasurableSet` (`PR #220439`, CI `ACCEPTED`) |
