@@ -882,6 +882,19 @@ def check_escape_conditions(x_hat, B, r, prec, r_star_num=8, r_star_den=5):
     }
     return ok, diag
 
+
+def matches_lean_certificate(diag, T_exact):
+    """Fail-closed exact rational check against the fixed hypotheses of
+    `PythagoreanEscape.certified_theorem3_full`."""
+    return (
+        Fraction("61.46260947") <= T_exact <= Fraction("61.46260948")
+        and Fraction(diag["r23_T_hi"]) <= Fraction(29016, 100000)
+        and Fraction(diag["R0_lo"]) >= Fraction(731240, 100000)
+        and Fraction(diag["v0_lo"]) >= Fraction(282329, 100000)
+        and Fraction(diag["L_abs_min"]) >= Fraction(74822, 100000)
+    )
+
+
 def run_proof(T_end=63.0, order=28, prec=256, tol=1e-43, verbose=True):
     t0 = time.time()
     _verify_rational_constants(prec)
@@ -1053,6 +1066,7 @@ def run_proof(T_end=63.0, order=28, prec=256, tol=1e-43, verbose=True):
         if t >= 61.2 and (steps % 100 == 0 or t >= T_end):
             ok, diag = check_escape_conditions(x_hat, B, r, prec, r_star_num=8, r_star_den=5)
             if ok:
+                lean_ok = matches_lean_certificate(diag, T_exact)
                 if verbose:
                     r23_lo = format_directed_dec(Fraction.from_float(s_sqrt((min_dist2[0], min_dist2[0]))[0]), 18, "floor")
                     r12_lo = format_directed_dec(Fraction.from_float(s_sqrt((min_dist2[1], min_dist2[1]))[0]), 18, "floor")
@@ -1062,22 +1076,33 @@ def run_proof(T_end=63.0, order=28, prec=256, tol=1e-43, verbose=True):
                     print(f"Escape certified at T_exact in [{T_lo}, {T_hi}] (bit_len={T_exact.denominator.bit_length()-1})!", file=sys.stderr)
                     print(f"Certified downward-rounded min distances on [0, T_exact]: "
                           f"r23 >= {r23_lo}, r12 >= {r12_lo}, r13 >= {r13_lo}", file=sys.stderr)
-                    print(f"Escape check ok={ok}: {diag}", file=sys.stderr)
+                    print(f"Escape check ok={ok}, lean_cert_ok={lean_ok}: {diag}", file=sys.stderr)
                     print(f"Total elapsed: {time.time()-t0:.2f}s ({steps} steps, {qr_count} QR, {retries} retries)", file=sys.stderr)
+                if not lean_ok:
+                    raise RuntimeError(
+                        "Generic bootstrap passed, but fixed Lean certificate thresholds "
+                        "(certified_theorem3_full) were not satisfied"
+                    )
                 return ["1", "1"]
 
     ok, diag = check_escape_conditions(x_hat, B, r, prec, r_star_num=8, r_star_den=5)
+    lean_ok = matches_lean_certificate(diag, T_exact) if ok else False
     if verbose:
         r23_lo = format_directed_dec(Fraction.from_float(s_sqrt((min_dist2[0], min_dist2[0]))[0]), 18, "floor")
         r12_lo = format_directed_dec(Fraction.from_float(s_sqrt((min_dist2[1], min_dist2[1]))[0]), 18, "floor")
         r13_lo = format_directed_dec(Fraction.from_float(s_sqrt((min_dist2[2], min_dist2[2]))[0]), 18, "floor")
         print(f"Certified downward-rounded min distances on [0, T_exact]: "
               f"r23 >= {r23_lo}, r12 >= {r12_lo}, r13 >= {r13_lo}", file=sys.stderr)
-        print(f"Escape check ok={ok}: {diag}", file=sys.stderr)
+        print(f"Escape check ok={ok}, lean_cert_ok={lean_ok}: {diag}", file=sys.stderr)
         print(f"Total elapsed: {time.time()-t0:.2f}s ({steps} steps, {qr_count} QR, {retries} retries)", file=sys.stderr)
 
-    if ok:
+    if ok and lean_ok:
         return ["1", "1"]
+    if ok and not lean_ok:
+        raise RuntimeError(
+            "Generic bootstrap passed, but fixed Lean certificate thresholds "
+            "(certified_theorem3_full) were not satisfied"
+        )
     return ["0", "1"]
 
 if __name__ == "__main__":

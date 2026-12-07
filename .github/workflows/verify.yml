@@ -234,9 +234,9 @@ jobs:
         run: |
           set -euo pipefail
           lake exe cache get
-          lake build CongruentNumber 2>&1 | tee /tmp/cn_build.log
+          taskset -c 0,1 lake build CongruentNumber 2>&1 | tee /tmp/cn_build.log
           for mod in CongruentNumber.Basic CongruentNumber.LocalPolynomial CongruentNumber.SquareStripping CongruentNumber.FermatGenocchi CongruentNumber.Consequences; do
-            lake env leanchecker "$mod"
+            taskset -c 0 lake env leanchecker "$mod"
           done
       - name: Verify #print axioms for all 8 pinned public CongruentNumber declarations (7 theorems + 1 definition)
         run: |
@@ -288,9 +288,9 @@ jobs:
         run: |
           set -euo pipefail
           lake exe cache get
-          lake build StepanovElliptic 2>&1 | tee /tmp/se_build.log
+          taskset -c 0,1 lake build StepanovElliptic 2>&1 | tee /tmp/se_build.log
           for mod in StepanovElliptic.Multiplicity StepanovElliptic.DifferentialOperators StepanovElliptic.AuxiliaryPolynomial StepanovElliptic.CharacterBounds StepanovElliptic.PointCount StepanovElliptic.Examples StepanovElliptic; do
-            lake env leanchecker "$mod"
+            taskset -c 0 lake env leanchecker "$mod"
           done
       - name: Verify #print axioms for all 9 pinned public StepanovElliptic theorems
         run: |
@@ -343,9 +343,9 @@ jobs:
         run: |
           set -euo pipefail
           lake exe cache get
-          lake build PythagoreanEscape 2>&1 | tee /tmp/pe_build.log
+          taskset -c 0,1 lake build PythagoreanEscape 2>&1 | tee /tmp/pe_build.log
           for mod in PythagoreanEscape.Vec2 PythagoreanEscape.JacobiODE PythagoreanEscape.Bootstrap PythagoreanEscape.Continuation PythagoreanEscape.NumericalCert PythagoreanEscape; do
-            lake env leanchecker "$mod"
+            taskset -c 0 lake env leanchecker "$mod"
           done
       - name: Verify #print axioms for all 20 pinned public PythagoreanEscape theorems
         run: |
