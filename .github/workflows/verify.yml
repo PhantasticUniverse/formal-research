@@ -235,7 +235,9 @@ jobs:
           set -euo pipefail
           lake exe cache get
           lake build CongruentNumber 2>&1 | tee /tmp/cn_build.log
-          lake env leanchecker CongruentNumber.Basic CongruentNumber.LocalPolynomial CongruentNumber.SquareStripping CongruentNumber.FermatGenocchi CongruentNumber.Consequences
+          for mod in CongruentNumber.Basic CongruentNumber.LocalPolynomial CongruentNumber.SquareStripping CongruentNumber.FermatGenocchi CongruentNumber.Consequences; do
+            lake env leanchecker "$mod"
+          done
       - name: Verify #print axioms for all 8 pinned public CongruentNumber declarations (7 theorems + 1 definition)
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
@@ -287,7 +289,9 @@ jobs:
           set -euo pipefail
           lake exe cache get
           lake build StepanovElliptic 2>&1 | tee /tmp/se_build.log
-          lake env leanchecker StepanovElliptic.Multiplicity StepanovElliptic.DifferentialOperators StepanovElliptic.AuxiliaryPolynomial StepanovElliptic.CharacterBounds StepanovElliptic.PointCount StepanovElliptic.Examples StepanovElliptic
+          for mod in StepanovElliptic.Multiplicity StepanovElliptic.DifferentialOperators StepanovElliptic.AuxiliaryPolynomial StepanovElliptic.CharacterBounds StepanovElliptic.PointCount StepanovElliptic.Examples StepanovElliptic; do
+            lake env leanchecker "$mod"
+          done
       - name: Verify #print axioms for all 9 pinned public StepanovElliptic theorems
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
@@ -340,8 +344,10 @@ jobs:
           set -euo pipefail
           lake exe cache get
           lake build PythagoreanEscape 2>&1 | tee /tmp/pe_build.log
-          lake env leanchecker PythagoreanEscape.Vec2 PythagoreanEscape.JacobiODE PythagoreanEscape.Bootstrap PythagoreanEscape.NumericalCert PythagoreanEscape
-      - name: Verify #print axioms for all 10 pinned public PythagoreanEscape theorems
+          for mod in PythagoreanEscape.Vec2 PythagoreanEscape.JacobiODE PythagoreanEscape.Bootstrap PythagoreanEscape.Continuation PythagoreanEscape.NumericalCert PythagoreanEscape; do
+            lake env leanchecker "$mod"
+          done
+      - name: Verify #print axioms for all 20 pinned public PythagoreanEscape theorems
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
           import re, sys
@@ -351,6 +357,8 @@ jobs:
           expected = {
               "PythagoreanEscape.hasDerivAt_totalEnergy",
               "PythagoreanEscape.totalEnergy_eq_of_Icc",
+              "PythagoreanEscape.initial_energy_eq",
+              "PythagoreanEscape.totalEnergy_at_T_of_initial",
               "PythagoreanEscape.hasDerivAt_L23",
               "PythagoreanEscape.radialSpeed_ge_vInf_on_Icc",
               "PythagoreanEscape.abs_L23_ge_LMin_on_Icc",
@@ -358,7 +366,15 @@ jobs:
               "PythagoreanEscape.bootstrap_on_Ico",
               "PythagoreanEscape.bootstrap_global",
               "PythagoreanEscape.bootstrap_no_finite_exit",
+              "PythagoreanEscape.norm2_R'_sub_le",
+              "PythagoreanEscape.asymptotic_velocity_exists",
+              "PythagoreanEscape.contDiffAt_jacobiVF",
+              "PythagoreanEscape.extend_past_endpoint",
+              "PythagoreanEscape.no_finite_maximal_endpoint",
+              "PythagoreanEscape.unique_jacobi_solution",
+              "PythagoreanEscape.exists_global_jacobi_solution",
               "PythagoreanEscape.certified_numerical_instantiation",
+              "PythagoreanEscape.certified_theorem3_full",
           }
           matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", log)
           if not matches:

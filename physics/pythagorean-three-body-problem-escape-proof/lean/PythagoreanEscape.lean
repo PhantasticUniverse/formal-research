@@ -1,10 +1,13 @@
 import PythagoreanEscape.Vec2
 import PythagoreanEscape.JacobiODE
 import PythagoreanEscape.Bootstrap
+import PythagoreanEscape.Continuation
 import PythagoreanEscape.NumericalCert
 
 #print axioms PythagoreanEscape.hasDerivAt_totalEnergy
 #print axioms PythagoreanEscape.totalEnergy_eq_of_Icc
+#print axioms PythagoreanEscape.initial_energy_eq
+#print axioms PythagoreanEscape.totalEnergy_at_T_of_initial
 #print axioms PythagoreanEscape.hasDerivAt_L23
 #print axioms PythagoreanEscape.radialSpeed_ge_vInf_on_Icc
 #print axioms PythagoreanEscape.abs_L23_ge_LMin_on_Icc
@@ -12,4 +15,12 @@ import PythagoreanEscape.NumericalCert
 #print axioms PythagoreanEscape.bootstrap_on_Ico
 #print axioms PythagoreanEscape.bootstrap_global
 #print axioms PythagoreanEscape.bootstrap_no_finite_exit
+#print axioms PythagoreanEscape.norm2_R'_sub_le
+#print axioms PythagoreanEscape.asymptotic_velocity_exists
+#print axioms PythagoreanEscape.contDiffAt_jacobiVF
+#print axioms PythagoreanEscape.extend_past_endpoint
+#print axioms PythagoreanEscape.no_finite_maximal_endpoint
+#print axioms PythagoreanEscape.unique_jacobi_solution
+#print axioms PythagoreanEscape.exists_global_jacobi_solution
 #print axioms PythagoreanEscape.certified_numerical_instantiation
+#print axioms PythagoreanEscape.certified_theorem3_full

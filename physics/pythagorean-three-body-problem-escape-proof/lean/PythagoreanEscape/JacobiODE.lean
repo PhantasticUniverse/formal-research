@@ -46,6 +46,9 @@ noncomputable def totalEnergy (r r' R R' : Vec2) : ℝ :=
   (10 / 9 : ℝ) * normSq r' + (9 / 8 : ℝ) * normSq R' -
     20 / norm2 (d0 r) - 12 / norm2 (d1 r R) - 15 / norm2 (d2 r R)
 
+/-- Exact conserved energy of Burrau's Pythagorean three-body initial-value problem. -/
+def pythagoreanEnergy : ℝ := -769 / 60
+
 /-- Exact energy decomposition `E = E₂₃ + (9/8)|Ṙ|² - 12/|d₁| - 15/|d₂|`. -/
 lemma totalEnergy_eq_E23 (r r' R R' : Vec2) :
     totalEnergy r r' R R' = E23 r r' + (9 / 8 : ℝ) * normSq R' -
@@ -133,5 +136,38 @@ theorem hasDerivAt_L23 {r r' R R' : ℝ → Vec2} {S : Set ℝ}
     simp only [Prod.fst_add, Prod.snd_add, Prod.fst_sub, Prod.snd_sub, Prod.fst_neg, Prod.snd_neg,
       Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
     ring)
+
+/-- Exact initial energy of Burrau's Pythagorean three-body problem:
+`r(0) = (3, 0)`, `R(0) = (4/3, 4)`, `ṙ(0) = Ṙ(0) = (0, 0)` has `E = -769 / 60`. -/
+theorem initial_energy_eq :
+    totalEnergy (3, 0) (0, 0) (4 / 3, 4) (0, 0) = pythagoreanEnergy := by
+  have hd0 : norm2 (d0 (3, 0)) = 3 := by
+    unfold norm2 normSq d0
+    rw [show (3 : ℝ) ^ 2 + 0 ^ 2 = 3 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hd1 : norm2 (d1 (3, 0) (4 / 3, 4)) = 5 := by
+    unfold norm2 normSq d1
+    simp only [Prod.fst_sub, Prod.snd_sub, Prod.fst_neg, Prod.snd_neg, Prod.smul_fst,
+      Prod.smul_snd, smul_eq_mul]
+    rw [show (-(4 / 3 : ℝ) - 5 / 9 * 3) ^ 2 + (-4 - 5 / 9 * 0) ^ 2 = 5 ^ 2 by norm_num,
+      Real.sqrt_sq (by norm_num)]
+  have hd2 : norm2 (d2 (3, 0) (4 / 3, 4)) = 4 := by
+    unfold norm2 normSq d2
+    simp only [Prod.fst_add, Prod.snd_add, Prod.fst_neg, Prod.snd_neg, Prod.smul_fst,
+      Prod.smul_snd, smul_eq_mul]
+    rw [show (-(4 / 3 : ℝ) + 4 / 9 * 3) ^ 2 + (-4 + 4 / 9 * 0) ^ 2 = 4 ^ 2 by norm_num,
+      Real.sqrt_sq (by norm_num)]
+  unfold totalEnergy pythagoreanEnergy normSq
+  rw [hd0, hd1, hd2]
+  norm_num
+
+/-- Exact energy at time `T ≥ 0` for any collision-free Jacobi solution starting from
+Burrau's initial state at `t = 0`. -/
+theorem totalEnergy_at_T_of_initial {r r' R R' : ℝ → Vec2} {T : ℝ} (hT : 0 ≤ T)
+    (hsol : IsJacobiSolution r r' R R' (Set.Icc 0 T))
+    (hr0 : r 0 = (3, 0)) (hr'0 : r' 0 = (0, 0))
+    (hR0 : R 0 = (4 / 3, 4)) (hR'0 : R' 0 = (0, 0)) :
+    totalEnergy (r T) (r' T) (R T) (R' T) = pythagoreanEnergy := by
+  rw [totalEnergy_eq_of_Icc hsol hT Set.Subset.rfl, hr0, hr'0, hR0, hR'0]
+  exact initial_energy_eq
 
 end PythagoreanEscape

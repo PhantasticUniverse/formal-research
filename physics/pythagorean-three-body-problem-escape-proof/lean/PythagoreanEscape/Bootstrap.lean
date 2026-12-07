@@ -26,9 +26,6 @@ def rStar : ℝ := 8 / 5
 /-- Fixed inner-mass offset `c = (5/9) r_* = 8/9`. -/
 def cOffset : ℝ := 8 / 9
 
-/-- Exact conserved energy of Burrau's Pythagorean three-body initial-value problem. -/
-def pythagoreanEnergy : ℝ := -769 / 60
-
 /-- Conditions 1–4 of the self-contained escape and non-collision bootstrap at time `T`. -/
 structure BootstrapConditions (r r' R R' : ℝ → Vec2) (T R0 v0 : ℝ) : Prop where
   energy_T : totalEnergy (r T) (r' T) (R T) (R' T) = pythagoreanEnergy
@@ -853,5 +850,203 @@ theorem bootstrap_no_finite_exit {r r' R R' : ℝ → Vec2} {T t_end R0 v0 : ℝ
         (continuous_const.add (continuous_const.mul (continuous_id.sub continuous_const))).continuousWithinAt
       exact le_of_tendsto_of_tendsto hlin_cont hcont_nR
         (Filter.eventually_of_mem self_mem_nhdsWithin fun s hs => (hboot s hs).2.1)
+
+/-! ### Step 5: Asymptotic Escape Velocity Convergence (`R'(t) → R_∞`) -/
+
+/-- Explicit Cauchy tail estimate on `R'` along any global bootstrap solution:
+for all `T ≤ a ≤ b`, `|R'(b) - R'(a)| ≤ (12 / v_∞) * (1/(w₀ + v_∞(a - T)) - 1/(w₀ + v_∞(b - T)))`. -/
+theorem norm2_R'_sub_le {r r' R R' : ℝ → Vec2} {T R0 v0 : ℝ}
+    (hsol : IsJacobiSolution r r' R R' (Set.Ici T))
+    (hcond : BootstrapConditions r r' R R' T R0 v0)
+    {a b : ℝ} (hTa : T ≤ a) (hab : a ≤ b) :
+    norm2 (R' b - R' a) ≤
+      (12 / vInf R0 v0) *
+        (1 / ((R0 - cOffset) + vInf R0 v0 * (a - T)) -
+          1 / ((R0 - cOffset) + vInf R0 v0 * (b - T))) := by
+  have hv_pos : 0 < vInf R0 v0 := Real.sqrt_pos.mpr hcond.vInfSq_pos
+  have hboot := (bootstrap_global hsol hcond).1
+  let H : ℝ → ℝ := fun s => -(12 / vInf R0 v0) / ((R0 - cOffset) + vInf R0 v0 * (s - T))
+  have hw_pos : ∀ s ∈ Set.Icc a b, 0 < (R0 - cOffset) + vInf R0 v0 * (s - T) := fun s hs => by
+    have : 0 ≤ vInf R0 v0 * (s - T) := mul_nonneg (le_of_lt hv_pos) (by linarith [hs.1])
+    linarith [hcond.w0_pos]
+  have hH_deriv : ∀ s ∈ Set.Icc a b,
+      HasDerivAt H (12 / ((R0 - cOffset) + vInf R0 v0 * (s - T)) ^ 2) s := by
+    intro s hs
+    have hne : (R0 - cOffset) + vInf R0 v0 * (s - T) ≠ 0 := ne_of_gt (hw_pos s hs)
+    have hlin : HasDerivAt (fun x => (R0 - cOffset) + vInf R0 v0 * (x - T)) (vInf R0 v0) s := by
+      have h1 := ((hasDerivAt_id s).sub_const T).const_mul (vInf R0 v0)
+      simpa using h1.const_add (R0 - cOffset)
+    have hinv := hlin.inv hne
+    have hsc := hinv.const_mul (-(12 / vInf R0 v0))
+    have hfun : H = fun x => -(12 / vInf R0 v0) * ((R0 - cOffset) + vInf R0 v0 * (x - T))⁻¹ := by
+      ext x; unfold H; rw [div_eq_mul_inv]
+    rw [hfun]
+    exact hsc.congr_deriv (by field_simp [hne, ne_of_gt hv_pos])
+  have hacc_le : ∀ s ∈ Set.Icc a b,
+      norm2 (acc_R (r s) (R s)) ≤ 12 / ((R0 - cOffset) + vInf R0 v0 * (s - T)) ^ 2 := by
+    intro s hs
+    have hsT : T ≤ s := le_trans hTa hs.1
+    have hbs := hboot s hsT
+    have hr_le : norm2 (r s) ≤ rStar := le_trans hbs.2.2.2.2.1 (le_of_lt hcond.rMax_lt)
+    have hw_le : (R0 - cOffset) + vInf R0 v0 * (s - T) ≤ norm2 (R s) - cOffset := by
+      linarith [hbs.2.1]
+    have h1 := norm2_acc_R_le hr_le (lt_of_lt_of_le (hw_pos s hs) hw_le)
+    have h2 : 12 / (norm2 (R s) - cOffset) ^ 2 ≤ 12 / ((R0 - cOffset) + vInf R0 v0 * (s - T)) ^ 2 := by
+      have hws := hw_pos s hs
+      exact div_le_div_of_nonneg_left (by norm_num) (by positivity)
+        (pow_le_pow_left₀ (le_of_lt hws) hw_le 2)
+    exact le_trans h1 h2
+  have hH_diff : H b - H a =
+      (12 / vInf R0 v0) *
+        (1 / ((R0 - cOffset) + vInf R0 v0 * (a - T)) -
+          1 / ((R0 - cOffset) + vInf R0 v0 * (b - T))) := by
+    unfold H; ring
+  rw [← hH_diff]
+  by_cases hu0 : R' b - R' a = (0, 0)
+  · rw [hu0]
+    have h0 : norm2 (0, 0) = 0 := by unfold norm2 normSq; norm_num
+    rw [h0]
+    have hmono : MonotoneOn H (Set.Icc a b) :=
+      monotoneOn_of_deriv_nonneg (convex_Icc a b)
+        (fun s hs => (hH_deriv s hs).continuousAt.continuousWithinAt)
+        (fun s hs => (hH_deriv s (interior_subset hs)).differentiableAt.differentiableWithinAt)
+        (fun s hs => by rw [(hH_deriv s (interior_subset hs)).deriv]; positivity)
+    linarith [hmono (Set.left_mem_Icc.mpr hab) (Set.right_mem_Icc.mpr hab) hab]
+  · let u := R' b - R' a
+    have hu_pos : 0 < norm2 u := (norm2_pos_iff_ne_zero u).mpr hu0
+    let e : Vec2 := (norm2 u)⁻¹ • u
+    have he_norm : norm2 e = 1 := by
+      unfold e
+      rw [norm2_smul, abs_of_pos (inv_pos.mpr hu_pos), inv_mul_cancel₀ (ne_of_gt hu_pos)]
+    let ψ : ℝ → ℝ := fun s => H s - dot e (R' s)
+    have hψ_deriv : ∀ s ∈ Set.Icc a b,
+        HasDerivAt ψ (12 / ((R0 - cOffset) + vInf R0 v0 * (s - T)) ^ 2 -
+          dot e (acc_R (r s) (R s))) s := by
+      intro s hs
+      have hdR' := hsol.deriv_R' s (le_trans hTa hs.1)
+      have hdot := hasDerivAt_dot (hasDerivAt_const s e) hdR'
+      have hdot' : HasDerivAt (fun x => dot e (R' x)) (dot e (acc_R (r s) (R s))) s :=
+        hdot.congr_deriv (by unfold dot; simp)
+      exact (hH_deriv s hs).sub hdot'
+    have hψ_mono : MonotoneOn ψ (Set.Icc a b) := by
+      apply monotoneOn_of_deriv_nonneg (convex_Icc a b)
+      · exact fun s hs => (hψ_deriv s hs).continuousAt.continuousWithinAt
+      · exact fun s hs => (hψ_deriv s (interior_subset hs)).differentiableAt.differentiableWithinAt
+      · intro s hs
+        have hsb := interior_subset hs
+        rw [(hψ_deriv s hsb).deriv]
+        have hcs : dot e (acc_R (r s) (R s)) ≤ norm2 (acc_R (r s) (R s)) := by
+          have := le_trans (le_abs_self _) (abs_dot_le e (acc_R (r s) (R s)))
+          rwa [he_norm, one_mul] at this
+        linarith [hacc_le s hsb]
+    have hle := hψ_mono (Set.left_mem_Icc.mpr hab) (Set.right_mem_Icc.mpr hab) hab
+    have hdot_u : dot e (R' b) - dot e (R' a) = norm2 u := by
+      have h1 : dot e (R' b) - dot e (R' a) = dot e u := by
+        unfold dot u; simp only [Prod.fst_sub, Prod.snd_sub]; ring
+      rw [h1]
+      unfold e dot
+      simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
+      have hsq : u.1 * u.1 + u.2 * u.2 = norm2 u ^ 2 := by
+        rw [norm2_sq]; unfold normSq; ring
+      have hne : norm2 u ≠ 0 := ne_of_gt hu_pos
+      calc (norm2 u)⁻¹ * u.1 * u.1 + (norm2 u)⁻¹ * u.2 * u.2
+          = (norm2 u)⁻¹ * (u.1 * u.1 + u.2 * u.2) := by ring
+        _ = (norm2 u)⁻¹ * norm2 u ^ 2 := by rw [hsq]
+        _ = norm2 u := by field_simp [hne]
+    change H a - dot e (R' a) ≤ H b - dot e (R' b) at hle
+    linarith
+
+/-- **Asymptotic Escape Velocity Theorem:**
+Along any global bootstrap solution on `[T, ∞)`, there exists a finite limit velocity `R_inf ∈ ℝ²`
+such that `R'(t) → R_inf` as `t → ∞`, `v_∞ ≤ |R_inf|`, and `(3/4) v_∞ ≤ |(3/4) R_inf|`
+(the inertial asymptotic speed of body `m₁`). -/
+theorem asymptotic_velocity_exists {r r' R R' : ℝ → Vec2} {T R0 v0 : ℝ}
+    (hsol : IsJacobiSolution r r' R R' (Set.Ici T))
+    (hcond : BootstrapConditions r r' R R' T R0 v0) :
+    ∃ R_inf : Vec2,
+      Filter.Tendsto R' Filter.atTop (nhds R_inf) ∧
+      vInf R0 v0 ≤ norm2 R_inf ∧
+      (3 / 4 : ℝ) * vInf R0 v0 ≤ norm2 ((3 / 4 : ℝ) • R_inf) := by
+  have hv_pos : 0 < vInf R0 v0 := Real.sqrt_pos.mpr hcond.vInfSq_pos
+  -- Show `R'` is Cauchy along `atTop` in `Vec2 = ℝ × ℝ` (with sup-norm `dist ≤ norm2`).
+  have hcauchy : Cauchy (Filter.map R' Filter.atTop) := by
+    rw [Metric.cauchy_iff]
+    refine ⟨Filter.map_neBot, fun ε hε => ?_⟩
+    let M : ℝ := max T (T + (12 / (vInf R0 v0 * ε) - (R0 - cOffset)) / vInf R0 v0 + 1)
+    refine ⟨R' '' Set.Ici M, Filter.image_mem_map (Filter.Ici_mem_atTop M), ?_⟩
+    rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
+    have hdist_le : ∀ u v : Vec2, dist u v ≤ norm2 (u - v) := fun u v => by
+      rw [Prod.dist_eq, max_le_iff]
+      constructor
+      · rw [Real.dist_eq]
+        have h1 : (u.1 - v.1) ^ 2 ≤ normSq (u - v) := by
+          unfold normSq; simp only [Prod.fst_sub, Prod.snd_sub]; linarith [sq_nonneg (u.2 - v.2)]
+        have h2 := Real.sqrt_le_sqrt h1
+        rwa [Real.sqrt_sq_eq_abs] at h2
+      · rw [Real.dist_eq]
+        have h1 : (u.2 - v.2) ^ 2 ≤ normSq (u - v) := by
+          unfold normSq; simp only [Prod.fst_sub, Prod.snd_sub]; linarith [sq_nonneg (u.1 - v.1)]
+        have h2 := Real.sqrt_le_sqrt h1
+        rwa [Real.sqrt_sq_eq_abs] at h2
+    have htail : ∀ c d : ℝ, M ≤ c → c ≤ d → norm2 (R' d - R' c) < ε := by
+      intro c d hc hcd
+      have hTc : T ≤ c := le_trans (le_max_left _ _) hc
+      have hle := norm2_R'_sub_le hsol hcond hTc hcd
+      have hwc : 0 < (R0 - cOffset) + vInf R0 v0 * (c - T) := by
+        have : 0 ≤ vInf R0 v0 * (c - T) := mul_nonneg (le_of_lt hv_pos) (sub_nonneg.mpr hTc)
+        linarith [hcond.w0_pos]
+      have hwd : 0 < (R0 - cOffset) + vInf R0 v0 * (d - T) := by
+        have : 0 ≤ vInf R0 v0 * (d - T) := mul_nonneg (le_of_lt hv_pos) (by linarith)
+        linarith [hcond.w0_pos]
+      have h1 : (12 / vInf R0 v0) *
+          (1 / ((R0 - cOffset) + vInf R0 v0 * (c - T)) -
+            1 / ((R0 - cOffset) + vInf R0 v0 * (d - T))) <
+          12 / (vInf R0 v0 * ((R0 - cOffset) + vInf R0 v0 * (c - T))) := by
+        have hpos_b : 0 < 1 / ((R0 - cOffset) + vInf R0 v0 * (d - T)) := by positivity
+        have hmul : (12 / vInf R0 v0) * (1 / ((R0 - cOffset) + vInf R0 v0 * (c - T))) =
+            12 / (vInf R0 v0 * ((R0 - cOffset) + vInf R0 v0 * (c - T))) := by
+          field_simp [ne_of_gt hv_pos, ne_of_gt hwc]
+        nlinarith [div_pos (by norm_num : (0 : ℝ) < 12) hv_pos]
+      have h2 : 12 / (vInf R0 v0 * ((R0 - cOffset) + vInf R0 v0 * (c - T))) < ε := by
+        have hcM : T + (12 / (vInf R0 v0 * ε) - (R0 - cOffset)) / vInf R0 v0 < c := by
+          have : T + (12 / (vInf R0 v0 * ε) - (R0 - cOffset)) / vInf R0 v0 + 1 ≤ M := le_max_right _ _
+          linarith
+        have hmul1 : 12 / (vInf R0 v0 * ε) - (R0 - cOffset) < vInf R0 v0 * (c - T) := by
+          have := (div_lt_iff₀ hv_pos).mp (by linarith :
+            (12 / (vInf R0 v0 * ε) - (R0 - cOffset)) / vInf R0 v0 < c - T)
+          linarith
+        have hmul2 : 12 / (vInf R0 v0 * ε) < (R0 - cOffset) + vInf R0 v0 * (c - T) := by linarith
+        rw [div_lt_iff₀ (mul_pos hv_pos hwc)]
+        have hmul3 : 12 < (vInf R0 v0 * ε) * ((R0 - cOffset) + vInf R0 v0 * (c - T)) := by
+          have := (div_lt_iff₀ (mul_pos hv_pos hε)).mp hmul2
+          linarith
+        linarith
+      linarith
+    rcases le_total a b with hab | hba
+    · calc dist (R' a) (R' b) = dist (R' b) (R' a) := dist_comm _ _
+        _ ≤ norm2 (R' b - R' a) := hdist_le _ _
+        _ < ε := htail a b ha hab
+    · exact lt_of_le_of_lt (hdist_le _ _) (htail b a hb hba)
+  obtain ⟨R_inf, hlim⟩ := CompleteSpace.complete hcauchy
+  have hnorm_lim : Filter.Tendsto (fun t => norm2 (R' t)) Filter.atTop (nhds (norm2 R_inf)) :=
+    (Real.continuous_sqrt.continuousAt.comp
+      (((continuous_fst.pow 2).add (continuous_snd.pow 2)).continuousAt)).tendsto.comp hlim
+  have hboot := (bootstrap_global hsol hcond).1
+  have hv_le : vInf R0 v0 ≤ norm2 R_inf := by
+    refine ge_of_tendsto hnorm_lim (Filter.eventually_atTop.mpr ⟨T, fun t ht => ?_⟩)
+    have hsp := (hboot t ht).1
+    have hR_pos : 0 < norm2 (R t) := by
+      have hlin := (hboot t ht).2.1
+      have : 0 ≤ vInf R0 v0 * (t - T) := mul_nonneg (le_of_lt hv_pos) (sub_nonneg.mpr ht)
+      linarith [hcond.w0_pos, show 0 < cOffset by unfold cOffset; norm_num]
+    have hdot_le : dot (R t) (R' t) / norm2 (R t) ≤ norm2 (R' t) := by
+      rw [div_le_iff₀ hR_pos]
+      calc dot (R t) (R' t) ≤ |dot (R t) (R' t)| := le_abs_self _
+        _ ≤ norm2 (R t) * norm2 (R' t) := abs_dot_le _ _
+        _ = norm2 (R' t) * norm2 (R t) := mul_comm _ _
+    exact le_trans hsp hdot_le
+  refine ⟨R_inf, hlim, hv_le, ?_⟩
+  rw [norm2_smul, abs_of_pos (by norm_num : (0 : ℝ) < 3 / 4)]
+  linarith
 
 end PythagoreanEscape
