@@ -1,4 +1,9 @@
-import Mathlib
+import Mathlib.Algebra.Polynomial.Derivative
+import Mathlib.Algebra.Polynomial.Degree.Operations
+import Mathlib.Data.ZMod.Basic
+import Mathlib.FieldTheory.Finite.GaloisField
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Ring
 
 /-!
 # Characteristic-`p` Stepanov Differential Operators

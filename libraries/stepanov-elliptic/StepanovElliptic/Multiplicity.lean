@@ -1,4 +1,9 @@
-import Mathlib
+import Mathlib.Algebra.Polynomial.Derivative
+import Mathlib.Algebra.Polynomial.Div
+import Mathlib.Data.ZMod.Basic
+import Mathlib.FieldTheory.Finite.GaloisField
+import Mathlib.RingTheory.Coprime.Lemmas
+import Mathlib.Tactic.Ring
 
 /-!
 # Derivative Vanishing and Polynomial Root Multiplicity in Characteristic `p`

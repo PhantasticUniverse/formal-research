@@ -1,4 +1,6 @@
 import PythagoreanEscape.JacobiODE
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Tactic.GCongr
 
 /-!
 # Self-Contained Analytic Bootstrap Theorem on `[T, ∞)`

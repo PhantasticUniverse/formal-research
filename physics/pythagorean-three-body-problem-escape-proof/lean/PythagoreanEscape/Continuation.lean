@@ -1,4 +1,7 @@
 import PythagoreanEscape.Bootstrap
+import Mathlib.Analysis.ODE.ExistUnique
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Global ODE Continuation for the Pythagorean Three-Body Bootstrap

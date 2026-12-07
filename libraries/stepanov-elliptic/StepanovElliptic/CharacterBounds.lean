@@ -1,5 +1,11 @@
 import StepanovElliptic.Multiplicity
 import StepanovElliptic.AuxiliaryPolynomial
+import Mathlib.Data.Nat.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 
 /-!
 # Parameterized Character-Sum Bounds via Stepanov's Polynomial Method

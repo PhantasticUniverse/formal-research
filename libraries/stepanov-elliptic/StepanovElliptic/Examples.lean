@@ -1,4 +1,5 @@
 import StepanovElliptic.PointCount
+import Mathlib.Tactic.NormNum.Prime
 
 /-!
 # Usage Examples for `StepanovElliptic`

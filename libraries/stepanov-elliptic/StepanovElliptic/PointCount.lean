@@ -1,4 +1,7 @@
 import StepanovElliptic.CharacterBounds
+import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+import Mathlib.GroupTheory.OrderOfElement
+import Mathlib.Data.ZMod.Basic
 
 /-!
 # Stepanov Point-Count Bounds for Elliptic Curves over Prime Fields

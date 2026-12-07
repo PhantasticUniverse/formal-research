@@ -1,4 +1,7 @@
 import StepanovElliptic.DifferentialOperators
+import Mathlib.LinearAlgebra.Dimension.Finrank
+import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
 
 /-!
 # Stepanov Auxiliary-Polynomial Coefficient Kernel Construction

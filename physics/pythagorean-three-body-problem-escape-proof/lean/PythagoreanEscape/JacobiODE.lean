@@ -1,4 +1,5 @@
 import PythagoreanEscape.Vec2
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 /-!
 # Exact Jacobi Coordinates, Equations of Motion, and Energy Conservation
