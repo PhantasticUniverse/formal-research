@@ -325,6 +325,60 @@ jobs:
           print(f"StepanovElliptic axiom audit OK: all {len(expected)} pinned theorems depend strictly on {sorted(allowed)}.")
           EOF
 
+  lean-pythagorean-escape:
+    name: Lean 4 Build & Axiom Audit (physics/pythagorean-three-body/lean)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache, build, and run leanchecker
+        working-directory: physics/pythagorean-three-body-problem-escape-proof/lean
+        run: |
+          set -euo pipefail
+          lake exe cache get
+          lake build PythagoreanEscape 2>&1 | tee /tmp/pe_build.log
+          lake env leanchecker PythagoreanEscape.Vec2 PythagoreanEscape.JacobiODE PythagoreanEscape.Bootstrap PythagoreanEscape.NumericalCert PythagoreanEscape
+      - name: Verify #print axioms for all 10 pinned public PythagoreanEscape theorems
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
+          import re, sys
+
+          log = open("/tmp/pe_build.log", "r", encoding="utf-8").read()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          expected = {
+              "PythagoreanEscape.hasDerivAt_totalEnergy",
+              "PythagoreanEscape.totalEnergy_eq_of_Icc",
+              "PythagoreanEscape.hasDerivAt_L23",
+              "PythagoreanEscape.radialSpeed_ge_vInf_on_Icc",
+              "PythagoreanEscape.abs_L23_ge_LMin_on_Icc",
+              "PythagoreanEscape.centrifugal_barrier",
+              "PythagoreanEscape.bootstrap_on_Ico",
+              "PythagoreanEscape.bootstrap_global",
+              "PythagoreanEscape.bootstrap_no_finite_exit",
+              "PythagoreanEscape.certified_numerical_instantiation",
+          }
+          matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", log)
+          if not matches:
+              print("ERROR: No '#print axioms' outputs found in PythagoreanEscape build log!")
+              sys.exit(1)
+          seen = set()
+          for thm, ax_str in matches:
+              seen.add(thm)
+              axs = {a.strip() for a in ax_str.split(",") if a.strip()}
+              extra = axs - allowed
+              if extra:
+                  print(f"ERROR: {thm} depends on non-standard axioms: {sorted(extra)}")
+                  sys.exit(1)
+          missing = expected - seen
+          if missing:
+              print(f"ERROR: Missing expected PythagoreanEscape #print axioms theorems: {sorted(missing)}")
+              sys.exit(1)
+          print(f"PythagoreanEscape axiom audit OK: all {len(expected)} pinned theorems depend strictly on {sorted(allowed)}.")
+          EOF
+
   physics-verify:
     name: Certified Physics Verifiers (exact claim.json parity)
     runs-on: ubuntu-latest

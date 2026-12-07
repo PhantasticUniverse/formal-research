@@ -1,0 +1,15 @@
+import PythagoreanEscape.Vec2
+import PythagoreanEscape.JacobiODE
+import PythagoreanEscape.Bootstrap
+import PythagoreanEscape.NumericalCert
+
+#print axioms PythagoreanEscape.hasDerivAt_totalEnergy
+#print axioms PythagoreanEscape.totalEnergy_eq_of_Icc
+#print axioms PythagoreanEscape.hasDerivAt_L23
+#print axioms PythagoreanEscape.radialSpeed_ge_vInf_on_Icc
+#print axioms PythagoreanEscape.abs_L23_ge_LMin_on_Icc
+#print axioms PythagoreanEscape.centrifugal_barrier
+#print axioms PythagoreanEscape.bootstrap_on_Ico
+#print axioms PythagoreanEscape.bootstrap_global
+#print axioms PythagoreanEscape.bootstrap_no_finite_exit
+#print axioms PythagoreanEscape.certified_numerical_instantiation
