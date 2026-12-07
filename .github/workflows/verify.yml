@@ -216,6 +216,58 @@ jobs:
           print(f"TarskiSeidenberg axiom audit OK: all {len(expected)} pinned theorems depend strictly on {sorted(allowed)}.")
           EOF
 
+  lean-congruent-number:
+    name: Lean 4 Build & Axiom Audit (libraries/congruent-number)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache, build, and run leanchecker
+        working-directory: libraries/congruent-number
+        run: |
+          set -euo pipefail
+          lake exe cache get
+          lake build CongruentNumber 2>&1 | tee /tmp/cn_build.log
+          lake env leanchecker CongruentNumber CongruentNumber.Basic CongruentNumber.LocalPolynomial CongruentNumber.SquareStripping CongruentNumber.FermatGenocchi CongruentNumber.Consequences
+      - name: Verify #print axioms for all 8 pinned public CongruentNumber theorems
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
+          import re, sys
+
+          log = open("/tmp/cn_build.log", "r", encoding="utf-8").read()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          expected = {
+              "CongruentNumber.localPolynomial_eq_of_variableChange",
+              "CongruentNumber.pointAddEquiv_of_sq_mul",
+              "CongruentNumber.lFunction_eq_of_sq_mul",
+              "CongruentNumber.sq_mul_squarefree_invariance",
+              "CongruentNumber.no_congruent_squares",
+              "CongruentNumber.two_nsmul_eq_zero_of_no_congruent_squares",
+              "CongruentNumber.two_nsmul_eq_zero_of_fermat_genocchi",
+              "CongruentNumber.two_nsmul_eq_zero_of_sq_mul_fermat_genocchi",
+          }
+          matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", log)
+          if not matches:
+              print("ERROR: No '#print axioms' outputs found in CongruentNumber build log!")
+              sys.exit(1)
+          seen = set()
+          for thm, ax_str in matches:
+              seen.add(thm)
+              axs = {a.strip() for a in ax_str.split(",") if a.strip()}
+              extra = axs - allowed
+              if extra:
+                  print(f"ERROR: {thm} depends on non-standard axioms: {sorted(extra)}")
+                  sys.exit(1)
+          missing = expected - seen
+          if missing:
+              print(f"ERROR: Missing expected CongruentNumber #print axioms theorems: {sorted(missing)}")
+              sys.exit(1)
+          print(f"CongruentNumber axiom audit OK: all {len(expected)} pinned theorems depend strictly on {sorted(allowed)}.")
+          EOF
+
   physics-verify:
     name: Certified Physics Verifiers (exact claim.json parity)
     runs-on: ubuntu-latest

@@ -1,0 +1,12 @@
+name = "congruent_number"
+version = "0.1.0"
+keywords = ["math", "number-theory", "elliptic-curves", "congruent-numbers", "lean4"]
+defaultTargets = ["CongruentNumber"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "CongruentNumber"

@@ -1,0 +1,14 @@
+import CongruentNumber.Basic
+import CongruentNumber.LocalPolynomial
+import CongruentNumber.SquareStripping
+import CongruentNumber.FermatGenocchi
+import CongruentNumber.Consequences
+
+#print axioms CongruentNumber.localPolynomial_eq_of_variableChange
+#print axioms CongruentNumber.pointAddEquiv_of_sq_mul
+#print axioms CongruentNumber.lFunction_eq_of_sq_mul
+#print axioms CongruentNumber.sq_mul_squarefree_invariance
+#print axioms CongruentNumber.no_congruent_squares
+#print axioms CongruentNumber.two_nsmul_eq_zero_of_no_congruent_squares
+#print axioms CongruentNumber.two_nsmul_eq_zero_of_fermat_genocchi
+#print axioms CongruentNumber.two_nsmul_eq_zero_of_sq_mul_fermat_genocchi

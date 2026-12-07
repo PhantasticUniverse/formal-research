@@ -1,6 +1,6 @@
 # Contents
 
-Complete index of the 20 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
+Complete index of the 21 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
 
 ## 1. Machine-Checked Papers (`papers/`)
 
@@ -12,7 +12,8 @@ Complete index of the 20 externally reviewed and audited research items in `Phan
 
 | Directory | Topic | Proof System | Toolchain |
 | :--- | :--- | :--- | :--- |
-| [`libraries/tarski-seidenberg/`](libraries/tarski-seidenberg/) | Standalone Cohen–Hörmander Tarski–Seidenberg real quantifier elimination & semialgebraic sets (full Boolean closure, existential & universal projection, 1D o-minimality) | Lean 4 + Mathlib (`2,795` lines, 15 public theorems, zero `sorry`, standard axioms only, `leanchecker` clean) | `leanprover/lean4:v4.33.1` |
+| [`libraries/congruent-number/`](libraries/congruent-number/) | Standalone congruent-number arithmetic-geometry library: general $j=1728$ DVR local-polynomial invariance, square-stripping $L$-function & Mordell–Weil invariance, Fermat–Genocchi infinite descent, and combined square-class rank-zero corollary | Lean 4 + Mathlib (`1,866` lines, 6 modules, 8 principal public theorems, zero `sorry`, standard axioms only, `leanchecker` clean) | `leanprover/lean4:v4.33.1` |
+| [`libraries/tarski-seidenberg/`](libraries/tarski-seidenberg/) | Standalone semantic Tarski–Seidenberg real quantifier elimination & semialgebraic sets over $\mathbb{R}$ via the Cohen–Hörmander sign-table construction (Boolean closure, iterated projection, 1D interval dichotomy) | Lean 4 + Mathlib (`2,795` lines, 15 principal audited theorems, zero `sorry`, standard axioms only, `leanchecker` clean) | `leanprover/lean4:v4.33.1` |
 
 ## 3. Certified Computational Physics (`physics/`)
 
