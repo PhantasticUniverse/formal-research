@@ -1,6 +1,6 @@
 # Contents
 
-Complete index of the 18 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
+Complete index of the 20 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
 
 ## 1. Machine-Checked Papers (`papers/`)
 
@@ -30,6 +30,8 @@ Each directory contains `README.md`, standalone hardened verifier `run.py`, and 
 | [`hausdorff-dimension-classical-lorenz-attractor`](physics/hausdorff-dimension-classical-lorenz-attractor/) | `[2053/1000, 2401313/1000000]` | Certified Hausdorff dimension enclosure $2.053 \le \dim_H(\Lambda) \le 2.401313$ for the classical Lorenz attractor (validated QR-Lohner first-return enclosures, 15-state SCC Perron–Frobenius + weak-limit Frostman bound, explicit inclusion in Immler's 800-rectangle AFP trapping region $N$) |
 | [`henon-map-topological-entropy`](physics/henon-map-topological-entropy/) | `[46469/100000, 1309/2000]` | Certified upper bound $h_{\mathrm{top}}(H) \le 0.6545$ for the classical Hénon map ($a=1.4, b=0.3$) via exact dyadic spatial transitions, 30-digit directed `mpmath.iv` projective-cone lift, and exact `int64` cohomological potential (closing $99.41\%$ of the gap to $\log|\lambda_1(p_+)|$) |
 | [`oriented-bond-percolation-threshold-square-lattice`](physics/oriented-bond-percolation-threshold-square-lattice/) | `[6389/10000, 2/3]` | Certified lower bound $p_c \ge 0.6389$ for 2D oriented bond percolation on the square lattice ($k=21$ dominating right-edge chain, $2^{21}$ states, 100% exact upward-rounded `int64` butterfly with common denominator $D=10^8$, zero floating-point trust; cutting $25.7\%$ of the remaining lower gap vs. Couronné 2023/2025) |
+| [`ground-state-energy-spin-half-triangular-heisenberg-antiferromagnet`](physics/ground-state-energy-spin-half-triangular-heisenberg-antiferromagnet/) | `["-0.593674", "-0.490285"]` | Certified lower bound $e_0 \ge -0.593674$ (breaking the $-0.60$ milestone on a 12-site cluster, closing $52.2\%$ of the gap vs. $-0.641350$) via symmetry-canceling dual operators / noncommutative-SOS exact integer Ozaki Cholesky + 100% exact integer/rational MPS upper bound (`0.79 s`, zero `mpmath`) |
+| [`ground-state-energy-spin-half-pyrochlore-heisenberg-antiferromagnet`](physics/ground-state-energy-spin-half-pyrochlore-heisenberg-antiferromagnet/) | `["-9/16", "-0.478618"]` | Certified upper bound $e_0 \le -0.478618$ via a 768-site periodic MPS with exact Python `int` tiling determinant and 50-digit `mpmath.iv` Higham-bounded repeated squaring (`2.61 s`), paired with an independent exact rational reproduction of Kránitz & Penc's (2026) 7-site bowtie lower bound $-9/16$ |
 
 ## 4. Lean 4 Formalization Writeups (`formalizations/`)
 

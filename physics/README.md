@@ -6,7 +6,7 @@ Every directory below contains a **self-contained, deterministic, computer-assis
 
 ---
 
-## Certified Results (10 Audited Entries)
+## Certified Results (12 Audited Entries)
 
 | Problem | Certified Bound | Prior Published Benchmark | Certification Method |
 | :--- | :--- | :--- | :--- |
@@ -20,6 +20,8 @@ Every directory below contains a **self-contained, deterministic, computer-assis
 | [**Classical Lorenz Attractor — Hausdorff Dimension**](hausdorff-dimension-classical-lorenz-attractor/) | $2.053 \le \dim_H(\Lambda) \le 2.401313$ | $2.00001 \le \dim_H(\Lambda)$ (Tucker 2002) | Validated QR-Lohner first-return enclosures, 15-state SCC + weak-limit Frostman measure, Immler AFP trapping region |
 | [**Polyhexes (Triangular-Lattice Site Animals)**](growth-constant-polyhexes-triangular-lattice-site-animals/) | $5.026 \le \lambda_H \le 5.5866$ | $4.8049 \le \lambda_H \le 5.9047$ (Vöge & Guttmann 2003) | 100% exact integer arithmetic: $W = 18$ twisted cylinder + 28,595-state pair-collision-branched recurrence |
 | [**Polyiamonds (Honeycomb Site Animals)**](growth-constant-polyiamonds-honeycomb-site-animals/) | $2.9708 \le \lambda_T \le 3.2234$ | $2.8424 \le \lambda_T \le 3.6050$ (Barequet & Shalah 2019) | 100% exact integer arithmetic: $W = 25$ compressed twisted cylinder + 988-pattern Bellman convolutional recurrence |
+| [**Pyrochlore Spin-1/2 Heisenberg Antiferromagnet**](ground-state-energy-spin-half-pyrochlore-heisenberg-antiferromagnet/) | $-\frac{9}{16} \le e_0 \le -0.478618$ | UB $-0.467129$ (bare hex) / $-0.477860$ (24-site); LB reproduces Kránitz–Penc (2026) | Exact rational 7-site bowtie LB + 768-site periodic MPS UB via exact `int` tiling det & 50-digit `mpmath.iv` repeated squaring |
+| [**Triangular Spin-1/2 Heisenberg Antiferromagnet**](ground-state-energy-spin-half-triangular-heisenberg-antiferromagnet/) | $-0.593674 \le e_0 \le -0.490285$ | LB $-0.641350$ (cluster baseline; milestone $-0.60$) | 100% exact integer/rational: 12-site symmetry-canceling dual-operator / noncommutative-SOS Ozaki Cholesky LB + exact integer MPS UB |
 
 ---
 
@@ -44,7 +46,7 @@ cd physics/oriented-bond-percolation-threshold-square-lattice
 python3 -I run.py
 ```
 
-To verify **all 10 results** against their `claim.json` files (matching GitHub Actions CI):
+To verify **all 12 results** against their `claim.json` files (matching GitHub Actions CI):
 
 ```bash
 python3 - <<'EOF'
