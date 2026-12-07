@@ -97,7 +97,7 @@ This paper resolves all three questions within a unified, derivative-free geomet
   \item \textbf{Multi-Letter Tensor-Power Geometry and Marton Inner-Bound Sum-Rate Stability (Sections~\ref{sec:tensor}--\ref{sec:operational}):} On $T^{\otimes n}$, Theorem~\ref{thm:tensor-rank} proves $r_i^{(n)} = r_i^n$ and $d_S^{(n)} + 1 = (d_S + 1)^n$, while Theorem~\ref{thm:tensor-cont} establishes block-length-independent regularized continuity $|M_\infty(T) - M_\infty(\widehat{T})| \le L_*(T, \widehat{T})$, yielding the dual non-additivity bound $0 \le M_\infty(T) - M_k(T) \le 2\sum_j F_{d_j}(\varepsilon_j)$ near any deterministic (Corollary~\ref{cor:det-tensor}) or component-separated (Lemma~\ref{lem:comp-sep}) channel. Crucially, because the zero-shaped dual $M_2(T)$ differs strictly from the \emph{Marton inner-bound sum-rate} $S_M(T_1, T_2)$ studied by Huang, Liu, and Liu~\cite{HuangLiuLiu2026}, Theorems~\ref{thm:marton-cont} and~\ref{thm:marton-nonadd} prove $|S_M(T) - S_M(\widehat{T})| \le F_{d_1}(\varepsilon_1) + F_{d_2}(\varepsilon_2)$ and $0 \le S_M^{(\infty)}(T) - S_M(T) \le 2(F_{d_1}(\varepsilon_1) + F_{d_2}(\varepsilon_2))$ near any channel whose Marton inner-bound sum-rate tensorizes.
 \end{enumerate}
 
-Table~\ref{tab:lit} situates our framework within the primary literature. Every theorem, lemma, corollary, and proposition in this paper is accompanied by a complete human-readable proof below and is independently machine-checked in Lean~4.33.1 (Appendix~\ref{app:verification}).
+Table~\ref{tab:lit} situates our framework within the primary literature. Every theorem, lemma, corollary, and proposition in this paper is accompanied by a complete human-readable proof below and is independently machine-checked in Lean~4.33.1 (Appendix~\ref{app:verification}). The finite-displacement coupled-KL perturbation engine developed here originally emerged during our kernel-verified Lean~4 formalization of the Huang--Liu--Liu counterexample to Marton's inner bound, documented in the companion formalization preprint~\cite{Butler2026ITP}.
 
 \begin{table}[t]
 \centering
@@ -878,6 +878,9 @@ A.~Gohari, Y.~Liu, and C.~Nair, ``A conjecture regarding the optimizers of Marto
 
 \bibitem{HuangLiuLiu2026}
 M.~Huang, Y.~Liu, and Y.~Liu, ``Sub-optimality of Marton's inner bound for the two-receiver broadcast channel,'' \texttt{arXiv:2608.19869}, 2026.
+
+\bibitem{Butler2026ITP}
+X.~Butler, ``A kernel-verified Lean~4 formalization of the sub-optimality of Marton's inner bound,'' Preprint, Dec.\ 2026 (merged upstream in \texttt{lefttosolve2/open-math-agents} PR~\#219171, commit \texttt{583e067cca}; archived at \url{https://github.com/PhantasticUniverse/formal-research/blob/main/formalizations/papers/itp_broadcast_channel.pdf}).
 
 \end{thebibliography}
 
