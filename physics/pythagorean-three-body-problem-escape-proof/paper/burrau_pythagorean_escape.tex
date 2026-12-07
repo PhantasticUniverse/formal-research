@@ -1,0 +1,257 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{placeins}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={A Rigorous Computer-Assisted Proof of Permanent Escape and Global Non-Collision in Burrau's Pythagorean Three-Body Problem},
+  pdfauthor={Xavier Butler}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\fl}{\operatorname{fl}}
+\newcommand{\interior}{\operatorname{int}}
+
+\title{\textbf{A Rigorous Computer-Assisted Proof of Permanent Escape and Global Non-Collision in Burrau's Pythagorean Three-Body Problem}}
+\author{Xavier Butler\thanks{Archive \& reproducible verifier: \url{https://github.com/PhantasticUniverse/formal-research/tree/main/physics/pythagorean-three-body-problem-escape-proof}. Developed with AI research and verification assistance (see Section~\ref{sec:repro}).}}
+\date{December 7, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a self-contained, computer-assisted proof settling the long-term qualitative fate of Burrau's classical 1913 Pythagorean three-body initial-value problem ($m_1 = 3$, $m_2 = 4$, $m_3 = 5$ released from rest at the vertices of a $3$--$4$--$5$ right triangle). Using an exact $8$-dimensional Jacobi reduction, $15{,}700$ steps of order-$28$ scaled-time Taylor integration with Lohner parallelotope/QR wrapping control and $256$-bit interval centre arithmetic, we certify that the exact solution exists without collision on $[0, T]$ ($T \approx 61.462609$), passes safely through its near-singular close encounters (including $r_{23} \ge 4.10 \times 10^{-4}$ near $t \approx 15.83$), and lands inside a terminal parallelotope of radius at most $5.47 \times 10^{-12}$. We then prove an elementary, self-contained infinite-time bootstrap theorem on $[T, \infty)$ combining radial acceleration bounds, exact energy conservation, and an explicit closed-form tidal-torque integral. Evaluated in $256$-bit interval arithmetic on the terminal enclosure, this theorem proves that for all $t \ge 0$ the orbit is globally collision-free, the lightest body ($m_1 = 3$) escapes permanently to infinity with asymptotic speed at least $2.0578$, and the heavy pair ($m_2 = 4, m_3 = 5$) remains a permanently confined binary with separation $0.001974 < |q_3(t) - q_2(t)| \le 1.4951$ for all $t \ge T$. To our knowledge, this is the first computer-assisted proof using validated numerical integration that establishes permanent escape and global collision-freeness for Burrau's classical initial-value problem.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 70F07, 37N05, 65G20, 65L70.
+
+\section{Introduction}
+
+In 1913, Carl Burrau~\cite{Burrau1913} introduced the planar Newtonian three-body initial-value problem with masses $m_1 = 3$, $m_2 = 4$, $m_3 = 5$ released from rest at the vertices of a $3$--$4$--$5$ right triangle:
+\begin{equation}\label{eq:ic}
+\begin{gathered}
+  q_1(0) = (1, 3), \qquad q_2(0) = (-2, -1), \qquad q_3(0) = (1, -1), \\
+  \dot q_1(0) = \dot q_2(0) = \dot q_3(0) = (0, 0),
+\end{gathered}
+\end{equation}
+evolving under Newton's equations (with gravitational constant $G = 1$)
+\begin{equation}\label{eq:newton}
+  \ddot q_i = \sum_{j \ne i} m_j \frac{q_j - q_i}{|q_j - q_i|^3}, \qquad i \in \{1, 2, 3\}.
+\end{equation}
+Because the orbit undergoes a sequence of chaotic, near-singular close encounters---most dramatically a close passage between $m_2$ and $m_3$ of separation $\approx 4 \times 10^{-4}$ near $t \approx 15.83$---the problem became a celebrated benchmark in celestial mechanics. In 1967, Szebehely and Peters~\cite{SzebehelyPeters1967} integrated the orbit numerically through these encounters and discovered that after a burst of chaotic interplay, the heavy pair $(m_2, m_3)$ forms a tight binary while the lightest body $m_1$ is ejected on a hyperbolic escape trajectory.
+
+Standard floating-point or even arbitrary-precision numerical integration (e.g.~\cite{BoekholtPortegiesZwart2015}), however, cannot by itself rule out either a hidden collision during a chaotic close encounter or a subtle error-induced divergence that alters the asymptotic fate, nor can integration to any finite time establish permanent escape for all $t \ge 0$. In this note we turn the 1967 numerical discovery into a complete, self-contained computer-assisted theorem.
+
+\begin{theorem}[Main Result]\label{thm:main}
+Let $(q_1(t), q_2(t), q_3(t))$ be the unique maximal solution of the planar Newtonian three-body problem~\eqref{eq:newton} with Burrau's initial data~\eqref{eq:ic}. Then, subject to the standard IEEE-754 binary64 and \texttt{mpmath.libmp} arithmetic assumptions documented in Section~\ref{sec:error}:
+\begin{enumerate}
+  \item \emph{Global non-collision:} The solution extends smoothly to all $t \in [0, \infty)$ with $q_i(t) \ne q_j(t)$ for all $i \ne j$ and all $t \ge 0$.
+  \item \emph{Permanent hyperbolic escape of $m_1$:} Letting $R(t) = q_1(t) - \frac{4 q_2(t) + 5 q_3(t)}{9}$, there exists $T \in [61.46260947, 61.46260948]$ such that $|R(t)| \ge 7.3124 + 2.0578(t - T) \to \infty$ for all $t \ge T$, and $\dot R(t)$ converges to a finite asymptotic velocity $\dot R_\infty$ with $|\dot R_\infty| \ge 2.0578$.
+  \item \emph{Permanent binary confinement of $(m_2, m_3)$:} For all $t \ge T$, the binary separation $r(t) = q_3(t) - q_2(t)$ satisfies $0.001974 < |r(t)| \le 1.4951 < 1.6$.
+\end{enumerate}
+\end{theorem}
+
+The proof consists of two parts: a validated finite-time integration on $[0, T]$ (Section~\ref{sec:integrator}) and a self-contained analytic bootstrap theorem on $[T, \infty)$ (Section~\ref{sec:bootstrap}), both executed from scratch by a standalone Python verifier \texttt{run.py} requiring no external ODE toolbox.
+
+\section{Exact 8D Jacobi Reduction}\label{sec:jacobi}
+
+The initial data~\eqref{eq:ic} have zero total centre of mass $\sum_{i=1}^3 m_i q_i(0) = 0$, zero total linear momentum $\sum_{i=1}^3 m_i \dot q_i(0) = 0$, zero total angular momentum $L_{\mathrm{tot}} = 0$, and exact total energy
+\begin{equation}\label{eq:energy}
+  E = -\frac{m_2 m_3}{|q_3(0) - q_2(0)|} - \frac{m_1 m_2}{|q_2(0) - q_1(0)|} - \frac{m_1 m_3}{|q_3(0) - q_1(0)|} = -\frac{20}{3} - \frac{12}{5} - \frac{15}{4} = -\frac{769}{60}.
+\end{equation}
+Introducing the Jacobi coordinates $r = q_3 - q_2$ and $R = q_1 - \frac{4 q_2 + 5 q_3}{9}$ (with total mass $M = 12$, $m_{23} = 9$, and reduced masses $\mu_{23} = \frac{20}{9}$, $\mu_1 = \frac{9}{4}$), the zero-centre-of-mass constraint yields the exact inverse transformation
+\begin{equation*}
+  q_1 = \frac{3}{4} R, \qquad q_2 = -\frac{1}{4} R - \frac{5}{9} r, \qquad q_3 = -\frac{1}{4} R + \frac{4}{9} r,
+\end{equation*}
+and exact pairwise displacements $d_0 := q_3 - q_2 = r$, $d_1 := q_2 - q_1 = -R - \frac{5}{9} r$, and $d_2 := q_3 - q_1 = -R + \frac{4}{9} r$. Newton's equations~\eqref{eq:newton} reduce without approximation to the $8$-dimensional autonomous first-order system for $X = (r_x, r_y, R_x, R_y, \dot r_x, \dot r_y, \dot R_x, \dot R_y) \in \R^8$:
+\begin{equation}\label{eq:jacobi}
+  \ddot r = -9 \frac{d_0}{|d_0|^3} + 3\left(\frac{d_1}{|d_1|^3} - \frac{d_2}{|d_2|^3}\right), \qquad
+  \ddot R = \frac{16}{3} \frac{d_1}{|d_1|^3} + \frac{20}{3} \frac{d_2}{|d_2|^3},
+\end{equation}
+with exact initial state $r(0) = (3, 0)$, $R(0) = (\frac{4}{3}, 4)$, $\dot r(0) = \dot R(0) = (0, 0)$.
+
+In \texttt{run.py}, the non-dyadic initial coordinate $R_x(0) = 4/3$ is rigorously enclosed in $256$-bit \texttt{mpmath.libmp} interval arithmetic, and a startup self-test verifies exact \texttt{Fraction} containment for every rational constant ($5/9, 4/9, 16/3, 20/3, 4/3, -769/60$) across scalar binary64 intervals (using exact \texttt{as\_integer\_ratio} checks), midpoint-radius pairs, and $256$-bit \texttt{libmp} intervals.
+
+\section{Validated Finite-Time Integration on \texorpdfstring{$[0, T]$}{[0, T]}}\label{sec:integrator}
+
+At each step $k$, we maintain a Lohner parallelotope enclosure
+\begin{equation*}
+  X(t_k) \in X_k := \hat x_k + B_k [-r_k, r_k] \subset \R^8,
+\end{equation*}
+where $\hat x_k \in \R^8$ is an exact $256$-bit dyadic point, $B_k \in \R^{8\times 8}$ is an exact binary64 invertible matrix, and $r_k \in \R_{\ge 0}^8$. Each step $[t_k, t_k + h]$ (with exact dyadic step size $h$ accumulated in \texttt{Fraction} arithmetic as $T_{\mathrm{exact}} = \sum h_k$) consists of three validated stages:
+
+\begin{enumerate}
+  \item \textbf{Scaled-time Taylor a priori enclosure and collision-freeness.}
+  In scaled time $s = (t - t_k)/h \in [0, 1]$, the scaled Taylor coefficients $\tilde c_j = c_j h^j$ up to degree $N = 28$ are computed in IEEE-754 outward-rounded (\texttt{math.nextafter}) binary64 interval arithmetic. For each pairwise squared distance $S(s) = |d_p(s)|^2$, the inverse-cube factor $U(s) = S(s)^{-3/2}$ satisfies $2 S U' + 3 S' U = 0$, giving the exact recurrence
+  \begin{equation*}
+    U_j = -\frac{\sum_{m=1}^{j} (2j + m) S_m U_{j-m}}{2 j S_0}.
+  \end{equation*}
+  Scaling strongly mitigates overflow/underflow during close approaches along this orbit. For a candidate box $Y_k \subset \R^8$, we verify $|d_p(Y_k)|^2 > 0$ for $p \in \{0, 1, 2\}$ (certifying real-analyticity and zero collisions on $Y_k$) and the strict inclusion
+  \begin{equation*}
+    P_N([0, h]; X_k) + E_{\mathrm{rem}}(Y_k) \subset \interior(Y_k),
+  \end{equation*}
+  where $E_{\mathrm{rem}, q} = [0, 1]\cdot \tilde c_{N+1}(Y_k)$ and $E_{\mathrm{rem}, v} = [0, 1]\cdot \frac{N+1}{h}\tilde c_{N+1}(Y_k)$. By Taylor's theorem with Lagrange remainder and a first-exit contradiction---if a solution starting in $X_k \subset \interior(Y_k)$ first exited $\interior(Y_k)$ at $t^* \in (t_k, t_k + h]$, then $x([t_k, t^*]) \subseteq Y_k$ would force $x(t^*) \in P_N(t^* - t_k; X_k) + E_{\mathrm{rem}}(Y_k) \subset \interior(Y_k)$, a contradiction (cf.~\cite{CorlissRihm1996,NedialkovJacksonCorliss1999})---every solution starting in $X_k$ exists on $[t_k, t_k + h]$, remains strictly inside $Y_k$ (hence collision-free), and satisfies $\Phi_h(x) \in P_N(h; x) + E_{\mathrm{rem}}(Y_k)$.
+
+  \item \textbf{$256$-bit centre evaluation.}
+  The truncated Taylor polynomial $P_N(h; \hat x_k)$ is evaluated in $256$-bit \texttt{mpmath.libmp} interval arithmetic, yielding the next dyadic centre $\hat x_{k+1}$ and a rigorous upper bound $\delta_{\mathrm{tot}}$ on the centre roundoff plus Lagrange remainder.
+
+  \item \textbf{Mean-value propagation and Lohner QR.}
+  Applying the Mean Value Theorem directly to the finite polynomial $x \mapsto P_N(h; x)$ on $X_k$ gives
+  \begin{equation*}
+    \Phi_h(x) - \hat x_{k+1} \in [D_x P_N(h; X_k)]\, B_k [-r_k, r_k] + [-\delta_{\mathrm{tot}}, \delta_{\mathrm{tot}}],
+  \end{equation*}
+  avoiding any separate variational-equation remainder bound. The Jacobian $[D_x P_N(h; X_k)]$ is enclosed by forward-mode automatic differentiation in vectorized midpoint-radius arithmetic. To control wrapping, $B_{k+1}$ tracks the column-normalized midpoint of $[D_x P_N] B_k$ and switches to column-pivoted QR whenever $\kappa(B_{\mathrm{cand}}) > 5 \times 10^3$; every inverse $B_{k+1}^{-1}$ is rigorously enclosed via the Neumann series $B^{-1} = (I - E)^{-1} C$ with $E = I - C B$ computed in outward-rounded binary64 interval arithmetic ($\|E\|_\infty < 0.5$).
+\end{enumerate}
+
+\section{Midpoint-Radius Error Bounds and Trust Base}\label{sec:error}
+
+\begin{lemma}[Midpoint-Radius Primitives]\label{lem:mr}
+Under IEEE-754 binary64 round-to-nearest-even arithmetic with gradual underflow ($u = 2^{-53}$, $\eta = 2^{-1074}$), assume all intermediate arrays remain finite with $|m| < 10^{290}$ and $r \ge 0$ (checked fail-closed on the completed derivative coefficient arrays in \texttt{jacobi\_jacobian\_scaled\_f64} and on interval guards). Set $u_{\mathrm{safe}} = 2^{-50}$, $\Gamma = 2^{-44}$, $R_{\mathrm{up}} = 1 + 2^{-44}$, and $\tau = 2^{-960}$. Then:
+\begin{enumerate}
+  \item \emph{Addition/subtraction:} For $x \in [a_m - a_r, a_m + a_r]$ and $y \in [b_m - b_r, b_m + b_r]$, $m = \fl(a_m \pm b_m)$ satisfies $|m - (a_m \pm b_m)| \le u|m| + \eta$, and $r = \fl((a_r + b_r + u_{\mathrm{safe}}|m| + \tau) R_{\mathrm{up}}) \ge a_r + b_r + u|m| + \eta$ since $R_{\mathrm{up}} > (1 - u)^{-5}$ and $\tau \gg \eta$.
+  \item \emph{Scalar-vector multiplication:} For $s \in [s_m - s_r, s_m + s_r]$ and $v \in [v_m - v_r, v_m + v_r]$, $|s v - \fl(s_m v_m)| \le |s_m| v_r + s_r(|v_m| + v_r) + u|\fl(s_m v_m)| + \eta$, which is strictly dominated by the inflated radius since $u_{\mathrm{safe}} = 8u$ and $R_{\mathrm{up}} > (1 - u)^{-8}$.
+  \item \emph{Convolution dot product (length $L \le 64$):} By Higham's order-independent inner-product bound, $|\fl(a_m^\top B_m) - a_m^\top B_m| \le \gamma_L |a_m|^\top |B_m| + L\eta$ with $\gamma_L = \frac{Lu}{1 - Lu} < 2^{-46}$ for $L \le 64$. Using $\Gamma = 2^{-44} > 4\gamma_{64}$, $\tau \gg 64\eta$, and upward factor $R_{\mathrm{up}}$ strictly dominates both the midpoint dot-product error and all rounding incurred while accumulating $|a_m|^\top B_r + a_r^\top(|B_m| + B_r)$.
+\end{enumerate}
+\end{lemma}
+
+\noindent\textbf{Trust-Base Assumptions.} Certification relies on: (i) IEEE-754 binary64 round-to-nearest-even arithmetic with gradual underflow (no FTZ/DAZ); (ii) correctly rounded $+, -, \times, /, \sqrt{\cdot}$ and \texttt{nextafter}; (iii) IEEE-754 dot-product accumulation in NumPy/BLAS bounded by Higham's $\gamma_L$ for $L \le 64$; (iv) fail-closed nonfinite and interval-ordering guards; and (v) directed rounding in \texttt{mpmath.libmp}.
+
+\section{Infinite-Time Escape and Global Non-Collision Theorem}\label{sec:bootstrap}
+
+Fix $r_* = 8/5 = 1.6$ and $c = \frac{5}{9} r_* = \frac{8}{9}$. Suppose at $T = T_{\mathrm{exact}}$ our $256$-bit interval enclosure verifies $-\frac{769}{60} \in E(X(T))$, $0 \in L_{\mathrm{tot}}(X(T))$, and the four strict inequalities:
+\begin{enumerate}
+  \item $|r(T)| < r_*$, $w_0 := R_0 - c > 0$ (where $R_0 \le |R(T)|$), and $v_0 > 0$ (where $v_0 \le \dot{|R|}(T) = \frac{R(T)\cdot \dot R(T)}{|R(T)|}$);
+  \item $v_\infty^2 := v_0^2 - \frac{24}{w_0} > 0$, with $v_\infty := \sqrt{v_\infty^2} > 0$;
+  \item $E_{23}^{\max} := -\frac{769}{60} - \frac{9}{8} v_\infty^2 + \frac{27}{w_0} < 0$ and $r_{\max} := \frac{20}{-E_{23}^{\max}} < r_*$;
+  \item $L_{\min} := |L_{23}(T)|_{\min} - \Delta L_{\max} > 0$, where $\Delta L_{\max} := \frac{20 r_*^2}{v_\infty}\left(\frac{1}{2 w_0^2} + \frac{c}{3 w_0^3}\right)$.
+\end{enumerate}
+
+\begin{theorem}[Bootstrap on $[T, \infty)$]\label{thm:bootstrap}
+Under Conditions 1--4, the solution extends globally to all $t \ge T$ without collisions, satisfies $|R(t)| \ge R_0 + v_\infty(t - T) \to \infty$ with $\dot R(t) \to \dot R_\infty$ ($|\dot R_\infty| \ge v_\infty > 0$), and satisfies
+\begin{equation*}
+  0 < \frac{9 L_{\min}^2}{800} < |r(t)| \le r_{\max} < r_* \qquad \text{for all } t \ge T.
+\end{equation*}
+\end{theorem}
+
+\begin{proof}
+Let $t_* \in (T, \infty]$ be maximal such that $|r(t)| < r_*$, $|R(t)| \ge R_0$, and $|r(t)| > 0$ hold on $[T, t_*)$. On $[T, t_*)$, the triangle inequality gives $r_{12}(t), r_{13}(t) \ge |R(t)| - c \ge w_0 > 0$, whence from~\eqref{eq:jacobi},
+\begin{equation*}
+  \frac{d^2 |R|}{dt^2} \ge \frac{R \cdot \ddot R}{|R|} \ge -|\ddot R| \ge -\frac{16/3}{r_{12}^2} - \frac{20/3}{r_{13}^2} \ge -\frac{12}{(|R| - c)^2}.
+\end{equation*}
+While $\dot{|R|} > 0$, multiplying by $\dot{|R|}$ gives $\frac{d}{dt}\bigl(\frac{1}{2}\dot{|R|}^2 - \frac{12}{|R| - c}\bigr) \ge 0$. By Condition~2, $\dot{|R|}(t) \ge v_\infty > 0$ on $[T, t_*)$ (a first-zero contradiction excludes $\dot{|R|}$ ever reaching $0$), so $|R(t)| \ge R_0 + v_\infty(t - T) > R_0$ on $(T, t_*)$.
+
+Next, exact energy conservation $E = E_{23}(t) + \frac{9}{8}|\dot R(t)|^2 - \frac{12}{r_{12}(t)} - \frac{15}{r_{13}(t)}$ with $|\dot R| \ge \dot{|R|} \ge v_\infty$ and $r_{12}, r_{13} \ge w_0$ yields
+\begin{equation*}
+  E_{23}(t) := \frac{1}{2}\mu_{23}|\dot r(t)|^2 - \frac{20}{|r(t)|} \le E_{23}^{\max} < 0 \implies |r(t)| \le \frac{20}{-E_{23}^{\max}} = r_{\max} < r_*.
+\end{equation*}
+
+Finally, since $r \times d_1 = r \times d_2 = -r \times R$, the binary angular momentum $L_{23} = \mu_{23}(r \times \dot r)$ satisfies
+\begin{equation*}
+  \dot L_{23} = \mu_{23}(r \times \ddot r) = \mu_{23} m_1 (-r \times R)\left(\frac{1}{r_{12}^3} - \frac{1}{r_{13}^3}\right).
+\end{equation*}
+Because $|r_{12} - r_{13}| \le |r| < r_*$ and $r_{12}, r_{13} \ge |R| - c$, the Mean Value Theorem on $x \mapsto x^{-3}$ gives $|r_{12}^{-3} - r_{13}^{-3}| \le 3 r_* (|R| - c)^{-4}$. Using $3 \mu_{23} m_1 = 20$ and $\dot{|R|} \ge v_\infty$, substituting $u = |R(s)|$ yields
+\begin{equation*}
+  \int_T^t |\dot L_{23}(s)|\,ds \le \frac{20 r_*^2}{v_\infty} \int_{R_0}^\infty \frac{u}{(u - c)^4}\,du = \frac{20 r_*^2}{v_\infty}\left(\frac{1}{2 w_0^2} + \frac{c}{3 w_0^3}\right) = \Delta L_{\max}.
+\end{equation*}
+By Condition~4, $|L_{23}(t)| \ge L_{\min} > 0$ on $[T, t_*)$. Writing $E_{23}(t) = \frac{1}{2}\mu_{23}\dot{|r|}^2 + \frac{L_{23}^2}{2\mu_{23}|r|^2} - \frac{20}{|r|} < 0$ implies
+\begin{equation*}
+  |r(t)| > \frac{L_{\min}^2}{40 \mu_{23}} = \frac{9 L_{\min}^2}{800} > 0.
+\end{equation*}
+Thus all three pairwise distances remain strictly bounded away from zero, $|r(t)| \le r_{\max} < r_*$, and $|R(t)| > R_0$ on $(T, t_*)$. Energy conservation bounds all velocities, so the solution cannot blow up or reach the boundary of the bootstrap region at any finite $t_*$. Hence $t_* = \infty$. Finally,
+\begin{equation*}
+  \int_T^\infty |\ddot R(t)|\,dt \le \int_T^\infty \frac{12}{(w_0 + v_\infty(t - T))^2}\,dt = \frac{12}{v_\infty w_0} < \infty,
+\end{equation*}
+so $\dot R(t)$ converges to a finite asymptotic limit $\dot R_\infty$ with $|\dot R_\infty| \ge v_\infty > 0$.
+\end{proof}
+
+\section{Certified Numerical Results and Independent Verification}\label{sec:repro}
+
+Because adaptive step-size scheduling and candidate QR basis selection are non-rigorous heuristics whose rounded outputs vary slightly by CPU/libm/BLAS implementation, different platforms follow slightly different---equally rigorous---validated step sequences while certifying the same theorem. Table~\ref{tab:bounds} records a reference run of \texttt{python3 -I run.py} on Apple Silicon (Python 3.12, NumPy, mpmath; single core, no network), which completes in \textbf{369.28\,s} with \textbf{33.85\,MB} peak memory footprint ($15{,}700$ steps, $393$ QR events, $0$ retries) and outputs \texttt{\{"interval": ["1", "1"]\}}.
+
+\begin{table}[ht]
+\centering
+\caption{Reference-run certified $18$-decimal directed-rounded bounds ($r_* = 8/5 = 1.6$). Exact conservation $-\frac{769}{60} \in E(X(T_{\mathrm{exact}}))$ and $0 \in L_{\mathrm{tot}}(X(T_{\mathrm{exact}}))$ pass in exact \texttt{Fraction} arithmetic.}
+\label{tab:bounds}
+\small
+\begin{tabular}{@{}l c l@{}}
+\toprule
+Quantity & Dir. & Certified $18$-Decimal Bound \\
+\midrule
+$T_{\mathrm{exact}}$ (exact dyadic, denom.\ $2^{76}$) & $\in$ & $[61.462609471131757341,\; 61.462609471131757342]$ \\
+Max terminal box radius at $T_{\mathrm{exact}}$ & $\le$ & $0.000000000005468775$ \\
+$\min_{t \in [0, T_{\mathrm{exact}}]} r_{23}(t)$ & $\ge$ & $0.000410087766671995$ \\
+$\min_{t \in [0, T_{\mathrm{exact}}]} r_{12}(t)$ & $\ge$ & $0.469076009702973306$ \\
+$\min_{t \in [0, T_{\mathrm{exact}}]} r_{13}(t)$ & $\ge$ & $0.070742842758813956$ \\
+$|r(T_{\mathrm{exact}})|$ (vs.\ $r_* = 1.6$) & $\le$ & $0.290150377746543121$ \\
+$R_0 \le |R(T_{\mathrm{exact}})|$ & $\ge$ & $7.312404939372278801$ \\
+$v_0 \le \dot{|R|}(T_{\mathrm{exact}})$ & $\ge$ & $2.823294528225696637$ \\
+$w_0 = R_0 - 8/9$ & $\ge$ & $6.423516050483389912$ \\
+$v_\infty$ (lower bound on escape speed) & $\ge$ & $2.057843649357949336$ \\
+$E_{23}^{\max}$ ($t \ge T_{\mathrm{exact}}$) & $\le$ & $-13.377421766125259017$ \\
+$r_{\max} = 20 / (-E_{23}^{\max})$ (vs.\ $r_* = 1.6$) & $\le$ & $1.495056397985794859$ \\
+$|L_{23}(T_{\mathrm{exact}})|$ & $\ge$ & $0.748225212979974126$ \\
+$\Delta L_{\max}$ (total torque integral on $[T_{\mathrm{exact}}, \infty)$) & $\le$ & $0.329310406401844819$ \\
+$L_{\min} = |L_{23}(T_{\mathrm{exact}})|_{\min} - \Delta L_{\max}$ & $\ge$ & $0.418914806578129307$ \\
+$r_{\min} = 9 L_{\min}^2 / 800$ ($t \ge T_{\mathrm{exact}}$) & $\ge$ & $0.001974258170666904$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Independent Cross-Platform Replay and Trajectory Check.}
+Unchanged \texttt{run.py} was independently executed on Linux (Python 3.13, NumPy 2.5.3, mpmath 1.4.1), reproducing \texttt{["1", "1"]} in $8.6$\,min with $T_{\mathrm{exact}} \in [61.462609471131757342,\; 61.462609471131757343]$ and terminal box radius $5.61 \times 10^{-12}$. In addition, an independent plain-Cartesian \texttt{gmpy2} Taylor integrator sharing zero code with \texttt{run.py} agreed across two precision settings to $10^{-37}$ and landed within $9 \times 10^{-31}$ of the certified centre strictly inside the validated parallelotope at $T_{\mathrm{exact}}$. Six blind fault-injection tests (perturbed energy, nonzero $L_{\mathrm{tot}}$, zero $L_{23}$, inward $\dot{|R|} < 0$, wide binary $r_{23} > r_*$, and collision box) were all rejected.
+
+\medskip
+\noindent\textbf{AI-Assistance Disclosure.}
+This proof construction, the standalone Python verifier \texttt{run.py}, and this manuscript were developed with AI coding and research assistance, and audited independently by separate mathematical reviewers and cross-platform execution. All numerical and analytic bounds are verified from scratch by executing \texttt{python3 -I run.py} (Apache-2.0 licensed at \url{https://github.com/PhantasticUniverse/formal-research}).
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{Burrau1913}
+C.~Burrau, \emph{Numerische Berechnung eines Spezialfalles des Dreik\"orperproblems}, Astronomische Nachrichten \textbf{195} (1913), 113--118.
+
+\bibitem{SzebehelyPeters1967}
+V.~Szebehely and C.~F. Peters, \emph{Complete solution of a general problem of three bodies}, Astronomical Journal \textbf{72} (1967), 876--883.
+
+\bibitem{Standish1971}
+E.~M. Standish, Jr., \emph{Sufficient conditions for escape in the three-body problem}, Celestial Mechanics \textbf{4} (1971), 44--48, \href{https://doi.org/10.1007/BF01230319}{doi:10.1007/BF01230319}.
+
+\bibitem{Yoshida1972}
+J.~Yoshida, \emph{Improved criteria for hyperbolic-elliptic motion in the general three-body problem}, Publications of the Astronomical Society of Japan \textbf{24} (1972), 391--408.
+
+\bibitem{GriffithNorth1974}
+J.~S. Griffith and R.~D. North, \emph{Escape or retention in the three-body problem}, Celestial Mechanics \textbf{8} (1974), 473--479.
+
+\bibitem{CorlissRihm1996}
+G.~F. Corliss and R.~Rihm, \emph{Validating an a priori enclosure using high-order Taylor series}, in \emph{Scientific Computing and Validated Numerics} (G.~Alefeld, A.~Frommer, and B.~Lang, eds.), Mathematical Research \textbf{90}, Akademie Verlag, Berlin (1996), 228--238.
+
+\bibitem{NedialkovJacksonCorliss1999}
+N.~S. Nedialkov, K.~R. Jackson, and G.~F. Corliss, \emph{Validated solutions of initial value problems for ordinary differential equations}, Applied Mathematics and Computation \textbf{105}(1) (1999), 21--68, \href{https://doi.org/10.1016/S0096-3003(98)10083-8}{doi:10.1016/S0096-3003(98)10083-8}.
+
+\bibitem{BoekholtPortegiesZwart2015}
+T.~Boekholt and S.~Portegies Zwart, \emph{On the reliability of $N$-body simulations}, Computational Astrophysics and Cosmology \textbf{2} (2015), article~2, \href{https://doi.org/10.1186/s40668-014-0005-3}{doi:10.1186/s40668-014-0005-3}.
+
+\bibitem{KapelaEtAl2021}
+T.~Kapela, M.~Mrozek, D.~Wilczak, and P.~Zgliczy\'nski, \emph{CAPD::DynSys: a flexible C++ toolbox for rigorous numerical analysis of dynamical systems}, Communications in Nonlinear Science and Numerical Simulation \textbf{101} (2021), 105578, \href{https://doi.org/10.1016/j.cnsns.2020.105578}{doi:10.1016/j.cnsns.2020.105578}.
+
+\end{thebibliography}
+
+\end{document}
