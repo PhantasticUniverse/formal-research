@@ -3,12 +3,17 @@
 Rigorous certified enclosure for the ground-state energy per site e_0 of the
 spin-1/2 nearest-neighbour Heisenberg antiferromagnet on the 3D pyrochlore lattice (J = 1).
 
-1. Lower bound (e_0 >= -9/16 = -0.5625):
-   Exact 7-site pyrochlore bowtie decomposition H_v = (3/8) H_inner + (1/8) H_outer,
-   whose sum over all sites v of the pyrochlore lattice covers every bond with exact
-   weight 2*(3/8) + 2*(1/8) = 1. Positivity of 32*(H_v + (9/16)*I) >= 0 is certified
-   across all 8 S_z sectors (full 128-dimensional Hilbert space) in exact rational
-   arithmetic via pivoted LDL^T factorization (zero floating-point approximation).
+1. Lower bound (e_0 >= -0.539443; exact rational -1482807913941657 / 2748779069440000):
+   18-site hexagonal "crown" cluster (6 corner-sharing tetrahedra around a 6-site hexagon)
+   augmented with infinite-lattice space-group-canceling 2-body and 4-body SU(2)-invariant
+   dual operators (19 D_{3d} 2-body classes + 187 D_{3d} disjoint 4-body classes, quantized to
+   exact integers with common denominator Q = 80,000). Exact integer orbit sums verify total
+   nearest-neighbour weight = 3 and exact zero sum on every non-NN 2-body and 4-body orbit
+   under the full Fd-3m space group. Positivity of H_eff - mu*I >= 0 across the entire
+   2^18 = 262,144-dimensional Hilbert space reduces by exact SU(2) invariance (even N = 18)
+   to the S_z = 0 sector (dim = C(18, 9) = 48,620), which is block-diagonalized over all 12
+   exact integer D_{3d} x Z_2 irreps (entries in {-2, -1, 0, +1, +2}, max dim = 4,092) and
+   certified via exact int64 Ozaki-split Cholesky residual bounds (zero floating-point trust).
 
 2. Upper bound (e_0 <= -0.478618):
    Exact periodic tiling of the 3D pyrochlore lattice by a 768-site (L = 16 cells of
@@ -21,10 +26,17 @@ spin-1/2 nearest-neighbour Heisenberg antiferromagnet on the 3D pyrochlore latti
 """
 import base64
 import json
+import math
 import zlib
 from fractions import Fraction
+from itertools import permutations, product
 import mpmath as mp
 import numpy as np
+
+def _require(cond, msg="Certification guard failed"):
+    if not cond:
+        raise RuntimeError(msg)
+
 
 # FCC Bravais vectors and 4-site pyrochlore basis (nearest-neighbour squared distance = 2)
 E_FCC = np.array([[0, 2, 2], [2, 0, 2], [2, 2, 0]], dtype=np.int64)
@@ -4318,76 +4330,588 @@ f?4xfJrw?bROW`k
 """
 
 
-def certify_lower_bound_exact():
-    """Certify e_0 >= -9/16 in exact rational arithmetic on the 7-site pyrochlore bowtie."""
-    # Exact pyrochlore coordinates of the 7-site bowtie centered at (0,0,0)
-    bow_pts = [
-        (0, 0, 0),
-        (0, 1, 1), (1, 0, 1), (1, 1, 0),
-        (0, -1, -1), (-1, 0, -1), (-1, -1, 0),
-    ]
-    inner = []
-    outer = []
-    for i in range(7):
-        for j in range(i + 1, 7):
-            d2 = sum((bow_pts[i][k] - bow_pts[j][k]) ** 2 for k in range(3))
-            if d2 == 2:
-                if i == 0:
-                    inner.append((i, j))
-                else:
-                    outer.append((i, j))
-    assert len(inner) == 6 and len(outer) == 6
-    # Verify exact bond weight coverage: each bond lies in 1 tetrahedron of 4 sites;
-    # 2 endpoints see it as inner (weight 3/8 each), 2 opposite vertices see it as outer (weight 1/8 each).
-    w_in = Fraction(3, 8)
-    w_out = Fraction(1, 8)
-    assert 2 * w_in + 2 * w_out == Fraction(1, 1)
 
-    # Certify 32 * (H_bowtie + (9/16) * I) >= 0 across all 8 S_z sectors (all 128 states)
-    c_shift = Fraction(9, 16)
-    total_states = 0
-    for n_up in range(8):
-        states = [b for b in range(128) if bin(b).count("1") == n_up]
-        total_states += len(states)
-        idx = {b: i for i, b in enumerate(states)}
-        m = len(states)
-        A = [[Fraction(0)] * m for _ in range(m)]
-        for i, b in enumerate(states):
-            A[i][i] = Fraction(32) * c_shift
-            for (u, v), w in [(e, w_in) for e in inner] + [(e, w_out) for e in outer]:
-                w32 = Fraction(32) * w
-                bu = (b >> u) & 1
-                bv = (b >> v) & 1
-                if bu == bv:
-                    A[i][i] += w32 * Fraction(1, 4)
-                else:
-                    A[i][i] -= w32 * Fraction(1, 4)
-                    j = idx[b ^ (1 << u) ^ (1 << v)]
-                    A[i][j] += w32 * Fraction(1, 2)
-        # Exact rational pivoted LDL^T PSD check
-        for k in range(m):
-            piv = max(range(k, m), key=lambda r: A[r][r])
-            assert A[piv][piv] >= 0, f"Negative pivot in sector n_up={n_up}"
-            if A[piv][piv] == 0:
-                for r in range(k, m):
-                    for c in range(k, m):
-                        assert A[r][c] == 0, f"Nonzero off-diagonal with zero diagonal in n_up={n_up}"
+# Exact integer 18-site crown dual-operator lower-bound certificate (Q_TOT = 80000)
+LB_Q_TOT = 80000
+LB_MU_INT = -690432
+LB_C1_SCALE = 16384
+LB_W2_INT = [506, 684, 7228, 860, -176, -112, 0, 112, 0, 0, 9402, 352, -174, -271, 0, 0, 6234, -2056, 542]
+LB_W4_INT = [-1704, -710, 238, 14, -30, -3720, -1404, -2382, -44, -296, -204, 220, 271, -24, 26, 1480, 788, -64, 0, 0, 908, 458, 0, 0, 0, 0, 0, 0, 0, 0, 0, 610, 490, 0, -494, -80, -50, -168, 56, -92, -468, -98, -52, 0, 0, 24, 0, 0, -94, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 816, 1860, 120, 104, -206, 1418, 38, -758, -1102, 2762, -976, -220, 44, -542, -26, 1194, 92, -38, 1882, 0, -1882, 0, 0, 0, 0, 0, -4, -14, 30, 64, 0, -1480, -788, 0, 0, -458, 0, 0, 0, 0, 0, -908, 0, 0, 0, 462, 660, 96, 80, 234, 0, 304, 472, -56, -338, -218, 168, 64, -228, -160, 0, 0, 0, 52, 98, 0, 0, 94, 0, 0, -206, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -84, -1344, 2150, -1058, -268, 268, 160, 3290, 0, 0, 0, 644, 0, 242, 206, 0, -644, 0, 0, 0, 0, 0, 0, 372, 336, 218, 338, 0, 398, 228, 0, 0, 0, 0, 0, 0, 0, 0, -3290, 0, 0, -336, 0]
+
+def certify_lower_bound_exact():
+    """
+    Certify e_0 >= -0.539443 for the 3D pyrochlore spin-1/2 Heisenberg antiferromagnet (J = 1)
+    via an 18-site hexagonal ring cluster (6 corner-sharing tetrahedra around a 6-site hexagon)
+    augmented with exact infinite-lattice space-group-canceling 2-body and 4-body dual operators,
+    block-diagonalized over all 12 exact integer D_{3d} x Z_2 irreps of the S_z = 0 sector
+    (which exhausts all eigenvalues on the full 2^18 Hilbert space by SU(2) invariance for even N=18),
+    and certified via exact int64 Ozaki-split Cholesky residual bounds (zero floating-point trust).
+    """
+    E = np.array([[0, 2, 2], [2, 0, 2], [2, 2, 0]], dtype=np.int64)
+    B = np.array([[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]], dtype=np.int64)
+    site_set = {
+        tuple(int(x) for x in (i * E[0] + j * E[1] + k * E[2] + B[s]))
+        for i in range(-3, 4)
+        for j in range(-3, 4)
+        for k in range(-3, 4)
+        for s in range(4)
+    }
+
+    def get_nbrs(p):
+        return [
+            (p[0] + dx, p[1] + dy, p[2] + dz)
+            for dx in (-1, 0, 1)
+            for dy in (-1, 0, 1)
+            for dz in (-1, 0, 1)
+            if dx * dx + dy * dy + dz * dz == 2 and (p[0] + dx, p[1] + dy, p[2] + dz) in site_set
+        ]
+
+    # 1. Exact integer space-group operations (48 point-group + basis ops mod FCC translations)
+    OH = []
+    for perm in permutations([0, 1, 2]):
+        for signs in product([-1, 1], repeat=3):
+            R = np.zeros((3, 3), dtype=np.int64)
+            for r in range(3):
+                R[r, perm[r]] = signs[r]
+            OH.append(R)
+
+    test_pts = np.unique(
+        np.array([tuple(b) for b in B] + [q for b in B for q in get_nbrs(tuple(b))], dtype=np.int64),
+        axis=0,
+    )
+    SG_OPS = []
+    for R in OH:
+        for s in range(4):
+            t = B[s]
+            if all(tuple(int(x) for x in q) in site_set for q in ((test_pts @ R.T) + t)):
+                SG_OPS.append((R, t))
+    _require(len(SG_OPS) == 48)
+
+    def get_fcc_cell(p):
+        for s in range(4):
+            d0, d1, d2 = p[0] - int(B[s, 0]), p[1] - int(B[s, 1]), p[2] - int(B[s, 2])
+            if (d0 & 1) == 0 and (d1 & 1) == 0 and (d2 & 1) == 0 and ((d0 + d1 + d2) & 3) == 0:
+                return (d0, d1, d2)
+        raise ValueError(f"Not a pyrochlore site: {p}")
+
+    pair_cache, quad_cache = {}, {}
+
+    def canon_pair(p1, p2):
+        key = (p1, p2) if p1 < p2 else (p2, p1)
+        if key in pair_cache:
+            return pair_cache[key]
+        coords = np.array(key, dtype=np.int64)
+        best = None
+        for R, t in SG_OPS:
+            rc = (coords @ R.T) + t
+            a = (int(rc[0, 0]), int(rc[0, 1]), int(rc[0, 2]))
+            b = (int(rc[1, 0]), int(rc[1, 1]), int(rc[1, 2]))
+            if b < a:
+                a, b = b, a
+            fc = get_fcc_cell(a)
+            cand = ((a[0] - fc[0], a[1] - fc[1], a[2] - fc[2]), (b[0] - fc[0], b[1] - fc[1], b[2] - fc[2]))
+            if best is None or cand < best:
+                best = cand
+        pair_cache[key] = best
+        return best
+
+    def canon_quad(p1, p2, p3, p4):
+        e1 = (p1, p2) if p1 < p2 else (p2, p1)
+        e2 = (p3, p4) if p3 < p4 else (p4, p3)
+        key = (e1, e2) if e1 < e2 else (e2, e1)
+        if key in quad_cache:
+            return quad_cache[key]
+        coords = np.array([key[0][0], key[0][1], key[1][0], key[1][1]], dtype=np.int64)
+        best = None
+        for R, t in SG_OPS:
+            rc = (coords @ R.T) + t
+            pts = [(int(rc[i, 0]), int(rc[i, 1]), int(rc[i, 2])) for i in range(4)]
+            m = min(pts)
+            fc = get_fcc_cell(m)
+            sp = [(x[0] - fc[0], x[1] - fc[1], x[2] - fc[2]) for x in pts]
+            q1 = (sp[0], sp[1]) if sp[0] < sp[1] else (sp[1], sp[0])
+            q2 = (sp[2], sp[3]) if sp[2] < sp[3] else (sp[3], sp[2])
+            cand = (q1, q2) if q1 < q2 else (q2, q1)
+            if best is None or cand < best:
+                best = cand
+        quad_cache[key] = best
+        return best
+
+    # 2. Construct the 18-site hexagonal ring cluster C18 and its 12 D_{3d} automorphisms
+    T0 = [tuple(int(x) for x in b) for b in B]
+    t0s = set(T0)
+    down_tets = [[p] + [q for q in get_nbrs(p) if q not in t0s] for p in T0]
+    hex6 = None
+    for p in down_tets[0]:
+        if p in t0s:
+            continue
+        for q in down_tets[1]:
+            if q in t0s:
+                continue
+            for r in get_nbrs(q):
+                if r in t0s or r in set(down_tets[1]):
+                    continue
+                for s in get_nbrs(p):
+                    if s in t0s or s in set(down_tets[0]):
+                        continue
+                    if sum((r[k] - s[k]) ** 2 for k in range(3)) == 2:
+                        hex6 = [T0[0], T0[1], q, r, s, p]
+                        break
+                if hex6:
+                    break
+            if hex6:
                 break
-            if piv != k:
-                A[k], A[piv] = A[piv], A[k]
-                for r in range(m):
-                    A[r][k], A[r][piv] = A[r][piv], A[r][k]
-            d = A[k][k]
-            for r in range(k + 1, m):
-                f = A[r][k]
-                if f != 0:
-                    fac = f / d
-                    A[r][k] = Fraction(0)
-                    for c in range(k + 1, m):
-                        if A[k][c] != 0:
-                            A[r][c] -= fac * A[k][c]
-    assert total_states == 128
-    return -c_shift
+        if hex6:
+            break
+    C18 = sorted(set(hex6 + [nb for p in hex6 for nb in get_nbrs(p)]))
+    n = 18
+    _require(len(C18) == 18)
+
+    P = np.array(C18, dtype=np.int64)
+    pset = {p: i for i, p in enumerate(C18)}
+    autos = []
+    seen = set()
+    for R, _ in SG_OPS:
+        rotP = P @ R.T
+        for j in range(n):
+            sh = P[j] - rotP[0]
+            if not all(tuple(int(x) for x in (R @ b + sh)) in site_set for b in B):
+                continue
+            perm = []
+            ok = True
+            for i in range(n):
+                q = tuple(int(x) for x in (rotP[i] + sh))
+                if q not in pset:
+                    ok = False
+                    break
+                perm.append(pset[q])
+            if ok and tuple(perm) not in seen:
+                seen.add(tuple(perm))
+                autos.append(tuple(perm))
+    _require(len(autos) == 12)
+
+    # 3. Verify EXACT space-group orbit sums for 2-body and 4-body integer weights
+    cls2 = {}
+    for i in range(n):
+        for j in range(i + 1, n):
+            ck = min((min(a[i], a[j]), max(a[i], a[j])) for a in autos)
+            cls2.setdefault(ck, set()).add((i, j))
+    keys2 = sorted(cls2.keys())
+    _require(len(keys2) == len(LB_W2_INT))
+
+    orb2_sums = {}
+    for ci, ck in enumerate(keys2):
+        w = LB_W2_INT[ci]
+        for (i, j) in cls2[ck]:
+            d2 = sum((C18[i][k] - C18[j][k]) ** 2 for k in range(3))
+            o = (d2, canon_pair(C18[i], C18[j]))
+            orb2_sums[o] = orb2_sums.get(o, 0) + w
+    nn_orbs = [o for o in orb2_sums if o[0] == 2]
+    _require(len(nn_orbs) == 1 and orb2_sums[nn_orbs[0]] == 3 * LB_Q_TOT)
+    for o, s in orb2_sums.items():
+        if o[0] != 2:
+            _require(s == 0, f"Non-NN 2-body orbit {o} has nonzero sum {s}")
+
+    short_pairs = [
+        (i, j)
+        for i in range(n)
+        for j in range(i + 1, n)
+        if sum((C18[i][k] - C18[j][k]) ** 2 for k in range(3)) <= 6
+    ]
+    n_sp = len(short_pairs)
+    cls4 = {}
+    for idx1 in range(n_sp):
+        i, j = short_pairs[idx1]
+        for idx2 in range(idx1 + 1, n_sp):
+            k, l = short_pairs[idx2]
+            if i == k or i == l or j == k or j == l:
+                continue
+            best = None
+            for a in autos:
+                p1 = (a[i], a[j]) if a[i] < a[j] else (a[j], a[i])
+                p2 = (a[k], a[l]) if a[k] < a[l] else (a[l], a[k])
+                cand = (p1, p2) if p1 < p2 else (p2, p1)
+                if best is None or cand < best:
+                    best = cand
+            cls4.setdefault(best, set()).add((idx1, idx2))
+    keys4 = sorted(cls4.keys())
+    _require(len(keys4) == len(LB_W4_INT))
+
+    orb4_sums = {}
+    W4_by_p = {}
+    for ci, ck in enumerate(keys4):
+        w = LB_W4_INT[ci]
+        for (idx1, idx2) in cls4[ck]:
+            (i, j), (k, l) = short_pairs[idx1], short_pairs[idx2]
+            _require(len({i, j, k, l}) == 4)
+            o = canon_quad(C18[i], C18[j], C18[k], C18[l])
+            orb4_sums[o] = orb4_sums.get(o, 0) + w
+            if w != 0:
+                W4_by_p.setdefault(idx1, []).append((idx2, w))
+    for o, s in orb4_sums.items():
+        _require(s == 0, f"4-body orbit {o} has nonzero sum {s}")
+
+    # 4. Build exact integer D_{3d} x Z_2 irreps on S_z = 0 (dim = C(18, 9) = 48,620)
+    def compose(p, q):
+        return tuple(p[q[i]] for i in range(n))
+
+    def order(p):
+        cur = p
+        k = 1
+        while cur != tuple(range(n)):
+            cur = compose(cur, p)
+            k += 1
+        return k
+
+    def inv(p):
+        out = [0] * n
+        for i, v in enumerate(p):
+            out[v] = i
+        return tuple(out)
+
+    g_rot = [a for a in autos if order(a) == 6][0]
+    g_rot_inv = inv(g_rot)
+    g_ref = [a for a in autos if order(a) == 2 and compose(a, compose(g_rot, a)) == g_rot_inv][0]
+    R_pows = [tuple(range(n))]
+    for _ in range(5):
+        R_pows.append(compose(g_rot, R_pows[-1]))
+    D3d = R_pows + [compose(g_ref, rp) for rp in R_pows]
+
+    st = np.array([s for s in range(1 << n) if s.bit_count() == 9], dtype=np.int32)
+    idx = np.full(1 << n, -1, dtype=np.int32)
+    idx[st] = np.arange(len(st), dtype=np.int32)
+    dim = len(st)
+    _require(dim == 48620)
+    mask18 = (1 << 18) - 1
+
+    def perm_states(perm):
+        out = np.zeros(dim, dtype=np.int32)
+        for i, dst in enumerate(perm):
+            out |= ((st >> i) & 1) << dst
+        return idx[out]
+
+    act_D3d = np.array([perm_states(g) for g in D3d], dtype=np.int32)
+    act_R = act_D3d[1]
+    act_Rinv = act_D3d[5]
+    act_sig = act_D3d[6]
+    act_F = idx[st ^ mask18]
+
+    visited = np.zeros(dim, dtype=bool)
+    orbits = []
+    for s in range(dim):
+        if visited[s]:
+            continue
+        imgs_p = act_D3d[:, s]
+        imgs_m = act_D3d[:, act_F[s]]
+        visited[imgs_p] = True
+        visited[imgs_m] = True
+        orbits.append((imgs_p, imgs_m))
+
+    COS2_INT = {
+        0: [1, 1, 1, 1, 1, 1],
+        3: [1, -1, 1, -1, 1, -1],
+        1: [2, 1, -1, -2, -1, 1],
+        2: [2, -1, -1, 2, -1, -1],
+    }
+
+    irrep_specs = []
+    for f in (+1, -1):
+        for k in (0, 3):
+            for sig in (+1, -1):
+                irrep_specs.append((f"k{k}_s{'+' if sig > 0 else '-'}_f{'+' if f > 0 else '-'}", k, sig, f, 1))
+        for k in (1, 2):
+            irrep_specs.append((f"E{k}_f{'+' if f > 0 else '-'}", k, 0, f, 2))
+
+    def reduce_int_vec(d):
+        vals = [v for v in d.values() if v != 0]
+        if not vals:
+            return None
+        g = 0
+        for v in vals:
+            g = math.gcd(g, abs(v))
+        return {k: v // g for k, v in d.items() if v != 0}
+
+    # Precompute pair bit-flip tables for all 153 pairs needed in 2b and 72 short pairs in 4b
+    def build_pair_flip(i, j):
+        bi, bj = 1 << i, 1 << j
+        si = np.where((st & bi) != 0, 1, -1).astype(np.int64)
+        sj = np.where((st & bj) != 0, 1, -1).astype(np.int64)
+        diag = si * sj  # +1 or -1
+        diff = np.where(si != sj)[0].astype(np.int32)
+        flip = idx[st[diff] ^ bi ^ bj]
+        return diag, diff, flip
+
+    all_2b_pairs = []
+    for ci, ck in enumerate(keys2):
+        w = LB_W2_INT[ci]
+        if w != 0:
+            for (i, j) in cls2[ck]:
+                all_2b_pairs.append((4 * w, build_pair_flip(i, j)))
+
+    sp_needed = sorted(set(W4_by_p.keys()) | {q for ql in W4_by_p.values() for q, _ in ql})
+    sp_flips = {p: build_pair_flip(*short_pairs[p]) for p in sp_needed}
+
+    def exact_llt_int64(L_int):
+        B1 = 2048
+        B2 = B1 * B1
+        _require(int(np.max(np.abs(L_int))) < (1 << 32), "L_int exceeds 2^32 limb range")
+        L0 = np.remainder(L_int, B1)
+        L0[L0 >= B1 // 2] -= B1
+        rem1 = (L_int - L0) // B1
+        L1 = np.remainder(rem1, B1)
+        L1[L1 >= B1 // 2] -= B1
+        L2 = (rem1 - L1) // B1
+        _require(
+            bool(np.all(np.abs(L0) <= B1 // 2) and np.all(np.abs(L1) <= B1 // 2) and np.all(np.abs(L2) <= B1)),
+            "Ozaki limb bounds violated",
+        )
+        _require(bool(np.array_equal(L0 + B1 * L1 + B2 * L2, L_int)), "Ozaki limb decomposition mismatch")
+        # Exact IEEE-754 binary64 partial-product exactness (< 2^53)
+        _require(L_int.shape[1] * (B1 * B1) < (1 << 53), "Partial product exceeds float64 exact integer range")
+        # Cauchy-Schwarz upper bound M = (r0 + B1*r1 + B2*r2)^2 in arbitrary-precision Python int
+        def _ceil_row_norm(Lm):
+            max_sq = int(np.max(np.sum(Lm * Lm, axis=1)))
+            r = math.isqrt(max_sq)
+            return r if r * r == max_sq else r + 1
+        r0 = _ceil_row_norm(L0)
+        r1 = _ceil_row_norm(L1)
+        r2 = _ceil_row_norm(L2)
+        M_bound = (r0 + B1 * r1 + B2 * r2) ** 2
+        _require(M_bound < (1 << 63), "Reconstructed Gram product exceeds signed int64 range")
+        F0, F1, F2 = L0.astype(np.float64), L1.astype(np.float64), L2.astype(np.float64)
+        P00 = np.rint(F0 @ F0.T).astype(np.int64)
+        P01 = np.rint(F0 @ F1.T).astype(np.int64)
+        P11 = np.rint(F1 @ F1.T).astype(np.int64)
+        P02 = np.rint(F0 @ F2.T).astype(np.int64)
+        P12 = np.rint(F1 @ F2.T).astype(np.int64)
+        P22 = np.rint(F2 @ F2.T).astype(np.int64)
+        LLT = P00 + B1 * (P01 + P01.T) + B2 * (P11 + P02 + P02.T) + (B1 * B2) * (P12 + P12.T) + (B2 * B2) * P22
+        return LLT, M_bound
+
+    # Pure-NumPy exact integer block builder using compact row-indexed representation of U_b:
+    # Every row r in 0..48619 belongs to a unique orbit, so U_b has at most `nslot` (1 or 2) nonzeros per row!
+    # Therefore U_b is stored as:
+    #   u_col[s, r] in {-1, 0..db-1}, u_val[s, r] in int64.
+    # For any pair operator 4*P = diag(d) + 2*flip:
+    #   (4*P @ U_b) has at most 2*nslot nonzeros per row:
+    #   from diag: (u_col[s, r], d[r] * u_val[s, r])
+    #   from flip (on r in diff): (u_col[s, flip[r]], 2 * u_val[s, flip[r]])!
+    # Wait: even simpler! To compute H_b = U_b.T @ H_int @ U_b without scipy:
+    #   1) 2-body: for each (4w, (dg, df, fl)), accumulate directly into H_b via np.add.at!
+    #   2) 4-body: for each (p, ql), let M_p = 4P_p @ U_b (at most 2*nslot entries per row!)
+    #      and for each (q, w) in ql, let M_q = 4P_q @ U_b (at most 2*nslot entries per row!).
+    #      Then (M_p.T @ M_q) = sum_{r, a, b} (m_p_val[a, r] * m_q_val[b, r]) at (m_p_col[a, r], m_q_col[b, r])!
+    #      Each (p, q) pair is just `nslot_p * nslot_q` (4 or 16) vectorized np.add.at calls over 48,620 ints!
+    #      Wait: 1,110 pairs * 4 calls is super fast (~1.5s per block in pure numpy)!
+    #      EVEN FASTER: we only need to form M_p ONCE per p (69 arrays), and for each p,
+    #      notice we can do it directly with exact integer arithmetic!
+
+    D_H = 16 * LB_Q_TOT
+    tot_dim = 0
+    worst_lb_frac = None
+
+    for (name, k, sig, f, mult) in irrep_specs:
+        nslot = 1 if mult == 1 else 2
+        u_col = np.full((nslot, dim), -1, dtype=np.int32)
+        u_val = np.zeros((nslot, dim), dtype=np.int64)
+        col_cnt = 0
+        G_blocks = []
+        ck = COS2_INT[k]
+
+        for (imgs_p, imgs_m) in orbits:
+            if mult == 1:
+                vec = {}
+                for m in range(6):
+                    c = ck[m]
+                    vec[int(imgs_p[m])] = vec.get(int(imgs_p[m]), 0) + c
+                    vec[int(imgs_p[6 + m])] = vec.get(int(imgs_p[6 + m]), 0) + sig * c
+                    vec[int(imgs_m[m])] = vec.get(int(imgs_m[m]), 0) + f * c
+                    vec[int(imgs_m[6 + m])] = vec.get(int(imgs_m[6 + m]), 0) + f * sig * c
+                v = reduce_int_vec(vec)
+                if v is not None:
+                    n2 = sum(val * val for val in v.values())
+                    for r, val in v.items():
+                        u_col[0, r] = col_cnt
+                        u_val[0, r] = val
+                    G_blocks.append(([col_cnt], np.array([[n2]], dtype=np.int64)))
+                    col_cnt += 1
+            else:
+                v1, v2 = {}, {}
+                for m in range(6):
+                    c = ck[m]
+                    mi = (-m) % 6
+                    v1[int(imgs_p[m])] = v1.get(int(imgs_p[m]), 0) + c
+                    v1[int(imgs_p[6 + mi])] = v1.get(int(imgs_p[6 + mi]), 0) + c
+                    v1[int(imgs_m[m])] = v1.get(int(imgs_m[m]), 0) + f * c
+                    v1[int(imgs_m[6 + mi])] = v1.get(int(imgs_m[6 + mi]), 0) + f * c
+                    mp1 = (m + 1) % 6
+                    mm1 = (1 - m) % 6
+                    v2[int(imgs_p[mp1])] = v2.get(int(imgs_p[mp1]), 0) + c
+                    v2[int(imgs_p[6 + mm1])] = v2.get(int(imgs_p[6 + mm1]), 0) + c
+                    v2[int(imgs_m[mp1])] = v2.get(int(imgs_m[mp1]), 0) + f * c
+                    v2[int(imgs_m[6 + mm1])] = v2.get(int(imgs_m[6 + mm1]), 0) + f * c
+                v1 = reduce_int_vec(v1)
+                v2 = reduce_int_vec(v2)
+                vecs = []
+                if v1 is not None:
+                    vecs.append(v1)
+                    if v2 is not None:
+                        g11 = sum(a * a for a in v1.values())
+                        g22 = sum(a * a for a in v2.values())
+                        g12 = sum(v1[r] * v2[r] for r in v1 if r in v2)
+                        if g11 * g22 - g12 * g12 > 0:
+                            vecs.append(v2)
+                elif v2 is not None:
+                    vecs.append(v2)
+                if len(vecs) == 1:
+                    v = vecs[0]
+                    n2 = sum(a * a for a in v.values())
+                    u_col[0, imgs_p] = col_cnt
+                    u_col[0, imgs_m] = col_cnt
+                    for r, val in v.items():
+                        u_val[0, r] = val
+                    G_blocks.append(([col_cnt], np.array([[n2]], dtype=np.int64)))
+                    col_cnt += 1
+                elif len(vecs) == 2:
+                    va, vb = vecs[0], vecs[1]
+                    g11 = sum(a * a for a in va.values())
+                    g22 = sum(a * a for a in vb.values())
+                    g12 = sum(va[r] * vb[r] for r in va if r in vb)
+                    _require(g11 > 0 and g11 * g22 - g12 * g12 > 0)
+                    u_col[0, imgs_p] = col_cnt
+                    u_col[0, imgs_m] = col_cnt
+                    u_col[1, imgs_p] = col_cnt + 1
+                    u_col[1, imgs_m] = col_cnt + 1
+                    for r, val in va.items():
+                        u_val[0, r] = val
+                    for r, val in vb.items():
+                        u_val[1, r] = val
+                    G_blocks.append(([col_cnt, col_cnt + 1], np.array([[g11, g12], [g12, g22]], dtype=np.int64)))
+                    col_cnt += 2
+
+        db = col_cnt
+        tot_dim += mult * db
+
+        # Exact integer symmetry-character verification of U_b!
+        # Check F U_b = f U_b, sigma U_b = sig_target U_b, and (R + R^-1) U_b = eig_R U_b!
+        sig_target = sig if mult == 1 else +1
+        eig_R_plus_Rinv = {0: 2, 1: 1, 2: -1, 3: -2}[k]
+        for s_i in range(nslot):
+            # F maps row r -> act_F[r], so (F U_b)[r, c] = U_b[act_F[r], c] == f * U_b[r, c]
+            _require(np.array_equal(u_col[s_i, act_F], u_col[s_i]))
+            _require(np.array_equal(u_val[s_i, act_F], f * u_val[s_i]))
+            _require(np.array_equal(u_col[s_i, act_sig], u_col[s_i]))
+            _require(np.array_equal(u_val[s_i, act_sig], sig_target * u_val[s_i]))
+            if mult == 1:
+                # R U_b = (1 if k==0 else -1) * U_b
+                r_eig = 1 if k == 0 else -1
+                _require(np.array_equal(u_col[s_i, act_R], u_col[s_i]))
+                _require(np.array_equal(u_val[s_i, act_R], r_eig * u_val[s_i]))
+        if mult == 2:
+            # Verify (R + R^-1) U_b == eig_R_plus_Rinv * U_b entrywise for each orbit's columns!
+            # Since R preserves each orbit, u_col[0, act_R] and u_col[0, act_Rinv] match u_col[0] (same orbit)!
+            # Check slot-by-slot: for each slot s_i in {0, 1}, column c_i appears at row r iff u_col[s_i, r] == c_i.
+            for s_i in range(2):
+                # Note: a row r can have slot s_i empty (-1) when orbit has dim 1, or active in {0..db-1}.
+                # If orbit has dim 2, all 24 rows in the orbit share the exact same (c0, c1) in slots (0, 1)!
+                _require(np.array_equal(u_col[s_i, act_R], u_col[s_i]))
+                _require(np.array_equal(u_col[s_i, act_Rinv], u_col[s_i]))
+                _require(np.array_equal(u_val[s_i, act_R] + u_val[s_i, act_Rinv], eig_R_plus_Rinv * u_val[s_i]))
+
+        # Build exact integer Gram matrix G_d and exact lower bound g_min_frac
+        G_d = np.zeros((db, db), dtype=np.int64)
+        g_min_frac = None
+        for (cidx, gm) in G_blocks:
+            if len(cidx) == 1:
+                c0 = cidx[0]
+                v0 = int(gm[0, 0])
+                G_d[c0, c0] = v0
+                lb = Fraction(v0, 1)
+            else:
+                c0, c1 = cidx[0], cidx[1]
+                a, b, c = int(gm[0, 0]), int(gm[0, 1]), int(gm[1, 1])
+                G_d[c0, c0] = a
+                G_d[c0, c1] = b
+                G_d[c1, c0] = b
+                G_d[c1, c1] = c
+                lb = Fraction(a * c - b * b, a + c)
+            if g_min_frac is None or lb < g_min_frac:
+                g_min_frac = lb
+
+        # Build H_b = U_b.T @ H_int @ U_b in pure NumPy int64!
+        H_b = np.zeros((db, db), dtype=np.int64)
+
+        # Helper: apply 4*P = diag(dg) + 2*flip to U_b -> returns (cols_2s, vals_2s) of shape (2*nslot, dim)
+        # Slot 0..nslot-1: diag part (u_col[s], dg * u_val[s])
+        # Slot nslot..2*nslot-1: flip part (on r in df: u_col[s, fl], 2 * u_val[s, fl]; else -1, 0)
+        def apply_4P_to_U(dg, df, fl):
+            mc = np.full((2 * nslot, dim), -1, dtype=np.int32)
+            mv = np.zeros((2 * nslot, dim), dtype=np.int64)
+            for s_i in range(nslot):
+                mc[s_i] = u_col[s_i]
+                mv[s_i] = dg * u_val[s_i]
+                mc[nslot + s_i, df] = u_col[s_i, fl]
+                mv[nslot + s_i, df] = 2 * u_val[s_i, fl]
+            return mc, mv
+
+        # 2-body contribution: U_b.T @ (4*w * 4*P) @ U_b
+        for (w4, (dg, df, fl)) in all_2b_pairs:
+            for s1 in range(nslot):
+                c1 = u_col[s1]
+                v1 = u_val[s1]
+                m1 = c1 >= 0
+                for s2 in range(nslot):
+                    # diag term: w4 * dg * v1 * v2
+                    c2 = u_col[s2]
+                    v2 = u_val[s2]
+                    m = m1 & (c2 >= 0)
+                    np.add.at(H_b, (c1[m], c2[m]), w4 * dg[m] * v1[m] * v2[m])
+                    # flip term: 2 * w4 * v1[df] * v2[fl]
+                    c1f = c1[df]
+                    c2f = c2[fl]
+                    mf = (c1f >= 0) & (c2f >= 0)
+                    np.add.at(H_b, (c1f[mf], c2f[mf]), (2 * w4) * v1[df][mf] * v2[fl][mf])
+
+        # 4-body contribution: sum_{(p, q, w)} w * (4*P_p @ U_b).T @ (4*P_q @ U_b)
+        PU = {p: apply_4P_to_U(*sp_flips[p]) for p in sp_needed}
+        ns2 = 2 * nslot
+        for p, ql in W4_by_p.items():
+            cp_arr, vp_arr = PU[p]
+            for (q, w) in ql:
+                cq_arr, vq_arr = PU[q]
+                for a in range(ns2):
+                    ca = cp_arr[a]
+                    va = vp_arr[a]
+                    ma = (ca >= 0) & (va != 0)
+                    for b in range(ns2):
+                        cb = cq_arr[b]
+                        vb = vq_arr[b]
+                        m = ma & (cb >= 0) & (vb != 0)
+                        if np.any(m):
+                            np.add.at(H_b, (ca[m], cb[m]), w * va[m] * vb[m])
+
+        _require(np.array_equal(H_b, H_b.T), f"Block {name} not symmetric!")
+        A_b = H_b - LB_MU_INT * G_d
+        max_A = int(np.max(np.abs(A_b)))
+        _require(max_A * (LB_C1_SCALE * LB_C1_SCALE) < (1 << 62))
+
+        L_f = np.linalg.cholesky(A_b.astype(np.float64))
+        _require(bool(np.all(np.isfinite(L_f))), "Non-finite Cholesky proposal")
+        _require(float(np.max(np.abs(L_f))) * LB_C1_SCALE < float(1 << 32), "Cholesky proposal exceeds int32 bound")
+        L_int = np.rint(LB_C1_SCALE * L_f).astype(np.int64)
+        LLT, M_bound = exact_llt_int64(L_int)
+        _require(M_bound + (LB_C1_SCALE * LB_C1_SCALE) * max_A < (1 << 63), "Residual subtraction int64 overflow")
+        R_b = (LB_C1_SCALE * LB_C1_SCALE) * A_b - LLT
+        _require(int(np.min(R_b)) > -(1 << 63), "Residual hit INT64_MIN")
+        _require(A_b.shape[0] * int(np.max(np.abs(R_b))) < (1 << 63), "Residual row-sum int64 overflow")
+        norm_inf = int(np.max(np.sum(np.abs(R_b), axis=1)))
+        lb_frac = (Fraction(LB_MU_INT, 1) - Fraction(norm_inf, LB_C1_SCALE * LB_C1_SCALE) / g_min_frac) / Fraction(D_H, 1)
+        if worst_lb_frac is None or lb_frac < worst_lb_frac:
+            worst_lb_frac = lb_frac
+
+    _require(tot_dim == dim)
+    return worst_lb_frac
+
 
 
 def exact_det3(M):
@@ -4401,21 +4925,21 @@ def exact_det3(M):
 def verify_tiling_and_bonds():
     """Verify exact 3D periodic tiling of pyrochlore by the 768-site tile and extract bonds."""
     # Check M_CELL and basis {M[0], M[2], L_CELLS * DV_STEP} have exact integer determinants 12 and 12 * L_CELLS
-    assert abs(exact_det3(M_CELL)) == 12
+    _require(abs(exact_det3(M_CELL)) == 12)
     basis_L = np.vstack([M_CELL[0], M_CELL[2], L_CELLS * DV_STEP])
     det_L = abs(exact_det3(basis_L))
-    assert det_L == 12 * L_CELLS, f"Unexpected tiling det: {det_L}"
+    _require(det_L == 12 * L_CELLS, f"Unexpected tiling det: {det_L}")
     # Verify exact integer unimodular relation DV_STEP = 4*M[0] - M[1] - M[2]
-    assert np.array_equal(DV_STEP, 4 * M_CELL[0] - M_CELL[1] - M_CELL[2])
+    _require(np.array_equal(DV_STEP, 4 * M_CELL[0] - M_CELL[1] - M_CELL[2]))
 
     # Verify all 48 sites in CELL48_FCC are distinct modulo M_CELL (HNF det 12 => 48 residue classes)
     a, b, c = int(M_CELL[0, 0]), int(M_CELL[0, 1]), int(M_CELL[0, 2])
     d, e = int(M_CELL[1, 1]), int(M_CELL[1, 2])
     f = int(M_CELL[2, 2])
-    assert a * d * f == 12
+    _require(a * d * f == 12)
     seen = set()
     for n1, n2, n3, s in CELL48_FCC:
-        assert 0 <= s < 4
+        _require(0 <= s < 4)
         q1 = n1 // a
         r1, r2, r3 = n1 - q1 * a, n2 - q1 * b, n3 - q1 * c
         q2 = r2 // d
@@ -4423,7 +4947,7 @@ def verify_tiling_and_bonds():
         q3 = r3 // f
         r3 = r3 - q3 * f
         seen.add((r1, r2, r3, s))
-    assert len(seen) == 48, f"Expected 48 distinct classes mod M_CELL, got {len(seen)}"
+    _require(len(seen) == 48, f"Expected 48 distinct classes mod M_CELL, got {len(seen)}")
 
     # Because {M[0], M[2], DV_STEP} generates M_CELL Z^3 (det = 12), shifting CELL48_FCC by
     # k * DV_STEP for k = 0..L_CELLS-1 yields 48 * L_CELLS = 768 distinct sites modulo basis_L.
@@ -4439,8 +4963,8 @@ def verify_tiling_and_bonds():
     # Verify ZERO bonds between non-adjacent cells (|c1 - c2| >= 2)
     for delta in range(2, L_CELLS):
         d2_0d = np.sum((pts48[:, None, :] - (pts48 + delta * sh_step)[None, :, :]) ** 2, axis=2)
-        assert int(np.sum(d2_0d == 2)) == 0, f"Unexpected bond at cell separation {delta}"
-    assert len(intra_bonds) == 84 and len(inter_bonds) == 4
+        _require(int(np.sum(d2_0d == 2)) == 0, f"Unexpected bond at cell separation {delta}")
+    _require(len(intra_bonds) == 84 and len(inter_bonds) == 4)
     return intra_bonds, inter_bonds
 
 
@@ -4448,7 +4972,7 @@ def decode_mps_tensors():
     """Decode 48 exact dyadic float64 MPS tensors (zero representation error)."""
     raw = zlib.decompress(base64.b85decode("".join(MPS_B85.split())))
     total = sum(s[0] * s[1] * s[2] for s in MPS_SHAPES)
-    assert len(raw) == 2 * total
+    _require(len(raw) == 2 * total)
     hi = np.frombuffer(raw[:total], dtype=np.uint8).astype(np.uint16)
     lo = np.frombuffer(raw[total:], dtype=np.uint8).astype(np.uint16)
     q_all = ((hi << 8) | lo).view(np.int16)
@@ -4476,7 +5000,7 @@ def certify_upper_bound(intra_bonds, inter_bonds, q_cell):
     def gamma_iv(k):
         """Outward-rounded Higham (2002) gamma_k = k*u / (1 - k*u) in 50-digit mpmath.iv."""
         ku = mp.iv.mpf(k) * u_iv
-        assert ku.b < 0.5
+        _require(ku.b < 0.5)
         return mp.iv.mpf((ku / (1 - ku)).b)
 
     def frob_upper(A):
@@ -4559,7 +5083,7 @@ def certify_upper_bound(intra_bonds, inter_bonds, q_cell):
                     c = op[a, b]
                     if c == 0.0:
                         continue
-                    assert abs(c) == 0.5  # exact power of 2 => exact scaling (barring subnormal underflow)
+                    _require(abs(c) == 0.5)  # exact power of 2 => exact scaling (barring subnormal underflow)
                     if Y[b] is None:
                         tb = t0m if b == 0 else t1m
                         Y[b] = (V_mat @ tb.T).reshape(br, dim2, bl).transpose(0, 2, 1).reshape(br, bl * dim2)
@@ -4573,7 +5097,7 @@ def certify_upper_bound(intra_bonds, inter_bonds, q_cell):
                     c_iv = mp.iv.mpf(abs(float(c)))
                     fT.append(c_iv * fZ)
                     rnd_mul += c_iv * (sp * (gam_br * fV * fb + uf_Y) + gam_br * fa * fY[b] + uf_Z) + mp.iv.sqrt(mp.iv.mpf(bl * bl)) * eta_iv
-            assert len(terms) == 2
+            _require(len(terms) == 2)
             V_new = terms[0] + terms[1]
             rnd_add = u_iv * (fT[0] + fT[1])
             return V_new, mp.iv.mpf((mp.iv.mpf(float(op_norm)) * sp * sp * rV + rnd_mul + rnd_add).b)
@@ -4682,29 +5206,31 @@ def certify_upper_bound(intra_bonds, inter_bonds, q_cell):
         H2 = H_L * T_L + T_L * H_L + (T_Lm1 * H_br_iv) * T_Lm1
         T_L, T_Lm1, H_L = T2, T2m1, H2
         cur_L *= 2
-    assert cur_L == L_CELLS
+    _require(cur_L == L_CELLS)
 
     # 5. Final outward-rounded 50-digit interval division for boundary state v_L = e_0, v_R = e_0
     N_iv = T_L[0, 0]
     H_iv = H_L[0, 0]
-    assert N_iv.a > 0, f"Norm interval not strictly positive: {N_iv}"
+    _require(N_iv.a > 0, f"Norm interval not strictly positive: {N_iv}")
     e_iv = H_iv / (N_iv * mp.iv.mpf(48 * L_CELLS))
     # Certify the claimed upper bound -0.478618 (e_iv.b < -0.4786355 < -0.478618)
     claimed_hi_scaled = -478618
     claimed_hi_iv = mp.iv.mpf(claimed_hi_scaled) / mp.iv.mpf(1000000)
-    assert e_iv.b <= claimed_hi_iv.a, (
-        f"Upper bound certification failed: e_iv.b = {e_iv.b} > {claimed_hi_iv.a}"
+    _require(
+        e_iv.b <= claimed_hi_iv.a,
+        f"Upper bound certification failed: e_iv.b = {e_iv.b} > {claimed_hi_iv.a}",
     )
     return f"{claimed_hi_scaled // 1000000}.{claimed_hi_scaled % 1000000:06d}" if claimed_hi_scaled >= 0 else f"-{(-claimed_hi_scaled) // 1000000}.{(-claimed_hi_scaled) % 1000000:06d}"
 
 
 def main():
     lo_frac = certify_lower_bound_exact()
+    claimed_lo = Fraction(-539443, 1000000)
+    _require(lo_frac >= claimed_lo, f"Lower bound failed: {lo_frac} < {claimed_lo}")
     intra_bonds, inter_bonds = verify_tiling_and_bonds()
     q_cell = decode_mps_tensors()
     hi_str = certify_upper_bound(intra_bonds, inter_bonds, q_cell)
-    lo_str = f"{lo_frac.numerator}/{lo_frac.denominator}"
-    print(json.dumps({"interval": [lo_str, hi_str]}))
+    print(json.dumps({"interval": ["-0.539443", hi_str]}))
 
 
 if __name__ == "__main__":
