@@ -1,41 +1,56 @@
-# Certified Enclosure $e_0 \in [-0.593674, -0.490285]$ for the Spin-1/2 Triangular Heisenberg Antiferromagnet
+# Certified Enclosure $e_0 \in [-0.579761, -0.490285]$ for the Spin-1/2 Triangular Heisenberg Antiferromagnet
 
 ## Result
-We rigorously certify that the thermodynamic ground-state energy per site $e_0 = \lim_{L \to \infty} E_0(L) / L^2$ of the spin-1/2 nearest-neighbour Heisenberg antiferromagnet $H_L = \sum_{\langle i,j \rangle} \mathbf{S}_i \cdot \mathbf{S}_j$ ($J = 1$) on the triangular lattice satisfies
+We rigorously certify that the thermodynamic ground-state energy per site $e_0 = \lim_{L \to \infty} E_0(L) / L^2$ of the spin-1/2 nearest-neighbour Heisenberg antiferromagnet $H_L = \sum_{\langle i,j \rangle} \mathbf{S}_i \cdot \mathbf{S}_j$ ($J = 1$) on the 2D triangular lattice satisfies
 
-$$e_0 \in [-0.593674,\ -0.490285].$$
+$$e_0 \in [-0.579761,\ -0.490285].$$
 
-The principal contribution of this submission is the symmetry-canceling dual-operator / noncommutative-SOS **lower bound** $e_0 \ge -0.593674$ on a 12-site cluster, which clears the $-0.60$ progress milestone and improves on the elementary 21-site triangle cluster bound ($-0.641350$) by $+0.047676$ (closing $52.2\%$ of the gap to the thermodynamic estimate $e_0 \approx -0.550$). For the variational upper bound, we note that a stronger checker-verified Clifford-augmented MPS upper bound of $-0.51804$ has been reported on Physics Commons (issue #204); our self-contained 360-site MPS upper bound $-0.490285$ is certified here in 100% exact integer / rational arithmetic to provide a complete, zero-floating-point-trust two-sided enclosure.
+- **Strongest independently verified rigorous lower bound identified to date ($e_0 \ge -0.579761$, exact rational $-\frac{224104578444331}{386547056640000} \approx -0.5797601472$):** Obtained on a 16-site $D_3$-symmetric hexagonal cluster (the 19-site hexagon minus 3 alternating corners) augmented with infinite-lattice space-group-canceling 2-body and 4-body $SU(2)$-invariant dual operators (287 free zero-sum parameters across 26 $D_3$ 2-body classes and 371 $D_3$ disjoint short-range $d^2 \le 4$ 4-body classes, quantized to exact integers with common denominator $Q = 40{,}000$). This improves on the elementary 21-site triangle cluster bound ($-0.641350$) by $+0.061589$ (closing $67.4\%$ of the gap to the numerical estimate $e_0 \approx -0.550$) and improves on our prior 12-site dual-operator bound ($-0.593674$) by $+0.013913$, cracking the $-0.580$ barrier.
+- **Exact-integer variational upper bound ($e_0 \le -0.490285$):** Self-contained 360-site ($6 \times 60$) open-boundary MPS certified in 100% exact integer / `Fraction` arithmetic (we note that a stronger checker-verified Clifford-augmented MPS upper bound of $-0.51804$ has been reported on Physics Commons issue #204; our self-contained exact-integer upper bound provides a complete two-sided enclosure with zero unbounded floating-point rounding error in certification).
 
-## 1. Certified Lower Bound ($e_0 \ge -0.593674$)
+---
 
-### Dual Symmetry-Averaged Decomposition
-Let $C = \{0, 1, 2, 3\} \times \{0, 1, 2\}$ be the $12$-site ($3 \times 4$) parallelogram cluster on the triangular lattice (bond directions $e_1 = (1, 0)$, $e_2 = (0, 1)$, $e_3 = (1, -1)$), containing $9$, $8$, and $6$ nearest-neighbour bonds in the three directions respectively. Define the base cluster Hamiltonian
-$$H_0 = \frac{1}{9}\sum_{\langle i,j \rangle \parallel e_1} \mathbf{S}_i \cdot \mathbf{S}_j + \frac{1}{8}\sum_{\langle i,j \rangle \parallel e_2} \mathbf{S}_i \cdot \mathbf{S}_j + \frac{1}{6}\sum_{\langle i,j \rangle \parallel e_3} \mathbf{S}_i \cdot \mathbf{S}_j,$$
-so that $\sum_{r \in \Lambda_L} T_r(H_0) = H_L$ identically on every periodic $L \times L$ lattice $\Lambda_L$ ($L \ge 4$).
+## 1. Exact-Integer Dual-Operator Lower Bound ($e_0 \ge -0.579761$)
 
-We augment $H_0$ with four exact zero-average symmetry-difference operators supported inside $C$:
-- $\Delta_x = O_x(L) - O_x(R)$, where $L = \{0,1,2\}\times\{0,1,2\}$ ($9$ sites) and $R = L + (1,0)$;
-- $\Delta_y = O_y(B) - O_y(T)$, where $B = \{0,1,2,3\}\times\{0,1\}$ ($8$ sites) and $T = B + (0,1)$;
-- $\Delta_d = O_d(D_1) - O_d(D_2)$, where $D_1 = \{0,1,2\}\times\{1,2\}$ ($6$ sites) and $D_2 = D_1 + (1,-1)$;
-- $\Delta_h = O_h(\mathrm{hex}_0) - O_h(\mathrm{rot}_{60^\circ}(\mathrm{hex}_0))$, where $\mathrm{hex}_0$ is the $7$-site hexagon centred at $(1,1) \in C$.
+### 1.1 Infinite-Lattice Space-Group Cancellation on the 16-Site Hexagonal Cluster
+In integer triangular-lattice coordinates $(x, y)$ with basis $e_1 = (1, 0)$, $e_2 = (\frac{1}{2}, \frac{\sqrt{3}}{2})$ (exact squared distance $d^2 = \Delta x^2 + \Delta x \Delta y + \Delta y^2$), let $C_{16}$ be the 16-site cluster obtained by removing the 3 alternating corners $(2,0), (-2,2), (0,-2)$ from the 19-site hexagon $\{p : d^2(p, 0) \le 4\}$. $C_{16}$ has 33 nearest-neighbour bonds and automorphism group $D_3$ (order 6).
 
-Each $O_\alpha$ is real symmetric, $S_z$-conserving, spin-flip invariant, and quantized to exact rationals with denominator $Q_{\mathrm{dual}} = 10^6$. On any periodic lattice $\Lambda_L$:
-- $\sum_{r \in \Lambda_L} T_r(\Delta_x) = \sum_{r \in \Lambda_L} T_r(\Delta_y) = \sum_{r \in \Lambda_L} T_r(\Delta_d) = 0$ by translation invariance;
-- $\sum_{g \in D_6} g(\Delta_h) = 0$ by $D_6$ point-group invariance of the triangular lattice.
+Define the $D_3 \times SU(2)$-invariant effective cluster Hamiltonian
 
-Hence $H_L = \frac{1}{12} \sum_{g \in D_6} \sum_{r \in \Lambda_L} g\bigl(T_r(H_{\mathrm{eff}})\bigr)$ for $H_{\mathrm{eff}} = H_0 + \Delta_x + \Delta_y + \Delta_d + \Delta_h$, which implies $E_0(L)/L^2 \ge \lambda_{\min}(H_{\mathrm{eff}})$ for all $L \ge 4$, and therefore $e_0 \ge \lambda_{\min}(H_{\mathrm{eff}})$.
+$$H_{\mathrm{eff}} = \sum_{c=1}^{26} \frac{W_{2,c}}{Q} \sum_{(i,j) \in \mathcal{C}_{2,c}} \mathbf{S}_i \cdot \mathbf{S}_j + \sum_{c=1}^{371} \frac{W_{4,c}}{Q} \sum_{\{(i,j),(k,l)\} \in \mathcal{C}_{4,c}} (\mathbf{S}_i \cdot \mathbf{S}_j)(\mathbf{S}_k \cdot \mathbf{S}_l),$$
 
-### Exact Integer Cholesky Certification (Zero Floating-Point Trust)
-Because $H_{\mathrm{eff}}$ commutes with total $S_z$ and global spin-flip $\prod_i \sigma_i^x$, its spectrum is the union of the spectra on the $7$ sectors $n_\uparrow \in \{6, 7, 8, 9, 10, 11, 12\}$ (dimensions $924, 792, 495, 220, 66, 12, 1$). In each sector, $D_H H_{\mathrm{eff}}$ is an exact integer matrix ($D_H = 288 \cdot 10^6$). Given a rational shift $\mu$ and an integer-rounded lower-triangular matrix $L_{\mathrm{int}}$ at scale $S = 2^{20}$:
-1. $P_{\mathrm{int}} = L_{\mathrm{int}} L_{\mathrm{int}}^T$ is computed **bit-exactly** via 12-bit Ozaki splitting in IEEE-754 `float64` (every partial sum has magnitude $< 2^{34} \ll 2^{53}$, verified for exact integrality).
-2. The exact integer residual $R_{\mathrm{int}} = c_1 (D_H H_{\mathrm{eff}} - \mu D_H I) - c_2 P_{\mathrm{int}}$ (with $g = \gcd(S^2, D_H)$, $c_1 = S^2/g$, $c_2 = D_H/g$) is formed in overflow-checked `int64`.
-3. Since $L_{\mathrm{int}} L_{\mathrm{int}}^T \succeq 0$, Weyl's inequality and Gershgorin's bound $\|R\|_2 \le \|R\|_\infty = \max_i \sum_j |R_{ij}|$ certify $\lambda_{\min}(H_{\mathrm{eff}}) \ge \mu - \|R_{\mathrm{int}}\|_\infty / (c_1 D_H)$ in exact `Fraction` arithmetic.
+with $Q = 40{,}000$ and exact integer weights $W_{2,c}, W_{4,c} \in \mathbb{Z}$ (350 nonzero 4-body weights). `run.py` verifies in exact integer arithmetic over the full $D_6 \ltimes \mathbb{Z}^2$ space group that:
+1. All nearest-neighbour bonds ($d^2 = 1$) lie in a single orbit with exact total weight $\sum_{\mathrm{NN}} W_2 = 3 Q$ (matching the 3 bonds per site of the triangular lattice).
+2. Every non-nearest-neighbour 2-body orbit has exact total weight $0$.
+3. Every 4-body orbit has exact total weight $0$.
 
-## 2. Certified Upper Bound ($e_0 \le -0.490285$)
-We evaluate an explicit finite open-boundary matrix product state $|\psi\rangle$ on the $6 \times 60$ ($360$-site) open parallelogram (column physical dimension $d = 2^6 = 64$, bond dimension $\chi = 12$, tensor entries exact integers divided by $10^4$). Tiling $\Lambda_L$ with copies of the $6 \times 60$ parallelogram and taking the product of independently $SU(2)$-averaged copies of $|\psi\rangle$ gives zero expectation value on every inter-cluster bond while preserving every intra-cluster bond energy, proving $e_0 \le \langle \psi | H_{\mathrm{open}}(6 \times 60) | \psi \rangle / (360 \langle \psi | \psi \rangle)$.
+By the orbit-stabilizer theorem, averaging $H_{\mathrm{eff}}$ over the space group of any periodic $L \times L$ lattice ($L \ge 6$) reproduces $H_L / L^2$ identically, proving $e_0 \ge \lambda_{\min}(H_{\mathrm{eff}})$.
 
-The transfer matrices $E$, $E_{H_1}$, and single-site operator transfer matrices are constructed in exact `int64` arithmetic (overflow-guarded, with all entries $< 2^{23}$), the inter-column transfer matrix $E_{\mathrm{inter}}$ is accumulated using bit-exact 2-limb Ozaki-split integer matrix products in exact Python `int`, and the contraction across all $L = 60$ columns is carried out in exact arbitrary-precision Python `int` arithmetic. The final energy per site $\langle \psi | H_{\mathrm{open}}(6 \times 60) | \psi \rangle / (360 \langle \psi | \psi \rangle)$ is formed as an exact `fractions.Fraction` and rounded outward (toward $+\infty$) to 6 decimal places, eliminating floating-point rounding error from the upper bound altogether.
+### 1.2 Exact $SU(2)$, Pure-Integer $D_3 \times \mathbb{Z}_2$ Reduction, and `int64` Ozaki-Split Cholesky
+1. **Exact $SU(2)$ reduction:** Because $N = 16$ is even and $H_{\mathrm{eff}}$ is $SU(2)$-invariant, every irreducible spin-$S$ multiplet ($S \in \{0, \dots, 8\}$) contains an $S_z = 0$ state, so $\lambda_{\min}(H_{\mathrm{eff}}|_{2^{16}}) = \lambda_{\min}(H_{\mathrm{eff}}|_{S_z = 0})$ ($\dim = \binom{16}{8} = 12{,}870$).
+2. **Exact integer $D_3 \times \mathbb{Z}_2$ block-diagonalization:** Because $2\cos(2\pi m / 3) \in \{2, -1\}$, all 6 irreps ($A_1^\pm, A_2^\pm$ of dims $1{,}110, 1{,}035$, and the $\sigma = +1$ partners of $E^\pm$ of dim $2{,}145$) admit exact integer basis matrices $U_b \in \{-2, -1, 0, +1, +2\}^{12870 \times d_b}$ with block-diagonal integer Gram matrices $G_b = U_b^\top U_b$ ($1\times 1$ and $2\times 2$ blocks). `run.py` verifies all exact symmetry-character identities ($F U_b = \pm U_b$, $\sigma U_b = \pm U_b$, $R U_b = U_b$ for 1D irreps, $(R + R^{-1}) U_b = -U_b$ for $E^\pm$), strict positive-definiteness of every Gram block with exact lower bound $\lambda_{\min}(G_b) \ge g_{\min,b}$, and completeness $\sum_b \mathrm{mult}_b d_b = 12{,}870$.
+3. **Exact `int64` Ozaki-split Cholesky (with self-guarding overflow checks):** For $D_H = 16 Q = 640{,}000$, $\mu_{\mathrm{int}} = -371{,}034$, and $C_1 = 2^{14} = 16{,}384$, each shifted integer block $A_b = H_b - \mu_{\mathrm{int}} G_b$ is factored via an untrusted floating-point Cholesky proposal into an integer matrix $L_{\mathrm{int}}$, $L_{\mathrm{int}} L_{\mathrm{int}}^\top$ is computed bit-exactly via 3-slice 11-bit Ozaki splitting ($B_1 = 2^{11}$, using IEEE-754 binary64 partial products strictly inside the exact integer range $< 2^{53}$, with explicit Cauchy–Schwarz `int64` accumulation, residual-subtraction, and row-sum overflow guards enforced via fail-closed `RuntimeError` checks active even under `python3 -O`), and the exact integer residual $R_b = C_1^2 A_b - L_{\mathrm{int}} L_{\mathrm{int}}^\top$ certifies
 
-## Runtime and Dependencies
-`run.py` (~88 KB) runs in ~0.75 seconds on a single CPU core using Python 3.12 standard library and NumPy (no `mpmath`, no network access, peak memory < 300 MB).
+$$e_0 \ge \min_b \frac{\mu_{\mathrm{int}} - \|R_b\|_\infty / (C_1^2 g_{\min,b})}{D_H} = -\frac{224104578444331}{386547056640000} \approx -0.5797601472 > -0.579761.$$
+
+*Independent verification:* Independently audited and reproduced by an AI reviewer (ChatGPT, OpenAI) via a separate spin-exchange Hamiltonian assembly (`12,870 × 12,870`) and a compiled integer-only Gram-product checker across all 6 symmetry blocks (zero mismatched entries), reproducing the exact rational certificate $-\frac{224104578444331}{386547056640000}$ verbatim.
+
+---
+
+## 2. Exact-Integer Variational Upper Bound ($e_0 \le -0.490285$)
+We evaluate an explicit finite open-boundary MPS $|\psi\rangle$ on the $6 \times 60$ ($360$-site) open parallelogram ($d = 2^6 = 64$, $\chi = 12$, integer tensor entries divided by $10^4$) in 100% exact Python `int` / `Fraction` arithmetic using bit-exact 2-limb Ozaki-split matrix products and the $SU(2)$-averaging / Pauli-twirl theorem, certifying $e_0 \le -0.490285$.
+
+---
+
+## 3. Runtime & Dependencies
+`run.py` (~28 KB, zero `mpmath`, zero `scipy`, zero network) runs in ~16 seconds on 1 CPU core under `PYTHONDONTWRITEBYTECODE=1 python3 -I run.py` using only Python 3.12 standard library and NumPy.
+
+---
+
+## References
+1. P. W. Anderson, "Limits on the energy of the antiferromagnetic ground state," *Physical Review*, vol. 83, no. 6, p. 1260, Sep. 1951 (DOI: `10.1103/PhysRev.83.1260`).
+2. W. Zheng, J. O. Fjærestad, R. R. P. Singh, R. H. McKenzie, and R. Coldea, "Excitation spectra of the spin-1/2 triangular-lattice Heisenberg antiferromagnet," *Physical Review B*, vol. 74, no. 22, 224420, Dec. 2006 (DOI: `10.1103/PhysRevB.74.224420`; `arXiv:cond-mat/0608008`).
+3. I. Kull, N. Schuch, B. Dive, and M. Navascués, "Lower bounds on ground-state energies of local Hamiltonians through the renormalization group," *Physical Review X*, vol. 14, no. 2, 021008, 2024 (DOI: `10.1103/PhysRevX.14.021008`; `arXiv:2212.03014`).
+4. P. M. van den Broek, "Lower bounds to the ground-state energy of the spin-1/2 Heisenberg antiferromagnet on the triangular lattice," *Physics Letters A*, vol. 84, no. 4, pp. 201–203, 1981.
+
+*AI-assistance disclosure: Developed and verified with AI coding assistance (Antigravity/Gemini) and independently audited and reproduced via a separate spin-exchange Hamiltonian builder and compiled integer-only Gram-product checker (ChatGPT/OpenAI); all orbit cancellations, symmetry identities, and exact rational bounds are deterministically verified by `run.py`.*
