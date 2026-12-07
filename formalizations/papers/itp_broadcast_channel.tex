@@ -1,0 +1,303 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{placeins}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={A Kernel-Verified Lean 4 Formalization of the Sub-Optimality of Marton's Inner Bound},
+  pdfauthor={Xavier Butler}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Fin}{\mathrm{Fin}}
+\newcommand{\UB}{\mathrm{UB}}
+\newcommand{\atanh}{\mathrm{atanh}}
+
+\title{\textbf{A Kernel-Verified Lean~4 Formalization of the Sub-Optimality of Marton's Inner Bound}}
+
+\author{Xavier Butler\thanks{Independent researcher. Archive: \url{https://github.com/PhantasticUniverse/formal-research/blob/main/formalizations/itp-broadcast-channel.md}; upstream PR~\#219171 (commit \texttt{583e067cca}). Developed with AI assistance and verified in Lean~4.33.1 (Section~\ref{sec:repro}).}}
+
+\date{December 7, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a complete, single-file, kernel-verified Lean~4 formalization (\texttt{OMA.disproof}) refuting the universal optimality of Marton's single-letter inner bound for two-receiver discrete memoryless broadcast channels (\texttt{itp-broadcast-channel}, PR~\#219171, commit \texttt{583e067cca}, $7{,}379$ lines, $511.3\text{ KiB}$). The underlying mathematical counterexample is due to Huang, Liu, and Liu (2026, \texttt{arXiv:2608.19869}), who constructed a ternary base channel exhibiting a strict multi-letter gain under an input-distribution constraint and lifted it via a gradient-shaping constraint-removal construction to an unconstrained broadcast channel. In their preprint, however, the critical one-letter upper bound on the ternary base channel is reported as a numerical evaluation rather than a formal proof.
+
+Our formalization closes this gap strictly inside the Lean~4.33.1 kernel---with zero \texttt{sorry}, zero \texttt{native\_decide}, zero external oracles, and axiom dependencies limited strictly to \texttt{[propext, Classical.choice, Quot.sound]}---via four pillars: (i)~an operational block-length-doubling shortcut that derives $\frac{1}{2}\mathcal{M}(W^{\otimes 2}) \subseteq \mathcal{M}(W)$ directly from the conjectured universal equality $\mathcal{C}(W) = \mathcal{M}(W)$, bypassing the need to formalize Marton's random-coding achievability theorem; (ii)~a formalization of the Huang--Liu--Liu constraint-removal lifting to an explicit finite enlarged channel $W_{\mathrm{ext}}$; (iii)~an original \emph{zero-second-derivative} proof of the Anantharam--Gohari--Nair (2019) cardinality and determinism reduction ($|U| + |V| \le 4$, $X = f(U, V)$) using exact finite-displacement Kullback--Leibler (KL) remainders; and (iv)~a pure-kernel global upper-bound certificate $G_T(q) \le -1.0647120$ combining a $4$th-order Taylor/Sylvester local concavity verifier ($538$ sub-boxes) around the tight \texttt{0120} peak (margin $\lesssim 1.41 \times 10^{-6}$) with a $13{,}012$-leaf rational branch-and-bound tree using $116$-mode weighted-centroid variational bounds ($4.28\times$ smaller than unweighted-centroid subdivision), paired with a kernel-certified $2$-letter rational witness. Independent clean-room replay confirmed clean compilation ($10.81\text{ GiB}$ peak RSS) and full \texttt{leanchecker} verification across all $1{,}442$ theorem constants.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 68V20, 94A24, 94A17, 65G20.
+
+\noindent\textbf{Keywords:} Interactive theorem proving, Lean~4, Marton's inner bound, broadcast channels, interval arithmetic, branch-and-bound certification, formal verification.
+
+%=============================================================================
+\section{Introduction}\label{sec:intro}
+%=============================================================================
+
+Since Marton~\cite{Marton1979} introduced her single-letter achievable rate region $\mathcal{M}(W)$ for the general two-receiver discrete memoryless broadcast channel $W : \mathcal{X} \to \Delta(\mathcal{Y}_1 \times \mathcal{Y}_2)$ (see also El~Gamal and Kim~\cite[Prop.~8.1]{ElGamalKim2011}), a central open question in network information theory has been whether $\mathcal{M}(W)$ universally coincides with the operational capacity region $\mathcal{C}(W)$. For nearly five decades, Marton's inner bound matched the capacity region on every class of channels for which capacity was known, motivating intensive study of its auxiliary-variable cardinality and concavity structure~\cite{GohariAnantharam2012,AnantharamGohariNair2019,GohariLiuNair2025}.
+
+In 2026, Huang, Liu, and Liu~\cite{HuangLiuLiu2026} constructed an explicit counterexample showing that Marton's inner bound is strictly suboptimal in general. Their mathematical construction proceeds in two stages: first, they exhibit a $3$-input, $3 \times 3$-output \emph{ternary base channel} $W_0$ on which Marton's inner bound strictly fails to tensorize under a fixed input-distribution constraint (specifically, a $2$-letter Marton rate pair strictly exceeds twice the $1$-letter constrained optimum); second, they apply a gradient-shaping constraint-removal construction (Theorem~4 of~\cite{HuangLiuLiu2026}) to adjoin auxiliary inputs and outputs that eliminate the input constraint, yielding a finite unconstrained broadcast channel $W_{\mathrm{ext}}$ on which $\frac{1}{2}\mathcal{M}(W_{\mathrm{ext}}^{\otimes 2}) \not\subseteq \mathcal{M}(W_{\mathrm{ext}})$.
+
+From the standpoint of formal mathematics and interactive theorem proving (ITP), this counterexample presents an unusually demanding verification target. On the ternary base channel $W_0$, the gap between the $1$-letter dual supremum $G^* := \sup_q G_T(q) \approx -1.064713409443$ and our certified upper bound $B = -1.0647120$ is at most $1.41 \times 10^{-6}$, and the preprint~\cite{HuangLiuLiu2026} reports the one-letter upper bound via numerical optimization rather than a formal proof procedure. Certifying a counterexample with a $10^{-6}$-scale global non-convex optimization margin requires simultaneously: (a) rigorously reducing the unbounded auxiliary alphabets $(U, V)$ to a compact finite-dimensional domain; (b) certifying a global upper bound over every surviving combinatorial map without floating-point rounding trust; (c) certifying an explicit $2$-letter lower-bound witness; and (d) fitting the entire proof, certificate, and verification within standard single-file size ($< 512\text{ KiB}$) and continuous-integration memory ($< 16\text{ GiB}$) budgets strictly inside the Lean~4 kernel.
+
+\subsection{Attribution and Relationship to Companion Work}
+
+To maintain sharp scholarly attribution, we separate three distinct layers:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Original mathematical counterexample:} The ternary base channel $W_0$, the $2$-letter non-tensorizability witness structure, and the gradient-shaping constraint-removal lifting to an unconstrained broadcast channel are due to Huang, Liu, and Liu~\cite{HuangLiuLiu2026}.
+  \item \textbf{Formalization and certification contribution (this paper):} We provide a complete, self-contained, single-file Lean~4.33.1 formalization (\texttt{OMA.disproof}, PR~\#219171, commit \texttt{583e067cca}) that formally proves the operational-bypass reduction, the constraint-removal lifting, a new derivative-free proof of the Anantharam--Gohari--Nair cardinality reduction, a pure-kernel global upper-bound certificate closing the numerical gap of~\cite{HuangLiuLiu2026}, and the certified $2$-letter witness.
+  \item \textbf{Companion theoretical paper:} Extracting and generalizing the finite-displacement coupled-KL perturbation engine originally engineered for Part~C1 of this formalization led to a separate theoretical manuscript~\cite{Butler2026Card} developing general $k$-receiver common-observable cardinality bounds ($\sum_{i \in S}|U_i| \le \sum_{i \in S} r_i - d_S$), channel-wide common-component decomposition, sharp total-variation continuity, and direct stability bounds for the Marton inner-bound sum-rate $S_M$. Whereas~\cite{Butler2026Card} develops the general geometric theory, the present paper documents the ITP formalization, kernel-verified numerical certification, and proof-engineering architecture of the concrete disproof \texttt{itp-broadcast-channel}.
+\end{enumerate}
+
+%=============================================================================
+\section{Formal Problem Statement and the Operational-Bypass Reduction}\label{sec:problem}
+%=============================================================================
+
+The benchmark problem \texttt{\small OMA.S\_itp\_broadcast\_channel.main} (adapted from the \texttt{\small InfoTheory.\allowbreak Problems.\allowbreak BroadcastChannel} formalization of the \texttt{\small information-theory-problems} repository) formalizes finite-alphabet Shannon entropy in bits, pushforward distributions, mutual information, conditional mutual information, operational broadcast-channel achievability, and Marton's inner bound with common auxiliary $Q$ over plain real-valued PMFs:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Information measures:} \texttt{ent}~$p := \sum_a \mathrm{negMulLog}(p(a)) / \log 2$, pushforward \texttt{push}~$f\, p\, b := \sum_{a : f(a) = b} p(a)$, mutual information \texttt{mi}~$p := \texttt{ent}(\mathrm{fst}_* p) + \texttt{ent}(\mathrm{snd}_* p) - \texttt{ent}(p)$, and conditional mutual information \texttt{cmi}~$p$.
+  \item \textbf{Broadcast channel:} \texttt{IsBC}~$W$ asserts $W(x, y) \ge 0$ and $\sum_{y \in \mathcal{Y}_1 \times \mathcal{Y}_2} W(x, y) = 1$ for every $x$.
+  \item \textbf{Operational capacity region:} \texttt{IsBCAchievable}~$W\, R_1\, R_2$ requires $R_1, R_2 \ge 0$ and, for every $\varepsilon > 0$ and all sufficiently large block lengths $n$, an encoder $\Fin\, M_1 \times \Fin\, M_2 \to (\Fin\, n \to X)$ and decoders $\mathrm{dec}_1, \mathrm{dec}_2$ with $M_i = \max(1, \lfloor 2^{n R_i} \rfloor)$ whose average joint error probability under $\prod_{i=1}^n W(\mathrm{enc}(m_1, m_2)_i, y_i)$ is at most $\varepsilon$; \texttt{bcCapacityRegion}~$W$ is the topological closure of the achievable pairs.
+  \item \textbf{Marton's inner bound:} \texttt{martonInnerBound W} is the closure of all nonnegative pairs $(R_1, R_2)$ for which there exist finite $k_Q, k_U, k_V \in \N$ and a PMF $P$ on $\Fin\, k_Q \times \Fin\, k_U \times \Fin\, k_V \times X$ satisfying
+  \begin{align*}
+    R_1 &\le I(Q, U; Y_1), \qquad R_2 \le I(Q, V; Y_2), \\
+    R_1 + R_2 &\le I(Q, U; Y_1) + I(V; Y_2 \mid Q) - I(U; V \mid Q), \\
+    R_1 + R_2 &\le I(U; Y_1 \mid Q) + I(Q, V; Y_2) - I(U; V \mid Q).
+  \end{align*}
+\end{itemize}
+The target conjecture \texttt{OMA.S\_itp\_broadcast\_channel.main} asserts:
+\begin{equation}\label{eq:main-conj}
+  \forall\, k_X, k_{Y_1}, k_{Y_2} \in \N,\; \forall\, W : \Fin\, k_X \to (\Fin\, k_{Y_1} \times \Fin\, k_{Y_2}) \to \R,\quad
+  \mathrm{IsBC}(W) \implies \mathcal{C}(W) = \mathcal{M}(W).
+\end{equation}
+Our top-level theorem has exact signature
+\begin{equation*}
+  \texttt{theorem OMA.disproof : $\neg$ (type\_of\% @OMA.S\_itp\_broadcast\_channel.main)}.
+\end{equation*}
+
+\subsection{Part A: Bypassing Marton's Random-Coding Achievability Theorem}
+
+A direct proof that $\frac{1}{2}\mathcal{M}(W^{\otimes 2}) \subseteq \mathcal{C}(W)$ for an arbitrary broadcast channel $W$ would ordinarily require formalizing Marton's random-coding achievability proof (joint typicality, covering lemma, packing lemma, and error analysis). Our formalization exploits a clean logical shortcut: assuming \texttt{hmain} (equation~\eqref{eq:main-conj}) for contradiction yields \emph{both} equalities simultaneously for any finite channel $W$:
+\begin{equation*}
+  \mathcal{C}(W) = \mathcal{M}(W) \qquad\text{and}\qquad \mathcal{C}(W^{\otimes 2}) = \mathcal{M}(W^{\otimes 2}),
+\end{equation*}
+where $W^{\otimes 2}$ is the $2$-letter product channel on $\Fin\, k_X \times \Fin\, k_X \to (\Fin\, k_{Y_1} \times \Fin\, k_{Y_1}) \times (\Fin\, k_{Y_2} \times \Fin\, k_{Y_2})$.
+
+On the operational side, any $(n, \varepsilon)$-code for $W^{\otimes 2}$ with message counts $M_i = \max(1, \lfloor 2^{n R_i} \rfloor)$ is immediately a $(2n, \varepsilon)$-code for $W$ at half the rate $(R_1/2, R_2/2)$, because $2^{(2n)(R_i/2)} = 2^{n R_i}$ (and odd block lengths $2n + 1$ follow by padding one dummy channel use). Taking topological closures proves unconditionally that $\frac{1}{2}\mathcal{C}(W^{\otimes 2}) \subseteq \mathcal{C}(W)$. Combining this with the two instantiations of \texttt{hmain} yields the formalized bridge lemma (\texttt{vO}, line~456):
+\begin{equation}\label{eq:partA-bridge}
+  \mathrm{hmain} \implies \forall\, W,\; \mathrm{IsBC}(W) \implies \frac{1}{2}\mathcal{M}(W^{\otimes 2}) \subseteq \mathcal{M}(W).
+\end{equation}
+Thus exhibiting a single finite channel $W_{\mathrm{ext}}$ and a $2$-letter Marton witness strictly outside twice the $1$-letter Marton sum-rate supremum refutes \texttt{hmain} with zero random-coding formalization.
+
+%=============================================================================
+\section{End-to-End Proof Architecture (Parts A--D)}\label{sec:arch}
+%=============================================================================
+
+The single-file disproof (\texttt{\small proofs/itp-broadcast-channel.lean}, $7{,}379$ lines at commit \texttt{\small 583e067cca}) is structured into four modular mathematical pillars assembled into the final contradiction. Table~\ref{tab:crosswalk} maps each mathematical pillar to its exact declaration and line number in the compacted submission.
+
+\begin{table}[t]
+\centering
+\caption{Compacted declaration crosswalk in \texttt{\small proofs/\allowbreak itp-broadcast-channel.lean} (commit \texttt{\small 583e067cca}, $7{,}379$ lines).}
+\label{tab:crosswalk}
+\footnotesize
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.60\textwidth} l r @{}}
+\toprule
+\textbf{Mathematical Pillar / Component} & \textbf{Lean~4 Declaration} & \textbf{Line} \\
+\midrule
+Part A — Two-letter operational tensorizability bridge ($\frac{1}{2}\mathcal{M}(W^{\otimes 2}) \subseteq \mathcal{M}(W)$) & \texttt{vO} & 456 \\
+Part B — Constraint-removal lifting and enlarged channel $W_{\mathrm{ext}}$ ($3N \to 4(N{+}4) \times 4(N{+}4)$) & \texttt{wd} & 1925 \\
+Assembly of contradiction (Parts A, B, C1, D given Part C2 upper bound) & \texttt{qx} & 3685 \\
+Part C2 — Pure-kernel upper bound $G_T(q) \le -1.0647120$ on reduced domain ($|U|+|V| \le 4$, $X = f(U, V)$) & \texttt{o5} & 7375 \\
+Main single-file disproof ($\neg\,\texttt{type\_of\% @OMA.S\_itp\_broadcast\_channel.main}$) & \texttt{OMA.disproof} & 7379 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Part B: Constraint Removal and the Enlarged Unconstrained Channel}
+
+The ternary base channel $W_0$ has $|\mathcal{X}| = |\mathcal{Y}| = |\mathcal{Z}| = 3$ with exact rational transition matrices $T_Y, T_Z$ scaled by $D_{12} = 10^{12}$, scalar weight $\alpha_0 = 546388044486 / 10^{12} \in (0, 1)$, and linear shaping vector
+\begin{equation*}
+  a = \frac{1}{10^{12}}\,(0,\; -393210549796,\; -149290191142).
+\end{equation*}
+All internal optimization entropies are computed in nats; the final rate comparison is invariant under the positive scaling factor $\log 2$. For any joint PMF $q$ on $\Fin\, k_U \times \Fin\, k_V \times \Fin\, 3$, define the Marton dual functional
+\begin{equation}\label{eq:GT-def}
+  G_T(q) := (1 - \alpha_0) H(Y) + \alpha_0 H(Z) + H(U, V) - H(U, Y) - H(V, Z) + \E_q[a(X)].
+\end{equation}
+
+To convert the input-constrained ternary base channel $W_0$ into a genuine \emph{unconstrained} counterexample channel $W_{\mathrm{ext}}$, Part~B formalizes the Huang--Liu--Liu constraint-removal theorem~\cite[Theorem~4]{HuangLiuLiu2026} (declaration \texttt{wd}, line~1925). Concretely, for a sufficiently large finite integer $N = n + 2 \ge 2$ obtained from the asymptotic limit $\log N \to \infty$, the enlarged channel $W_{\mathrm{ext}}$ has:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item input alphabet $\mathcal{X}' = \Fin\, 3 \times \Fin\, N$ of cardinality $3N$;
+  \item receiver output alphabets $\mathcal{Y}_1' = \mathcal{Y}_2' = \mathrm{Option}(\Fin\, 3) \times \bigl(\Fin\, 3 \oplus \mathrm{Option}(\Fin\, N)\bigr)$, each of cardinality $4(N + 4)$.
+\end{itemize}
+Combined with the reference input distribution $p^* \in \Delta(\Fin\, 3)$ and gradient-shaping identities, certifying $G_T(q) \le B$ for every finite auxiliary PMF $q$ (with the common auxiliary $Q$ eliminated by convexity) bounds the minimum of the two Marton sum-rate branches on $W_{\mathrm{ext}}$ above by $\UB(B, p^*)$, whereas the explicit $2$-letter witness on $W_{\mathrm{ext}}^{\otimes 2}$ strictly exceeds $2 \cdot \UB(B, p^*)$ on both branches simultaneously.
+
+\subsection{Part C1: Zero-Second-Derivative Proof of Anantharam--Gohari--Nair (2019)}
+
+A central obstacle to certifying $\sup_{k_U, k_V, q} G_T(q) \le B$ is that the auxiliary alphabets $(U, V)$ are a priori unbounded and $X$ need not be a deterministic function of $(U, V)$. Anantharam, Gohari, and Nair~\cite[Theorem~3]{AnantharamGohariNair2019} proved that for $|\mathcal{X}| = 3$, the global supremum of $G_T$ is attained by a PMF with $|U| + |V| \le |\mathcal{X}| + 1 = 4$ and deterministic encoding $X = f(U, V)$. Their proof relies on second-derivative Fisher-information rigidity at $\varepsilon = 0$ and a separate global-linearity lemma for conditional entropies.
+
+To avoid formalizing second-order Hessian calculus on the simplex in Lean~4, we developed an \emph{original zero-second-derivative proof} of this reduction:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Individual reduction ($|U|, |V| \le 3$):} First, one-sided rank--nullity perturbations leaving $p_X$ invariant reduce any finite PMF to $|U| \le 3$ and $|V| \le 3$ without decreasing $G_T$, ensuring existence of a global maximizer $q^*$ minimizing $|U| + |V|$ (so all marginals $p_U(u), p_V(v) > 0$).
+  \item \textbf{Coupled two-sided perturbation:} If $|U| + |V| \ge 5$, rank--nullity on the linear map $L : \R^{|U| + |V|} \to \R^4$,
+  \begin{equation*}
+    L(\varphi, \psi) := \left(\sum_{u, v} q^*(u, v, x)\bigl(\varphi(u) - \psi(v)\bigr) \text{ for } x \in \Fin\, 3,\;\; \sum_u p_U(u)\varphi(u)\right),
+  \end{equation*}
+  yields a nonzero pair $(\varphi, \psi)$ with $\sum_u p_U(u)\varphi(u) = \sum_v p_V(v)\psi(v) = 0$ whose $U$-row perturbation $q_\varepsilon^U(u, v, x) = (1 + \varepsilon\varphi(u)) q^*(u, v, x)$ and $V$-column perturbation $q_\varepsilon^V(u, v, x) = (1 + \varepsilon\psi(v)) q^*(u, v, x)$ induce the \emph{exact same} shift on $p_X$ (and hence on $p_Y$ and $p_Z$).
+  \item \textbf{Exact KL remainder and algebraic stationarity:} Using the elementary remainder $r(t) = (1+t)\log(1+t) - t$ ($0 \le r(t) \le t^2$ on $[-1, \infty)$, convex), global optimality forces first-order stationarity $dG_U(q^*, \varphi) = dG_V(q^*, \psi) = 0$ purely algebraically, with zero calculus. Crucially, $q_\varepsilon^U$ is not assumed to preserve $p_{V,Z}$; instead, convexity of $r$ via Jensen's inequality gives $D_Z(\varepsilon) \le D_{V,Z}(\varepsilon)$ (and symmetrically $D_Y(\varepsilon) \le D_{U,Y}(\varepsilon)$ for $q_\varepsilon^V$).
+  \item \textbf{Simplex-boundary collapse and determinism:} Summing the finite-displacement identities cancels both the linear terms and the $D_Y, D_Z$ terms, yielding
+  \begin{equation*}
+    \bigl(G_T(q_\varepsilon^U) - G_T(q^*)\bigr) + \bigl(G_T(q_\varepsilon^V) - G_T(q^*)\bigr) \ge 0
+  \end{equation*}
+  all the way to the first simplex boundary $\varepsilon^* > 0$ where some $u$-row or $v$-column vanishes, contradicting minimality of $|U| + |V|$ and forcing $|U| + |V| \le 4$. Convexity of $G_T$ in $q(x \mid u, v)$ for fixed $q_{U,V}$ then yields a deterministic maximizer $X = f(U, V)$.
+\end{enumerate}
+
+\subsection{Part C2: Pure-Kernel Certified Global Upper Bound \texorpdfstring{$G_T(q) \le -1.0647120$}{G\_T(q) <= -1.0647120}}
+
+With $|U| + |V| \le 4$ and $X = f(U, V)$, the global upper bound reduces to three regimes:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{$1 \times 3$ and $3 \times 1$ branches ($|U| = 1$ or $|V| = 1$):} Closed by exact rational triangle-subdivision trees on the $2$-simplex $\Delta_3$ using interval-certified logarithm bounds (\texttt{logBounds9}, \texttt{nmlBounds9}).
+  \item \textbf{$2 \times 2$ non-surjective maps ($|f(\Fin\, 2 \times \Fin\, 2)| \le 2$):} Whenever $f$ omits some input symbol $x_{\mathrm{miss}} \in \Fin\, 3$, re-applying Part~C1 on the compact face $\{q : q(\cdot, \cdot, x_{\mathrm{miss}}) = 0\}$ reduces $|U| + |V| \le 3$ ($1 \times 2$ or $2 \times 1$), collapsing all $45$ non-surjective maps directly to the already-certified $1 \times 3$ and $3 \times 1$ bounds.
+  \item \textbf{$2 \times 2$ surjective maps ($36 \to 9$ canonical orbits):} Modulo the $4$-element $U$/$V$-relabeling symmetry group $\mathbb{Z}_2 \times \mathbb{Z}_2$, the $36$ surjective maps $\Fin\, 2 \times \Fin\, 2 \to \Fin\, 3$ partition into $9$ canonical representatives: $6$ easy maps (\texttt{0121}, \texttt{0122}, \texttt{0112}, \texttt{0221}, \texttt{0012}, \texttt{0102}), $2$ medium maps (\texttt{0212}, \texttt{0211}, margins $\approx 1.5 \times 10^{-4}$), and $1$ tight map (\texttt{0120}). On \texttt{0120}, the candidate of~\cite{HuangLiuLiu2026} attains $G_T \approx -1.064713409443$, so our certified bound $B = -1.0647120$ pins the global supremum $G^*$ to $-1.064713409443 \lesssim G^* \le -1.0647120$ (optimality gap $\lesssim 1.41 \times 10^{-6}$).
+\end{enumerate}
+
+Closing the $2 \times 2$ surjective maps inside the Lean~4 kernel within the $512\text{ KiB}$ file cap required two algorithmic breakthroughs:
+
+\begin{itemize}[leftmargin=*,itemsep=3pt]
+  \item \textbf{Local 3D Hessian-Concavity Box (\texttt{box0120}):} Near the \texttt{0120} peak, $g_{2 \times 2}$ is strictly concave in rotated eigen-coordinates $y \in \R^3$ (maximum Hessian eigenvalue $\approx -0.094$ on a neighborhood centered at $p_{\mathrm{ctr}} \approx (0.01439, 0.15469, 0.14499, 0.68593)$, where $G_T \approx -1.064717829$). We formalized a $4$th-order Taylor plus Sylvester positive-definiteness interval verifier (\texttt{checkSubBox0120}) certifying the entire tight neighborhood in just \textbf{538 sub-boxes} ($8$ depth-$3$ stream certificates), completely eliminating fine simplicial subdivision around the $1.41 \times 10^{-6}$ margin.
+  \item \textbf{$4.28\times$ Leaf-Count Collapse via 116-Mode Weighted-Centroid Variational Bounds:} On tetrahedra touching the boundary $p_i = 0$, the variational mutual-information upper bound
+  \begin{equation*}
+    -I(U; V) \le -\sum_i p_i \log r_i - 1 + \sum_i p_{u(i)} p_{v(i)} r_i
+  \end{equation*}
+  incurred $O(10^{-3})$ slack when the positive parameter vector $r$ was evaluated only at the unweighted simplex centroid. Because the soundness lemma (\texttt{checkGibbsC\_sound}) holds for \emph{any} positive rational $r$, generalizing $r$ to $29$ weighted centroids $\times$ $4$ blends ($116$ modes, Huffman-encoded in the certificate bitstream with zero additional proof obligations) collapsed the total $2 \times 2$ leaf count from \textbf{55,740 leaves down to 13,012 leaves} (Table~\ref{tab:leaves}), compressing the entire certificate payload to \textbf{26.9~KiB} of packed hexadecimal words.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Impact of $116$-mode weighted-centroid variational bounds on $2 \times 2$ surjective orbit leaf counts in Part~C2.}
+\label{tab:leaves}
+\small
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.39\textwidth} r r r @{}}
+\toprule
+\textbf{Canonical $2 \times 2$ Orbit Group} & \textbf{Unweighted Leaves} & \textbf{116-Mode Leaves} & \textbf{Reduction} \\
+\midrule
+6 easy maps (\texttt{0121}, \texttt{0122}, \texttt{0112}, \texttt{0221}, \texttt{0012}, \texttt{0102}) & $1{,}425$ & $1{,}236$ & $1.15\times$ \\
+Medium map \texttt{0212} (margin $\approx 1.5 \times 10^{-4}$) & $11{,}205$ & $2{,}551$ & $4.39\times$ \\
+Medium map \texttt{0211} (margin $\approx 1.5 \times 10^{-4}$) & $14{,}047$ & $3{,}185$ & $4.41\times$ \\
+Tight map \texttt{0120} (outside \texttt{box0120}) & $29{,}063$ & $6{,}040$ & $4.81\times$ \\
+\midrule
+\textbf{Total $2 \times 2$ branch-and-bound leaves} & $\mathbf{55{,}740}$ & $\mathbf{13{,}012}$ & $\mathbf{4.28\times}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Part D: Certified Explicit 2-Letter Rational Witness}
+
+On the $2$-letter ternary base channel $W_0^{\otimes 2}$, we construct an explicit rational joint distribution $P^* = \mu P_0 + (1 - \mu) P_1$ on $(\Fin\, 2 \times \Fin\, 2) \times \Fin\, 4 \times \Fin\, 4 \times (\Fin\, 3 \times \Fin\, 3)$ with rational mixing weight $\mu = 28951 / 100000$ and exact integer numerators scaled by $10^{12}$. Using a $6$-term $\atanh$ rational logarithm enclosure (\texttt{logBoundsInt}, proved via monotonicity and an explicit derivative remainder $(25/156) t^{13}$ on $[0, 1/5]$), Lean's kernel certifies by pure \texttt{decide} that both $2$-letter Marton sum-rate branches strictly exceed $2 \cdot \UB(-1.0647120, p^*)$. Part~B's constraint-removal theorem (\texttt{wd}) then lifts this strict separation onto the enlarged unconstrained channel $W_{\mathrm{ext}}$, contradicting Part~A + Part~C (\texttt{qx} + \texttt{o5}) and completing \texttt{OMA.disproof}.
+
+%=============================================================================
+\section{Kernel Verification Engineering and Performance}\label{sec:engineering}
+%=============================================================================
+
+Keeping verification 100\% inside the Lean~4 kernel (forbidding \texttt{native\_decide} and external oracles) while meeting strict single-file ($< 512\text{ KiB}$) and CI runner RAM ($< 16\text{ GiB}$) budgets required four targeted engineering optimizations:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Pure-kernel fast logarithm (\texttt{nmlNatLoB}):} Replacing \texttt{Decidable}/\texttt{ite} branches and double table lookups in the interval logarithm primitives with pure \texttt{cond (Nat.ble ...)} dispatch, a single-lookup $128$-entry pair table $(v_0, v_1 - v_0)$, and a fast $< 256$ path (\texttt{fastLog2B}) delivered a \textbf{3.3$\times$ pure-kernel reduction speedup} with bit-for-bit identical numerical bounds.
+  \item \textbf{Balanced literal-root chunking:} Splitting the $2 \times 2$ branch-and-bound trees into balanced subtrees rooted at literal \texttt{TetC} cells (verified at depth-$1$ split junctions by \texttt{decide}) eliminated call-by-name WHNF depth blowup.
+  \item \textbf{Single-file compaction ($710.55\text{ KiB} \to 508.62\text{ KiB} \to 511.3\text{ KiB}$):} The initial assembled file ($727{,}599$ bytes) exceeded the repository's $512\text{ KiB}$ single-file cap. Because only $26.9\text{ KiB}$ was packed certificate data, structural proof golfing across the five largest modules combined with safe mechanical compaction (collapsing $137$ per-lemma \texttt{maxHeartbeats} directives into one section-level directive, shortening internal private binders, and factoring repeated certificate constants) cut file size by $28.4\%$ to $520{,}823$ bytes ($508.62\text{ KiB}$), and $523{,}526$ bytes ($511.3\text{ KiB}$, $7{,}379$ lines) after the memory optimization below.
+  \item \textbf{Memory-optimized kernel checking ($3.2\times$ heap reduction):} The initial compacted commit (\texttt{b4f7f407ff}) peaked at $17.17\text{ GiB}$ RSS under \texttt{lean -j 4} due to (i) a $19.5\text{ GiB}$ equational-compiler blowup from \texttt{unfold verifyTetBits} on a $4$-deep nested \texttt{match}/\texttt{if} function and (ii) parallel \texttt{Elab.async} \texttt{decide} spikes. Factoring \texttt{verifyTetStep}/\texttt{verifyTetLeaf} with \texttt{change ... at h} (zero \texttt{unfold}) and wrapping all $129$ heavy \texttt{decide} chunks in \texttt{PLift}-typed synchronous \texttt{def}s cut private heap footprint from $20.39\text{ GiB}$ down to $6.35\text{ GiB}$ on Apple Silicon ($10.42\text{ GiB}$ peak RSS locally; $10.81\text{ GiB}$ peak RSS in independent Linux replay; Table~\ref{tab:perf}).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Verification resource profile across local builds, independent clean-room Linux replay, and \texttt{leanchecker}.}
+\label{tab:perf}
+\footnotesize
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.42\textwidth} r r r @{}}
+\toprule
+\textbf{Build / Verification Run} & \textbf{File Size} & \textbf{Peak RSS} & \textbf{Wall Time} \\
+\midrule
+Initial compacted commit (\texttt{b4f7f407ff}, local) & $508.62\text{ KiB}$ & $17.17\text{ GiB}$ & --- \\
+Memory-optimized commit (\texttt{583e067cca}, local macOS) & $511.3\text{ KiB}$ & $10.42\text{ GiB}$ & $12\text{m }18\text{s}$ \\
+Independent clean-room Linux replay (\texttt{583e067cca}) & $511.3\text{ KiB}$ & $10.81\text{ GiB}$ & $15\text{m }04\text{s}$ \\
+Independent \texttt{leanchecker} audit ($1{,}442$ constants) & $511.3\text{ KiB}$ & $8.39\text{ GiB}$ & $13\text{m }44\text{s}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=============================================================================
+\section{Research Spin-Off and Companion Theory}\label{sec:spinoff}
+%=============================================================================
+
+An unexpected payoff of formalizing \texttt{itp-broadcast-channel} was that the finite-displacement coupled-KL perturbation engine invented for Part~C1 (originally merely a Lean engineering tactic to avoid second-order Hessians) proved substantially more general than the $|\mathcal{X}| = 3$ Marton channel needed for the disproof. Extracting and generalizing that mechanism yielded our companion research manuscript~\cite{Butler2026Card} ($35$ Lean~4.33.1 theorems in \texttt{\footnotesize BroadcastCardinality/\allowbreak GeneralizedCardinalityReduction.lean}, $12{,}754$ lines, \texttt{leanchecker} clean), which establishes:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Simultaneous common-observable cardinality geometry:} For $k$ receivers and arbitrary finite alphabets, weighted-average coupling gives $\sum_{i \in S}|U_i| \le \sum_{i \in S} r_i - d_S$ under the additive threshold $\sum_{i \in S}(\beta_i - c_i) \ge 1$, proved sharp both on product channels ($d_S = 0$) and on strictly positive noisy binary symmetric channels ($d_S = 1$).
+  \item \textbf{Common-component decomposition and sharp TV-continuity:} Exact and saturated-Fano noisy decomposition across channel-wide input partitions, sharp continuity modulus $L_*(T, \widehat{T})$, and exact factor-$2$ sharpness of general surrogate regret.
+  \item \textbf{Direct Marton inner-bound sum-rate stability:} Multi-letter tensor-power scaling and direct TV-continuity and non-additivity gap bounds for the Marton inner-bound sum-rate $S_M$ itself ($|S_M(T) - S_M(\widehat{T})| \le F_{d_1}(\varepsilon_1) + F_{d_2}(\varepsilon_2)$ and $0 \le S_M^{(\infty)}(T) - S_M(T) \le 2(F_{d_1}(\varepsilon_1) + F_{d_2}(\varepsilon_2))$ near any tensorizing channel), connecting the general theory directly back to the non-additivity phenomenon certified here.
+\end{itemize}
+
+%=============================================================================
+\section{Reproducibility, Independent Verification, and AI-Assistance Disclosure}\label{sec:repro}
+%=============================================================================
+
+All verification artifacts for \texttt{itp-broadcast-channel} are publicly archived and independently reproducible:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Submission \& commit:} PR~\#219171 ({\footnotesize\url{https://github.com/lefttosolve2/open-math-agents/pull/219171}}),\\ commit \texttt{\footnotesize 583e067ccaec5fbf57f3d473915d27c5a73e6816}; upstream GitHub Actions \texttt{check} passed (\texttt{conclusion: SUCCESS}).
+  \item \textbf{Artifact:} \texttt{\footnotesize proofs/itp-broadcast-channel.lean} ($7{,}379$ lines, $523{,}526$ bytes; $511.3\text{ KiB}$),\\ SHA-256 \texttt{\scriptsize ab7620d7787a299dc3aadc675948e73862eea9a7e40e2547fd7aadafe1fd8daf}.
+  \item \textbf{Lint \& kernel checks:} \texttt{tools/lint.py} reports \texttt{"ok": true, "errors": []}; Lean~4.33.1 reports $0$ errors, $0$ warnings, $0$ \texttt{sorry}, $0$ \texttt{admit}, and $0$ \texttt{native\_decide}.
+  \item \textbf{Independent clean-room replay:} An independent Linux clean-room replay rebuilt the file from scratch ($10.81\text{ GiB}$ peak RSS, $15\text{m }04\text{s}$), passed \texttt{leanchecker} ($8.39\text{ GiB}$ peak RSS, $824\text{ s}$), and walked all $1{,}442$ theorem constants confirming that every declaration depends strictly on \texttt{[propext, Classical.choice, Quot.sound]}.
+\end{itemize}
+
+\noindent\textbf{AI-Assistance Disclosure:} This Lean~4 formalization, certificate optimization pipeline, and manuscript were developed with AI assistance (Antigravity/Gemini) under human research direction, and independently audited via automated clean-room replay and AI review. This preprint has not undergone human journal or conference peer review; however, the complete disproof \texttt{OMA.disproof} has been mechanically verified end-to-end by the independent Lean~4.33.1 kernel and \texttt{leanchecker}.
+
+\FloatBarrier
+
+%=============================================================================
+\begin{thebibliography}{9}
+
+\bibitem{Marton1979}
+K.~Marton, ``A coding theorem for the discrete memoryless broadcast channel,'' \emph{IEEE Transactions on Information Theory}, vol.~25, no.~3, pp.~306--311, May 1979.
+
+\bibitem{ElGamalKim2011}
+A.~El~Gamal and Y.-H.~Kim, \emph{Network Information Theory}. Cambridge, U.K.: Cambridge University Press, 2011 (Proposition~8.1).
+
+\bibitem{GohariAnantharam2012}
+A.~A.~Gohari and V.~Anantharam, ``Evaluation of Marton's inner bound for the general broadcast channel,'' \emph{IEEE Transactions on Information Theory}, vol.~58, no.~2, pp.~608--619, Feb.\ 2012 (DOI: \texttt{10.1109/TIT.2011.2169537}).
+
+\bibitem{AnantharamGohariNair2019}
+V.~Anantharam, A.~Gohari, and C.~Nair, ``On the evaluation of Marton's inner bound for two-receiver broadcast channels,'' \emph{IEEE Transactions on Information Theory}, vol.~65, no.~3, pp.~1361--1371, Mar.\ 2019 (DOI: \texttt{10.1109/TIT.2018.2880241}).
+
+\bibitem{GohariLiuNair2025}
+A.~Gohari, Y.~Liu, and C.~Nair, ``A conjecture regarding the optimizers of Marton's inner bound for the two-receiver broadcast channel,'' in \emph{Proc.\ IEEE International Symposium on Information Theory (ISIT)}, pp.~1--6, 2025 (DOI: \texttt{10.1109/ISIT63088.2025.11195215}).
+
+\bibitem{HuangLiuLiu2026}
+M.~Huang, Y.~Liu, and Y.~Liu, ``Sub-optimality of Marton's inner bound for the two-receiver broadcast channel,'' \texttt{arXiv:2608.19869}, 2026.
+
+\bibitem{Butler2026Card}
+X.~Butler, ``The geometry of auxiliary-variable complexity in broadcast information theory: Common-observable subspaces, coupled KL perturbations, and sum-rate stability,'' Preprint, Dec.\ 2026 (companion Lean~4.33.1 formalization at \url{https://github.com/PhantasticUniverse/formal-research/tree/main/papers/broadcast-cardinality}).
+
+\end{thebibliography}
+
+\end{document}
