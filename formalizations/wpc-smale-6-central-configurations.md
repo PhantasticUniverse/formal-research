@@ -9,7 +9,7 @@
 
 ## 1. Problem Statement
 
-Smale's 6th problem (Smale, 1998) asks whether the number of planar central configurations (relative equilibria) in the Newtonian $n$-body problem is finite for every choice of positive masses $m_1, \dots, m_n > 0$. The reduction chain `wpc-smale-6-central-configurations.R2.H1.R1` isolates a core real-algebraic-geometry lemma (`H2`): for every $n \ge 3$, positive unit-sum masses $m : \mathrm{Fin}\, n \to \mathbb{R}$ ($\sum_k m_k = 1$), and distinct ordered edges $x < y$, $i < j$ with $(i, j) \ne (x, y)$, if the set of normalized pairwise distance ratios
+Smale's 6th problem (Smale, 1998) asks whether the number of planar central configurations (relative equilibria) in the Newtonian $n$-body problem is finite up to similarity (translation, rotation, and positive scaling; and optionally reflection) for every choice of positive masses $m_1, \dots, m_n > 0$. The reduction chain `wpc-smale-6-central-configurations.R2.H1.R1` isolates a core real-algebraic-geometry lemma (`H2`): for every $n \ge 3$, positive unit-sum masses $m : \mathrm{Fin}\, n \to \mathbb{R}$ ($\sum_k m_k = 1$), and distinct ordered edges $x < y$, $i < j$ with $(i, j) \ne (x, y)$, if the set of normalized pairwise distance ratios
 $$S = \left\{ \frac{\|q_i - q_j\|}{\|q_x - q_y\|} \;\middle|\; q : \mathrm{Fin}\, n \to \mathbb{C},\; \mathrm{IsCentralConfiguration}\, m\, q \right\}$$
 is infinite, then $S$ contains a nonempty open interval $(l, r) \subseteq S$.
 
@@ -53,9 +53,11 @@ Proving `mem_ratioSet_iff_exists_lift` and `liftSet_sign_determined`, projecting
 
 ## References
 
+- **Basu, S., Pollack, R., & Roy, M.-F. (2006).** *Algorithms in Real Algebraic Geometry* (2nd ed.). Algorithms and Computation in Mathematics, Vol. 10, Springer-Verlag, Berlin. DOI: `10.1007/3-540-33099-2`.
 - **Bochnak, J., Coste, M., & Roy, M.-F. (1998).** *Real Algebraic Geometry.* Ergebnisse der Mathematik und ihrer Grenzgebiete, 3. Folge, Vol. 36, Springer-Verlag, Berlin.
+- **Cohen, C., & Mahboubi, A. (2012).** *Formal proofs in real algebraic geometry: from ordered fields to quantifier elimination.* Logical Methods in Computer Science, 8(1), article 2. DOI: `10.2168/LMCS-8(1:2)2012`.
 - **Cohen, P. J. (1969).** *Decision procedures for real and $p$-adic fields.* Communications on Pure and Applied Mathematics, 22(2), 131–151.
-- **Hörmander, L. (1983).** *The Analysis of Linear Partial Differential Operators II: Differential Operators with Constant Coefficients.* Grundlehren der mathematischen Wissenschaften, Vol. 257, Springer-Verlag, Berlin (Appendix A.2).
+- **Hörmander, L. (1983).** *The Analysis of Linear Partial Differential Operators II: Differential Operators with Constant Coefficients.* Grundlehren der mathematischen Wissenschaften, Vol. 257, Springer-Verlag, Berlin (Appendix A).
 - **Seidenberg, A. (1954).** *A new decision method for elementary algebra.* Annals of Mathematics (Second Series), 60(2), 365–374.
 - **Smale, S. (1998).** *Mathematical problems for the next century.* The Mathematical Intelligencer, 20(2), 7–15.
 - **Tarski, A. (1951).** *A Decision Method for Elementary Algebra and Geometry* (2nd rev. ed., prepared for publication with the assistance of J. C. C. McKinsey). University of California Press, Berkeley and Los Angeles.
