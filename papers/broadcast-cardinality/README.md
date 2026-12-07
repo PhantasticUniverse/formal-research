@@ -1,8 +1,8 @@
 # The Geometry of Auxiliary-Variable Complexity in Broadcast Information Theory: Rank, Common Observables, and Coupled KL Perturbations
 
-**Version:** v1.2 (Final Hard Freeze — IEEE Trans. Inf. Theory Submission Draft)  
+**Version:** v1.2 (IEEE Trans. Inf. Theory Submission Draft)  
 **Date:** 2026-12-07  
-**Formal Verification:** Lean 4.33.1 (`leanprover/lean4:v4.33.1`, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`), `BroadcastCardinality/GeneralizedCardinalityReduction.lean` (11,150 lines, ~33–96 s depending on CPU/runner, 0 errors, 0 warnings, 0 `sorry`, all 31 source theorems strictly `[propext, Classical.choice, Quot.sound]`, `lake env leanchecker` clean)
+**Formal Verification:** Lean 4.33.1 (`leanprover/lean4:v4.33.1`, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`), `BroadcastCardinality/GeneralizedCardinalityReduction.lean` (11,150 lines, ~33–96 s depending on hardware, 0 errors, 0 warnings, 0 `sorry`, all 31 source theorems strictly `[propext, Classical.choice, Quot.sound]`, `lake env leanchecker` clean)
 
 ---
 
@@ -11,10 +11,10 @@
 We develop a geometric theory of auxiliary-variable cardinality complexity for Marton-type broadcast-channel optimization functionals over arbitrary finite alphabets $|\mathcal{X}| = m \ge 1$, $|\mathcal{Y}_j| = k_j$ and arbitrary row-stochastic transition matrices (allowing zero transition probabilities). Rather than bounding auxiliary cardinalities by the raw input alphabet size $m$, we show that auxiliary complexity is governed by the linear-algebraic geometry of the receiver transition operators: individual receiver ranks $r_j = \mathrm{rank}(T_j)$, the **common-observable dimension** $d_S = \dim\bigl(\bigcap_{j \in S} E_j\bigr)$ of the dual receiver subspaces on the zero-sum hyperplane $Z_m$, and common-component partitions in the sense of Gács and Körner (1973). Our proof engine replaces second-derivative Fisher-information rigidity with exact finite-displacement Kullback–Leibler (KL) remainders $r(t) = (1+t)\log(1+t) - t \ge 0$ tracked all the way to the first simplex boundary.
 
 Our framework rests on four pillars and two multi-letter tensorization applications:
-1. **Exact Cardinality Theory (Theorems 1–3 & 5, Lemma 1, Proposition 1):** For two receivers ($r_Y, r_Z$, combined rank $r = \mathrm{rank}([T_Y \mid T_Z])$), we prove existence of a deterministic global maximizer $X = f(U, V)$ with $|U| \le r_Y$, $|V| \le r_Z$, and $|U| + |V| \le r + 1$ under the non-strict **additive** threshold $c_Y \le \beta_1$, $c_Z \le \beta_2$, $(\beta_1 - c_Y) + (\beta_2 - c_Z) \ge 1$, generalizing Marton's dual functional and extending sharper receiver-rank bounds to all boundary/degenerate endpoints ($\gamma_2 \ge 0$, $\lambda \in [0, 1]$) of Theorem 3 of Anantharam, Gohari, and Nair (2019). For general $k$-receiver weighted marginal-entropy functionals $G_k$ ($k \ge 2$), **weighted-average coupling** $\Phi_S(\delta)_j = \widetilde{T}_j\bigl(\delta^{(j)} - \sum_{i \in S} w_i \delta^{(i)}\bigr)$ satisfies the **exact rank identity** $\mathrm{rank}(\Phi_S) = \sum_{j \in S}(r_j - 1) - d_S$, yielding the simultaneous subset bound $1 \le |U_i| \le r_i$ and $\sum_{i \in S}|U_i| \le \sum_{i \in S} r_i - d_S$ for **every** subset $S \subseteq \mathrm{Fin} k$ with $\sum_{i \in S}(\beta_i - c_i) \ge 1$. Both bounds are **exact** on independent product channels—yielding a **quadratic** separation ($2n$ vs. $n^2 + 1$) for two receivers and an **exponential** separation ($2k$ vs. $(k - 1)2^k + 1$) for $k$ binary receivers—and for singleton subsets $|S| = 1$ we prove that $\sum_{i \in S}(\beta_i - c_i) \ge 1$ is strictly necessary for the cardinality bound itself.
-2. **Structural Common-Component Decomposition (Theorem 4):** Via an exact entropy chain-rule identity for any input partition $C = f(X)$, we establish both an approximate (noisy) decomposition $0 \le M_k(T) - \max_{c\text{ nonempty}} M_k(T^{(c)}) \le \sup_{p_X} \sum_{i \in S} b_i H(C \mid Y_i)$ (coupled with Fano's inequality) and an exact decomposition $M_k(T) = \max_{c\text{ nonempty}} M_k(T^{(c)})$ whenever $C$ is deterministically recoverable from every $Y_i$ ($i \in S$). On $X = (A, B_1, B_2, B_3) \in \{0,1\}^4$, $Y_i = (A, B_i)$, the successive auxiliary-alphabet bounds collapse $33 \to 17 \to 12 \to 11 \to 6$ ($-81.8\%$, reaching the exact minimum).
+1. **Exact Cardinality Theory (Theorems 1–4, Lemma 1, Proposition 1):** For two receivers ($r_Y, r_Z$, combined rank $r = \mathrm{rank}([T_Y \mid T_Z])$), we prove existence of a deterministic global maximizer $X = f(U, V)$ with $|U| \le r_Y$, $|V| \le r_Z$, and $|U| + |V| \le r + 1$ under the non-strict **additive** threshold $c_Y \le \beta_1$, $c_Z \le \beta_2$, $(\beta_1 - c_Y) + (\beta_2 - c_Z) \ge 1$, generalizing Marton's dual functional and extending sharper receiver-rank bounds to all boundary/degenerate endpoints ($\gamma_2 \ge 0$, $\lambda \in [0, 1]$) of Theorem 3 of Anantharam, Gohari, and Nair (2019). For general $k$-receiver weighted marginal-entropy functionals $G_k$ ($k \ge 2$), **weighted-average coupling** $\Phi_S(\delta)_j = \widetilde{T}_j\bigl(\delta^{(j)} - \sum_{i \in S} w_i \delta^{(i)}\bigr)$ satisfies the **exact rank identity** $\mathrm{rank}(\Phi_S) = \sum_{j \in S}(r_j - 1) - d_S$, yielding the simultaneous subset bound $1 \le |U_i| \le r_i$ and $\sum_{i \in S}|U_i| \le \sum_{i \in S} r_i - d_S$ for **every** subset $S \subseteq \mathrm{Fin}\, k$ with $\sum_{i \in S}(\beta_i - c_i) \ge 1$. Both bounds are **exact** on independent product channels—yielding a **quadratic** separation ($2n$ vs. the published input-alphabet bound $|\mathcal{X}| + 1 = n^2 + 1$) for two receivers, while for $k$ independent binary receivers ($|\mathcal{X}| = 2^k$) the individual rank bounds $|U_i| \le r_i = 2$ give $\sum_{i=1}^k |U_i| \le 2k$ directly. As an elementary boundary check for singleton subsets $|S| = 1$ (where $r_i - d_{\{i\}} = 1$), we verify that $\sum_{i \in S}(\beta_i - c_i) \ge 1$ is strictly necessary for the cardinality bound, while necessity for $|S| \ge 2$ remains open.
+2. **Structural Common-Component Decomposition (Theorem 5):** Via an exact entropy chain-rule identity for any input partition $C = f(X)$, we establish both an approximate (noisy) decomposition $0 \le M_k(T) - \max_{c\text{ nonempty}} M_k(T^{(c)}) \le \sup_{p_X} \sum_{i \in S} b_i H(C \mid Y_i)$ (coupled with Fano's inequality) and an exact decomposition $M_k(T) = \max_{c\text{ nonempty}} M_k(T^{(c)})$ whenever $C$ is deterministically recoverable from every $Y_i$ ($i \in S$). On $X = (A, B_1, B_2, B_3) \in \{0,1\}^4$, $Y_i = (A, B_i)$, the successive auxiliary-alphabet sum bounds tighten $48 \to 12 \to 11 \to 6$ (reaching the exact minimum).
 3. **Robust Approximate-Rank Cardinality Theory (Theorem 6, Proposition 2):** Via a coupled maximal-coupling proof that cancels the common channel variation between $H(Y_j)$ and $H(U_j, Y_j)$, we prove **sharp** uniform total-variation continuity $|G_{k,T}(q) - G_{k,\widehat T}(q)| \le L_*(T, \widehat T)$ with $L_*(T, \widehat T) := \sum_{j=1}^k \max\{\beta_j, c_j, \beta_j - c_j\}\, F_{d_j}(\varepsilon_j)$ (simplifying to $\sum_{j=1}^k \beta_j F_{d_j}(\varepsilon_j)$ whenever $0 \le c_j \le \beta_j$, $33\text{–}40\%$ tighter than the triangle-inequality bound $\sum_j (|c_j| + \beta_j) F_{d_j}(\varepsilon_j)$ on the worked numerical examples), value continuity $|M_k(T) - M_k(\widehat T)| \le L_*(T, \widehat T)$, a $2L_*(T, \widehat T)$ suboptimality certificate for a cardinality-reduced surrogate optimizer $\widehat q$, and **exact sharpness** of $L_*$ at both the single-letter optimized level and the regularized multi-letter level.
-4. **Multi-Letter Tensor-Power Geometry & Non-Additivity Bounds (Theorems 7–9, Corollary 3):** For $n$ independent uses $T^{\otimes n}$, we prove the exact tensor-power subspace intersection identities $r_i^{(n)} = r_i^n$ and $d_S^{(n)} + 1 = (d_S + 1)^n$, yielding $\sum_{i \in S}|U_i^{(n)}| \le \sum_{i \in S} r_i^n - (d_S + 1)^n + 1$, together with a **block-length-independent** sharp multi-letter continuity theorem $|M_k(T^{\otimes n})/n - M_k(\widehat T^{\otimes n})/n| \le L_*(T, \widehat T)$ and regularized continuity $|M_\infty(T) - M_\infty(\widehat T)| \le L_*(T, \widehat T)$. Combining these with exact tensorization of both deterministic broadcast channels (Corollary 3) and **arbitrary noisy product broadcast channels** (Theorem 9) yields the universal non-additivity certificate $0 \le M_\infty(T) - M_k(T) \le 2 \sum_{j=1}^k F_{d_j}(\varepsilon_j)$ near any deterministic or noisy product channel.
+4. **Multi-Letter Tensor-Power Geometry & Non-Additivity Bounds (Theorems 7–8, Corollary 3, Lemma 2):** Huang, Liu, and Liu (2026) show that the regularized value $M_\infty(T)$ can strictly exceed the single-letter value $M_k(T)$; our multi-letter continuity and tensorization results prove that this non-additivity gap is bounded by $2 L_*(T, \widehat T)$ near any deterministic or component-separated channel. For $n$ independent uses $T^{\otimes n}$, we prove the exact tensor-power subspace intersection identities $r_i^{(n)} = r_i^n$ and $d_S^{(n)} + 1 = (d_S + 1)^n$, yielding $\sum_{i \in S}|U_i^{(n)}| \le \sum_{i \in S} r_i^n - (d_S + 1)^n + 1$, together with a **block-length-independent** sharp multi-letter continuity theorem $|M_k(T^{\otimes n})/n - M_k(\widehat T^{\otimes n})/n| \le L_*(T, \widehat T)$ and regularized continuity $|M_\infty(T) - M_\infty(\widehat T)| \le L_*(T, \widehat T)$. Combining these with exact tensorization of deterministic broadcast channels (Corollary 3, cf. Pinsker, 1978) and component-separated (parallel point-to-point) broadcast channels (Lemma 2) yields the universal non-additivity certificate $0 \le M_\infty(T) - M_k(T) \le 2 \sum_{j=1}^k F_{d_j}(\varepsilon_j)$ near any deterministic or component-separated channel.
 
 All 31 source theorems (together with all supporting propositions and lemmas) are machine-checked end-to-end in Lean 4.33.1.
 
@@ -97,28 +97,28 @@ Because $\widetilde{T}_j(\delta^{(j)}) = \widetilde{T}_j(\bar\delta)$, convexity
 $$\sum_{i \in S_+} w_i \bigl(G_k(q_{\varepsilon^*}^{(i)}) - G_k(q^*)\bigr) \ge \Bigl(1 - \frac{1}{B}\Bigr)\sum_{j \in S_+} b_j D_{Y_j}^{(j)} \ge 0.$$
 Since $q^*$ is globally optimal and $w_i > 0$, every $q_{\varepsilon^*}^{(i)}$ must attain $M_k(T)$, yet at least one $q_{\varepsilon^*}^{(i)}$ drops a support symbol, contradicting minimality of $\sum_l k_U(l)$. Convexity in $q(u, \cdot)$ for fixed $q_{\mathbf{U}}$ yields a deterministic global maximizer $X = f(U_1, \dots, U_k)$. $\square$
 
-#### Theorem 5 (Universal $k$-Receiver Product-Channel Sharpness — `k_receiver_product_bound_sharp`)
-For $k \ge 2$, $n_1, \dots, n_k \ge 1$, $\alpha_i > 0$ ($\sum_{i=1}^k \alpha_i = 1$), $X = (A_1, \dots, A_k) \in \prod_i \mathrm{Fin} n_i$, $Y_i = A_i$, $\beta_i = 1$, $c_i = 1 - \alpha_i$, $a \equiv 0$:
+#### Theorem 4 (Universal $k$-Receiver Product-Channel Sharpness — `k_receiver_product_bound_sharp`)
+For $k \ge 2$, $n_1, \dots, n_k \ge 1$, $\alpha_i > 0$ ($\sum_{i=1}^k \alpha_i = 1$), $X = (A_1, \dots, A_k) \in \prod_i \mathrm{Fin}\, n_i$, $Y_i = A_i$, $\beta_i = 1$, $c_i = 1 - \alpha_i$, $a \equiv 0$:
 1. $r_i = n_i$ ($\forall i$) and $d_S = 0$ ($\forall |S| \ge 2$);
 2. $\sup_q G_k(q) = \sum_{i=1}^k (1 - \alpha_i)\log n_i$, attained at $U_i = A_i$;
 3. **Every** global maximizer satisfies $k_U(i) \ge n_i = r_i$ ($\forall i$) and $\sum_{i=1}^k k_U(i) \ge \sum_{i=1}^k n_i$.
 
-For $k$ binary receivers ($n_i = 2$, $m = 2^k$), Theorem 3 gives $\sum_{i=1}^k |U_i| \le 2k$ (proven exact by Theorem 5), yielding an **exponential separation** ($2k$ vs. the multi-receiver input-alphabet coupling bound $(k - 1)2^k + 1$).
+For $k$ independent binary receivers ($n_i = 2$, input alphabet size $|\mathcal{X}| = 2^k$), the individual receiver-rank bounds $|U_i| \le r_i = 2$ give $\sum_{i=1}^k |U_i| \le 2k$ directly (proved exact by Theorem 4), whereas the input alphabet size grows as $2^k$.
 
-#### Proposition 1 (Singleton Necessity of the Additive Threshold — `additive_threshold_necessary_singleton`)
-For $k = 2$, $m \ge 2$, $Y_1 = X$ (noiseless, $r_1 = m$), $Y_2 = \mathrm{const}$ ($|\mathcal{Y}_2| = 1$), $\beta_1 = \beta_2 = 1$, $0 < b_1 < 1$, $c_1 = 1 - b_1$, $c_2 = 1$, and $a \equiv 0$, the singleton subset $S = \{1\}$ has $\sum_{i \in S}(\beta_i - c_i) = b_1 < 1$ and $r_1 - d_{\{1\}} = m - (m - 1) = 1$, yet:
+#### Proposition 1 (Singleton Boundary Check for the Additive Threshold — `additive_threshold_necessary_singleton`)
+For $k = 2$, $m \ge 2$, $Y_1 = X$ (noiseless, $r_1 = m$), $Y_2 = \mathrm{const}$ ($|\mathcal{Y}_2| = 1$), $\beta_1 = \beta_2 = 1$, $0 < b_1 < 1$, $c_1 = 1 - b_1$, $c_2 = 1$, and $a \equiv 0$, the singleton subset $S = \{1\}$ has $\sum_{i \in S}(\beta_i - c_i) = b_1 < 1$ and $d_{\{1\}} = r_1 - 1$, so the subset bound reduces to $|U_1| \le r_1 - d_{\{1\}} = 1$, yet:
 1. $M_2(T) \ge (1 - b_1)\log m > 0$ (attained at uniform $U_1 = X, U_2 = 0$);
 2. **Every** PMF $q$ with $|U_1| \le 1$ satisfies $G_2(q) = -b_1 H(Y_1) + (H(U_2) - H(U_2, Y_2)) \le 0 < M_2(T)$.
 
-Thus for $|S| = 1$, the additive threshold $\sum_{i \in S}(\beta_i - c_i) \ge 1$ is strictly necessary for the cardinality bound $\sum_{i \in S}|U_i| \le \sum_{i \in S} r_i - d_S$ itself (not merely for the perturbation mechanism). For $|S| \ge 2$, the noiseless counterexample $Y_i = X$ ($i \in S$), $U_i = X$ shows $\Delta G_k^{(i)}(\varepsilon) = -(1 - \sum_{j \in S} b_j) D_X < 0$ whenever $\sum_{j \in S} b_j < 1$, establishing necessity for the coupled-KL perturbation mechanism, while necessity for the multi-receiver cardinality bound itself remains open.
+Because $r_i - d_{\{i\}} = 1$ for any singleton $S = \{i\}$, Proposition 1 serves as an elementary boundary check confirming that the threshold $\sum_{i \in S}(\beta_i - c_i) \ge 1$ cannot be relaxed when $|S| = 1$. For $|S| \ge 2$, the noiseless counterexample $Y_i = X$ ($i \in S$), $U_i = X$ shows $\Delta G_k^{(i)}(\varepsilon) = -(1 - \sum_{j \in S} b_j) D_X < 0$ whenever $\sum_{j \in S} b_j < 1$, establishing necessity for the coupled-KL perturbation mechanism, while necessity for the multi-receiver cardinality bound itself remains open.
 
 ---
 
 ## Pillar II — Structural Common-Component Decomposition
 
-In the spirit of Gács–Körner common information (Gács and Körner, 1973), when a function $C = f(X)$ of the channel input is deterministically (or approximately) recoverable by a subset $S$ of receivers carrying total weight $\sum_{i \in S}(\beta_i - c_i) \ge 1$, the global optimization of $G_k$ decomposes across the fibers $\{x \in \mathrm{Fin} m : f(x) = c\}$.
+In the spirit of Gács–Körner common information (Gács and Körner, 1973), when a function $C = f(X)$ of the channel input is deterministically (or approximately) recoverable by a subset $S$ of receivers carrying total weight $\sum_{i \in S}(\beta_i - c_i) \ge 1$, the global optimization of $G_k$ decomposes across the fibers $\{x \in \mathrm{Fin}\, m : f(x) = c\}$.
 
-### Theorem 4 (Exact & Approximate Common-Component Decomposition + Fano Robustness)
+### Theorem 5 (Exact & Approximate Common-Component Decomposition + Fano Robustness)
 Let $C = f(X)$ be any finite partition of the input alphabet ($f : \mathrm{Fin} m \to \mathrm{Fin} L$), and for each **nonempty** component $c \in \mathrm{Fin} L$ (i.e., $\{x \in \mathrm{Fin} m : f(x) = c\} \ne \emptyset$), let $T^{(c)}$ denote the channel restricted to $\{x : f(x) = c\}$ and $M_k(T^{(c)})$ its component-restricted supremum.
 1. **Exact Chain-Rule Identity (`G_k_chain_rule`):** For arbitrary real weights $(c_j, \beta_j)$ and every PMF $q$,
    $$G_k(q) - \sum_{c=1}^L p_C(c)\, G_k(q \mid C = c) = I(C; \mathbf{U}) - \sum_{j=1}^k (\beta_j - c_j)\, I(C; Y_j) - \sum_{j=1}^k \beta_j\, I(C; U_j \mid Y_j).$$
@@ -129,16 +129,15 @@ Let $C = f(X)$ be any finite partition of the input alphabet ($f : \mathrm{Fin} 
 3. **Fano Robustness Corollary (`condEntCY_le_fano`):** For $L \ge 2$ and any decoder $g_i : \mathcal{Y}_i \to \mathrm{Fin} L$ with error probability $e_i = \mathbb{P}(g_i(Y_i) \ne C)$, $H(C \mid Y_i) \le h(e_i) + e_i \log(L - 1)$. For $L = 2$ and $1.0\%$ error ($e_i = 0.01$, $\sum_{i \in S} b_i = 1$), the single-component suboptimality gap is at most $h_2(0.01) \approx 0.08079\text{ bits}$ ($0.05600\text{ nats}$).
 4. **Exact Decomposition with Restricted-Channel Cardinality (`G_k_common_component_exact`, `G_k_common_component_exact_card`):** Under $\beta_j \ge 1$, $c_j \le \beta_j$, $\sum_{i \in S}(\beta_i - c_i) \ge 1$, if $C = f(X)$ is deterministically recoverable from every $Y_i$ ($i \in S$), then $H(C \mid Y_i) = 0$ ($\forall i \in S$), $M_k(T) = \max_{c\text{ nonempty}} M_k(T^{(c)})$, and there exists a deterministic global maximizer supported purely on a single nonempty component $\{x : f(x) = c^*\}$ satisfying $1 \le |U_i| \le \mathrm{rank}(T_i^{(c^*)})$ and $\sum_{i \in S'} |U_i| \le \sum_{i \in S'} \mathrm{rank}(T_i^{(c^*)}) - d_{S'}(T^{(c^*)})$ for every subset $S'$ with $\sum_{i \in S'}(\beta_i - c_i) \ge 1$.
 
-### Complete 5-Tier Collapse on $X = (A, B_1, B_2, B_3) \in \{0,1\}^4$, $Y_i = (A, B_i)$
-With $\beta_j = 1$, $\alpha_1 = \alpha_2 = \alpha_3 = 1/3$, $r_i = 4$, $r = 8$, $d_{\{1,2,3\}} = 1$, and $C = A$ recoverable from every $Y_i$ (restricting to $A = a^*$ gives $r_i^{(a^*)} = 2$):
+### Successive Bound Collapse on $X = (A, B_1, B_2, B_3) \in \{0,1\}^4$, $Y_i = (A, B_i)$
+With $\beta_j = 1$, $\alpha_1 = \alpha_2 = \alpha_3 = 1/3$, $m = 16$, $r_i = 4$, $d_{\{1,2,3\}} = 1$, and $C = A$ recoverable from every $Y_i$ (restricting to $A = a^*$ gives $r_i^{(a^*)} = 2$):
 
-| Bound Tier | Formula ($k = 3$) | Auxiliary Sum Bound | Reduction vs. Input Bound |
-|---|---|---|---|
-| Input-alphabet coupling | $(k - 1)m + 1$ | **$33$** | — |
-| Combined channel-rank coupling | $(k - 1)r + 1$ | **$17$** | $-48.5\%$ |
-| Sum of individual receiver ranks | $r_1 + r_2 + r_3$ | **$12$** | $-63.6\%$ |
-| Weighted-average common-observable bound (Theorem 3) | $r_1 + r_2 + r_3 - d_{\{1,2,3\}}$ | **$11$** | $-66.7\%$ |
-| **Exact common-component decomposition (Theorem 4)** | **$r_1^{(a^*)} + r_2^{(a^*)} + r_3^{(a^*)}$** | **$6$** *(exact minimum by Theorem 5)* | **$-81.8\%$** |
+| Bound Tier | Formula ($k = 3$) | Auxiliary Sum Bound | Reduction vs. $k m$ |
+|---|---|---:|---:|
+| Individual input-alphabet bound | $k m$ | **$48$** | — |
+| Sum of individual receiver ranks | $r_1 + r_2 + r_3$ | **$12$** | $-75.0\%$ |
+| Weighted-average common-observable bound (Theorem 3) | $r_1 + r_2 + r_3 - d_{\{1,2,3\}}$ | **$11$** | $-77.1\%$ |
+| **Exact common-component decomposition (Theorem 5)** | **$r_1^{(a^*)} + r_2^{(a^*)} + r_3^{(a^*)}$** | **$6$** *(exact minimum by Theorem 4)* | **$-87.5\%$** |
 
 ---
 
@@ -156,7 +155,7 @@ $$L_*(T, \widehat T) := \sum_{j=1}^k \max\{\beta_j,\; c_j,\; \beta_j - c_j\}\, F
    $$\bigl|G_{k,T}(q) - G_{k,\widehat T}(q)\bigr| \le L_*(T, \widehat T).$$
    *Proof sketch (5-line coupling cancellation):* For each receiver $j$, form the conditional maximal coupling $(U_j, X, Y_j, \widehat Y_j)$ with $\mathbb{P}(Y_j \ne \widehat Y_j \mid X = x) = \mathrm{TV}(T_j(x), \widehat T_j(x)) \le \varepsilon_j$. Set $A := H(Y_j \mid \widehat Y_j)$, $B := H(\widehat Y_j \mid Y_j)$, $A_u := H(Y_j \mid U_j, \widehat Y_j)$, and $B_u := H(\widehat Y_j \mid U_j, Y_j)$. By Fano's inequality and conditioning reduces entropy, $0 \le A_u \le A \le F_{d_j}(\varepsilon_j)$ and $0 \le B_u \le B \le F_{d_j}(\varepsilon_j)$. Receiver $j$'s contribution to $G_{k,T}(q) - G_{k,\widehat T}(q)$ is $\Delta_j = c_j(A - B) - \beta_j(A_u - B_u)$. Since $\beta_j \ge 0$, $\Delta_j \le c_j A + (\beta_j - c_j) B$ and $-\Delta_j \le (\beta_j - c_j) A + c_j B$; splitting on the signs of $c_j$ and $\beta_j - c_j$ yields $|\Delta_j| \le \max\{\beta_j, c_j, \beta_j - c_j\} F_{d_j}(\varepsilon_j)$.
 3. **Sharp Value-Function Continuity (`M_tv_continuity`, assuming $\beta_j \ge 1$ and $c_j \le \beta_j$):** $\bigl|M_k(T) - M_k(\widehat T)\bigr| \le L_*(T, \widehat T)$.
-4. **Sharp Surrogate Optimizer Certificate (`surrogate_optimizer_guarantee`, assuming $\beta_j \ge 1$ and $c_j \le \beta_j$):** By Theorems 1, 3, and 4, one can select a **cardinality-reduced** global maximizer $\widehat q$ on a low-rank or block-decomposable surrogate channel $\widehat T$; evaluating any global maximizer $\widehat q$ of $\widehat T$ on the true noisy channel $T$ loses at most
+4. **Sharp Surrogate Optimizer Certificate (`surrogate_optimizer_guarantee`, assuming $\beta_j \ge 1$ and $c_j \le \beta_j$):** By Theorems 1, 3, and 5, one can select a **cardinality-reduced** global maximizer $\widehat q$ on a low-rank or block-decomposable surrogate channel $\widehat T$; evaluating any global maximizer $\widehat q$ of $\widehat T$ on the true noisy channel $T$ loses at most
    $$M_k(T) - G_{k,T}(\widehat q) \le 2\, L_*(T, \widehat T).$$
 
 ### Proposition 2 (Exact Sharpness of $L_*$ at Optimized and Regularized Levels — `continuity_modulus_sharp`)
@@ -190,30 +189,30 @@ Forming the coordinatewise maximal coupling $J_j^{(n)}(u_j, y_1^n, y_2^n) = \sum
 
 ---
 
-## Applications: Bounding Multi-Letter Non-Additivity Near Deterministic and Noisy Product Channels
+## Applications: Bounding Multi-Letter Non-Additivity Near Deterministic and Component-Separated Channels
 
-Combining Theorems 6 and 8 with exact tensorization of two broad channel families—deterministic broadcast channels and **arbitrary noisy product broadcast channels**—yields direct, sharp quantitative upper bounds on multi-letter non-additivity $M_\infty(T) - M_k(T)$.
+Combining Theorems 6 and 8 with exact tensorization of two channel families—deterministic broadcast channels and component-separated (parallel point-to-point) broadcast channels—yields direct, quantitative upper bounds on multi-letter non-additivity $M_\infty(T) - M_k(T)$.
 
 ### Corollary 3 (Deterministic Tensorization & Near-Deterministic Non-Additivity — `deterministic_tensorizes`, `near_deterministic_nonadditivity_bound`)
 Fix Marton-type weights $\beta_j = 1$, $c_j = 1 - b_j$ ($b_j \ge 0$, $\sum_{j=1}^k b_j = 1$) and zero shaping $a \equiv 0$.
-1. **Exact Tensorization of Deterministic Channels (`deterministic_tensorizes`):** For any deterministic broadcast channel $\widehat T$ ($Y_j = f_j(X)$), $G_{k,\widehat T}(q) \le H(\mathbf Y) - \sum_j b_j H(Y_j) = \sum_j b_j H(\mathbf Y \mid Y_j)$ (attained at $U_j = Y_j$), and subadditivity $H(\mathbf Y^n \mid Y_j^n) \le \sum_{t=1}^n H(\mathbf Y_t \mid Y_{j,t})$ gives $M_k(\widehat T^{\otimes n}) = n\, M_k(\widehat T)$ ($\forall n \ge 1$), hence $M_\infty(\widehat T) = M_k(\widehat T)$.
+1. **Exact Tensorization of Deterministic Channels (`deterministic_tensorizes`):** For any deterministic broadcast channel $\widehat T$ ($Y_j = f_j(X)$, whose capacity region was characterized single-letter by Pinsker, 1978), $G_{k,\widehat T}(q) \le H(\mathbf Y) - \sum_j b_j H(Y_j) = \sum_j b_j H(\mathbf Y \mid Y_j)$ (attained at $U_j = Y_j$), and subadditivity $H(\mathbf Y^n \mid Y_j^n) \le \sum_{t=1}^n H(\mathbf Y_t \mid Y_{j,t})$ gives $M_k(\widehat T^{\otimes n}) = n\, M_k(\widehat T)$ ($\forall n \ge 1$), hence $M_\infty(\widehat T) = M_k(\widehat T)$.
 2. **Near-Deterministic Non-Additivity Certificate (`near_deterministic_nonadditivity_bound`):** For any row-stochastic channel $T$ within row TV distance $\varepsilon_j$ of $\widehat T$,
    $$0 \le M_\infty(T) - M_k(T) \le 2\, L_*(T, \widehat T) = 2 \sum_{j=1}^k F_{d_j}(\varepsilon_j).$$
 
 *Numerical example (2-receiver ternary channel with $0.10\%$ noise):* For $k = 2$, $d_1 = d_2 = 3$, $\alpha \in (0, 1)$, and $\varepsilon_1 = \varepsilon_2 = 0.001$, $F_3(0.001) = 0.012408\text{ bits}$, certifying $M_\infty(T) - M_2(T) \le 0.04963\text{ bits}$ ($0.03440\text{ nats}$, **$33.3\%$ tighter** than $0.07445\text{ bits}$) across all block lengths $n \ge 1$.
 
-### Theorem 9 (Noisy Product-Channel Tensorization & Near-Product Non-Additivity — `noisy_product_tensorizes`, `near_noisy_product_nonadditivity_bound`)
-Let $\mathcal{X} = \prod_{j=1}^k \mathcal{A}_j$ ($|\mathcal{A}_j| = n_j \ge 1$), and let $\widehat T$ be any **noisy product broadcast channel** $\widehat T_j(y_j \mid a_1, \dots, a_k) = W_j(y_j \mid a_j)$ with arbitrary row-stochastic factor channels $W_j : \mathcal{A}_j \to \Delta(\mathrm{Fin} d_j)$. Fix Marton-type weights $\beta_j = 1$, $c_j = 1 - b_j$ ($b_j \ge 0$, $\sum_{j=1}^k b_j = 1$) and zero shaping $a \equiv 0$.
-1. **Exact Tensorization of Arbitrary Noisy Product Channels (`noisy_product_tensorizes`):** For every PMF $q$, subadditivity $H(\mathbf U) \le \sum_j H(U_j)$ and entropy concavity across the Markov chain $U_j - A_j - Y_j$ ($H(Y_j \mid U_j) \ge \sum_{a_j} p_{A_j}(a_j) H(W_j(a_j))$) give
+### Lemma 2 (Component-Separated Channel Tensorization & Near-Component-Separated Non-Additivity — `noisy_product_tensorizes`, `near_noisy_product_nonadditivity_bound`)
+Let $\mathcal{X} = \prod_{j=1}^k \mathcal{A}_j$ ($|\mathcal{A}_j| = n_j \ge 1$), and let $\widehat T$ be a **component-separated (parallel point-to-point) broadcast channel** $\widehat T_j(y_j \mid a_1, \dots, a_k) = W_j(y_j \mid a_j)$ with arbitrary row-stochastic factor channels $W_j : \mathcal{A}_j \to \Delta(\mathrm{Fin}\, d_j)$. Note that here each receiver $j$ observes only its own dedicated input component $A_j$; this is strictly distinct from product broadcast channels in the sense of Geng, Gohari, Nair, and Yu (where each factor is itself a two-receiver broadcast channel) and is fully consistent with the non-tensorizability counterexample of Huang, Liu, and Liu (2026). Fix Marton-type weights $\beta_j = 1$, $c_j = 1 - b_j$ ($b_j \ge 0$, $\sum_{j=1}^k b_j = 1$) and zero shaping $a \equiv 0$.
+1. **Exact Tensorization of Component-Separated Channels (`noisy_product_tensorizes`):** For every PMF $q$, subadditivity $H(\mathbf U) \le \sum_j H(U_j)$ and entropy concavity across the Markov chain $U_j - A_j - Y_j$ ($H(Y_j \mid U_j) \ge \sum_{a_j} p_{A_j}(a_j) H(W_j(a_j))$) give
    $$G_{k,\widehat T}(q) \le \sum_{j=1}^k \Bigl[(1 - b_j) H(Y_j) - \sum_{a_j} p_{A_j}(a_j)\, H(W_j(a_j))\Bigr],$$
    attained by independent $U_j = A_j$. On $\widehat T^{\otimes n}$, subadditivity $H(Y_j^n) \le \sum_{t=1}^n H(Y_{j,t})$ (since $1 - b_j \ge 0$) and additivity of product-channel row entropies $H(W_j^{\otimes n}(a_j^n)) = \sum_{t=1}^n H(W_j(a_{j,t}))$ yield
    $$M_k(\widehat T^{\otimes n}) = n\, M_k(\widehat T) \quad (\forall n \ge 1), \qquad\text{hence}\qquad M_\infty(\widehat T) = M_k(\widehat T).$$
-2. **Near-Noisy-Product Non-Additivity Certificate (`near_noisy_product_nonadditivity_bound`):** For any row-stochastic channel $T$ within row TV distance $\varepsilon_j$ of **any** noisy product channel $\widehat T$,
+2. **Near-Component-Separated Non-Additivity Certificate (`near_noisy_product_nonadditivity_bound`):** For any row-stochastic channel $T$ within row TV distance $\varepsilon_j$ of any component-separated channel $\widehat T$,
    $$0 \le M_\infty(T) - M_k(T) \le 2\, L_*(T, \widehat T) = 2 \sum_{j=1}^k F_{d_j}(\varepsilon_j).$$
 
-*Numerical example (2-receiver binary channel with $20\%$ intrinsic noise and $0.10\%$ cross-receiver interference):* Consider a channel $T$ on $\mathcal{X} = \{0,1\}^2 \to \{0,1\}^2$ that differs by $\varepsilon_1 = \varepsilon_2 = 0.001$ in row TV distance from the noisy product channel $\widehat T = \mathrm{BSC}(0.20) \times \mathrm{BSC}(0.20)$. Comparing $T$ against a deterministic channel would incur $\varepsilon = 0.20$ and a vacuous bound $4 F_2(0.20) = 2.888\text{ bits}$. By Theorem 9, comparing $T$ directly against the noisy product channel $\widehat T$ gives $F_2(0.001) = 0.011408\text{ bits}$, certifying
+*Example (2-receiver binary channel with $20\%$ intrinsic noise and $0.10\%$ cross-receiver interference):* Consider a channel $T$ on $\mathcal{X} = \{0,1\}^2 \to \{0,1\}^2$ that differs by $\varepsilon_1 = \varepsilon_2 = 0.001$ in row TV distance from the component-separated channel $\widehat T = \mathrm{BSC}(0.20) \times \mathrm{BSC}(0.20)$. Comparing $T$ against a deterministic channel would incur $\varepsilon = 0.20$ and a vacuous bound $4 F_2(0.20) = 2.888\text{ bits}$. By Lemma 2, comparing $T$ directly against the component-separated channel $\widehat T$ gives $F_2(0.001) = 0.011408\text{ bits}$, certifying
 $$0 \le M_\infty(T) - M_2(T) \le 4\, F_2(0.001) = 0.04563\text{ bits} \quad (0.03163\text{ nats})$$
-across **all** block lengths $n \ge 1$, despite substantial $20\%$ intrinsic noise per receiver!
+across **all** block lengths $n \ge 1$, despite substantial $20\%$ intrinsic noise per receiver.
 
 ---
 
@@ -222,58 +221,61 @@ across **all** block lengths $n \ge 1$, despite substantial $20\%$ intrinsic noi
 | Result / Bound | Sharpness Status | Reference / Witness |
 |---|---|---|
 | Two-receiver bounds $|U| \le r_Y, |V| \le r_Z, |U| + |V| \le r + 1$ (Theorem 1) | **Proved exact** | Theorem 2 (`two_receiver_rank_bound_sharp`): deterministic product channel $X = (A, B)$ |
-| $k$-receiver subset bounds $\sum_{i \in S} |U_i| \le \sum_{i \in S} r_i - d_S$ (Theorem 3) | **Proved exact** | Theorem 5 (`k_receiver_product_bound_sharp`): $k$-receiver product channel $X = (A_1, \dots, A_k)$ |
+| $k$-receiver subset bounds $\sum_{i \in S} |U_i| \le \sum_{i \in S} r_i - d_S$ (Theorem 3) | **Proved exact** | Theorem 4 (`k_receiver_product_bound_sharp`): $k$-receiver product channel $X = (A_1, \dots, A_k)$ |
 | Weighted-average coupling rank $\mathrm{rank}(\Phi_S) = \sum_{j \in S}(r_j - 1) - d_S$ (Lemma 1) | **Proved exact equality** | Lemma 1 (`finrank_weighted_coupling_eq`) |
-| Additive threshold $\sum_{i \in S}(\beta_i - c_i) \ge 1$ | **Proved necessary for $|S| = 1$** (cardinality theorem) & **for all $|S|$** (perturbation mechanism); **open** for $|S| \ge 2$ cardinality theorem | Proposition 1 (`additive_threshold_necessary_singleton`) & noiseless $Y_i = X$ counterexample |
+| Additive threshold $\sum_{i \in S}(\beta_i - c_i) \ge 1$ | **Elementary boundary check for $|S| = 1$** ($r_i - d_{\{i\}} = 1$) & **necessary for perturbation mechanism for all $|S|$**; **open** for $|S| \ge 2$ cardinality theorem | Proposition 1 (`additive_threshold_necessary_singleton`) & noiseless $Y_i = X$ counterexample |
 | Continuity modulus $L_*(T, \widehat T)$ in Theorems 6 & 8 (`M_tv_continuity`, `M_reg_tv_continuity`) | **Proved exact** (cannot improve constant $1$) | Proposition 2 (`continuity_modulus_sharp`): $d_j$-ary symmetric vs. noiseless product channel |
-| Factor-$2$ in $2L_*(T, \widehat T)$ surrogate & non-additivity bounds (Theorem 6 Part 4, Corollary 3, Theorem 9) | **Unestablished** (triangle inequality over two $L_*$ steps; whether $2$ can be sharpened to $1$ is open) | Follows from $|M_k(T) - M_k(\widehat T)| \le L_*$ + $|M_\infty(T) - M_\infty(\widehat T)| \le L_*$ |
+| Factor-$2$ in $2L_*(T, \widehat T)$ surrogate & non-additivity bounds (Theorem 6 Part 4, Corollary 3, Lemma 2) | **Unestablished** (triangle inequality over two $L_*$ steps; whether $2$ can be sharpened to $1$ is open) | Follows from $|M_k(T) - M_k(\widehat T)| \le L_*$ + $|M_\infty(T) - M_\infty(\widehat T)| \le L_*$ |
 
 ---
 
-## Primary-Source Literature Comparison and Honest Novelty Assessment
+## Primary-Source Literature Comparison
 
 | Work | Main Result | Core Proof Mechanism |
 |---|---|---|
 | **Gács & Körner (1973)**, *Problems of Control and Information Theory* 2(2):149–162 | Common information $C_{\mathrm{GK}}(X; Y)$ via deterministic common components | Characterized extractable common information by connected components of the joint support. |
+| **Pinsker (1978)**, *Problemy Peredachi Informatsii* 14(2):28–34 | Single-letter capacity region of deterministic (noiseless) broadcast channels | Exact single-letter characterization implying tensorization for deterministic broadcast channels. |
 | **Leung & Smith (2009)**, *Commun. Math. Phys.* 292:201–215 (`arXiv:0810.4931`) | Continuity of regularized quantum channel capacities | Hybrid-channel telescoping across $n$ tensor copies with linear-in-$n$ entropy bounds. |
 | **Gohari & Anantharam (2012)**, *IEEE Trans. Inf. Theory* 58(2):608–619 (`arXiv:0904.4541v3`) | $|U| \le |\mathcal{X}|$, $|V| \le |\mathcal{X}|$, $|W| \le |\mathcal{X}| + 4$ for Marton's inner bound | Multiplicative perturbations $p_\varepsilon = p(1 + \varepsilon L)$, second-derivative Fisher-information identity (Lemma 3(2)), and exact single-entropy finite-displacement formula (Lemma 3(3), crediting C. Nair). |
 | **Nair (2013)**, *IJAEAM* 5(1):12–20 (`10.1007/s12572-013-0081-7`) | Concave-envelope reformulation of inner/outer bounds | Recasts auxiliary-variable regions as upper concave envelopes of mutual information functionals. |
+| **Gohari, El Gamal, & Anantharam (2014)**, *IEEE Trans. Inf. Theory* 60(7):3748–3762 | Structural properties and evaluation of Marton's inner bound for general broadcast channels | Perturbation analysis and outer-bound comparisons for Marton's region. |
 | **Gohari, Nair, & Anantharam (2013)**, *ISIT* pp. 1272–1276; **Anantharam, Gohari, & Nair (2019)**, *IEEE Trans. Inf. Theory* 65(3):1361–1371 (`10.1109/TIT.2018.2880241`) | $|U| + |V| \le |\mathcal{X}| + 1$, $X = f(U, V)$ for $S(p)$ (Theorem 3 & Proposition 3); $|W| \le |\mathcal{X}| + 4$ (Theorem 4) | Coupled two-sided linear system (Lemma 1); proved Proposition 3 via second derivatives at $\varepsilon = 0$, Appendix Lemma 3 (global linearity of $H(V|Z), H(U|Y)$), and a $\delta_0$ case split. |
 | **Alhejji & Smith (2020)**, *ISIT* 2020 (`arXiv:1909.00787`) | Tight uniform continuity bound for equivocation | Optimal TV-continuity bounds for conditional Shannon entropy. |
-| **This paper (2026)** | Exact two-receiver ($|U| \le r_Y, |V| \le r_Z, |U| + |V| \le r + 1$, full AGN endpoint closure) & $k$-receiver ($\sum_{i \in S}|U_i| \le \sum_{i \in S} r_i - d_S$, singleton threshold necessity) rank bounds; exact & noisy common-component decomposition; provably sharp coupled TV-continuity $L_*$ & surrogate certificates; tensor-power scaling, block-length-independent regularized continuity, and sharp near-deterministic & near-noisy-product non-additivity bounds | Finite-displacement coupled-KL perturbations + weighted-average coupling + common-component chain rule + slice-subspace tensor-power intersection + coordinatewise maximal coupling with conditional-entropy subadditivity + noisy product tensorization. Eliminates second derivatives, Appendix Lemma 3, and the $\delta_0$ case split, and handles zero transition probabilities directly; verified end-to-end in Lean 4.33.1. |
+| **This paper (2026)** | Exact two-receiver ($|U| \le r_Y, |V| \le r_Z, |U| + |V| \le r + 1$, full AGN endpoint closure) & $k$-receiver ($\sum_{i \in S}|U_i| \le \sum_{i \in S} r_i - d_S$) rank bounds; exact & noisy common-component decomposition; provably sharp coupled TV-continuity $L_*$ & surrogate certificates; tensor-power scaling, block-length-independent regularized continuity, and near-deterministic & near-component-separated non-additivity bounds | Finite-displacement coupled-KL perturbations + weighted-average coupling + common-component chain rule + slice-subspace tensor-power intersection + coordinatewise maximal coupling with conditional-entropy subadditivity + component-separated tensorization. Eliminates second derivatives, Appendix Lemma 3, and the $\delta_0$ case split, and handles zero transition probabilities directly; verified end-to-end in Lean 4.33.1. |
 
 ---
 
-## Reproducibility & Lean 4.33.1 Formalization Summary (30 Verified Theorems)
+## Reproducibility & Lean 4.33.1 Formalization Summary (31 Verified Theorems)
 
 - **Toolchain:** `leanprover/lean4:v4.33.1`
 - **Mathlib commit:** `0df444a360eaa60ab8c11dca51a86af692955474`
-- **Standalone artifact:** `generalized_cardinality_reduction.lean` (11,149 lines, imports only `Mathlib`, compiles in ~32.6 s with 0 errors, 0 warnings, 0 `sorry`)
+- **Standalone artifact:** `BroadcastCardinality/GeneralizedCardinalityReduction.lean` (11,150 lines, imports only `Mathlib`, compiles in ~33–96 s depending on hardware with 0 errors, 0 warnings, 0 `sorry`, `lake env leanchecker` clean)
 
 | Pillar | Verified Theorem / Lemma | Role |
 |---|---|---|
-| **I. Exact Cardinality** | `G_gen_cardinality_reduction` | Theorem 1 (2-receiver non-strict additive threshold + receiver/channel ranks + determinism) |
+| **I. Exact Cardinality** | `G_gen_cardinality_reduction_strict`, `G_gen_cardinality_reduction` | Theorem 1 (2-receiver strict & non-strict additive threshold + receiver/channel ranks + determinism) |
 | | `G_T_cardinality_reduction`, `AGN_2019_theorem3`, `AGN_2019_theorem3_full` | Corollaries 1 & 2 (Marton dual functional & AGN 2019 Theorem 3 with full $\gamma_2 \ge 0, \lambda \in [0, 1]$ closure) |
-| | `two_receiver_rank_bound_sharp` | Theorem 2 (exact optimality on 2-receiver product channels; quadratic separation) |
+| | `two_receiver_rank_bound_sharp` | Theorem 2 (exact optimality on 2-receiver product channels; quadratic separation $2n$ vs. $n^2 + 1$) |
 | | `finrank_weighted_coupling_eq` | Lemma 1 (exact rank identity $\mathrm{rank}(\Phi_S) = \sum_{j \in S}(r_j - 1) - d_S$) |
 | | `G_k_subset_cardinality_reduction` | Theorem 3 (simultaneous $k$-receiver common-observable subset bounds, without requiring $c_i < \beta_i$) |
-| | `k_receiver_product_bound_sharp` | Theorem 5 (universal $k$-receiver sharpness; exponential separation $2k$ vs. $(k-1)2^k+1$) |
-| | `additive_threshold_necessary_singleton` | Proposition 1 (strict necessity of $\sum_{i \in S}(\beta_i - c_i) \ge 1$ for $|S| = 1$) |
-| **II. Decomposition** | `G_k_chain_rule` | Theorem 4 (exact entropy chain-rule identity for any input partition $C = f(X)$) |
-| | `G_k_common_component_approx`, `M_common_component_approx` | Theorem 4 (noisy common-component functional & value-function bounds) |
-| | `condEntCY_le_fano` | Theorem 4 (Fano's inequality $H(C \mid Y_i) \le h(e_i) + e_i\log(L - 1)$) |
-| | `G_k_common_component_exact`, `G_k_common_component_exact_card` | Theorem 4 (exact single-component decomposition + restricted-channel cardinality bounds) |
+| | `k_receiver_product_bound_sharp` | Theorem 4 (universal $k$-receiver product-channel sharpness) |
+| | `additive_threshold_necessary_singleton` | Proposition 1 (singleton boundary check for $\sum_{i \in S}(\beta_i - c_i) \ge 1$) |
+| **II. Decomposition** | `G_k_chain_rule` | Theorem 5 (exact entropy chain-rule identity for any input partition $C = f(X)$) |
+| | `G_k_common_component_approx`, `M_common_component_approx` | Theorem 5 (noisy common-component functional & value-function bounds) |
+| | `condEntCY_le_fano` | Theorem 5 (Fano's inequality $H(C \mid Y_i) \le h(e_i) + e_i\log(L - 1)$) |
+| | `G_k_common_component_exact`, `G_k_common_component_exact_card` | Theorem 5 (exact single-component decomposition + restricted-channel cardinality bounds) |
 | **III. Robustness** | `entN_tv_continuity` | Theorem 6 (maximal-coupling + Fano proof of $|H(P) - H(Q)| \le F_d(\mathrm{TV}(P, Q))$) |
 | | `G_k_tv_continuity`, `M_tv_continuity`, `surrogate_optimizer_guarantee` | Theorem 6 (sharp $L_*$ functional/value TV-continuity & $2L_*$ surrogate bound) |
 | | `continuity_modulus_sharp` | Proposition 2 (exact sharpness of $L_*$ at both $M_k$ and $M_\infty$ levels) |
 | **IV. Multi-Letter** | `tensor_power_receiverRank`, `tensor_power_commonObsDim` | Theorem 7 (exact tensor-power scaling $r_i^n$ and $(d_S + 1)^n - 1$) |
 | | `G_k_tensor_power_cardinality_reduction` | Theorem 7 (multi-letter cardinality bound $\sum r_i^n - (d_S + 1)^n + 1$) |
 | | `G_k_tensor_power_tv_continuity`, `M_tensor_power_tv_continuity`, `M_reg_tv_continuity` | Theorem 8 (sharp $L_*$ linear-in-$n$, normalized, and regularized TV-continuity) |
-| **Applications** | `deterministic_tensorizes`, `near_deterministic_nonadditivity_bound` | Corollary 3 (deterministic tensorization & sharp near-deterministic non-additivity bound) |
-| | `noisy_product_tensorizes`, `near_noisy_product_nonadditivity_bound` | Theorem 9 (arbitrary noisy product tensorization & sharp near-noisy-product non-additivity bound) |
+| **Applications** | `deterministic_tensorizes`, `near_deterministic_nonadditivity_bound` | Corollary 3 (deterministic tensorization & near-deterministic non-additivity bound) |
+| | `noisy_product_tensorizes`, `near_noisy_product_nonadditivity_bound` | Lemma 2 (component-separated channel tensorization & near-component-separated non-additivity bound) |
 
-Kernel `#print axioms` output (all 30 theorems strictly `[propext, Classical.choice, Quot.sound]`):
+Kernel `#print axioms` output (all 31 source theorems strictly `[propext, Classical.choice, Quot.sound]`):
 ```text
+'CoupledKLCardinality.G_gen_cardinality_reduction_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CoupledKLCardinality.G_gen_cardinality_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CoupledKLCardinality.G_T_cardinality_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CoupledKLCardinality.AGN_2019_theorem3' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -311,17 +313,19 @@ Kernel `#print axioms` output (all 30 theorems strictly `[propext, Classical.cho
 ## References
 
 1. P. Gács and J. Körner, "Common information is far less than mutual information," *Problems of Control and Information Theory*, vol. 2, no. 2, pp. 149–162, 1973.
-2. K. Marton, "A coding theorem for the discrete memoryless broadcast channel," *IEEE Transactions on Information Theory*, vol. 25, no. 3, pp. 306–311, May 1979.
-3. D. Leung and G. Smith, "Continuity of quantum channel capacities," *Communications in Mathematical Physics*, vol. 292, pp. 201–215, 2009 (`arXiv:0810.4931`, DOI: `10.1007/s00220-009-0833-1`).
-4. A. A. Gohari and V. Anantharam, "Evaluation of Marton's inner bound for the general broadcast channel," *IEEE Transactions on Information Theory*, vol. 58, no. 2, pp. 608–619, Feb. 2012 (`arXiv:0904.4541v3`).
-5. A. Gohari, C. Nair, and V. Anantharam, "On Marton's inner bound for broadcast channels," in *Proc. IEEE International Symposium on Information Theory (ISIT)*, pp. 586–590, 2012 (`arXiv:1202.0898v1`).
-6. C. Nair, "Upper concave envelopes and auxiliary random variables," *International Journal of Advances in Engineering Sciences and Applied Mathematics*, vol. 5, no. 1, pp. 12–20, Mar. 2013 (DOI: `10.1007/s12572-013-0081-7`).
-7. A. Gohari, C. Nair, and V. Anantharam, "Improved cardinality bounds on the auxiliary random variables in Marton's inner bound," in *Proc. IEEE International Symposium on Information Theory (ISIT)*, pp. 1272–1276, 2013 (DOI: `10.1109/ISIT.2013.6620431`).
-8. V. Anantharam, A. Gohari, and C. Nair, "On the evaluation of Marton's inner bound for two-receiver broadcast channels," *IEEE Transactions on Information Theory*, vol. 65, no. 3, pp. 1361–1371, Mar. 2019 (DOI: `10.1109/TIT.2018.2880241`).
-9. M. A. Alhejji and G. Smith, "A tight uniform continuity bound for equivocation," in *Proc. IEEE International Symposium on Information Theory (ISIT)*, 2020 (`arXiv:1909.00787`).
-10. A. Gohari, Y. Liu, and C. Nair, "A conjecture regarding the optimizers of Marton's inner bound for the two-receiver broadcast channel," presented at *IEEE International Symposium on Information Theory (ISIT)*, 2025.
-11. M. Huang, Y. Liu, and Y. Liu, "Sub-optimality of Marton's inner bound for the two-receiver broadcast channel," `arXiv:2608.19869`, 2026.
+2. M. S. Pinsker, "Capacity of noiseless broadcast channels," *Problemy Peredachi Informatsii*, vol. 14, no. 2, pp. 28–34, 1978.
+3. K. Marton, "A coding theorem for the discrete memoryless broadcast channel," *IEEE Transactions on Information Theory*, vol. 25, no. 3, pp. 306–311, May 1979.
+4. D. Leung and G. Smith, "Continuity of quantum channel capacities," *Communications in Mathematical Physics*, vol. 292, pp. 201–215, 2009 (`arXiv:0810.4931`, DOI: `10.1007/s00220-009-0833-1`).
+5. A. A. Gohari and V. Anantharam, "Evaluation of Marton's inner bound for the general broadcast channel," *IEEE Transactions on Information Theory*, vol. 58, no. 2, pp. 608–619, Feb. 2012 (`arXiv:0904.4541v3`).
+6. A. Gohari, C. Nair, and V. Anantharam, "On Marton's inner bound for broadcast channels," in *Proc. IEEE International Symposium on Information Theory (ISIT)*, pp. 586–590, 2012 (`arXiv:1202.0898v1`).
+7. C. Nair, "Upper concave envelopes and auxiliary random variables," *International Journal of Advances in Engineering Sciences and Applied Mathematics*, vol. 5, no. 1, pp. 12–20, Mar. 2013 (DOI: `10.1007/s12572-013-0081-7`).
+8. A. Gohari, C. Nair, and V. Anantharam, "Improved cardinality bounds on the auxiliary random variables in Marton's inner bound," in *Proc. IEEE International Symposium on Information Theory (ISIT)*, pp. 1272–1276, 2013 (DOI: `10.1109/ISIT.2013.6620431`).
+9. A. Gohari, A. El Gamal, and V. Anantharam, "On Marton's inner bound for the general broadcast channel," *IEEE Transactions on Information Theory*, vol. 60, no. 7, pp. 3748–3762, Jul. 2014.
+10. V. Anantharam, A. Gohari, and C. Nair, "On the evaluation of Marton's inner bound for two-receiver broadcast channels," *IEEE Transactions on Information Theory*, vol. 65, no. 3, pp. 1361–1371, Mar. 2019 (DOI: `10.1109/TIT.2018.2880241`).
+11. M. A. Alhejji and G. Smith, "A tight uniform continuity bound for equivocation," in *Proc. IEEE International Symposium on Information Theory (ISIT)*, 2020 (`arXiv:1909.00787`).
+12. A. Gohari, Y. Liu, and C. Nair, "A conjecture regarding the optimizers of Marton's inner bound for the two-receiver broadcast channel," presented at *IEEE International Symposium on Information Theory (ISIT)*, 2025.
+13. M. Huang, Y. Liu, and Y. Liu, "Sub-optimality of Marton's inner bound for the two-receiver broadcast channel," `arXiv:2608.19869`, 2026.
 
 ---
 
-*AI-Assistance Disclosure:* The mathematical generalizations, primary-source literature verification, standalone exposition, and Lean 4.33.1 formalization in this paper were developed with AI assistance, with all thirty main theorems, propositions, and lemmas mechanically verified end-to-end by the Lean 4.33.1 kernel.
+*AI-Assistance Disclosure:* The mathematical generalizations, primary-source literature verification, standalone exposition, and Lean 4.33.1 formalization (`BroadcastCardinality/GeneralizedCardinalityReduction.lean`) in this paper were developed with AI assistance, with all 31 source theorems, propositions, and lemmas mechanically verified end-to-end by the Lean 4.33.1 kernel and `lake env leanchecker`.
