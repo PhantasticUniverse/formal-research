@@ -1,0 +1,149 @@
+name: Verify Formal Research
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  hygiene:
+    name: Repository Hygiene & Schema Checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run hygiene and claim.json checks
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
+          import glob, json, os, re, sys
+
+          errors = []
+
+          # 1. Scan all tracked text files for local path leaks
+          for root, dirs, files in os.walk("."):
+              dirs[:] = [d for d in dirs if d not in (".git", ".lake", "__pycache__", ".venv")]
+              for fn in files:
+                  path = os.path.join(root, fn)
+                  if os.path.normpath(path) == os.path.normpath(".github/workflows/verify.yml"):
+                      continue
+                  try:
+                      text = open(path, "r", encoding="utf-8").read()
+                  except UnicodeDecodeError:
+                      continue
+                  for pat in ("/Users/", "/tmp/"):
+                      if pat in text:
+                          errors.append(f"Path leak ({pat}) in {path}")
+
+          # 2. Scan all .lean files for sorry, admit, native_decide, or custom axioms
+          lean_files = sorted(glob.glob("**/*.lean", recursive=True))
+          if not lean_files:
+              errors.append("No .lean files found")
+          for lf in lean_files:
+              text = open(lf, "r", encoding="utf-8").read()
+              # Strip block comments /- ... -/ and line comments -- ...
+              stripped = re.sub(r"/-.*?-/", "", text, flags=re.S)
+              stripped = re.sub(r"--[^\n]*", "", stripped)
+              for kw in ("sorry", "admit", "native_decide"):
+                  if re.search(rf"\b{kw}\b", stripped):
+                      errors.append(f"Forbidden token '{kw}' in {lf}")
+              if re.search(r"^\s*axiom\b", stripped, flags=re.M):
+                  errors.append(f"Custom axiom declaration in {lf}")
+
+          # 3. Validate all physics/*/claim.json files
+          claims = sorted(glob.glob("physics/*/claim.json"))
+          if len(claims) != 2:
+              errors.append(f"Expected 2 physics claim.json files, found {len(claims)}")
+          for cf in claims:
+              try:
+                  data = json.load(open(cf, "r", encoding="utf-8"))
+              except Exception as exc:
+                  errors.append(f"Invalid JSON in {cf}: {exc}")
+                  continue
+              if not isinstance(data, dict) or "interval" not in data:
+                  errors.append(f"Missing 'interval' key in {cf}")
+              elif not (isinstance(data["interval"], list) and len(data["interval"]) == 2):
+                  errors.append(f"Invalid 'interval' shape in {cf}")
+
+          if errors:
+              for e in errors:
+                  print("ERROR:", e)
+              sys.exit(1)
+          print(f"Hygiene OK: {len(lean_files)} Lean files, {len(claims)} physics claims validated.")
+          EOF
+
+  lean-broadcast-cardinality:
+    name: Lean 4 Build & Axiom Audit (broadcast-cardinality)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache and build BroadcastCardinality
+        working-directory: papers/broadcast-cardinality
+        run: |
+          lake exe cache get
+          lake build BroadcastCardinality 2>&1 | tee /tmp/lean_build.log
+      - name: Verify #print axioms output uses only standard axioms
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
+          import re, sys
+
+          log = open("/tmp/lean_build.log", "r", encoding="utf-8").read()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", log)
+          if not matches:
+              print("ERROR: No '#print axioms' output found in build log!")
+              sys.exit(1)
+          for thm, ax_str in matches:
+              axs = {a.strip() for a in ax_str.split(",") if a.strip()}
+              extra = axs - allowed
+              if extra:
+                  print(f"ERROR: {thm} depends on non-standard axioms: {sorted(extra)}")
+                  sys.exit(1)
+          print(f"Axiom audit OK: {len(matches)} theorems depend strictly on {sorted(allowed)}.")
+          EOF
+
+  physics-verify:
+    name: Certified Physics Verifiers (exact claim.json parity)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install numpy mpmath
+      - name: Run certified physics verifiers and assert exact JSON match
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
+          import json, os, subprocess, sys
+
+          slugs = [
+              "cubic-lattice-saw-connective-constant",
+              "standard-map-no-invariant-circles-above-greene-threshold",
+          ]
+
+          for slug in slugs:
+              d = os.path.join("physics", slug)
+              expected = json.load(open(os.path.join(d, "claim.json"), "r", encoding="utf-8"))
+              proc = subprocess.run(
+                  ["python3", "-I", "run.py"],
+                  cwd=d,
+                  capture_output=True,
+                  text=True,
+                  check=True,
+              )
+              lines = [ln.strip() for ln in proc.stdout.strip().splitlines() if ln.strip()]
+              try:
+                  actual = json.loads(proc.stdout)
+              except json.JSONDecodeError:
+                  actual = json.loads(lines[-1])
+              if actual != expected:
+                  print(f"MISMATCH for {slug}:\n  expected: {expected}\n  actual:   {actual}")
+                  sys.exit(1)
+              print(f"PASS {slug}: {actual}")
+          EOF

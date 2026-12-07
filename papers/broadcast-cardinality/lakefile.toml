@@ -1,0 +1,12 @@
+name = "broadcast_cardinality"
+version = "0.1.0"
+keywords = ["math", "information-theory", "lean4"]
+defaultTargets = ["BroadcastCardinality"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "BroadcastCardinality"

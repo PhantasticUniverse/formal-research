@@ -1,0 +1,26 @@
+# Contents
+
+Complete index of the 6 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
+
+## 1. Machine-Checked Papers (`papers/`)
+
+| Directory | Title | Proof System | Toolchain |
+| :--- | :--- | :--- | :--- |
+| [`papers/broadcast-cardinality/`](papers/broadcast-cardinality/) | *The Geometry of Auxiliary-Variable Complexity in Broadcast Channels* (v1.2 frozen; coupled-KL finite-displacement cardinality reduction, sharp channel-rank bounds, tensorization & non-additivity) | Lean 4 + Mathlib (`11,149` lines, 30 theorems, zero `sorry`, standard axioms only) | `leanprover/lean4:v4.33.1` |
+
+## 2. Certified Computational Physics (`physics/`)
+
+Each directory contains `README.md`, standalone hardened verifier `run.py`, and certified interval `claim.json`.
+
+| Slug | Certified Interval | Summary |
+| :--- | :--- | :--- |
+| [`cubic-lattice-saw-connective-constant`](physics/cubic-lattice-saw-connective-constant/) | `[46307/10000, 59233/12500]` | Certified enclosure for the 3D simple-cubic self-avoiding walk connective constant (hardened `run.py`, zero `mp.mpf` float-rounded bounds) |
+| [`standard-map-no-invariant-circles-above-greene-threshold`](physics/standard-map-no-invariant-circles-above-greene-threshold/) | `[0.9716, 0.974]` | Certified converse-KAM upper bound $K^* \le 0.974$ for the Chirikov–Taylor standard map (hardened `run.py`, zero libm trig or `mpf` shortcuts) |
+
+## 3. Lean 4 Formalization Writeups (`formalizations/`)
+
+| File | Topic |
+| :--- | :--- |
+| [`itp-broadcast-channel.md`](formalizations/itp-broadcast-channel.md) | Disproving the optimality of Marton's inner bound in Lean 4 |
+| [`aist-border-rank-3x3-matrix-multiplication.md`](formalizations/aist-border-rank-3x3-matrix-multiplication.md) | Machine-checked proof of border rank bounds for $3 \times 3$ matrix multiplication |
+| [`aist-real-grothendieck-constant.md`](formalizations/aist-real-grothendieck-constant.md) | Formal analytic reduction of the real Grothendieck constant |
