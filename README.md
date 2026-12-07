@@ -24,8 +24,9 @@ formal-research/
 ├── formalizations/
 │   ├── itp-broadcast-channel.md
 │   ├── aist-border-rank-3x3-matrix-multiplication.md
-│   └── aist-real-grothendieck-constant.md
-├── CONTENTS.md                   # Complete annotated index of all 10 audited items
+│   ├── aist-real-grothendieck-constant.md
+│   └── wpc-smale-6-central-configurations.md
+├── CONTENTS.md                   # Complete annotated index of all 11 audited items
 └── .github/workflows/verify.yml  # CI: hygiene, Lean 4 build & axiom audit, physics verification
 ```
 

@@ -1,6 +1,6 @@
 # Contents
 
-Complete index of the 10 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
+Complete index of the 11 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
 
 ## 1. Machine-Checked Papers (`papers/`)
 
@@ -28,3 +28,4 @@ Each directory contains `README.md`, standalone hardened verifier `run.py`, and 
 | [`itp-broadcast-channel.md`](formalizations/itp-broadcast-channel.md) | Disproving the optimality of Marton's inner bound in Lean 4 |
 | [`aist-border-rank-3x3-matrix-multiplication.md`](formalizations/aist-border-rank-3x3-matrix-multiplication.md) | Machine-checked proof of border rank bounds for $3 \times 3$ matrix multiplication |
 | [`aist-real-grothendieck-constant.md`](formalizations/aist-real-grothendieck-constant.md) | Formal analytic reduction of the real Grothendieck constant |
+| [`wpc-smale-6-central-configurations.md`](formalizations/wpc-smale-6-central-configurations.md) | Smale's 6th problem (`R2.H1.R1.H2`) via Cohen–Hörmander Tarski–Seidenberg quantifier elimination over $\mathbb{R}$ and central-configuration semialgebraic lifting (`PR #220359`, CI `SUCCESS`) |
