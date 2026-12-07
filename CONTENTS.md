@@ -1,6 +1,6 @@
 # Contents
 
-Complete index of the 16 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
+Complete index of the 17 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
 
 ## 1. Machine-Checked Papers (`papers/`)
 
@@ -21,6 +21,7 @@ Each directory contains `README.md`, standalone hardened verifier `run.py`, and 
 | Slug | Certified Interval | Summary |
 | :--- | :--- | :--- |
 | [`cubic-lattice-saw-connective-constant`](physics/cubic-lattice-saw-connective-constant/) | `[46307/10000, 59233/12500]` | Certified enclosure for the 3D simple-cubic self-avoiding walk connective constant (hardened `run.py`, zero `mp.mpf` float-rounded bounds) |
+| [`growth-constant-polyhexes-triangular-lattice-site-animals`](physics/growth-constant-polyhexes-triangular-lattice-site-animals/) | `[2513/500, 27933/5000]` | Certified two-sided enclosure $5.026 \le \lambda_H \le 5.5866$ for the growth constant of fixed polyhexes / triangular-lattice site animals (100% exact integer arithmetic: $W=18$ twisted cylinder + 28,595-state pair-collision-branched recurrence, $-49.03\%$ width vs. Vöge & Guttmann 2003) |
 | [`standard-map-no-invariant-circles-above-greene-threshold`](physics/standard-map-no-invariant-circles-above-greene-threshold/) | `[0.9716, 0.974]` | Certified converse-KAM upper bound $K^* \le 0.974$ for the Chirikov–Taylor standard map (hardened `run.py`, zero libm trig or `mpf` shortcuts) |
 | [`bb84-one-way-error-threshold`](physics/bb84-one-way-error-threshold/) | `[1311510107076601/10^16, 1464466094067263/10^16]` | Independent two-sided certification of the BB84 one-way QKD error threshold (80-digit `mpmath.iv` Chernoff lower bound + exact $\mathbb{Q}(\sqrt{2}, i)$ algebraic upper bound) |
 | [`couette-2d-global-stability-reynolds`](physics/couette-2d-global-stability-reynolds/) | `[0, 1/210]` | Certified global asymptotic stability of 2D plane Couette flow for every $Re \in (0, 210]$ at $L = 1659/1000$ (8 exact `mpmath.iv` Gram–Schmidt modes, resolved–tail coupling, pure `mpmath.iv` Cholesky residual PD certification) |
