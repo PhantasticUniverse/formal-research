@@ -1,6 +1,6 @@
 # Certified Two-Sided Enclosure for the BB84 One-Way Error Threshold $p^*$
 
-**Problem:** `bb84-one-way-error-threshold` (PR `#219580`)  
+**Problem:** `bb84-one-way-error-threshold` ([PR #219580](https://github.com/lefttosolve2/open-math-agents/pull/219580))  
 **Certified Result:** $p^* \in \left[\frac{1311510107076601}{10^{16}},\; \frac{1464466094067263}{10^{16}}\right] = [0.1311510107076601,\; 0.1464466094067263]$  
 **Authoring & Verification Date:** 2026-12-07  
 
@@ -39,8 +39,11 @@ Using noisy preprocessing $q = (1 - \delta)/2$ ($\delta = 10^{-9}$) followed by 
 
 ## 3. Reproducibility & Provenance
 
-- **Command:** `python3 -I run.py` (Python 3.12 stdlib + `mpmath`; no network access; ~8.5 KB zero-blob script; ~0.05 s on 1 CPU core; prints `{"interval": ["1311510107076601/10000000000000000", "1464466094067263/10000000000000000"]}`).
-- **AI-Assistance Disclosure:** Developed with assistance from Antigravity / Gemini for Quantum Chernoff derivation, explicit cloner construction, and interval verification scripting; both endpoints are independently certified from scratch by `run.py`.
+- **Command:** `python3 -I run.py` (Python 3.12 stdlib + `mpmath`; no network access; ~10 KB zero-blob script; ~0.05 s on 1 CPU core; prints `{"interval": ["1311510107076601/10000000000000000", "1464466094067263/10000000000000000"]}`).
+- **Blind Fault-Injection Validation (2/2 caught at 16th-decimal-place sharpness):**
+  - Tightening the lower bound by $+10^{-16}$ (`1311510107076602/10^16`) is rejected by the 80-digit `mpmath.iv` Chernoff gap assertion.
+  - Tightening the upper bound by $-10^{-16}$ (`1464466094067262/10^16`) is rejected by the exact integer squaring assertion.
+- **AI-Assistance Disclosure:** Developed with assistance from Antigravity / Gemini for Quantum Chernoff derivation, explicit cloner construction, and interval/algebraic verification scripting; both endpoints are independently certified from scratch by `run.py`.
 
 ---
 

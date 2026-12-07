@@ -4,15 +4,15 @@ Rigorous two-sided certified enclosure for the BB84 one-way secret-key error thr
     p* in [1311510107076601/10000000000000000, 1464466094067263/10000000000000000]
           = [0.1311510107076601, 0.1464466094067263].
 
-Both endpoints are independently certified from scratch in 80-digit outward-rounded
-interval arithmetic (mpmath.iv):
-1. Lower bound: noisy preprocessing (q = (1 - 10^-9)/2) + m-bit repetition (cat) code,
-   using the Smith-Renes-Smolin (2008) / Kern-Renes (2008) data-processing reduction to
-   independent bit/phase errors (t = p^2), Ruskai-Stillinger / Audenaert's bound
-   H(X|E^m) >= 2 P_err(sigma_0, sigma_1), and the Nussbaum-Szkola (2009) Quantum Chernoff
-   bound Q_{1/2}(rho_{pq}, Z rho_{pq} Z) > 2 sqrt(p_tilde (1 - p_tilde)).
-2. Upper bound: explicit 3-qubit (8x8) Bell-twirled Y-equator phase-covariant 1->2 cloner
-   symmetric extension rho_{ABB'} (Moroder-Curty-Lutkenhaus 2006) verified positive
+Both endpoints are independently certified from scratch:
+1. Lower bound (80-digit outward-rounded mpmath.iv): noisy preprocessing (q = (1 - 10^-9)/2)
+   + m-bit repetition (cat) code, using the Smith-Renes-Smolin (2008) / Kern-Renes (2008)
+   data-processing reduction to independent bit/phase errors (t = p^2), Audenaert (2014, Thm. 14)
+   H(V|U E^m) >= 2 P_err(sigma_0, sigma_1), and the Nussbaum-Szkola (2009, Thm. 2.2) Quantum
+   Chernoff bound with explicit finite block-length witness m = 10^72.
+2. Upper bound (100% exact algebraic arithmetic over Q(sqrt(2), i)): explicit 3-qubit (8x8)
+   Bell-twirled Y-equator phase-covariant 1->2 cloner symmetric extension rho_{ABB'}
+   (Moroder-Curty-Lutkenhaus 2006) verified via exact equality (==) to be positive
    semidefinite, trace-1, B<->B'-symmetric, and having Bell-diagonal marginal with
    bit and phase error rates both equal to (2 - sqrt(2))/4 < u.
 """

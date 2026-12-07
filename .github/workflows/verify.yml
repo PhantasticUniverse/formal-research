@@ -33,6 +33,8 @@ jobs:
                   for pat in ("/Users/", "/tmp/"):
                       if pat in text:
                           errors.append(f"Path leak ({pat}) in {path}")
+                  if fn.endswith(".md") and "\\operatorname{" in text:
+                      errors.append(f"GitHub-disallowed \\operatorname macro in {path}")
 
           # 2. Scan all .lean files for sorry, admit, native_decide, or custom axioms
           lean_files = sorted(glob.glob("**/*.lean", recursive=True))
@@ -120,17 +122,15 @@ jobs:
       - name: Run certified physics verifiers and assert exact JSON match
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
-          import json, os, subprocess, sys
+          import glob, json, os, subprocess, sys
 
-          slugs = [
-              "bb84-one-way-error-threshold",
-              "cubic-lattice-saw-connective-constant",
-              "standard-map-no-invariant-circles-above-greene-threshold",
-          ]
+          claim_files = sorted(glob.glob("physics/*/claim.json"))
+          assert claim_files, "No physics/*/claim.json files found!"
 
-          for slug in slugs:
-              d = os.path.join("physics", slug)
-              expected = json.load(open(os.path.join(d, "claim.json"), "r", encoding="utf-8"))
+          for cf in claim_files:
+              d = os.path.dirname(cf)
+              slug = os.path.basename(d)
+              expected = json.load(open(cf, "r", encoding="utf-8"))
               proc = subprocess.run(
                   ["python3", "-I", "run.py"],
                   cwd=d,
