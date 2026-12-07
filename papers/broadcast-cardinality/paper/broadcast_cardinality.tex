@@ -1,0 +1,882 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{placeins}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={The Geometry of Auxiliary-Variable Complexity in Broadcast Information Theory: Common-Observable Subspaces, Coupled KL Perturbations, and Sum-Rate Stability},
+  pdfauthor={Xavier Butler}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\rank}{\mathrm{rank}}
+\newcommand{\range}{\mathrm{range}}
+\newcommand{\Span}{\mathrm{span}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Fin}{\mathrm{Fin}}
+\newcommand{\const}{\mathrm{const}}
+\newcommand{\BSC}{\mathrm{BSC}}
+\newcommand{\GK}{\mathrm{GK}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Ubf}{\mathbf{U}}
+\newcommand{\Ybf}{\mathbf{Y}}
+
+\title{\textbf{The Geometry of Auxiliary-Variable Complexity in Broadcast Information Theory: Common-Observable Subspaces, Coupled KL Perturbations, and Sum-Rate Stability}}
+
+\author{Xavier Butler\thanks{Independent researcher. Archive: \url{https://github.com/PhantasticUniverse/formal-research/tree/main/papers/broadcast-cardinality}. Developed with AI assistance and mechanically verified in Lean~4.33.1 (see Appendix~\ref{app:verification}).}}
+
+\date{December 7, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We develop a geometric theory of auxiliary-variable cardinality complexity and total-variation (TV) stability for Marton-type broadcast-channel optimization functionals over arbitrary finite alphabets $|\mathcal{X}| = m \ge 1$, $|\mathcal{Y}_j| = k_j$ and arbitrary row-stochastic transition matrices, allowing zero transition probabilities directly. Rather than bounding auxiliary cardinalities by the raw input alphabet size $m$, we show that auxiliary complexity is governed by the linear-algebraic geometry of the receiver transition operators: individual receiver ranks $r_j = \rank(T_j)$, the \emph{common-observable dimension} $d_S = \dim\bigl(\bigcap_{j \in S} E_j\bigr)$ of the dual receiver subspaces on the zero-sum hyperplane $Z_m$, and channel-wide common-component partitions in the sense of G\'acs and K\"orner. Our proof engine replaces second-derivative Fisher-information rigidity with exact finite-displacement Kullback--Leibler (KL) remainders $r(t) = (1+t)\log(1+t) - t \ge 0$ tracked all the way to the first simplex boundary.
+
+At the center of the theory is the \emph{Simultaneous Common-Observable Subspace Theorem}. For any $k$-receiver weighted marginal-entropy functional $G_k$ ($k \ge 2$) with $\beta_j \ge 1$ and $c_j \le \beta_j$, the weighted-average coupling operator $\Phi_S(\delta)_j = \widetilde{T}_j\bigl(\delta^{(j)} - \sum_{i \in S} w_i \delta^{(i)}\bigr)$ satisfies the exact rank identity $\rank(\Phi_S) = \sum_{j \in S}(r_j - 1) - d_S$. This yields a deterministic global maximizer $X = f(U_1, \dots, U_k)$ simultaneously satisfying $1 \le |U_i| \le r_i$ and $\sum_{i \in S}|U_i| \le \sum_{i \in S} r_i - d_S$ for every subset $S$ meeting the non-strict additive threshold $\sum_{i \in S}(\beta_i - c_i) \ge 1$. For $k = 2$, Grassmann's formula recovers $|U| + |V| \le r + 1$ ($r = \rank([T_Y \mid T_Z])$) and extends sharper receiver-rank bounds to all boundary endpoints ($\gamma_2 \ge 0$, $\lambda \in [0, 1]$) of Anantharam, Gohari, and Nair (2019). The bounds are sharp both on independent product channels ($d_S = 0$, yielding a quadratic $2n$ versus $n^2+1$ separation for $k=2$) and on strictly positive noisy binary symmetric channels with $d_S = 1$ and no nonconstant G\'acs--K\"orner component.
+
+Extending the framework across three further pillars, we establish: (i)~exact and saturated-Fano noisy channel-wide common-component decomposition; (ii)~sharp uniform TV-continuity with modulus $L_*(T, \widehat{T}) = \sum_j \max\{\beta_j, c_j, \beta_j - c_j\} F_{d_j}(\varepsilon_j)$, proving both exactness of $L_*$ and exactness of the factor~$2$ in the general surrogate optimizer regret certificate $2L_*$; (iii)~exact tensor-power scaling $r_i^{(n)} = r_i^n$ and $d_S^{(n)} + 1 = (d_S + 1)^n$ with block-length-independent regularized continuity and dual non-additivity bounds near deterministic and component-separated channels; and (iv)~direct TV-continuity and non-additivity gap bounds for the two-receiver \emph{Marton inner-bound sum-rate} $S_M$, connecting directly to the multi-letter sub-optimality phenomenon of Huang, Liu, and Liu (2026). All $35$ principal theorems, lemmas, corollaries, and propositions are machine-checked end-to-end in Lean~4.33.1 with zero \texttt{sorry} and clean \texttt{leanchecker} verification.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 94A24, 94A17, 15A03, 68V20.
+
+\noindent\textbf{Keywords:} Broadcast channels, Marton's inner bound, auxiliary random variables, cardinality bounds, common-observable subspace, total-variation continuity, multi-letter non-additivity, Lean~4 formalization.
+
+%=============================================================================
+\section{Introduction}\label{sec:intro}
+%=============================================================================
+
+Evaluating single-letter inner bounds in multi-user information theory requires optimizing non-convex entropy functionals over auxiliary random variables whose alphabet sizes are a priori unbounded. For the discrete memoryless two-receiver broadcast channel $(T_Y, T_Z)$, Marton's inner bound~\cite{Marton1979} remains the best general achievable rate region, yet computing its boundary points requires bounding the cardinalities of the common auxiliary $W$ and the private auxiliaries $(U, V)$. Classical Fenchel--Eggleston--Carath\'eodory arguments yield $|U| \le |\mathcal{X}|$, $|V| \le |\mathcal{X}|$, and $|W| \le |\mathcal{X}| + 4$~\cite{GohariAnantharam2012}. In a landmark development, Gohari, Nair, and Anantharam~\cite{GohariNairAnantharam2012,GohariNairAnantharam2013} and Anantharam, Gohari, and Nair (AGN)~\cite{AnantharamGohariNair2019} introduced a coupled two-sided multiplicative perturbation method that tightens the private auxiliary sum bound to $|U| + |V| \le |\mathcal{X}| + 1$ with deterministic encoding $X = f(U, V)$ for the dual functional $S(p)$ characterizing the upper concave envelope~\cite{Nair2013} (see also the recent optimizer conjecture of~\cite{GohariLiuNair2025}).
+
+Despite its elegance, the input-alphabet paradigm leaves three fundamental structural questions open. First, input-alphabet bounds such as $|U| + |V| \le |\mathcal{X}| + 1$ are blind to the linear-algebraic structure of the channel transition matrices $T_j$: on an independent product broadcast channel $\mathcal{X} = \Fin\, n \times \Fin\, n$ with $Y = A$ and $Z = B$, the input alphabet has size $m = n^2$, yet each receiver observes only an $n$-dimensional subspace and the true optimal auxiliary sum is $2n$, quadratically smaller than $n^2 + 1$. Second, the AGN proof of Proposition~3 in~\cite{AnantharamGohariNair2019} relies on second-derivative Fisher-information rigidity at $\varepsilon = 0$, a separate global-linearity lemma for conditional entropies (Appendix Lemma~3 of~\cite{AnantharamGohariNair2019}), and a case split on the weight parameter $\delta_0$; furthermore, extending coupled perturbation theory to $k \ge 3$ receivers requires identifying the exact geometric invariant that governs simultaneous multi-receiver coupling. Third, exact rank reduction alone cannot shrink full-rank noisy channels---such as the ternary base channel used by Huang, Liu, and Liu~\cite{HuangLiuLiu2026} to demonstrate multi-letter sub-optimality of Marton's inner bound---making tight, block-length-independent total-variation (TV) stability theorems essential both for approximate-rank surrogate optimization and for bounding multi-letter non-additivity.
+
+\subsection{Core Discovery and Contributions}
+
+This paper resolves all three questions within a unified, derivative-free geometric framework built on exact finite-displacement Kullback--Leibler (KL) remainders. Our central conceptual discovery is that auxiliary-variable complexity for $k$-receiver broadcast optimization is governed by the \emph{common-observable subspace} $\bigcap_{j \in S} E_j \subseteq Z_m^*$, where $E_j = \range(\widetilde{T}_j^*)$ is the $(r_j - 1)$-dimensional dual subspace of zero-sum input perturbations observable by receiver~$j$:
+
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+  \item \textbf{Simultaneous Common-Observable Subspace Geometry (Section~\ref{sec:core}, Section~\ref{sec:sharpness}):} For any nonempty receiver subset $S \subseteq \Fin\, k$ and positive weights $w_i > 0$ ($\sum_{i \in S} w_i = 1$), the weighted-average coupling operator $\Phi_S(\delta)_j = \widetilde{T}_j\bigl(\delta^{(j)} - \sum_{i \in S} w_i \delta^{(i)}\bigr)$ satisfies the exact rank identity
+  \begin{equation}\label{eq:intro-rank}
+    \rank(\Phi_S) = \sum_{j \in S}(r_j - 1) - d_S, \qquad d_S := \dim\!\left(\bigcap_{j \in S} E_j\right)
+  \end{equation}
+  (Lemma~\ref{lem:weighted-coupling}). Combining~\eqref{eq:intro-rank} with finite-displacement KL remainders proves Theorem~\ref{thm:subset}: under $\beta_j \ge 1$ and $c_j \le \beta_j$, the $k$-receiver functional $G_k$ attains its global supremum at a deterministic $X = f(U_1, \dots, U_k)$ simultaneously satisfying $1 \le |U_i| \le r_i$ and
+  \begin{equation}\label{eq:intro-subset}
+    \sum_{i \in S} |U_i| \le \sum_{i \in S} r_i - d_S
+  \end{equation}
+  for \emph{every} subset $S \subseteq \Fin\, k$ meeting the non-strict additive sufficient threshold $\sum_{i \in S}(\beta_i - c_i) \ge 1$. For $k = 2$, Grassmann's formula gives $d_{\{1,2\}} = r_Y + r_Z - r - 1$, recovering $|U| \le r_Y$, $|V| \le r_Z$, and $|U| + |V| \le r + 1$ ($r = \rank([T_Y \mid T_Z])$), and extending sharper receiver-rank bounds to all boundary endpoints ($\gamma_2 \ge 0$, $\lambda \in [0, 1]$) of AGN Theorem~3~\cite{AnantharamGohariNair2019} (Theorem~\ref{thm:two-receiver}, Corollaries~\ref{cor:GT}--\ref{cor:AGN}). We prove exact sharpness both when $d_S = 0$ on independent product channels (Theorems~\ref{thm:two-sharp}--\ref{thm:k-sharp}) and when $d_S = 1 > 0$ on \emph{strictly positive noisy binary symmetric channels} admitting no nonconstant G\'acs--K\"orner common component (Proposition~\ref{prop:noisy-sharp}), and verify singleton necessity of the additive threshold (Proposition~\ref{prop:singleton-nec}).
+
+  \item \textbf{Channel-Wide Common-Component Decomposition (Section~\ref{sec:decomp}):} Via an exact entropy chain-rule identity for any input partition $C = f(X)$, Theorem~\ref{thm:decomp} establishes both an exact single-component decomposition $M_k(T) = \max_{c\text{ nonempty}} M_k(T^{(c)})$ (with restricted-channel cardinality bounds) and a noisy decomposition governed by $\sup_{p_X} \sum_{i \in S} b_i H(C \mid Y_i)$ and the universally valid saturated Fano modulus $F_L(\bar e_i)$ under uniform decoding error.
+
+  \item \textbf{Stochastic Approximate Rank, Sharp TV-Continuity, and Exact Factor-$2$ Surrogate Regret (Section~\ref{sec:robust}):} Defining the stochastic approximate rank $r_\varepsilon(T_j)$ inside the row-stochastic TV ball, Theorem~\ref{thm:tv-cont} uses conditional maximal coupling to cancel common channel variation between $H(Y_j)$ and $H(U_j, Y_j)$, proving $|G_{k,T}(q) - G_{k,\widehat{T}}(q)| \le L_*(T, \widehat{T})$ and $|M_k(T) - M_k(\widehat{T})| \le L_*(T, \widehat{T})$ with $L_*(T, \widehat{T}) = \sum_{j=1}^k \max\{\beta_j, c_j, \beta_j - c_j\} F_{d_j}(\varepsilon_j)$, together with a $2L_*$ surrogate optimizer certificate. We prove that $L_*$ is exact at both single-letter optimized and regularized multi-letter levels (Proposition~\ref{prop:L-sharp}), and that the factor~$2$ in the general surrogate regret bound $M_k(T) - G_{k,T}(\widehat{q}) \le 2L_*(T, \widehat{T})$ is itself exact (Proposition~\ref{prop:factor2-sharp}).
+
+  \item \textbf{Multi-Letter Tensor-Power Geometry and Marton Inner-Bound Sum-Rate Stability (Sections~\ref{sec:tensor}--\ref{sec:operational}):} On $T^{\otimes n}$, Theorem~\ref{thm:tensor-rank} proves $r_i^{(n)} = r_i^n$ and $d_S^{(n)} + 1 = (d_S + 1)^n$, while Theorem~\ref{thm:tensor-cont} establishes block-length-independent regularized continuity $|M_\infty(T) - M_\infty(\widehat{T})| \le L_*(T, \widehat{T})$, yielding the dual non-additivity bound $0 \le M_\infty(T) - M_k(T) \le 2\sum_j F_{d_j}(\varepsilon_j)$ near any deterministic (Corollary~\ref{cor:det-tensor}) or component-separated (Lemma~\ref{lem:comp-sep}) channel. Crucially, because the zero-shaped dual $M_2(T)$ differs strictly from the \emph{Marton inner-bound sum-rate} $S_M(T_1, T_2)$ studied by Huang, Liu, and Liu~\cite{HuangLiuLiu2026}, Theorems~\ref{thm:marton-cont} and~\ref{thm:marton-nonadd} prove $|S_M(T) - S_M(\widehat{T})| \le F_{d_1}(\varepsilon_1) + F_{d_2}(\varepsilon_2)$ and $0 \le S_M^{(\infty)}(T) - S_M(T) \le 2(F_{d_1}(\varepsilon_1) + F_{d_2}(\varepsilon_2))$ near any channel whose Marton inner-bound sum-rate tensorizes.
+\end{enumerate}
+
+Table~\ref{tab:lit} situates our framework within the primary literature. Every theorem, lemma, corollary, and proposition in this paper is accompanied by a complete human-readable proof below and is independently machine-checked in Lean~4.33.1 (Appendix~\ref{app:verification}).
+
+\begin{table}[t]
+\centering
+\caption{Comparison with primary literature on broadcast-channel auxiliary cardinality, decomposition, and stability.}
+\label{tab:lit}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.23\textwidth} >{\raggedright\arraybackslash}p{0.36\textwidth} >{\raggedright\arraybackslash}p{0.35\textwidth} @{}}
+\toprule
+\textbf{Work} & \textbf{Main Result} & \textbf{Core Proof Mechanism} \\
+\midrule
+G\'acs \& K\"orner (1973)~\cite{GacsKorner1973} & Common information $C_{\GK}(X; Y)$ via deterministic common components. & Connected components of the joint support graph. \\
+Marton (1977)~\cite{Marton1977}; Pinsker (1978)~\cite{Pinsker1978} & Single-letter capacity region of deterministic broadcast channels. & Exact single-letter characterization implying tensorization. \\
+Leung \& Smith (2009)~\cite{LeungSmith2009} & Continuity of regularized quantum channel capacities. & Hybrid-channel telescoping across $n$ tensor copies. \\
+Gohari \& Anantharam (2012)~\cite{GohariAnantharam2012} & $|U|, |V| \le |\mathcal{X}|$, $|W| \le |\mathcal{X}|+4$ for Marton's inner bound. & Multiplicative perturbations, Fisher-information Lemma~3(2), finite-displacement Lemma~3(3). \\
+Nair (2013)~\cite{Nair2013}; Gohari et al.\ (2014)~\cite{GohariElGamalAnantharam2014} & Upper concave envelope reformulation and structural evaluation of Marton's region. & Concave-envelope duality and perturbation analysis. \\
+Geng et al.\ (2014)~\cite{GengGohariNairYu2014} & Optimality of Marton's inner bound for classes of product broadcast channels. & Novel outer bound matching Marton on reversely semi-deterministic/more-capable products. \\
+Anantharam, Gohari, \& Nair (2019)~\cite{AnantharamGohariNair2019} & $|U| + |V| \le |\mathcal{X}| + 1$, $X = f(U, V)$ for $S(p)$ (Thm.~3, Prop.~3); $|W| \le |\mathcal{X}| + 4$. & Coupled two-sided linear system, second derivatives at $\varepsilon = 0$, Appendix Lemma~3, $\delta_0$ split. \\
+Alhejji \& Smith (2020)~\cite{AlhejjiSmith2020} & Tight uniform continuity bound for equivocation. & Optimal TV-continuity bounds for conditional Shannon entropy. \\
+Huang, Liu, \& Liu (2026)~\cite{HuangLiuLiu2026} & Strict sub-optimality $S_M < S_M^{(\infty)}$ of Marton's inner bound. & Ternary base channel (fixed-$p_X$ gain) + alphabet enlargement $\widetilde{\mathcal{X}} = \{0,1,2\} \times [N]$ (Thm.~5). \\
+\textbf{This paper (2026)} & Simultaneous $k$-receiver bounds $\sum_{i \in S}|U_i| \le \sum_{i \in S} r_i - d_S$, noisy $d_S > 0$ sharpness, full AGN closure, common-component decomposition, sharp $L_*$ \& exact factor-$2$ surrogate regret, tensor-power scaling, Marton inner-bound $S_M$ stability. & Finite-displacement KL remainders, weighted-average coupling, slice-subspace tensor intersections, coordinatewise maximal coupling, branch decomposition for $S_M$; $35$ Lean~4.33.1 theorems. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=============================================================================
+\section{Preliminaries, Notation, and the Finite-Displacement KL Engine}\label{sec:prelim}
+%=============================================================================
+
+Throughout this paper, $\log$ denotes the natural logarithm (all entropies and divergences are in nats; numerical examples also report bits via division by $\log 2$), with the convention $0 \log 0 = 0$. For $n \in \N$, $\Fin\, n := \{0, 1, \dots, n-1\}$. For a finite set $\mathcal{A}$, $\Delta(\mathcal{A})$ denotes the probability simplex of PMFs $p : \mathcal{A} \to \R_{\ge 0}$ with $\sum_{a \in \mathcal{A}} p(a) = 1$, and $H(p) := -\sum_{a \in \mathcal{A}} p(a)\log p(a)$ is the Shannon entropy. For $p, q \in \Delta(\mathcal{A})$ with $\mathrm{supp}(p) \subseteq \mathrm{supp}(q)$, the KL divergence is $D(p \,\|\, q) := \sum_{a : p(a) > 0} p(a)\log(p(a)/q(a)) \ge 0$, and the total-variation distance is $\TV(p, q) := \frac{1}{2}\sum_{a \in \mathcal{A}} |p(a) - q(a)|$. The binary entropy function is $h(p) := -p\log p - (1-p)\log(1-p)$ for $p \in [0, 1]$.
+
+\subsection{Channels, Functionals, and Dual Observable Subspaces}
+
+Let $\mathcal{X} = \Fin\, m$ ($m \ge 1$) be a finite input alphabet and $\mathcal{Y}_j = \Fin\, k_j$ ($j \in \Fin\, k$, $k \ge 2$) be finite output alphabets. A $k$-receiver discrete memoryless broadcast channel is a tuple $T = (T_0, \dots, T_{k-1})$ of arbitrary row-stochastic matrices $T_j : \Fin\, m \to \Delta(\Fin\, k_j)$; we allow zero transition probabilities $T_j(x, y) = 0$ directly, without any interior-positivity assumption. Write $r_j := \rank(T_j) \in \{1, \dots, m\}$. For a two-receiver channel $(T_Y, T_Z)$, write $r_Y := \rank(T_Y)$, $r_Z := \rank(T_Z)$, and $r := \rank([T_Y \mid T_Z])$, so $1 \le r_Y, r_Z \le r \le m$.
+
+For finite auxiliary alphabets $\mathcal{U}_i = \Fin\, k_U(i)$, a joint PMF $q \in \Delta\bigl((\prod_{i=1}^k \mathcal{U}_i) \times \mathcal{X}\bigr)$, weights $c_j, \beta_j \in \R$, and an input shaping vector $a : \Fin\, m \to \R$, the joint distribution of $(\Ubf, X, \Ybf)$ is determined by $p(\mathbf{u}, x, \mathbf{y}) = q(\mathbf{u}, x)\prod_{j=1}^k T_j(x, y_j)$, and we study the weighted marginal-entropy functional
+\begin{equation}\label{eq:Gk-def}
+  G_{k,T}(q) := \sum_{j=1}^k c_j H(Y_j) + H(U_1, \dots, U_k) - \sum_{j=1}^k \beta_j H(U_j, Y_j) + \sum_{x \in \mathcal{X}} q_X(x)\, a(x),
+\end{equation}
+together with its global supremum $M_k(T) := \sup_{k_U, q} G_{k,T}(q)$ over all finite tuples $k_U \in \N^k$ and all PMFs $q$. (We omit the subscript $T$ when the channel is clear from context.) Note that for $k \ge 3$, $G_k$ is a weighted marginal-entropy generalization of Marton's dual sum-rate functional rather than a full characterization of the multi-receiver Marton achievable region. Throughout the paper, auxiliary-alphabet cardinality bounds measure the size of the discrete auxiliary search space required to attain the global supremum, which is distinct from empirical optimization runtime speedup.
+
+\begin{definition}[Zero-Sum Hyperplane and Common-Observable Dimension]\label{def:common-obs}
+Let $Z_m := \{\delta \in \R^m : \sum_{x \in \Fin\, m} \delta_x = 0\}$ denote the $(m-1)$-dimensional zero-sum hyperplane, and let $\widetilde{T}_j : Z_m \to \R^{k_j}$ be the restriction of the column-action map $\delta \mapsto \delta T_j$ to $Z_m$. Let $R_j := \range(\widetilde{T}_j) \subseteq \R^{k_j}$ and let $E_j := \range(\widetilde{T}_j^*) \subseteq Z_m^*$ be the dual observable subspace of receiver~$j$. For any nonempty receiver subset $S \subseteq \Fin\, k$, the \emph{common-observable dimension} of $S$ is
+\begin{equation}\label{eq:dS-def}
+  d_S := \dim\!\left(\bigcap_{j \in S} E_j\right).
+\end{equation}
+\end{definition}
+
+Because each $T_j$ is row-stochastic, $T_j \one = \one$ implies that the image of $\R^m$ under $\delta \mapsto \delta T_j$ decomposes as the direct sum of $R_j$ and a one-dimensional subspace of vectors with nonzero coordinate sum. Hence $\dim E_j = \dim R_j = r_j - 1$. Geometrically, $E_j$ consists of all zero-sum linear functionals on $\Delta(\mathcal{X})$ that receiver~$j$ can infer from its output distribution $p_{Y_j} = p_X T_j$, so $\bigcap_{j \in S} E_j$ is the subspace of input perturbations simultaneously observable by every receiver in $S$. For $k = 2$ and $S = \{1, 2\}$, $E_1 + E_2$ is the dual observable subspace of the stacked channel $[T_Y \mid T_Z]$ (dimension $r - 1$), so Grassmann's formula yields
+\begin{equation}\label{eq:grassmann}
+  d_{\{1,2\}} = \dim E_1 + \dim E_2 - \dim(E_1 + E_2) = (r_Y - 1) + (r_Z - 1) - (r - 1) = r_Y + r_Z - r - 1,
+\end{equation}
+and therefore $r_Y + r_Z - d_{\{1,2\}} = r + 1$.
+
+\subsection{Exact Finite-Displacement KL Remainders and Algebraic Stationarity}
+
+For $t \in [-1, \infty)$, define the exact KL remainder
+\begin{equation}\label{eq:kl-rem}
+  r(t) := (1 + t)\log(1 + t) - t, \qquad r(-1) := 1.
+\end{equation}
+Elementary calculus (verified algebraically from $\log(1+t) \le t$ and concavity of $\log$) gives $0 \le r(t) \le t^2$ for all $t \ge -1$, $r(0) = 0$, and convexity of $r$ on $[-1, \infty)$. For any PMF $p \in \Delta(\mathcal{A})$ and any zero-mean perturbation $\eta : \mathcal{A} \to \R$ ($\sum_a p(a)\eta(a) = 0$) with $1 + \varepsilon\eta(a) \ge 0$ for all $a$, letting $p_\varepsilon(a) := p(a)(1 + \varepsilon\eta(a))$ yields the exact finite-displacement entropy identity (cf.\ Lemma~3(3) of~\cite{GohariAnantharam2012}, crediting C.~Nair):
+\begin{equation}\label{eq:exact-ent-disp}
+  H(p_\varepsilon) - H(p) = -\varepsilon \sum_{a : p(a) > 0} p(a)\eta(a)\log p(a) - D(p_\varepsilon \,\|\, p),
+\end{equation}
+where $D(p_\varepsilon \,\|\, p) = \sum_a p(a) r(\varepsilon \eta(a)) \in [0, \varepsilon^2 \sum_a p(a)\eta(a)^2]$.
+
+Now fix a PMF $q \in \Delta\bigl((\prod_i \mathcal{U}_i) \times \mathcal{X}\bigr)$, an index $i \in \Fin\, k$, and a zero-mean vector $\varphi_i : \mathcal{U}_i \to \R$ ($\sum_{u_i} p_{U_i}(u_i)\varphi_i(u_i) = 0$). Whenever $1 + \varepsilon \varphi_i(u_i) \ge 0$ for all $u_i$, the one-sided multiplicative perturbation $q_\varepsilon^{(i)}(\mathbf{u}, x) := q(\mathbf{u}, x)(1 + \varepsilon \varphi_i(u_i))$ is a valid PMF that leaves all conditional distributions given $U_i$ invariant: in particular, $p_{U_{-i}, X, \Ybf \mid U_i}$ is unchanged, so
+\begin{equation}\label{eq:kl-inv}
+  D(q_{\varepsilon, \Ubf}^{(i)} \,\|\, q_{\Ubf}) = D(q_{\varepsilon, U_i, Y_i}^{(i)} \,\|\, q_{U_i, Y_i}) = D(q_{\varepsilon, U_i}^{(i)} \,\|\, q_{U_i}) =: D_{U_i}^{(i)}(\varepsilon).
+\end{equation}
+Applying~\eqref{eq:exact-ent-disp} to every entropy term in~\eqref{eq:Gk-def} and substituting~\eqref{eq:kl-inv} gives the \emph{exact finite-displacement identity}
+\begin{equation}\label{eq:Gk-disp}
+  G_k(q_\varepsilon^{(i)}) - G_k(q) = \varepsilon\, dG_i(q, \varphi_i) + (\beta_i - 1) D_{U_i}^{(i)}(\varepsilon) + \sum_{l \ne i} \beta_l D_{U_l, Y_l}^{(i)}(\varepsilon) - \sum_{l=1}^k c_l D_{Y_l}^{(i)}(\varepsilon),
+\end{equation}
+where $dG_i(q, \varphi_i)$ is the linear term in $\varepsilon$ (explicitly independent of $\varepsilon$) and $D_{U_l, Y_l}^{(i)}(\varepsilon)$, $D_{Y_l}^{(i)}(\varepsilon)$ denote the KL divergences of the perturbed $(U_l, Y_l)$ and $Y_l$ marginals relative to $q$.
+
+\begin{lemma}[Algebraic First-Order Stationarity]\label{lem:alg-stat}
+If $q$ is a global maximizer of $G_k$ with $p_{U_i}(u_i) > 0$ for all $u_i$, then $dG_i(q, \varphi_i) = 0$ for every $\varphi_i$ with $\sum_{u_i} p_{U_i}(u_i)\varphi_i(u_i) = 0$.
+\end{lemma}
+
+\begin{proof}
+Since $D(p_\varepsilon \,\|\, p) \le \varepsilon^2 \sum_a p(a)\eta(a)^2$ and every induced marginal perturbation $\eta$ is bounded linearly in $\|\varphi_i\|_\infty$, there is a constant $C \ge 0$ such that every KL term in~\eqref{eq:Gk-disp} lies in $[0, C\varepsilon^2]$ for all $|\varepsilon| \le (2\|\varphi_i\|_\infty + 1)^{-1}$. Global optimality of $q$ gives $0 \ge G_k(q_\varepsilon^{(i)}) - G_k(q) \ge \varepsilon\, dG_i(q, \varphi_i) - C' \varepsilon^2$ for all sufficiently small positive and negative $\varepsilon$, which forces $dG_i(q, \varphi_i) = 0$ purely algebraically, with no derivatives or limits.
+\end{proof}
+
+%=============================================================================
+\section{Simultaneous Common-Observable Subspace Cardinality Theory}\label{sec:core}
+%=============================================================================
+
+We now establish the core linear-algebraic identity and the Simultaneous Common-Observable Subspace Theorem. For any nonempty receiver subset $S \subseteq \Fin\, k$ and positive weights $w_i > 0$ ($\sum_{i \in S} w_i = 1$), define the \emph{weighted-average coupling operator} $\Phi_S : Z_m^{|S|} \to \prod_{j \in S} R_j$ by
+\begin{equation}\label{eq:PhiS-def}
+  \bigl(\Phi_S(\delta)\bigr)_j := \widetilde{T}_j\!\left(\delta^{(j)} - \sum_{i \in S} w_i \delta^{(i)}\right), \qquad j \in S.
+\end{equation}
+
+\begin{lemma}[Exact Weighted-Average Coupling Rank Identity]\label{lem:weighted-coupling}
+For every nonempty $S \subseteq \Fin\, k$ and every choice of positive weights $w_i > 0$ with $\sum_{i \in S} w_i = 1$,
+\begin{equation}\label{eq:rank-PhiS}
+  \rank(\Phi_S) = \sum_{j \in S} (r_j - 1) - d_S.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By rank--nullity for the dual linear map $\Phi_S^* : \bigl(\prod_{j \in S} R_j\bigr)^* \to (Z_m^{|S|})^*$,
+\begin{equation*}
+  \rank(\Phi_S) = \rank(\Phi_S^*) = \sum_{j \in S} \dim(R_j^*) - \dim\ker(\Phi_S^*) = \sum_{j \in S}(r_j - 1) - \dim\ker(\Phi_S^*).
+\end{equation*}
+Identify $\bigl(\prod_{j \in S} R_j\bigr)^*$ with $\prod_{j \in S} R_j^*$. Since each $\widetilde{T}_j : Z_m \to R_j$ is surjective, its dual $\widetilde{T}_j^* : R_j^* \to E_j$ is a linear isomorphism, so $\eta = (\eta_j)_{j \in S} \mapsto (g_j)_{j \in S}$ with $g_j := \widetilde{T}_j^*(\eta_j)$ identifies $\prod_{j \in S} R_j^*$ with $\prod_{j \in S} E_j$. For any $\delta = (\delta^{(i)})_{i \in S} \in Z_m^{|S|}$,
+\begin{align*}
+  (\Phi_S^* \eta)(\delta)
+  &= \sum_{j \in S} \eta_j\!\left(\widetilde{T}_j\!\left(\delta^{(j)} - \sum_{i \in S} w_i \delta^{(i)}\right)\right) \\
+  &= \sum_{j \in S} g_j(\delta^{(j)}) - \sum_{i \in S} w_i \Bigl(\sum_{j \in S} g_j\Bigr)(\delta^{(i)})
+   = \sum_{i \in S} \left(g_i - w_i \sum_{j \in S} g_j\right)(\delta^{(i)}).
+\end{align*}
+Hence $\eta \in \ker(\Phi_S^*)$ if and only if $g_i = w_i \sum_{j \in S} g_j$ for every $i \in S$.
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \emph{($\supseteq$):} Given any $g \in \bigcap_{j \in S} E_j$, set $g_i := w_i g \in E_i$. Then $\sum_{j \in S} g_j = (\sum_{j \in S} w_j) g = g$, so $g_i = w_i \sum_{j \in S} g_j$ for all $i \in S$. The linear map $g \mapsto (w_i g)_{i \in S}$ is injective because $\sum_{i \in S} w_i g = g$.
+  \item \emph{($\subseteq$):} Conversely, if $g_i = w_i g$ for all $i \in S$ where $g := \sum_{j \in S} g_j$, then because $w_i > 0$ we have $g = w_i^{-1} g_i \in E_i$ for every $i \in S$, so $g \in \bigcap_{j \in S} E_j$ and $(g_i)_{i \in S} = (w_i g)_{i \in S}$.
+\end{itemize}
+Thus $\ker(\Phi_S^*) \cong \bigcap_{j \in S} E_j$, giving $\dim\ker(\Phi_S^*) = d_S$ and $\rank(\Phi_S) = \sum_{j \in S}(r_j - 1) - d_S$.
+\end{proof}
+
+\begin{theorem}[Simultaneous $k$-Receiver Common-Observable Subspace Cardinality Reduction]\label{thm:subset}
+Let $m \ge 1$, let $T_0, \dots, T_{k-1}$ be arbitrary row-stochastic channels on $\Fin\, m$, and let $\beta_j \ge 1$ and $c_j \le \beta_j$ for all $j \in \Fin\, k$. Then for every input shaping vector $a : \Fin\, m \to \R$, there exist auxiliary alphabet sizes $k_U' : \Fin\, k \to \N$, a deterministic map $f : \bigl(\prod_{i=1}^k \Fin\, k_U'(i)\bigr) \to \Fin\, m$, and a PMF $q'$ attaining the global supremum $M_k(T)$ such that $X = f(U_1, \dots, U_k)$ deterministically and simultaneously:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item $1 \le k_U'(i) \le r_i$ for every $i \in \Fin\, k$;
+  \item $\sum_{i \in S} k_U'(i) \le \sum_{i \in S} r_i - d_S$ for \emph{every} subset $S \subseteq \Fin\, k$ satisfying the additive sufficient threshold $\sum_{i \in S}(\beta_i - c_i) \ge 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{Step 1: Individual receiver-rank reduction and existence of a minimal maximizer.}
+Fix any finite $k_U$ and PMF $q$. Dropping zero-probability symbols ensures $p_{U_i}(u_i) > 0$ for all $i, u_i$. If $k_U(i) > r_i$ for some $i$, consider the linear map
+\begin{equation*}
+  \varphi_i \longmapsto \left(\widetilde{T}_i\!\left(\sum_{u_i} \varphi_i(u_i) p_{U_i, X}(u_i, \cdot)\right),\; \sum_{u_i} p_{U_i}(u_i)\varphi_i(u_i)\right) \in R_i \times \R.
+\end{equation*}
+Since $\dim(R_i \times \R) = (r_i - 1) + 1 = r_i < k_U(i)$, rank--nullity yields a nonzero $\varphi_i$ in its kernel. For this $\varphi_i$, the perturbed marginal $p_{Y_i}$ is invariant, so $D_{Y_i}^{(i)}(\varepsilon) = 0$. Moreover, for every $l \ne i$, the KL data-processing inequality gives $D_{U_l, Y_l}^{(i)}(\varepsilon) \ge D_{Y_l}^{(i)}(\varepsilon)$. Since $\beta_i \ge 1$ and $\beta_l - c_l \ge 0$, equation~\eqref{eq:Gk-disp} yields
+\begin{equation*}
+  G_k(q_\varepsilon^{(i)}) - G_k(q) \ge \varepsilon\, dG_i(q, \varphi_i).
+\end{equation*}
+Replacing $\varphi_i$ by $-\varphi_i$ if necessary so that $dG_i(q, \varphi_i) \ge 0$, since $\varphi_i \ne 0$ and $\sum_{u_i} p_{U_i}(u_i)\varphi_i(u_i) = 0$, $\varphi_i$ has a strictly negative entry. Stepping to the first simplex boundary $\varepsilon^* := \min\{-1/\varphi_i(u_i) : \varphi_i(u_i) < 0\} > 0$ zeroes out at least one symbol of $U_i$ without decreasing $G_k$. Iterating this individual receiver-rank perturbation and rank--nullity collapse reduces every finite auxiliary tuple to $1 \le k_U(i) \le r_i$ ($\forall i$).
+
+Because $G_k$ is continuous on the compact finite-dimensional simplex over $\prod_{i=1}^k \Fin\, r_i \times \Fin\, m$, a global maximizer exists. Among all global maximizers satisfying $1 \le k_U(i) \le r_i$ ($\forall i$), choose $q^*$ minimizing the total auxiliary cardinality $\sum_{i=1}^k k_U(i)$. Minimality implies $p_{U_i}(u_i) > 0$ for every $i, u_i$.
+
+\textbf{Step 2: Active-subset reduction.}
+Fix any subset $S \subseteq \Fin\, k$ with $\sum_{i \in S} b_i \ge 1$, where $b_j := \beta_j - c_j \ge 0$. Let $S_+ := \{i \in S : b_i > 0\}$ be the active subset. Since $b_i = 0$ on $S \setminus S_+$, we have $B := \sum_{i \in S_+} b_i = \sum_{i \in S} b_i \ge 1$ (so $S_+ \ne \emptyset$). Because $S_+ \subseteq S$, we have $\bigcap_{j \in S} E_j \subseteq \bigcap_{j \in S_+} E_j$ and hence $d_S \le d_{S_+}$. Since $k_U(i) \le r_i$ for all $i \in S \setminus S_+$, proving $\sum_{i \in S_+} k_U(i) \le \sum_{i \in S_+} r_i - d_{S_+}$ immediately implies $\sum_{i \in S} k_U(i) \le \sum_{i \in S} r_i - d_S$.
+
+\textbf{Step 3: Weighted-average coupling and simultaneous boundary collapse.}
+Suppose for contradiction that $\sum_{i \in S_+} k_U(i) > \sum_{i \in S_+} r_i - d_{S_+}$. Define positive weights $w_i := b_i / B > 0$ ($\sum_{i \in S_+} w_i = 1$) and the zero-mean perturbation space
+\begin{equation*}
+  V_{S_+} := \prod_{i \in S_+} \left\{\varphi_i \in \R^{k_U(i)} : \sum_{u_i} p_{U_i}(u_i)\varphi_i(u_i) = 0\right\}.
+\end{equation*}
+By Lemma~\ref{lem:weighted-coupling},
+\begin{equation*}
+  \dim V_{S_+} = \sum_{i \in S_+}(k_U(i) - 1) > \sum_{i \in S_+}(r_i - 1) - d_{S_+} = \rank(\Phi_{S_+}).
+\end{equation*}
+Composing $\Phi_{S_+}$ with the linear map $(\varphi_i)_{i \in S_+} \mapsto (\delta^{(i)})_{i \in S_+} \in Z_m^{|S_+|}$, defined by $\delta^{(i)}(x) := \sum_{u_i} \varphi_i(u_i) p_{U_i, X}(u_i, x)$, yields a nonzero tuple $\varphi = (\varphi_i)_{i \in S_+} \in V_{S_+}$ such that
+\begin{equation}\label{eq:coupled-match}
+  \widetilde{T}_j(\delta^{(j)}) = \widetilde{T}_j(\bar\delta) \quad \forall j \in S_+, \qquad \bar\delta := \sum_{i \in S_+} w_i \delta^{(i)} \in Z_m.
+\end{equation}
+For each $i \in S_+$, form the one-sided perturbation $q_\varepsilon^{(i)}(\mathbf{u}, x) = q^*(\mathbf{u}, x)(1 + \varepsilon\varphi_i(u_i))$. By Lemma~\ref{lem:alg-stat}, global optimality of $q^*$ forces $dG_i(q^*, \varphi_i) = 0$ for every $i \in S_+$. Because $\varphi \ne 0$ and every nonzero $\varphi_i$ has a negative entry, the first simplex-boundary step size
+\begin{equation*}
+  \varepsilon^* := \min\bigl\{-1/\varphi_i(u_i) : i \in S_+,\; u_i \in \Fin\, k_U(i),\; \varphi_i(u_i) < 0\bigr\}
+\end{equation*}
+is finite and strictly positive, and every $q_{\varepsilon^*}^{(i)}$ is a valid PMF.
+
+At $\varepsilon = \varepsilon^*$, apply KL data processing $D_{U_i}^{(i)} \ge D_{Y_i}^{(i)}$ (using $\beta_i - 1 \ge 0$) and $D_{U_l, Y_l}^{(i)} \ge D_{Y_l}^{(i)}$ (using $\beta_l \ge 1 > 0$) to~\eqref{eq:Gk-disp}, noting that $\beta_l - c_l = b_l \ge 0$ for all $l \notin S_+$:
+\begin{align*}
+  G_k(q_{\varepsilon^*}^{(i)}) - G_k(q^*)
+  &= (\beta_i - 1) D_{U_i}^{(i)} + \sum_{l \ne i} \beta_l D_{U_l, Y_l}^{(i)} - \sum_{l=1}^k c_l D_{Y_l}^{(i)} \\
+  &\ge (\beta_i - 1 - c_i) D_{Y_i}^{(i)} + \sum_{l \ne i} (\beta_l - c_l) D_{Y_l}^{(i)}
+   \ge \sum_{l \in S_+} b_l D_{Y_l}^{(i)} - D_{Y_i}^{(i)}.
+\end{align*}
+By~\eqref{eq:coupled-match}, the perturbed $Y_j$-marginal under $q_{\varepsilon^*}^{(j)}$ equals the $w$-weighted convex combination $\sum_{i \in S_+} w_i q_{\varepsilon^*, Y_j}^{(i)}$. By convexity of $p \mapsto D(p \,\|\, q_{Y_j}^*)$, we obtain $D_{Y_j}^{(j)} \le \sum_{i \in S_+} w_i D_{Y_j}^{(i)}$ for every $j \in S_+$. Weighting the display above by $w_i = b_i / B > 0$ and summing over $i \in S_+$ gives
+\begin{align*}
+  \sum_{i \in S_+} w_i \bigl(G_k(q_{\varepsilon^*}^{(i)}) - G_k(q^*)\bigr)
+  &\ge \sum_{l \in S_+} b_l \Bigl(\sum_{i \in S_+} w_i D_{Y_l}^{(i)}\Bigr) - \sum_{i \in S_+} w_i D_{Y_i}^{(i)} \\
+  &\ge \sum_{l \in S_+} b_l D_{Y_l}^{(l)} - \frac{1}{B} \sum_{i \in S_+} b_i D_{Y_i}^{(i)}
+   = \left(1 - \frac{1}{B}\right) \sum_{j \in S_+} b_j D_{Y_j}^{(j)} \ge 0,
+\end{align*}
+since $B \ge 1$. Because $G_k(q_{\varepsilon^*}^{(i)}) \le G_k(q^*)$ and $w_i > 0$ for all $i \in S_+$, every $q_{\varepsilon^*}^{(i)}$ must attain $M_k(T)$. Yet by definition of $\varepsilon^*$, at least one $q_{\varepsilon^*}^{(i_0)}$ assigns zero probability to some symbol of $U_{i_0}$, contradicting minimality of $\sum_l k_U(l)$.
+
+\textbf{Step 4: Determinism $X = f(U_1, \dots, U_k)$.}
+With $q^*_{\Ubf}$ fixed, $H(\Ubf)$ is constant, while for each receiver $j$ we may rewrite
+\begin{equation*}
+  c_j H(Y_j) - \beta_j H(U_j, Y_j) = -(\beta_j - c_j) H(Y_j) - \beta_j H(Y_j \mid U_j) - \beta_j H(U_j).
+\end{equation*}
+Here $H(U_j)$ is fixed, $-H(Y_j)$ is convex in $q(\cdot \mid \mathbf{u})$ because $\beta_j - c_j \ge 0$, and $-H(Y_j \mid U_j) = -\sum_{u_j} p_{U_j}(u_j) H(Y_j \mid U_j = u_j)$ is convex in $q(\cdot \mid \mathbf{u})$ because $\beta_j \ge 1 > 0$. The shaping term $\sum_x q_X(x) a(x)$ is linear. Hence $G_k$ is convex over the product of simplices $\prod_{\mathbf{u}} \Delta(\Fin\, m)$ for fixed $q^*_{\Ubf}$, so its maximum is attained at an extreme point where $q'(\mathbf{u}, x) = q^*_{\Ubf}(\mathbf{u})\one_{x = f(\mathbf{u})}$ for a deterministic function $f$.
+\end{proof}
+
+\subsection{Two-Receiver Specialization and Full Endpoint Closure of AGN (2019)}
+
+For $k = 2$, incorporating nonnegative auxiliary marginal weights $\delta_1, \delta_2 \ge 0$ (which appear in the AGN~\cite{AnantharamGohariNair2019} functional), consider
+\begin{align}
+  G_{\mathrm{gen}}(q) := {}& c_Y H(Y) + c_Z H(Z) + H(U, V) + \delta_1 H(U) + \delta_2 H(V) \notag \\
+  &- (\beta_1 + \delta_1) H(U, Y) - (\beta_2 + \delta_2) H(V, Z) + \sum_{x \in \mathcal{X}} q_X(x)\, a(x). \label{eq:Ggen-def}
+\end{align}
+
+\begin{theorem}[Two-Receiver Generalized Rank Cardinality Reduction]\label{thm:two-receiver}
+Let $m \ge 1$, let $T_Y, T_Z$ be arbitrary row-stochastic channels on $\Fin\, m$, and let $\beta_1, \beta_2 \ge 1$, $\delta_1, \delta_2 \ge 0$, $c_Y \le \beta_1$, $c_Z \le \beta_2$ satisfy the non-strict additive threshold
+\begin{equation}\label{eq:add-thresh-2}
+  (\beta_1 - c_Y) + (\beta_2 - c_Z) \ge 1.
+\end{equation}
+Then for every $a : \Fin\, m \to \R$, there exist $k_U', k_V' \in \N$, a deterministic map $f : \Fin\, k_U' \times \Fin\, k_V' \to \Fin\, m$, and a PMF $q'$ attaining $\sup_q G_{\mathrm{gen}}(q)$ such that $1 \le k_U' \le r_Y$, $1 \le k_V' \le r_Z$, $k_U' + k_V' \le r + 1 \le m + 1$, and $X = f(U, V)$ deterministically.
+\end{theorem}
+
+\begin{proof}
+In the strict interior $b_1 := \beta_1 - c_Y > 0$, $b_2 := \beta_2 - c_Z > 0$, the exact finite-displacement identity for a $U$-perturbation gains the additional nonnegative term $\delta_2\bigl(D_{V,Z}(\varepsilon) - D_V(\varepsilon)\bigr) \ge 0$ (by KL data processing), while $D_{U,Y} = D_U$ cancels $\delta_1$. Thus the proof of Theorem~\ref{thm:subset} carries over verbatim, with $r_Y + r_Z - d_{\{1,2\}} = r + 1$ by~\eqref{eq:grassmann}. For boundary cases ($c_Y = \beta_1$ or $c_Z = \beta_2$), perturb $(c_Y, c_Z)$ to $(c_Y - \frac{1}{n+1}, c_Z - \frac{1}{n+1})$, which lies strictly in the interior and still satisfies~\eqref{eq:add-thresh-2}. By the pigeonhole principle over the finitely many pairs $(k_U', k_V') \in [1, r_Y] \times [1, r_Z]$ and deterministic maps $f : \Fin\, k_U' \times \Fin\, k_V' \to \Fin\, m$, some $(k_U', k_V', f)$ recurs infinitely often; compactness of $\Delta(\Fin\, k_U' \times \Fin\, k_V')$ and continuity of $G_{\mathrm{gen}}$ yield a limiting deterministic global maximizer at the boundary weights.
+\end{proof}
+
+\begin{corollary}[Marton Dual Sum-Rate Functional]\label{cor:GT}
+Setting $c_Y = 1 - \alpha$, $c_Z = \alpha$ ($\alpha \in (0, 1)$), $\beta_1 = \beta_2 = 1$, and $\delta_1 = \delta_2 = 0$ in Theorem~\ref{thm:two-receiver} yields a deterministic global maximizer $X = f(U, V)$ of Marton's dual functional $G_T$ with $|U| \le r_Y$, $|V| \le r_Z$, and $|U| + |V| \le r + 1$.
+\end{corollary}
+
+\begin{corollary}[Receiver-Rank Strengthening and Full Endpoint Closure of AGN Theorem~3~\cite{AnantharamGohariNair2019}]\label{cor:AGN}
+For any $\lambda \in [0, 1]$, $\gamma_1, \gamma_2 \ge 0$ with $\gamma_1 \ge \gamma_2$, and any shaping vector $a : \Fin\, m \to \R$, the AGN functional
+\begin{align*}
+  S(q) = {}& \lambda \gamma_1 I(U; Y) + (1 - \lambda)\gamma_1 I(V; Z) - \gamma_2 I(U; V) \\
+  &- \lambda(\gamma_1 - \gamma_2) I(U; X) - (1 - \lambda)(\gamma_1 - \gamma_2) I(V; X) + \E_q[a(X)]
+\end{align*}
+attains its global supremum at a deterministic $X = f(U, V)$ with $1 \le |U| \le r_Y$, $1 \le |V| \le r_Z$, and $|U| + |V| \le r + 1$.
+\end{corollary}
+
+\begin{proof}
+In the interior $\gamma_2 > 0$, $\lambda \in (0, 1)$, expanding mutual informations and absorbing $H(Y \mid X), H(Z \mid X)$ into $a(x)$ writes $S(q) = \gamma_2 G_{\mathrm{gen}}(q)$ with $\beta_1 = \beta_2 = 1$, $\delta_1 = \lambda(\gamma_1 - \gamma_2)/\gamma_2 \ge 0$, $\delta_2 = (1-\lambda)(\gamma_1 - \gamma_2)/\gamma_2 \ge 0$, $c_Y = 1 - \lambda \gamma_1/\gamma_2 \le 1$, and $c_Z = 1 - (1-\lambda)\gamma_1/\gamma_2 \le 1$, satisfying $(1 - c_Y) + (1 - c_Z) = \gamma_1/\gamma_2 \ge 1$. Theorem~\ref{thm:two-receiver} applies directly. For boundary and degenerate endpoints ($\gamma_2 = 0$ or $\lambda \in \{0, 1\}$), taking the compactness limit along $\gamma_{2,n} = \gamma_2 + \frac{1}{n+1} > 0$, $\gamma_{1,n} = \gamma_1 + \frac{1}{n+1} \ge \gamma_{2,n}$, and $\lambda_n = \frac{\lambda(n+1) + 1/2}{n+2} \in (0, 1)$ via pigeonhole over $(k_U', k_V', f)$ extends the sharper receiver-rank bounds to all endpoints (extending Remarks~3 and~5 of~\cite{AnantharamGohariNair2019} from $|\mathcal{X}| + 1$ to $r + 1$).
+\end{proof}
+
+\begin{remark}[Dual-to-Marton-Region Transfer]\label{rem:transfer}
+As in~\cite{GohariAnantharam2012,Nair2013,AnantharamGohariNair2019}, maximizing a dual functional $G_{\mathrm{gen}}$ or $S(q)$ with free input shaping $a(x)$ evaluates the upper concave envelope over $p_X$ at a single realization $W = w$ of the common auxiliary $W$ in Marton's inner bound. Accordingly, Theorems~\ref{thm:subset}--\ref{thm:two-receiver} provide cardinality bounds on the \emph{conditional} supports $|\mathcal{U}_w| \le r_Y$, $|\mathcal{V}_w| \le r_Z$, and $|\mathcal{U}_w| + |\mathcal{V}_w| \le r + 1$ for each $w \in \mathcal{W}$, rather than a single global support bound independent of $|\mathcal{W}|$. Likewise, optimizing with a free shaping vector $a(x)$ is strictly distinct from fixed-input-distribution optimization ($p_X$ held fixed).
+\end{remark}
+
+%=============================================================================
+\section{Exact Optimality, Noisy Common-Observable Sharpness, and Threshold Boundaries}\label{sec:sharpness}
+%=============================================================================
+
+We now prove that the cardinality bounds of Theorems~\ref{thm:subset} and~\ref{thm:two-receiver} are exact in two fundamentally different geometric regimes: independent product channels ($d_S = 0$) and strictly positive noisy channels ($d_S > 0$).
+
+\begin{theorem}[Two-Receiver Product-Channel Sharpness]\label{thm:two-sharp}
+For any $n_A, n_B \ge 1$ and $\alpha \in (0, 1)$, consider the deterministic product broadcast channel $\mathcal{X} = \Fin\, n_A \times \Fin\, n_B$ ($m = n_A n_B$), $Y = A$, $Z = B$, with zero shaping $a \equiv 0$. Then:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item $r_Y = n_A$, $r_Z = n_B$, and $r = \rank([T_Y \mid T_Z]) = n_A + n_B - 1$;
+  \item $\sup_q G_T(q) = (1 - \alpha)\log n_A + \alpha \log n_B$, attained at uniform independent $(A, B)$ with $U = A$, $V = B$;
+  \item \emph{Every} global maximizer satisfies $k_U \ge n_A = r_Y$, $k_V \ge n_B = r_Z$, and $k_U + k_V \ge n_A + n_B = r + 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because $T_Y$ and $T_Z$ are coordinate projections, their row-observable spans have dimensions $n_A$ and $n_B$ and intersect solely in the constant vector $\one$, so $r = n_A + n_B - 1$. For any PMF $q$, subadditivity $H(U, V) \le H(U) + H(V)$ and nonnegativity of conditional entropy ($H(U) \le H(U, Y)$, $H(V) \le H(V, Z)$) give
+\begin{align}
+  G_T(q) &= (1-\alpha) H(Y) + \alpha H(Z) + H(U, V) - H(U, Y) - H(V, Z) \notag \\
+  &\le (1-\alpha) H(Y) + \alpha H(Z) \le (1-\alpha)\log n_A + \alpha \log n_B, \label{eq:prod-upper}
+\end{align}
+with equality at uniform independent $(A, B)$ and $U = A, V = B$. At any global maximizer $q$, every inequality in~\eqref{eq:prod-upper} must be tight: hence $H(Y) = \log n_A$ and $H(Z) = \log n_B$, while $H(U, Y) = H(U)$ forces $H(Y \mid U) = 0$ and $H(V, Z) = H(V)$ forces $H(Z \mid V) = 0$. Therefore $\log k_U \ge H(U) = H(U, Y) \ge H(Y) = \log n_A$ (so $k_U \ge n_A$) and similarly $k_V \ge n_B$.
+\end{proof}
+
+For $n_A = n_B = n$, Theorem~\ref{thm:two-sharp} exhibits a \emph{quadratic cardinality-bound separation}: $r + 1 = 2n$ (exact) versus the input-alphabet bound $m + 1 = n^2 + 1$. The identical argument generalizes to $k \ge 2$ independent receivers:
+
+\begin{theorem}[Universal $k$-Receiver Product-Channel Sharpness]\label{thm:k-sharp}
+For $k \ge 2$, $n_1, \dots, n_k \ge 1$, $\alpha_i > 0$ ($\sum_{i=1}^k \alpha_i = 1$), $\mathcal{X} = \prod_{i=1}^k \Fin\, n_i$, $Y_i = A_i$, $\beta_i = 1$, $c_i = 1 - \alpha_i$, and $a \equiv 0$:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item $r_i = n_i$ ($\forall i$) and $d_S = 0$ for every subset $S$ with $|S| \ge 2$;
+  \item $\sup_q G_k(q) = \sum_{i=1}^k (1 - \alpha_i)\log n_i$, attained at uniform independent $U_i = A_i$;
+  \item \emph{Every} global maximizer satisfies $k_U(i) \ge n_i = r_i$ ($\forall i$) and $\sum_{i=1}^k k_U(i) \ge \sum_{i=1}^k n_i$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Subadditivity $H(\Ubf) \le \sum_{i=1}^k H(U_i)$ and $H(U_i) \le H(U_i, Y_i)$ give $G_k(q) \le \sum_{i=1}^k (1 - \alpha_i) H(Y_i) \le \sum_{i=1}^k (1 - \alpha_i)\log n_i$, attained at uniform $U_i = A_i$. Since $1 - \alpha_i > 0$ for all $i$ (as $k \ge 2$ and $\sum \alpha_j = 1$), equality forces $H(Y_i) = \log n_i$ and $H(U_i) = H(U_i, Y_i) \ge H(Y_i) = \log n_i$, hence $k_U(i) \ge n_i$. For $d_S$: any $g \in E_i \cap E_j$ ($i \ne j$) must depend only on coordinate $a_i$ and simultaneously only on coordinate $a_j$, hence is constant and therefore zero on $Z_m$.
+\end{proof}
+
+For $k$ independent binary receivers ($n_i = 2$, $|\mathcal{X}| = 2^k$), the individual receiver-rank bounds $|U_i| \le r_i = 2$ give $\sum_{i=1}^k |U_i| \le 2k$ directly (proved exact by Theorem~\ref{thm:k-sharp}), whereas the input alphabet grows exponentially as $2^k$.
+
+Theorems~\ref{thm:two-sharp} and~\ref{thm:k-sharp} witness sharpness when $d_S = 0$. The next proposition confirms that the common-observable deduction $-d_S$ in Theorem~\ref{thm:subset} is genuinely sharp even on \emph{strictly positive noisy channels} that have no nonconstant channel-wide G\'acs--K\"orner common component.
+
+\begin{proposition}[Sharpness of $d_S > 0$ on Strictly Positive Noisy Channels]\label{prop:noisy-sharp}
+Let $\mathcal{X} = \mathcal{Y}_1 = \mathcal{Y}_2 = \Fin\, 2$, let $T_1 = \BSC(p_1)$ and $T_2 = \BSC(p_2)$ with $0 < p_1 < p_2 < 1/2$, and fix Marton weights $b_1, b_2 > 0$ ($b_1 + b_2 = 1$), $c_j = 1 - b_j$, $\beta_j = 1$, $a \equiv 0$. Then:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item $T_j(x, y) > 0$ for all $j, x, y$ (strict positivity);
+  \item $r_1 = r_2 = 2$ and $d_{\{1,2\}} = 1$, so Theorem~\ref{thm:subset} strictly tightens the individual-rank sum $r_1 + r_2 = 4$ to $|U| + |V| \le r_1 + r_2 - d_{\{1,2\}} = 3$;
+  \item $M_2(T) \ge -h(p_1)$, attained at uniform $X$ with $U = X$ and $V = 0$ ($|U| = 2$, $|V| = 1$, $|U| + |V| = 3$);
+  \item \emph{Every} PMF $q$ with $|U| + |V| \le 2$ satisfies $G_2(q) < -h(p_1) \le M_2(T)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Since $p_j \in (0, 1/2)$, each $\BSC(p_j)$ is strictly positive and invertible ($\det T_j = 1 - 2p_j > 0$), so $r_1 = r_2 = 2$ and $E_1 = E_2 = Z_2^*$, giving $d_{\{1,2\}} = \dim Z_2^* = 1$. At uniform $X$ with $U = X$ and $V = 0$, we have $H(Y_1) = H(Y_2) = H(U, V) = H(V, Y_2) = \log 2$ and $H(U, Y_1) = \log 2 + h(p_1)$, so
+\begin{equation*}
+  G_2(q) = (1 - b_1)\log 2 + (1 - b_2)\log 2 + \log 2 - (\log 2 + h(p_1)) - \log 2 = -h(p_1),
+\end{equation*}
+establishing $M_2(T) \ge -h(p_1)$. Conversely, any PMF $q$ with $k_U + k_V \le 2$ (and $k_U, k_V \ge 1$) must have $k_U = k_V = 1$, so $H(U, V) = 0$, $H(U, Y_1) = H(Y_1)$, and $H(V, Y_2) = H(Y_2)$. By concavity of entropy across the rows of $\BSC(p_j)$, $H(Y_j) \ge \sum_x p_X(x) H(T_j(x)) = h(p_j)$. Because $h$ is strictly increasing on $(0, 1/2)$ and $b_2 > 0$,
+\begin{equation*}
+  G_2(q) = -b_1 H(Y_1) - b_2 H(Y_2) \le -b_1 h(p_1) - b_2 h(p_2) < -(b_1 + b_2) h(p_1) = -h(p_1) \le M_2(T). \qedhere
+\end{equation*}
+\end{proof}
+
+\begin{proposition}[Singleton Necessity of the Additive Threshold]\label{prop:singleton-nec}
+For $k = 2$, $m \ge 2$, $Y_1 = X$ (noiseless, $r_1 = m$), $Y_2 = \const$ ($|\mathcal{Y}_2| = 1$), $\beta_1 = \beta_2 = 1$, $0 < b_1 < 1$, $c_1 = 1 - b_1$, $c_2 = 1$, and $a \equiv 0$, the singleton subset $S = \{1\}$ has $\sum_{i \in S}(\beta_i - c_i) = b_1 < 1$ and $r_1 - d_{\{1\}} = 1$, yet $M_2(T) \ge (1 - b_1)\log m > 0$ (attained at uniform $U_1 = X, U_2 = 0$), whereas every PMF $q$ with $|U_1| \le 1$ satisfies $G_2(q) \le 0 < M_2(T)$.
+\end{proposition}
+
+\begin{proof}
+At uniform $U_1 = X, U_2 = 0$, $H(Y_1) = H(U_1, U_2) = H(U_1, Y_1) = \log m$ and $H(Y_2) = H(U_2, Y_2) = 0$, so $G_2(q) = (1 - b_1)\log m > 0$. If $|U_1| = 1$, then $H(U_1, U_2) = H(U_2)$, $H(U_1, Y_1) = H(Y_1)$, and $H(Y_2) = 0$, so $G_2(q) = -b_1 H(Y_1) + (H(U_2) - H(U_2, Y_2)) \le 0$.
+\end{proof}
+
+Thus we distinguish three regimes for the additive threshold $\sum_{i \in S}(\beta_i - c_i) \ge 1$: (i)~sufficiency holds for all $S$ (Theorem~\ref{thm:subset}); (ii)~necessity holds for singleton subsets $|S| = 1$ (Proposition~\ref{prop:singleton-nec}); and (iii)~for $|S| \ge 2$, the noiseless test $Y_i = X$ ($i \in S$), $U_i = X$ gives $\Delta G_k^{(i)}(\varepsilon) = -(1 - \sum_{j \in S} b_j) D_X < 0$ whenever $\sum_{j \in S} b_j < 1$, showing necessity for the coupled-KL perturbation mechanism, while necessity for the multi-receiver cardinality theorem itself remains open.
+
+%=============================================================================
+\section{Channel-Wide Common-Component Decomposition and Saturated Fano Robustness}\label{sec:decomp}
+%=============================================================================
+
+In the spirit of G\'acs and K\"orner~\cite{GacsKorner1973}, consider the \emph{channel-wide connected-component input partition graph} induced by deterministic functions $C = f(X)$ ($f : \Fin\, m \to \Fin\, L$) recoverable by a receiver subset $S$ across all inputs. This is an intrinsic property of the channel transition matrices $T_i$, distinct from the input-distribution-dependent common information $C_{\GK}(Y_1; Y_2)$ for a fixed $p_X$. For each nonempty fiber $\{x \in \Fin\, m : f(x) = c\} \ne \emptyset$, let $T^{(c)}$ denote the channel restricted to that fiber and $M_k(T^{(c)})$ its restricted supremum.
+
+For $d \in \N$ and $\varepsilon \ge 0$, define the \emph{saturated Fano entropy modulus}
+\begin{equation}\label{eq:Fmod-def}
+  F_d(\varepsilon) := \begin{cases}
+    0 & \text{if } d \le 1, \\
+    h(\varepsilon) + \varepsilon \log(d - 1) & \text{if } d \ge 2 \text{ and } \varepsilon \le 1 - 1/d, \\
+    \log d & \text{if } d \ge 2 \text{ and } \varepsilon > 1 - 1/d.
+  \end{cases}
+\end{equation}
+Note that $\varepsilon \mapsto F_d(\varepsilon)$ is nondecreasing on $[0, \infty)$ and satisfies $F_d(\varepsilon) = h(\min(\varepsilon, 1-1/d)) + \min(\varepsilon, 1-1/d)\log(d-1)$ for all $d \ge 2$ and $\varepsilon \ge 0$.
+
+\begin{theorem}[Exact and Approximate Common-Component Decomposition]\label{thm:decomp}
+Let $C = f(X)$ be any finite input partition ($f : \Fin\, m \to \Fin\, L$).
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+  \item \emph{Exact chain-rule identity:} For arbitrary real weights $(c_j, \beta_j)$ and every PMF $q$,
+  \begin{equation}\label{eq:chain-rule}
+    G_k(q) - \sum_{c=0}^{L-1} p_C(c)\, G_k(q \mid C = c) = I(C; \Ubf) - \sum_{j=1}^k (\beta_j - c_j)\, I(C; Y_j) - \sum_{j=1}^k \beta_j\, I(C; U_j \mid Y_j).
+  \end{equation}
+  \item \emph{Approximate (noisy) decomposition:} Let $S \subseteq \Fin\, k$ satisfy $\sum_{i \in S}(\beta_i - c_i) \ge 1$ with $b_j := \beta_j - c_j \ge 0$. If $\beta_j \ge 0$ ($\forall j$), then every PMF $q$ satisfies
+  \begin{equation}\label{eq:decomp-func}
+    G_k(q) \le \sum_{c=0}^{L-1} p_C(c)\, G_k(q \mid C = c) + \sum_{i \in S} b_i\, H(C \mid Y_i).
+  \end{equation}
+  If in addition $\beta_j \ge 1$ ($\forall j$), then
+  \begin{equation}\label{eq:decomp-opt}
+    0 \le M_k(T) - \max_{\substack{c \in \Fin\, L \\ \{x : f(x) = c\} \ne \emptyset}} M_k(T^{(c)}) \le \sup_{p_X \in \Delta(\Fin\, m)} \sum_{i \in S} b_i\, H(C \mid Y_i).
+  \end{equation}
+  \item \emph{Uniform saturated-Fano robustness:} For $L \ge 2$ and any decoder $g_i : \mathcal{Y}_i \to \Fin\, L$ with error probability $e_i(p_X) = \Prob_{p_X}(g_i(Y_i) \ne C)$, we have $H(C \mid Y_i) \le h(e_i(p_X)) + e_i(p_X)\log(L - 1) \le F_L(e_i(p_X))$. Consequently, under any uniform error bound $\sup_{p_X} e_i(p_X) \le \bar e_i \in [0, 1]$ (e.g., worst-case input-conditional error $\max_x \Prob(g_i(Y_i) \ne f(x) \mid X = x) \le \bar e_i$), the suboptimality gap in~\eqref{eq:decomp-opt} is at most $\sum_{i \in S} b_i\, F_L(\bar e_i)$.
+  \item \emph{Exact decomposition with restricted-channel cardinality:} Under $\beta_j \ge 1$, $c_j \le \beta_j$, and $\sum_{i \in S} b_i \ge 1$, if $C = f(X)$ is deterministically recoverable from every $Y_i$ ($i \in S$) across all inputs, then $H(C \mid Y_i) = 0$ ($\forall i \in S$), $M_k(T) = \max_{c\text{ nonempty}} M_k(T^{(c)})$, and there exists a deterministic global maximizer supported purely on a single nonempty component $\{x : f(x) = c^*\}$ satisfying $1 \le |U_i| \le \rank(T_i^{(c^*)})$ and $\sum_{i \in S'} |U_i| \le \sum_{i \in S'} \rank(T_i^{(c^*)}) - d_{S'}(T^{(c^*)})$ for every subset $S'$ with $\sum_{i \in S'} b_i \ge 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~1:} By the chain rule of entropy, $H(Y_j) - H(Y_j \mid C) = I(C; Y_j)$, $H(\Ubf) - H(\Ubf \mid C) = I(C; \Ubf)$, and $H(U_j, Y_j) - H(U_j, Y_j \mid C) = I(C; U_j, Y_j) = I(C; Y_j) + I(C; U_j \mid Y_j)$. Since $\sum_c p_C(c) \E[a(X) \mid C = c] = \E[a(X)]$, subtracting $\sum_c p_C(c) G_k(q \mid C = c)$ from $G_k(q)$ yields~\eqref{eq:chain-rule}.
+
+\emph{Part~2:} Because $\beta_j \ge 0$, $b_j \ge 0$, and $I(C; U_j \mid Y_j) \ge 0$,~\eqref{eq:chain-rule} implies
+\begin{equation*}
+  G_k(q) - \sum_c p_C(c)\, G_k(q \mid C = c) \le H(C) - \sum_{i \in S} b_i\bigl(H(C) - H(C \mid Y_i)\bigr) \le \sum_{i \in S} b_i\, H(C \mid Y_i),
+\end{equation*}
+using $I(C; \Ubf) \le H(C)$ and $\sum_{i \in S} b_i \ge 1$. This proves~\eqref{eq:decomp-func}. Taking the maximum over nonempty components on the right-hand side and taking the supremum over $(k_U, q)$ yields the upper bound in~\eqref{eq:decomp-opt}; the lower bound follows because any PMF supported on a single fiber $\{x : f(x) = c\}$ is feasible for $T$.
+
+\emph{Part~3:} Standard Fano's inequality gives $H(C \mid Y_i) \le h(e_i) + e_i\log(L - 1)$. Since $e \mapsto h(e) + e\log(L - 1)$ attains its maximum $\log L$ at $e = 1 - 1/L$ and is nondecreasing on $[0, 1 - 1/L]$, we have $h(e_i) + e_i\log(L - 1) \le F_L(e_i) \le F_L(\bar e_i)$ for every $e_i \le \bar e_i \in [0, 1]$ without requiring $\bar e_i \le 1 - 1/L$.
+
+\emph{Part~4:} When $C$ is deterministically recoverable from $Y_i$ for all $i \in S$, $H(C \mid Y_i) = 0$ identically, so~\eqref{eq:decomp-opt} yields $M_k(T) = \max_{c\text{ nonempty}} M_k(T^{(c)})$. Picking a maximizing nonempty fiber $c^*$ and applying Theorem~\ref{thm:subset} to the restricted channel $T^{(c^*)}$ produces the stated deterministic global maximizer.
+\end{proof}
+
+For $L = 2$ and uniform $1.0\%$ error ($\bar e_i = 0.01 < 1/2$, $\sum_{i \in S} b_i = 1$), Theorem~\ref{thm:decomp} certifies a single-component gap of at most $F_2(0.01) = h(0.01) \approx 0.08079\text{ bits}$ ($0.05600\text{ nats}$). On the $3$-receiver channel $X = (A, B_1, B_2, B_3) \in \{0,1\}^4$ with $Y_i = (A, B_i)$, $\beta_j = 1$, and $\alpha_j = 1/3$, we have $m = 16$, $r_i = 4$, $d_{\{1,2,3\}} = 1$, and $C = A$ recoverable from every $Y_i$ (restricting to $A = a^*$ gives $r_i^{(a^*)} = 2$); Table~\ref{tab:collapse} tracks the successive collapse from $48$ down to the exact minimum $6$.
+
+\begin{table}[t]
+\centering
+\caption{Successive auxiliary-alphabet sum-bound collapse on $X = (A, B_1, B_2, B_3) \in \{0,1\}^4$, $Y_i = (A, B_i)$ ($k = 3$, $m = 16$).}
+\label{tab:collapse}
+\small
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.37\textwidth} l r r @{}}
+\toprule
+\textbf{Bound Tier} & \textbf{Formula ($k = 3$)} & \textbf{Sum Bound} & \textbf{Reduction vs.\ $km$} \\
+\midrule
+Individual input-alphabet bound & $k m$ & $48$ & --- \\
+Sum of individual receiver ranks & $r_1 + r_2 + r_3$ & $12$ & $-75.0\%$ \\
+Common-observable bound (Theorem~\ref{thm:subset}) & $r_1 + r_2 + r_3 - d_{\{1,2,3\}}$ & $11$ & $-77.1\%$ \\
+\textbf{Exact decomposition (Theorem~\ref{thm:decomp})} & $r_1^{(a^*)} + r_2^{(a^*)} + r_3^{(a^*)}$ & \textbf{6} (exact) & \textbf{$-87.5\%$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=============================================================================
+\section{Stochastic Approximate Rank, Sharp TV-Continuity, and Exact Factor-2 Surrogate Regret}\label{sec:robust}
+%=============================================================================
+
+Exact rank reduction applies directly only when $r_j < m$ or $d_S > 0$; in particular, noisy channels with full-rank transition matrices (such as the ternary base channel of~\cite{HuangLiuLiu2026}) are not directly shrunk by exact rank. The quantitative bridge is the \emph{stochastic approximate rank}:
+\begin{equation}\label{eq:approx-rank}
+  r_\varepsilon(T_j) := \min\Bigl\{\rank(\widehat{T}_j) : \widehat{T}_j \text{ row-stochastic},\; \max_{x \in \mathcal{X}} \TV\bigl(T_j(x), \widehat{T}_j(x)\bigr) \le \varepsilon\Bigr\}.
+\end{equation}
+Crucially, $r_\varepsilon(T_j)$ restricts the surrogate $\widehat{T}_j$ to the \emph{row-stochastic TV ball}; this is strictly distinct from unconstrained SVD or Frobenius low-rank truncation, which may violate nonnegativity or unit row sums.
+
+To certify the suboptimality of a cardinality-reduced optimizer selected on a surrogate $\widehat{T}$, define the \emph{sharp continuity modulus}
+\begin{equation}\label{eq:Lstar-def}
+  L_*(T, \widehat{T}) := \sum_{j=1}^k \max\{\beta_j,\; c_j,\; \beta_j - c_j\}\, F_{d_j}(\varepsilon_j),
+\end{equation}
+where $d_j = |\mathcal{Y}_j|$ and $\max_x \TV(T_j(x), \widehat{T}_j(x)) \le \varepsilon_j$ (compare the tight equivocation continuity bounds of Alhejji and Smith~\cite{AlhejjiSmith2020}). Whenever $0 \le c_j \le \beta_j$ ($\forall j$), we have $\max\{\beta_j, c_j, \beta_j - c_j\} = \beta_j$, so $L_*(T, \widehat{T}) = \sum_{j=1}^k \beta_j F_{d_j}(\varepsilon_j)$---eliminating the entire $|c_j|$ term from the naive triangle-inequality bound $\sum_j (|c_j| + \beta_j) F_{d_j}(\varepsilon_j)$.
+
+\begin{theorem}[Sharp Total-Variation Continuity and Surrogate Optimizer Certificate]\label{thm:tv-cont}
+Let $T, \widehat{T}$ be two $k$-receiver row-stochastic channels on alphabets $\mathcal{X} = \Fin\, m$ and $\mathcal{Y}_j = \Fin\, d_j$ satisfying $\max_x \TV(T_j(x), \widehat{T}_j(x)) \le \varepsilon_j$.
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+  \item \emph{Entropy TV-continuity:} For any $P, Q \in \Delta(\Fin\, d)$, $|H(P) - H(Q)| \le F_d(\TV(P, Q)) \le F_d(\varepsilon)$ whenever $\TV(P, Q) \le \varepsilon$.
+  \item \emph{Uniform functional continuity ($\beta_j \ge 0$):} For every finite $k_U$ and every PMF $q$ (independent of auxiliary alphabet sizes),
+  \begin{equation}\label{eq:Gk-tv}
+    \bigl|G_{k,T}(q) - G_{k,\widehat{T}}(q)\bigr| \le L_*(T, \widehat{T}).
+  \end{equation}
+  \item \emph{Value-function continuity ($\beta_j \ge 1$, $c_j \le \beta_j$):} $\bigl|M_k(T) - M_k(\widehat{T})\bigr| \le L_*(T, \widehat{T})$.
+  \item \emph{Surrogate optimizer certificate ($\beta_j \ge 1$, $c_j \le \beta_j$):} Evaluating any global maximizer $\widehat{q}$ of $G_{k,\widehat{T}}$ (in particular, a cardinality-reduced maximizer from Theorems~\ref{thm:subset}, \ref{thm:two-receiver}, or~\ref{thm:decomp}) on the true channel $T$ loses at most
+  \begin{equation}\label{eq:surr-cert}
+    M_k(T) - G_{k,T}(\widehat{q}) \le 2\, L_*(T, \widehat{T}).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~1:} If $\delta := \TV(P, Q) = 0$ then $P = Q$. For $\delta > 0$, define the explicit maximal coupling $J(y, \hat y) := \one_{y=\hat y}\min(P(y), Q(y)) + (P(y) - \min(P(y), Q(y)))(Q(\hat y) - \min(P(\hat y), Q(\hat y)))/\delta$, which has marginals $P, Q$ and $\Prob(Y \ne \widehat{Y}) = \delta$. By the chain rule and Fano's inequality (Theorem~\ref{thm:decomp}, Part~3 with the identity decoder), $H(Y) - H(\widehat{Y}) = H(Y \mid \widehat{Y}) - H(\widehat{Y} \mid Y) \le H(Y \mid \widehat{Y}) \le F_d(\delta) \le F_d(\varepsilon)$, and symmetrically for $H(\widehat{Y}) - H(Y)$.
+
+\emph{Part~2 (5-line coupling cancellation):} For each receiver $j$, let $K_j(x; y, \hat y)$ be the maximal coupling of the rows $T_j(x)$ and $\widehat{T}_j(x)$, and form the joint distribution
+\begin{equation*}
+  J_j(u_j, y, \hat y) := \sum_{x \in \mathcal{X}} p_{U_j, X}(u_j, x)\, K_j(x; y, \hat y),
+\end{equation*}
+which satisfies $\Prob(Y_j \ne \widehat{Y}_j) = \sum_x p_X(x) \TV(T_j(x), \widehat{T}_j(x)) \le \varepsilon_j$. Set $A := H(Y_j \mid \widehat{Y}_j)$, $B := H(\widehat{Y}_j \mid Y_j)$, $A_u := H(Y_j \mid U_j, \widehat{Y}_j)$, and $B_u := H(\widehat{Y}_j \mid U_j, Y_j)$. By conditioning reduces entropy and Fano's inequality,
+\begin{equation*}
+  0 \le A_u \le A \le F_{d_j}(\varepsilon_j), \qquad 0 \le B_u \le B \le F_{d_j}(\varepsilon_j).
+\end{equation*}
+Using $H(Y_j) - H(\widehat{Y}_j) = A - B$ and $H(U_j, Y_j) - H(U_j, \widehat{Y}_j) = A_u - B_u$, receiver~$j$'s contribution to $G_{k,T}(q) - G_{k,\widehat{T}}(q)$ is $\Delta_j = c_j(A - B) - \beta_j(A_u - B_u)$. Since $\beta_j \ge 0$ and $0 \le A_u \le A$, $0 \le B_u \le B$, we have
+\begin{equation*}
+  \Delta_j \le c_j A + (\beta_j - c_j) B, \qquad -\Delta_j \le (\beta_j - c_j) A + c_j B.
+\end{equation*}
+Splitting on the signs of $c_j$ and $\beta_j - c_j$: (a) if $0 \le c_j \le \beta_j$, then $|\Delta_j| \le \bigl(c_j + (\beta_j - c_j)\bigr) F_{d_j}(\varepsilon_j) = \beta_j F_{d_j}(\varepsilon_j)$; (b) if $c_j < 0$, then $|\Delta_j| \le (\beta_j - c_j) F_{d_j}(\varepsilon_j)$; (c) if $c_j > \beta_j$, then $|\Delta_j| \le c_j F_{d_j}(\varepsilon_j)$. In every case $|\Delta_j| \le \max\{\beta_j, c_j, \beta_j - c_j\} F_{d_j}(\varepsilon_j)$. Summing over $j$ gives~\eqref{eq:Gk-tv}.
+
+\emph{Parts~3--4:} Taking suprema over $(k_U, q)$ in~\eqref{eq:Gk-tv} gives $|M_k(T) - M_k(\widehat{T})| \le L_*(T, \widehat{T})$. If $\widehat{q}$ attains $M_k(\widehat{T})$, then $M_k(T) - G_{k,T}(\widehat{q}) = (M_k(T) - M_k(\widehat{T})) + (G_{k,\widehat{T}}(\widehat{q}) - G_{k,T}(\widehat{q})) \le 2L_*(T, \widehat{T})$.
+\end{proof}
+
+\begin{proposition}[Exact Sharpness of $L_*$ at Optimized and Regularized Levels]\label{prop:L-sharp}
+For any $k$, output alphabets $d_j \ge 2$, error rates $0 \le \varepsilon_j \le 1 - 1/d_j$, and Marton-type weights $\beta_j = 1$, $c_j = 1 - b_j$ ($b_j \ge 0$, $\sum_{j=1}^k b_j = 1$, $a \equiv 0$), let $T$ be the component-separated product of $d_j$-ary symmetric channels $W_j(a, y) = (1 - \varepsilon_j)\one_{y=a} + \frac{\varepsilon_j}{d_j - 1}\one_{y \ne a}$ and $\widehat{T}$ the corresponding noiseless product channel ($\varepsilon_j = 0$). Then $\TV(T_j(x), \widehat{T}_j(x)) = \varepsilon_j$ for all $j, x$, and
+\begin{equation*}
+  \bigl|M_k(T) - M_k(\widehat{T})\bigr| = \bigl|M_\infty(T) - M_\infty(\widehat{T})\bigr| = \sum_{j=1}^k F_{d_j}(\varepsilon_j) = L_*(T, \widehat{T}).
+\end{equation*}
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:comp-sep} below, both $T$ and $\widehat{T}$ tensorize ($M_\infty = M_k$) and attain their suprema at uniform independent inputs $U_j = A_j$, with $M_k(\widehat{T}) = \sum_j (1 - b_j)\log d_j$ and $M_k(T) = \sum_j \bigl((1 - b_j)\log d_j - H(W_j(0))\bigr)$. Since $H(W_j(0)) = h(\varepsilon_j) + \varepsilon_j \log(d_j - 1) = F_{d_j}(\varepsilon_j)$, the difference equals $\sum_j F_{d_j}(\varepsilon_j) = L_*(T, \widehat{T})$.
+\end{proof}
+
+\begin{proposition}[Exact Factor-2 Sharpness of the Surrogate Optimizer Certificate]\label{prop:factor2-sharp}
+For every $\varepsilon \in (0, 1/2]$, take $k = 2$, binary input $\mathcal{X} = \Fin\, 2$, output alphabets $d_1 = 2, d_2 = 1$ (constant receiver~$2$), weights $\beta = (1, 1)$, $c = (0, 1)$, input shaping $a = (0, h(\varepsilon))$, and channels
+\begin{equation*}
+  \widehat{T}_1 = \begin{pmatrix} 1 & 0 \\ 1 - \varepsilon & \varepsilon \end{pmatrix}, \qquad
+  T_1 = \begin{pmatrix} 1 - \varepsilon & \varepsilon \\ 1 & 0 \end{pmatrix}, \qquad
+  T_2 = \widehat{T}_2 \equiv 1.
+\end{equation*}
+Then $\TV(T_1(x), \widehat{T}_1(x)) = \varepsilon$, $\TV(T_2(x), \widehat{T}_2(x)) = 0$, $L_*(T, \widehat{T}) = F_2(\varepsilon) = h(\varepsilon)$, the point mass $\widehat{q}$ at $X = 0$ is a global maximizer of $G_{2,\widehat{T}}$ (attaining $M_2(\widehat{T}) = 0$), and
+\begin{equation*}
+  M_2(T) - G_{2,T}(\widehat{q}) = 2 h(\varepsilon) = 2\, L_*(T, \widehat{T}).
+\end{equation*}
+\end{proposition}
+
+\begin{proof}
+For any channel $S$ with $S_2 \equiv 1$, we have $H(Y_2) = 0$ and $H(U_2, Y_2) = H(U_2)$. By subadditivity $H(U_1, U_2) \le H(U_1) + H(U_2)$ and concavity of conditional entropy $H(Y_1 \mid U_1) \ge \sum_x p_X(x) H(S_1(x))$,
+\begin{align*}
+  G_{2,S}(q) &= H(U_1, U_2) - H(U_1, Y_1) - H(U_2) + \E_q[a(X)] \\
+  &\le -H(Y_1 \mid U_1) + \E_q[a(X)] \le \sum_{x \in \{0, 1\}} p_X(x)\bigl(a(x) - H(S_1(x))\bigr),
+\end{align*}
+with equality at any point mass $X = x_0$ ($|U_1| = |U_2| = 1$). On $\widehat{T}$, $a(0) - H(\widehat{T}_1(0)) = 0 - 0 = 0$ and $a(1) - H(\widehat{T}_1(1)) = h(\varepsilon) - h(\varepsilon) = 0$, so $M_2(\widehat{T}) = 0$ is attained at $\widehat{q}$ ($X = 0$). On $T$, $a(0) - H(T_1(0)) = -h(\varepsilon)$ and $a(1) - H(T_1(1)) = h(\varepsilon)$, so $M_2(T) = h(\varepsilon)$ while $G_{2,T}(\widehat{q}) = -h(\varepsilon)$, giving $M_2(T) - G_{2,T}(\widehat{q}) = 2 h(\varepsilon) = 2 L_*(T, \widehat{T})$.
+\end{proof}
+
+As concrete $0.10\%$ leakage illustrations ($\varepsilon_j = 0.001$): on a $3$-receiver channel with $d_j = 4$ ($\beta_j = 1, c_j = 2/3$), $F_4(0.001) = 0.012993\text{ bits}$, certifying the $6$-symbol single-component surrogate optimizer of Table~\ref{tab:collapse} within $2L_* = 0.07796\text{ bits}$ ($0.05404\text{ nats}$, $40.0\%$ tighter than the triangle-inequality bound $0.12993\text{ bits}$); on a $2$-receiver channel with $d_1 = d_2 = 64$ ($\beta_j = 1, c_1 = 1-\alpha, c_2 = \alpha$), $F_{64}(0.001) = 0.017385\text{ bits}$, giving $2L_* = 0.06954\text{ bits}$ ($0.04820\text{ nats}$, $33.3\%$ tighter than $0.10431\text{ bits}$).
+
+%=============================================================================
+\section{Multi-Letter Tensor-Power Geometry and Non-Additivity}\label{sec:tensor}
+%=============================================================================
+
+For $n \ge 1$, the $n$-letter tensor power $T^{\otimes n}$ has input alphabet $\mathcal{X}^n$, output alphabets $\mathcal{Y}_j^n$, and transition probabilities $T_j^{\otimes n}(x^n, y_j^n) = \prod_{t=1}^n T_j(x_t, y_{j,t})$. Define the regularized dual value (at zero shaping $a \equiv 0$) by
+\begin{equation}\label{eq:Minf-def}
+  M_\infty(T) := \sup_{n \ge 1} \frac{M_k(T^{\otimes n}, a \equiv 0)}{n}.
+\end{equation}
+
+\begin{theorem}[Exact Tensor-Power Rank and Common-Observable Scaling]\label{thm:tensor-rank}
+For every $k$-receiver row-stochastic channel $T$, every $n \in \N$, and every nonempty $S \subseteq \Fin\, k$:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item $\rank(T_j^{\otimes n}) = r_j^n$ for all $j \in \Fin\, k$;
+  \item $d_S(T^{\otimes n}) + 1 = \bigl(d_S(T) + 1\bigr)^n$;
+  \item If $\beta_j \ge 1$ and $c_j \le \beta_j$ ($\forall j$), then $G_k$ on $T^{\otimes n}$ attains its global supremum at a deterministic $X^n = f(U_1^{(n)}, \dots, U_k^{(n)})$ satisfying $1 \le |U_i^{(n)}| \le r_i^n$ ($\forall i$) and
+  \begin{equation}\label{eq:tensor-card}
+    \sum_{i \in S} |U_i^{(n)}| \le \sum_{i \in S} r_i^n - (d_S + 1)^n + 1
+  \end{equation}
+  for every subset $S \subseteq \Fin\, k$ with $\sum_{i \in S}(\beta_i - c_i) \ge 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $V_j := \Span\{x \mapsto T_j(x, y) : y \in \mathcal{Y}_j\} \subseteq \R^m$ be the row-observable subspace of receiver~$j$. Since $T_j$ is row-stochastic, $\one \in V_j$, $\dim V_j = r_j$, and the quotient $V_j / \R\one$ is canonically isomorphic to $E_j \subseteq Z_m^*$, whence $\dim\bigl(\bigcap_{j \in S} V_j\bigr) = d_S + 1$. For any subspace $V \subseteq \R^m$, define its $n$-fold coordinate-slice space
+\begin{equation*}
+  V^{\otimes n} := \bigl\{F : (\Fin\, m)^n \to \R \;\big|\; \forall t \in \Fin\, n,\; \forall x \in (\Fin\, m)^n,\; a \mapsto F(\mathrm{update}\, x\, t\, a) \in V\bigr\}.
+\end{equation*}
+Expanding in a basis $\{e_1, \dots, e_d\}$ of $V$ completed to a basis of $\R^m$ shows by induction on $n$ that $V^{\otimes n} = \Span\{x^n \mapsto \prod_{t=1}^n v_t(x_t) : v_t \in V\}$ and $\dim(V^{\otimes n}) = (\dim V)^n$. In particular, $V(T_j^{\otimes n}) = V_j^{\otimes n}$, proving $\rank(T_j^{\otimes n}) = r_j^n$. Moreover, the coordinate-slice characterization immediately commutes with arbitrary intersections:
+\begin{equation*}
+  \bigcap_{j \in S} V_j^{\otimes n} = \left(\bigcap_{j \in S} V_j\right)^{\otimes n},
+\end{equation*}
+yielding $d_S(T^{\otimes n}) + 1 = \dim\bigl(\bigcap_{j \in S} V_j^{\otimes n}\bigr) = \bigl(\dim(\bigcap_{j \in S} V_j)\bigr)^n = (d_S(T) + 1)^n$. Part~3 follows immediately by applying Theorem~\ref{thm:subset} to $T^{\otimes n}$.
+\end{proof}
+
+\begin{theorem}[Sharp Block-Length-Independent Dual Multi-Letter Continuity]\label{thm:tensor-cont}
+Under the hypotheses of Theorem~\ref{thm:tv-cont}:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item If $\beta_j \ge 0$ ($\forall j$), then for every $n \ge 1$, every finite $k_U$, and every PMF $q$ on $(\prod_i \mathcal{U}_i) \times \mathcal{X}^n$,
+  \begin{equation*}
+    \bigl|G_{k, T^{\otimes n}}(q) - G_{k, \widehat{T}^{\otimes n}}(q)\bigr| \le n \cdot L_*(T, \widehat{T}).
+  \end{equation*}
+  \item If $\beta_j \ge 1$ and $c_j \le \beta_j$ ($\forall j$), then for every $n \ge 1$,
+  \begin{equation*}
+    \left|\frac{M_k(T^{\otimes n})}{n} - \frac{M_k(\widehat{T}^{\otimes n})}{n}\right| \le L_*(T, \widehat{T}),
+    \qquad\text{and}\qquad
+    \bigl|M_\infty(T) - M_\infty(\widehat{T})\bigr| \le L_*(T, \widehat{T}).
+  \end{equation*}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For each receiver $j$, form the coordinatewise maximal coupling
+\begin{equation*}
+  J_j^{(n)}(u_j, y_1^n, y_2^n) := \sum_{x^n \in \mathcal{X}^n} p_{U_j, X^n}(u_j, x^n) \prod_{t=1}^n K_j(x_t; y_{1,t}, y_{2,t}),
+\end{equation*}
+where $K_j(x_t; \cdot, \cdot)$ is the single-letter maximal coupling of $T_j(x_t)$ and $\widehat{T}_j(x_t)$. For each coordinate $t \in \Fin\, n$, the marginal pair $(Y_{j,t}, \widehat{Y}_{j,t})$ satisfies $\Prob(Y_{j,t} \ne \widehat{Y}_{j,t}) = \sum_{x_t} p_{X_t}(x_t) \TV(T_j(x_t), \widehat{T}_j(x_t)) \le \varepsilon_j$. By chain-rule subadditivity of conditional entropy and Fano's inequality,
+\begin{equation*}
+  H(Y_j^n \mid \widehat{Y}_j^n) \le \sum_{t=1}^n H(Y_{j,t} \mid \widehat{Y}_{j,t}) \le n\, F_{d_j}(\varepsilon_j),
+\end{equation*}
+and symmetrically $H(\widehat{Y}_j^n \mid Y_j^n) \le n\, F_{d_j}(\varepsilon_j)$. Applying the identical 5-line coupling cancellation of Theorem~\ref{thm:tv-cont} (Part~2) yields Part~1. Dividing by $n$ and taking suprema over $(k_U, q)$ and then over $n \ge 1$ gives Part~2 (compare the hybrid-channel telescoping approach of Leung and Smith~\cite{LeungSmith2009}).
+\end{proof}
+
+Combining Theorems~\ref{thm:tv-cont} and~\ref{thm:tensor-cont} with exact tensorization of two fundamental channel families yields quantitative upper bounds on the dual non-additivity gap $M_\infty(T) - M_k(T)$.
+
+\begin{corollary}[Deterministic Tensorization and Near-Deterministic Non-Additivity]\label{cor:det-tensor}
+Fix Marton-type weights $\beta_j = 1$, $c_j = 1 - b_j$ ($b_j \ge 0$, $\sum_{j=1}^k b_j = 1$), and $a \equiv 0$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item For any deterministic broadcast channel $\widehat{T}$ ($Y_j = f_j(X)$; cf.~\cite{Marton1977,Pinsker1978}), $M_k(\widehat{T}^{\otimes n}) = n\, M_k(\widehat{T})$ for all $n \ge 1$, hence $M_\infty(\widehat{T}) = M_k(\widehat{T})$.
+  \item For any row-stochastic channel $T$ with $\max_x \TV(T_j(x), \widehat{T}_j(x)) \le \varepsilon_j$,
+  \begin{equation*}
+    0 \le M_\infty(T) - M_k(T) \le 2\, L_*(T, \widehat{T}) = 2 \sum_{j=1}^k F_{d_j}(\varepsilon_j).
+  \end{equation*}
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Since $Y_j = f_j(X)$ is deterministic, $H(\Ubf) \le H(\Ubf, \Ybf) \le H(\Ybf) + \sum_j H(U_j \mid Y_j) = H(\Ybf) + \sum_j (H(U_j, Y_j) - H(Y_j))$, so $G_{k,\widehat{T}}(q) \le H(\Ybf) - \sum_j b_j H(Y_j) = \sum_j b_j H(\Ybf \mid Y_j)$, attained at $U_j = Y_j$. On $\widehat{T}^{\otimes n}$, subadditivity $H(\Ybf^n \mid Y_j^n) \le \sum_{t=1}^n H(\Ybf_t \mid Y_{j,t})$ gives $M_k(\widehat{T}^{\otimes n}) \le n\, M_k(\widehat{T})$, while i.i.d.\ product PMFs give the reverse inequality. Part~2 follows by the triangle inequality from Theorems~\ref{thm:tv-cont} and~\ref{thm:tensor-cont}: $M_\infty(T) - M_k(T) = (M_\infty(T) - M_\infty(\widehat{T})) + (M_k(\widehat{T}) - M_k(T)) \le 2 L_*(T, \widehat{T})$.
+\end{proof}
+
+\begin{lemma}[Component-Separated Channel Tensorization and Non-Additivity]\label{lem:comp-sep}
+Let $\mathcal{X} = \prod_{j=1}^k \mathcal{A}_j$ ($|\mathcal{A}_j| = n_j \ge 1$), and let $\widehat{T}$ be a \emph{component-separated (parallel point-to-point) broadcast channel} $\widehat{T}_j(y_j \mid a_1, \dots, a_k) = W_j(y_j \mid a_j)$ with arbitrary row-stochastic factor channels $W_j : \mathcal{A}_j \to \Delta(\Fin\, d_j)$. (Here each receiver observes only its own dedicated input component $A_j$, strictly distinct from product broadcast channels in the sense of~\cite{GengGohariNairYu2014}.) Under $\beta_j = 1$, $c_j = 1 - b_j$ ($b_j \ge 0$, $\sum_j b_j = 1$), and $a \equiv 0$:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item $M_k(\widehat{T}^{\otimes n}) = n\, M_k(\widehat{T})$ for all $n \ge 1$, hence $M_\infty(\widehat{T}) = M_k(\widehat{T})$;
+  \item For any row-stochastic channel $T$ within row TV distance $\varepsilon_j$ of $\widehat{T}$,
+  \begin{equation*}
+    0 \le M_\infty(T) - M_k(T) \le 2\, L_*(T, \widehat{T}) = 2 \sum_{j=1}^k F_{d_j}(\varepsilon_j).
+  \end{equation*}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For every PMF $q$, subadditivity $H(\Ubf) \le \sum_j H(U_j)$ and entropy concavity across the Markov chain $U_j - A_j - Y_j$ ($H(Y_j \mid U_j) \ge \sum_{a_j} p_{A_j}(a_j) H(W_j(a_j))$) yield
+\begin{equation*}
+  G_{k,\widehat{T}}(q) \le \sum_{j=1}^k \left[(1 - b_j) H(Y_j) - \sum_{a_j} p_{A_j}(a_j) H(W_j(a_j))\right],
+\end{equation*}
+attained by independent $U_j = A_j$. On $\widehat{T}^{\otimes n}$, subadditivity $H(Y_j^n) \le \sum_{t=1}^n H(Y_{j,t})$ (since $1 - b_j \ge 0$) and additivity of product-channel row entropies $H(W_j^{\otimes n}(a_j^n)) = \sum_{t=1}^n H(W_j(a_{j,t}))$ give $M_k(\widehat{T}^{\otimes n}) = n\, M_k(\widehat{T})$. Part~2 follows from Theorems~\ref{thm:tv-cont} and~\ref{thm:tensor-cont}.
+\end{proof}
+
+As a concrete illustration, consider a $2$-receiver binary channel $T$ on $\{0,1\}^2 \to \{0,1\}^2$ within $\varepsilon_1 = \varepsilon_2 = 0.001$ in row TV distance of $\widehat{T} = \BSC(0.20) \times \BSC(0.20)$. Comparing $T$ against a deterministic channel via Corollary~\ref{cor:det-tensor} incurs $\varepsilon = 0.20$ and a vacuous bound $4 F_2(0.20) = 2.888\text{ bits}$, whereas Lemma~\ref{lem:comp-sep} certifies $0 \le M_\infty(T) - M_2(T) \le 4 F_2(0.001) = 0.04563\text{ bits}$ ($0.03163\text{ nats}$) across all block lengths $n \ge 1$ despite $20\%$ intrinsic noise per receiver.
+
+%=============================================================================
+\section{Marton Inner-Bound Sum-Rate Stability and Non-Additivity}\label{sec:operational}
+%=============================================================================
+
+\subsection{Marton Inner-Bound Sum-Rate vs.\ Zero-Shaped Dual Functional}
+
+The zero-shaped dual value $M_2(T)$ (with $a \equiv 0$) is \emph{strictly distinct} from the two-receiver Marton inner-bound sum-rate
+\begin{equation}\label{eq:SM-def}
+  S_M(T_1, T_2) := \sup_{W, U, V, X} \Bigl[\min\bigl(I(W; Y),\; I(W; Z)\bigr) + I(U; Y \mid W) + I(V; Z \mid W) - I(U; V \mid W)\Bigr]
+\end{equation}
+and its multi-letter regularization
+\begin{equation}\label{eq:SMinf-def}
+  S_M^{(\infty)}(T_1, T_2) := \sup_{n \ge 1} \frac{S_M(T_1^{\otimes n}, T_2^{\otimes n})}{n}.
+\end{equation}
+For example, on the noiseless common-output binary channel $Y = Z = X \in \{0, 1\}$, we have $G_2(q) = H(U, V) - H(U, X) - H(V, X) + H(X) = -I(U; V \mid X) - H(X \mid U, V) \le 0$, so $M_2(T) = M_\infty(T) = 0$, whereas $S_M(T) = 1\text{ bit}$ (attained at $W = X$, $U = V = \const$).
+
+Huang, Liu, and Liu~\cite{HuangLiuLiu2026} establish strict sub-optimality ($S_M(T) < S_M^{(\infty)}(T)$) of Marton's inner bound by a two-stage construction: first, they construct a ternary base channel ($|\mathcal{X}| = 3$) exhibiting a strict multi-letter gain under a \emph{fixed} input distribution; second, they lift this base channel via an alphabet-enlarging construction $\widetilde{\mathcal{X}} = \{0, 1, 2\} \times [N]$ with $N = 2^{2{,}000{,}000}$ (Theorem~5 of~\cite{HuangLiuLiu2026}) to remove the input constraint and obtain an unconstrained counterexample.
+
+\subsection{Direct TV-Continuity and Non-Additivity Bounds for \texorpdfstring{$S_M$}{S\_M}}
+
+To establish direct quantitative stability for the Marton inner-bound sum-rate $S_M$ itself, expand the mutual informations in~\eqref{eq:SM-def} into the exact two-branch identity
+\begin{align}
+  &\min\bigl(I(W; Y),\, I(W; Z)\bigr) + I(U; Y \mid W) + I(V; Z \mid W) - I(U; V \mid W) \notag \\
+  &\qquad = \min\bigl(B_1(T_1, T_2, q),\; B_2(T_1, T_2, q)\bigr), \label{eq:branch-decomp}
+\end{align}
+where
+\begin{align*}
+  B_1(T_1, T_2, q) &:= \bigl(H(Y) - H(W, U, Y)\bigr) + \bigl(H(W, Z) - H(W, V, Z)\bigr) + H(W, U, V), \\
+  B_2(T_1, T_2, q) &:= \bigl(H(Z) - H(W, V, Z)\bigr) + \bigl(H(W, Y) - H(W, U, Y)\bigr) + H(W, U, V).
+\end{align*}
+
+\begin{theorem}[Marton Inner-Bound Sum-Rate TV Continuity]\label{thm:marton-cont}
+For any two $2$-receiver row-stochastic broadcast channels $(T_1, T_2)$ and $(\widehat{T}_1, \widehat{T}_2)$ on $\mathcal{X} = \Fin\, m$, $\mathcal{Y}_1 = \Fin\, d_1$, $\mathcal{Y}_2 = \Fin\, d_2$ with $\max_x \TV(T_j(x), \widehat{T}_j(x)) \le \varepsilon_j$ ($j = 1, 2$),
+\begin{equation}\label{eq:marton-cont}
+  \bigl|S_M(T_1, T_2) - S_M(\widehat{T}_1, \widehat{T}_2)\bigr| \le F_{d_1}(\varepsilon_1) + F_{d_2}(\varepsilon_2).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Fix any finite $(k_W, k_U, k_V)$ and PMF $q$ on $(W, U, V, X)$. Form the conditional maximal couplings $J_1$ on $(W, U, Y, \widehat{Y})$ and $J_2$ on $(W, V, Z, \widehat{Z})$ with $\Prob(Y \ne \widehat{Y}) \le \varepsilon_1$ and $\Prob(Z \ne \widehat{Z}) \le \varepsilon_2$.
+In branch $B_1$, the $T_1$-variation is
+\begin{equation*}
+  \bigl(H(Y) - H(\widehat{Y})\bigr) - \bigl(H(W, U, Y) - H(W, U, \widehat{Y})\bigr),
+\end{equation*}
+which has magnitude at most $F_{d_1}(\varepsilon_1)$ by the 5-line coupling cancellation of Theorem~\ref{thm:tv-cont} (with $c = \beta = 1$ and auxiliary pair $(W, U)$). The $T_2$-variation in $B_1$ is
+\begin{align*}
+  &\bigl(H(W, Z) - H(W, \widehat{Z})\bigr) - \bigl(H(W, V, Z) - H(W, V, \widehat{Z})\bigr) \\
+  &\qquad = \bigl(H(Z \mid W, \widehat{Z}) - H(Z \mid W, V, \widehat{Z})\bigr) - \bigl(H(\widehat{Z} \mid W, Z) - H(\widehat{Z} \mid W, V, Z)\bigr).
+\end{align*}
+Because conditioning reduces entropy, $0 \le H(Z \mid W, V, \widehat{Z}) \le H(Z \mid W, \widehat{Z}) \le H(Z \mid \widehat{Z}) \le F_{d_2}(\varepsilon_2)$, and symmetrically $0 \le H(\widehat{Z} \mid W, V, Z) \le H(\widehat{Z} \mid W, Z) \le F_{d_2}(\varepsilon_2)$; thus the difference of two numbers in $[0, F_{d_2}(\varepsilon_2)]$ has magnitude at most $F_{d_2}(\varepsilon_2)$. Therefore $|B_1(T, q) - B_1(\widehat{T}, q)| \le F_{d_1}(\varepsilon_1) + F_{d_2}(\varepsilon_2)$, and symmetrically $|B_2(T, q) - B_2(\widehat{T}, q)| \le F_{d_1}(\varepsilon_1) + F_{d_2}(\varepsilon_2)$. Since $|\min(a_1, a_2) - \min(b_1, b_2)| \le \max(|a_1 - b_1|, |a_2 - b_2|)$, the pointwise objective changes by at most $F_{d_1}(\varepsilon_1) + F_{d_2}(\varepsilon_2)$. Taking the supremum over $(k_W, k_U, k_V, q)$ yields~\eqref{eq:marton-cont}.
+\end{proof}
+
+\begin{theorem}[Marton Inner-Bound Sum-Rate Non-Additivity Gap Bound]\label{thm:marton-nonadd}
+Under the hypotheses of Theorem~\ref{thm:marton-cont}, for \emph{any} channel $(\widehat{T}_1, \widehat{T}_2)$ satisfying the tensorization hypothesis $S_M^{(\infty)}(\widehat{T}_1, \widehat{T}_2) = S_M(\widehat{T}_1, \widehat{T}_2)$,
+\begin{equation}\label{eq:marton-nonadd}
+  0 \le S_M^{(\infty)}(T_1, T_2) - S_M(T_1, T_2) \le 2\bigl(F_{d_1}(\varepsilon_1) + F_{d_2}(\varepsilon_2)\bigr).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Replacing the single-letter couplings in the proof of Theorem~\ref{thm:marton-cont} by the $n$-letter coordinatewise maximal couplings of Theorem~\ref{thm:tensor-cont} gives $H(Y^n \mid \widehat{Y}^n) \le n\, F_{d_1}(\varepsilon_1)$ and $H(Z^n \mid \widehat{Z}^n) \le n\, F_{d_2}(\varepsilon_2)$ (and symmetrically), which yields the intermediate normalized $n$-letter bound $|S_M(T_1^{\otimes n}, T_2^{\otimes n})/n - S_M(\widehat{T}_1^{\otimes n}, \widehat{T}_2^{\otimes n})/n| \le F_{d_1}(\varepsilon_1) + F_{d_2}(\varepsilon_2)$ ($\forall n \ge 1$) and regularized continuity $|S_M^{(\infty)}(T_1, T_2) - S_M^{(\infty)}(\widehat{T}_1, \widehat{T}_2)| \le F_{d_1}(\varepsilon_1) + F_{d_2}(\varepsilon_2)$ (proved internally as intermediate steps in \texttt{marton\_sum\_rate\_nonadditivity\_bound}). Combining single-letter continuity (Theorem~\ref{thm:marton-cont}) with regularized continuity via the triangle inequality around $(\widehat{T}_1, \widehat{T}_2)$ yields~\eqref{eq:marton-nonadd}. (As classical context, $S_M^{(\infty)}(\widehat{T}) = S_M(\widehat{T})$ holds for deterministic, degraded, and component-separated broadcast channels; these classical instantiations are not separately exported in the Lean file.)
+\end{proof}
+
+%=============================================================================
+\section{Sharpness Taxonomy and Open Problems}\label{sec:open}
+%=============================================================================
+
+Table~\ref{tab:sharpness} summarizes the exact sharpness status of every principal bound in the paper, separating proved optimality from open questions.
+
+\begin{table}[t]
+\centering
+\caption{Sharpness taxonomy across cardinality, threshold, continuity, surrogate-regret, and non-additivity bounds.}
+\label{tab:sharpness}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.34\textwidth} >{\raggedright\arraybackslash}p{0.26\textwidth} >{\raggedright\arraybackslash}p{0.34\textwidth} @{}}
+\toprule
+\textbf{Result / Bound} & \textbf{Sharpness Status} & \textbf{Witness / Reference} \\
+\midrule
+Channel-rank \& product bounds ($|U| + |V| \le r + 1$, $\sum_{i \in S}|U_i| \le \sum_{i \in S} r_i - d_S$, $d_S = 0$) & \textbf{Proved exact} & Theorems~\ref{thm:two-sharp}--\ref{thm:k-sharp} (product channels; $2n$ vs.\ $n^2 + 1$ for $k = 2$). \\
+Common-observable deduction $-d_S$ ($d_S > 0$, strictly positive noisy channels) & \textbf{Proved exact} & Proposition~\ref{prop:noisy-sharp} ($\BSC(p_1), \BSC(p_2)$ with $d_{\{1,2\}} = 1$, $|U| + |V| = 3$ required). \\
+Weighted-coupling rank $\rank(\Phi_S) = \sum_{j \in S}(r_j - 1) - d_S$ & \textbf{Proved exact equality} & Lemma~\ref{lem:weighted-coupling} (dual isomorphism $\ker\Phi_S^* \cong \bigcap_{j \in S} E_j$). \\
+TV continuity modulus $L_*(T, \widehat{T})$ ($M_k$, $M_\infty$, and $G_k$ in Marton regime) & \textbf{Proved exact} (general $(c_j, \beta_j)$ functional open) & Proposition~\ref{prop:L-sharp} ($d_j$-ary symmetric vs.\ noiseless product channels). \\
+General surrogate optimizer regret $M_k(T) - G_{k,T}(\widehat{q}) \le 2L_*(T, \widehat{T})$ & \textbf{Proved exact} (factor $2$ unimprovable) & Proposition~\ref{prop:factor2-sharp} (binary channel with shaping $a = (0, h(\varepsilon))$). \\
+Additive threshold $\sum_{i \in S}(\beta_i - c_i) \ge 1$ & \textbf{Sufficient} ($\forall S$); \textbf{necessary} for $|S| = 1$; \textbf{open} for $|S| \ge 2$ & Theorem~\ref{thm:subset}, Proposition~\ref{prop:singleton-nec}, and noiseless $Y_i = X$ perturbation test. \\
+Regularized non-additivity gaps $M_\infty - M_k \le 2L_*$ and $S_M^{(\infty)} - S_M \le 2(F_{d_1} + F_{d_2})$ & \textbf{Open} whether factor $2$ can be improved to $1$ & Triangle inequality across Theorems~\ref{thm:tv-cont}, \ref{thm:tensor-cont}, \ref{thm:marton-cont}, \ref{thm:marton-nonadd}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three concrete open problems naturally follow from Table~\ref{tab:sharpness}:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Necessity of the additive threshold for $|S| \ge 2$:} Does the cardinality bound $\sum_{i \in S}|U_i| \le \sum_{i \in S} r_i - d_S$ fail on some channel whenever $\sum_{i \in S}(\beta_i - c_i) < 1$ and $|S| \ge 2$, or does a different perturbation mechanism extend below threshold~$1$?
+  \item \textbf{Sharp constant in regularized non-additivity:} Can the factor~$2$ in $M_\infty(T) - M_k(T) \le 2L_*(T, \widehat{T})$ and $S_M^{(\infty)}(T) - S_M(T) \le 2(F_{d_1}(\varepsilon_1) + F_{d_2}(\varepsilon_2))$ be sharpened to $1$, or is there a near-tensorizing family with non-additivity gap approaching $2L_*$?
+  \item \textbf{Algorithmic stochastic approximate rank:} Developing practical algorithms to compute or upper-bound the row-stochastic approximate rank $r_\varepsilon(T_j)$ in~\eqref{eq:approx-rank} (a nonnegative matrix factorization problem under worst-case row $\ell_1$ error) would directly turn Theorem~\ref{thm:tv-cont} into an automated cardinality-reduction preprocessor for numerical broadcast-channel solvers.
+\end{enumerate}
+
+\clearpage
+\appendix
+
+%=============================================================================
+\section{Formal Verification, Reproducibility, and AI-Assistance Disclosure}\label{app:verification}
+%=============================================================================
+
+All $35$ principal theorems, lemmas, corollaries, and propositions in this paper are mechanically verified end-to-end in Lean~4 without \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or custom axioms:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Toolchain:} \texttt{leanprover/lean4:v4.33.1}.
+  \item \textbf{Mathlib commit:} \texttt{0df444a360eaa60ab8c11dca51a86af692955474}.
+  \item \textbf{Artifact:} \texttt{\footnotesize BroadcastCardinality/GeneralizedCardinalityReduction.lean} ($12{,}754$ lines), SHA-256 \texttt{\footnotesize a4efbd31a1f76606c2bfb20f11285cdaa79211fa4fb8c4a1fd822cbd04b78cf6}.
+  \item \textbf{Verification commands:} \texttt{\footnotesize lake build BroadcastCardinality} (exit~0, 0~errors, 0~warnings) and\\ \texttt{\scriptsize lake env leanchecker BroadcastCardinality BroadcastCardinality.GeneralizedCardinalityReduction} (exit~0).
+  \item \textbf{Axiom audit \& independent replay:} \texttt{\#print axioms} confirms that all $35$ principal declarations depend solely on \texttt{[propext, Classical.choice, Quot.sound]}. Independent clean-room replay (\texttt{\footnotesize lake build}, \texttt{\footnotesize leanchecker}, and a $645$-theorem kernel axiom walker) confirmed zero non-standard axioms across all $35$ source theorems, including the four v2.0 theorems.
+\end{itemize}
+
+\noindent\textbf{AI-Assistance Disclosure:} Mathematical development, Lean~4 formalization, and manuscript drafting were carried out with AI assistance (Antigravity/Gemini) under human research direction, and iteratively audited against independent AI referee reviews (ChatGPT/OpenAI). This preprint has not undergone human journal peer review; however, every formal statement in Table~\ref{tab:lean-index} has been independently verified by the Lean~4.33.1 kernel and \texttt{leanchecker}.
+
+{\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{@{} l >{\raggedright\arraybackslash}p{0.48\textwidth} r >{\raggedright\arraybackslash}p{0.28\textwidth} @{}}
+\caption{Complete $35$-declaration Paper-to-Lean-4 index (namespace \texttt{\footnotesize CoupledKLCardinality}).}\label{tab:lean-index} \\
+\toprule
+\textbf{Paper Ref.} & \textbf{Lean~4 Declaration} & \textbf{Line} & \textbf{Role} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Paper Ref.} & \textbf{Lean~4 Declaration} & \textbf{Line} & \textbf{Role} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\footnotesize\emph{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+Lemma~\ref{lem:weighted-coupling} & \texttt{finrank\_weighted\_coupling\_eq} & 3203 & Exact coupling rank identity \\
+Theorem~\ref{thm:subset} & \texttt{G\_k\_subset\_cardinality\_reduction} & 4814 & Simultaneous $k$-receiver bounds \\
+Theorem~\ref{thm:two-receiver} & \texttt{G\_gen\_cardinality\_reduction\_strict} & 1800 & Two-receiver interior reduction \\
+Theorem~\ref{thm:two-receiver} & \texttt{G\_gen\_cardinality\_reduction} & 2377 & Two-receiver boundary closure \\
+Corollary~\ref{cor:GT} & \texttt{G\_T\_cardinality\_reduction} & 2434 & Marton dual $G_T$ rank bounds \\
+Corollary~\ref{cor:AGN} & \texttt{AGN\_2019\_theorem3} & 2467 & AGN Thm.~3 interior rank bound \\
+Corollary~\ref{cor:AGN} & \texttt{AGN\_2019\_theorem3\_full} & 2559 & Full AGN endpoint closure \\
+Theorem~\ref{thm:two-sharp} & \texttt{two\_receiver\_rank\_bound\_sharp} & 2837 & $2$-receiver product sharpness \\
+Theorem~\ref{thm:k-sharp} & \texttt{k\_receiver\_product\_bound\_sharp} & 6232 & $k$-receiver product sharpness \\
+Prop.~\ref{prop:noisy-sharp} & \texttt{common\_obs\_noisy\_sharp} & 11392 & Strictly positive BSC $d_S=1$ \\
+Prop.~\ref{prop:singleton-nec} & \texttt{additive\_threshold\_necessary\_singleton} & 10877 & Singleton threshold necessity \\
+Theorem~\ref{thm:decomp} & \texttt{G\_k\_chain\_rule} & 5446 & Exact partition chain rule \\
+Theorem~\ref{thm:decomp} & \texttt{G\_k\_common\_component\_approx} & 5657 & Noisy functional decomposition \\
+Theorem~\ref{thm:decomp} & \texttt{M\_common\_component\_approx} & 6667 & Noisy value decomposition \\
+Theorem~\ref{thm:decomp} & \texttt{condEntCY\_le\_fano} & 5811 & Fano's inequality for $H(C\mid Y_i)$ \\
+Theorem~\ref{thm:decomp} & \texttt{G\_k\_common\_component\_exact} & 5970 & Exact single-component value \\
+Theorem~\ref{thm:decomp} & \texttt{G\_k\_common\_component\_exact\_card} & 6767 & Exact restricted cardinality \\
+Theorem~\ref{thm:tv-cont} & \texttt{entN\_tv\_continuity} & 7004 & Entropy TV-continuity ($F_d$) \\
+Theorem~\ref{thm:tv-cont} & \texttt{G\_k\_tv\_continuity} & 7484 & Sharp $L_*$ functional continuity \\
+Theorem~\ref{thm:tv-cont} & \texttt{M\_tv\_continuity} & 7636 & Sharp $L_*$ value continuity \\
+Theorem~\ref{thm:tv-cont} & \texttt{surrogate\_optimizer\_guarantee} & 7656 & $2L_*$ surrogate regret bound \\
+Prop.~\ref{prop:L-sharp} & \texttt{continuity\_modulus\_sharp} & 10701 & Exactness of $L_*$ ($M_k, M_\infty$) \\
+Prop.~\ref{prop:factor2-sharp} & \texttt{surrogate\_factor\_two\_sharp} & 11128 & Exact factor-$2$ surrogate regret \\
+Theorem~\ref{thm:tensor-rank} & \texttt{tensor\_power\_receiverRank} & 8170 & Tensor-power rank $r_i^n$ \\
+Theorem~\ref{thm:tensor-rank} & \texttt{tensor\_power\_commonObsDim} & 8182 & Tensor-power $(d_S+1)^n - 1$ \\
+Theorem~\ref{thm:tensor-rank} & \texttt{G\_k\_tensor\_power\_cardinality\_reduction} & 8216 & Multi-letter cardinality bound \\
+Theorem~\ref{thm:tensor-cont} & \texttt{G\_k\_tensor\_power\_tv\_continuity} & 8635 & Linear-in-$n$ TV-continuity \\
+Theorem~\ref{thm:tensor-cont} & \texttt{M\_tensor\_power\_tv\_continuity} & 8981 & Normalized $n$-letter continuity \\
+Theorem~\ref{thm:tensor-cont} & \texttt{M\_reg\_tv\_continuity} & 9083 & Regularized dual continuity \\
+Corollary~\ref{cor:det-tensor} & \texttt{deterministic\_tensorizes} & 9515 & Deterministic tensorization \\
+Corollary~\ref{cor:det-tensor} & \texttt{near\_deterministic\_nonadditivity\_bound} & 9961 & Near-deterministic gap bound \\
+Lemma~\ref{lem:comp-sep} & \texttt{noisy\_product\_tensorizes} & 10333 & Component-separated tensorization \\
+Lemma~\ref{lem:comp-sep} & \texttt{near\_noisy\_product\_nonadditivity\_bound} & 10656 & Near-component-separated gap \\
+Theorem~\ref{thm:marton-cont} & \texttt{marton\_sum\_rate\_tv\_continuity} & 12078 & Marton $S_M$ TV-continuity \\
+Theorem~\ref{thm:marton-nonadd} & \texttt{marton\_sum\_rate\_nonadditivity\_bound} & 12246 & Marton $S_M$ non-additivity gap \\
+\end{longtable}
+}
+
+%=============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{GacsKorner1973}
+P.~G\'acs and J.~K\"orner, ``Common information is far less than mutual information,'' \emph{Problems of Control and Information Theory}, vol.~2, no.~2, pp.~149--162, 1973.
+
+\bibitem{Marton1977}
+K.~Marton, ``The capacity region of deterministic broadcast channels,'' in \emph{Transactions of the 1977 International Symposium on Information Theory (ISIT)}, pp.~243--248, Paris-Cachan, France, 1977.
+
+\bibitem{Pinsker1978}
+M.~S.~Pinsker, ``Capacity of noiseless broadcast channels,'' \emph{Problemy Peredachi Informatsii}, vol.~14, no.~2, pp.~28--34, 1978.
+
+\bibitem{Marton1979}
+K.~Marton, ``A coding theorem for the discrete memoryless broadcast channel,'' \emph{IEEE Transactions on Information Theory}, vol.~25, no.~3, pp.~306--311, May 1979.
+
+\bibitem{LeungSmith2009}
+D.~Leung and G.~Smith, ``Continuity of quantum channel capacities,'' \emph{Communications in Mathematical Physics}, vol.~292, pp.~201--215, 2009 (\texttt{arXiv:0810.4931}, DOI: \texttt{10.1007/s00220-009-0833-1}).
+
+\bibitem{GohariAnantharam2012}
+A.~A.~Gohari and V.~Anantharam, ``Evaluation of Marton's inner bound for the general broadcast channel,'' \emph{IEEE Transactions on Information Theory}, vol.~58, no.~2, pp.~608--619, Feb.\ 2012 (\texttt{arXiv:0904.4541v3}).
+
+\bibitem{GohariNairAnantharam2012}
+A.~Gohari, C.~Nair, and V.~Anantharam, ``On Marton's inner bound for broadcast channels,'' in \emph{Proc.\ IEEE International Symposium on Information Theory (ISIT)}, pp.~586--590, 2012 (\texttt{arXiv:1202.0898v1}).
+
+\bibitem{Nair2013}
+C.~Nair, ``Upper concave envelopes and auxiliary random variables,'' \emph{International Journal of Advances in Engineering Sciences and Applied Mathematics}, vol.~5, no.~1, pp.~12--20, Mar.\ 2013 (DOI:~\texttt{10.1007/s12572-013-0081-7}).
+
+\bibitem{GohariNairAnantharam2013}
+A.~Gohari, C.~Nair, and V.~Anantharam, ``Improved cardinality bounds on the auxiliary random variables in Marton's inner bound,'' in \emph{Proc.\ IEEE International Symposium on Information Theory (ISIT)}, pp.~1272--1276, 2013 (DOI:~\texttt{10.1109/ISIT.2013.6620431}).
+
+\bibitem{GengGohariNairYu2014}
+Y.~Geng, A.~Gohari, C.~Nair, and Y.~Yu, ``On Marton's inner bound and its optimality for classes of product broadcast channels,'' \emph{IEEE Transactions on Information Theory}, vol.~60, no.~1, pp.~22--41, Jan.\ 2014 (\texttt{arXiv:1105.5438}).
+
+\bibitem{GohariElGamalAnantharam2014}
+A.~Gohari, A.~El~Gamal, and V.~Anantharam, ``On Marton's inner bound for the general broadcast channel,'' \emph{IEEE Transactions on Information Theory}, vol.~60, no.~7, pp.~3748--3762, Jul.\ 2014.
+
+\bibitem{AnantharamGohariNair2019}
+V.~Anantharam, A.~Gohari, and C.~Nair, ``On the evaluation of Marton's inner bound for two-receiver broadcast channels,'' \emph{IEEE Transactions on Information Theory}, vol.~65, no.~3, pp.~1361--1371, Mar.\ 2019 (DOI:~\texttt{10.1109/TIT.2018.2880241}).
+
+\bibitem{AlhejjiSmith2020}
+M.~A.~Alhejji and G.~Smith, ``A tight uniform continuity bound for equivocation,'' in \emph{Proc.\ IEEE International Symposium on Information Theory (ISIT)}, 2020 (\texttt{arXiv:1909.00787}).
+
+\bibitem{GohariLiuNair2025}
+A.~Gohari, Y.~Liu, and C.~Nair, ``A conjecture regarding the optimizers of Marton's inner bound for the two-receiver broadcast channel,'' presented at \emph{IEEE International Symposium on Information Theory (ISIT)}, 2025.
+
+\bibitem{HuangLiuLiu2026}
+M.~Huang, Y.~Liu, and Y.~Liu, ``Sub-optimality of Marton's inner bound for the two-receiver broadcast channel,'' \texttt{arXiv:2608.19869}, 2026.
+
+\end{thebibliography}
+
+\end{document}
