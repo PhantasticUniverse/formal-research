@@ -39,7 +39,7 @@ Define the normalized Pauli-twirled density matrix on $C$:
 
 $$\rho_C = \frac{1}{4\langle\Psi|\Psi\rangle} \sum_{U \in \{I,\, X^{\otimes N},\, Y^{\otimes N},\, Z^{\otimes N}\}} U |\Psi\rangle\langle\Psi| U^\dagger.$$
 
-Because $H_C$ is $SU(2)$-invariant, $\operatorname{Tr}(\rho_C H_C) = \langle\Psi|H_C|\Psi\rangle / \langle\Psi|\Psi\rangle$; because the Pauli group flips every spin component on half its elements, $\operatorname{Tr}(\rho_C \vec{S}_i) = \vec{0}$ identically for every $i \in C$. Therefore the infinite product state $\bigotimes_{t \in \Lambda_{16}} \rho_{C + t}$ has zero expectation value on every inter-tile bond and exact thermodynamic energy density $\langle\Psi|H_C|\Psi\rangle / (768\,\langle\Psi|\Psi\rangle) \ge e_0$.
+Because $H_C$ is $SU(2)$-invariant, $\mathrm{Tr}(\rho_C H_C) = \langle\Psi|H_C|\Psi\rangle / \langle\Psi|\Psi\rangle$; because the Pauli group flips every spin component on half its elements, $\mathrm{Tr}(\rho_C \vec{S}_i) = \vec{0}$ identically for every $i \in C$. Therefore the infinite product state $\bigotimes_{t \in \Lambda_{16}} \rho_{C + t}$ has zero expectation value on every inter-tile bond and exact thermodynamic energy density $\langle\Psi|H_C|\Psi\rangle / (768\,\langle\Psi|\Psi\rangle) \ge e_0$.
 
 ### 2.3 Rigorous Error Analysis
 1. **Exact integer tiling verification:** `run.py` checks $\det M = 12$ and $\det \Lambda_{16} = 192$ using an exact pure-Python integer $3 \times 3$ determinant (zero floating-point `np.linalg.det`), together with all 48 residue classes mod $M$, all 84 intra-cell bonds, all 4 adjacent inter-cell bonds, and zero non-adjacent inter-cell bonds.
