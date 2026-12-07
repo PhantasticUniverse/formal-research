@@ -6,7 +6,7 @@ Every directory below contains a **self-contained, deterministic, computer-assis
 
 ---
 
-## Certified Results (13 Audited Entries)
+## Certified Results (14 Audited Entries)
 
 | Problem | Certified Bound | Prior Published Benchmark | Certification Method |
 | :--- | :--- | :--- | :--- |
@@ -18,6 +18,7 @@ Every directory below contains a **self-contained, deterministic, computer-assis
 | [**Chirikov–Taylor Standard Map**](standard-map-no-invariant-circles-above-greene-threshold/) | $0.9716 \le K^* \le 0.974$ | $K^* \le 0.975$ (Jungreis 1991) | Certified converse-KAM cone-field / non-existence of rotational invariant circles (zero libm trig) |
 | [**Classical Hénon Map — Attracting Periodic Orbits**](classical-henon-map-attracting-periodic-orbit/) | $p^* \ge 38$ (none of period $\le 37$) | $p^* \ge 20$ (Galias 1998) | $L = 20$ SFT minimal-rotation enumeration + $O(p^2)$ Centered-Quadratic Krawczyk contraction |
 | [**Classical Hénon Map — Topological Entropy**](henon-map-topological-entropy/) | $0.46469 \le h_{\mathrm{top}} \le 0.6545$ | $h_{\mathrm{top}} \le 0.6754$ (Newhouse–Berz 1993) | Exact dyadic spatial transitions, 30-digit `mpmath.iv` projective-cone lift, exact `int64` cohomological potential |
+| [**Honeycomb Lattice Monomer-Dimer Entropy**](honeycomb-lattice-monomer-dimer-entropy/) | $0.5817003663789093 \le h_{\mathrm{hc}} \le 0.5817003663803039$ | $[0.58170036482, 0.58170036794]$ (Abért–Csikvári–Hubai 2015; **$2{,}237\times$ tighter**) | Exact integer Godsil SAW-tree moments $M_0, \dots, M_{34}$ ($D_3$ symmetry) + 120-digit `mpmath.iv` Hermite–Radau bounds on $[0, 8]$ |
 | [**Classical Lorenz Attractor — Hausdorff Dimension**](hausdorff-dimension-classical-lorenz-attractor/) | $2.053 \le \dim_H(\Lambda) \le 2.401313$ | $\dim_H(\Lambda) > 2$ (Tucker 2002, qualitative); UB $2.401313$ (Leonov 2001/2002) | Validated QR-Lohner first-return enclosures, 15-state SCC + weak-limit Frostman measure, Immler AFP trapping region |
 | [**Polyhexes (Triangular-Lattice Site Animals)**](growth-constant-polyhexes-triangular-lattice-site-animals/) | $5.026 \le \lambda_H \le 5.5866$ | $4.8049 \le \lambda_H \le 5.9047$ (Vöge & Guttmann 2003) | 100% exact integer arithmetic: $W = 18$ twisted cylinder + 28,595-state pair-collision-branched recurrence |
 | [**Polyiamonds (Honeycomb Site Animals)**](growth-constant-polyiamonds-honeycomb-site-animals/) | $2.9708 \le \lambda_T \le 3.2234$ | $2.8424 \le \lambda_T \le 3.6050$ (Barequet & Shalah 2019) | 100% exact integer arithmetic: $W = 25$ compressed twisted cylinder + 988-pattern Bellman convolutional recurrence |
@@ -47,7 +48,7 @@ cd physics/oriented-bond-percolation-threshold-square-lattice
 python3 -I run.py
 ```
 
-To verify **all 13 results** against their `claim.json` files (matching GitHub Actions CI):
+To verify **all 14 results** against their `claim.json` files (matching GitHub Actions CI):
 
 ```bash
 python3 - <<'EOF'

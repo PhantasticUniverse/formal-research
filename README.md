@@ -28,6 +28,7 @@ formal-research/
 │   ├── growth-constant-polyiamonds-honeycomb-site-animals/
 │   ├── hausdorff-dimension-classical-lorenz-attractor/
 │   ├── henon-map-topological-entropy/
+│   ├── honeycomb-lattice-monomer-dimer-entropy/
 │   ├── oriented-bond-percolation-threshold-square-lattice/
 │   ├── pythagorean-three-body-problem-escape-proof/
 │   ├── standard-map-no-invariant-circles-above-greene-threshold/
@@ -39,7 +40,7 @@ formal-research/
 │   ├── burdzy-percolation-dimension-planar-brownian-trace.md
 │   ├── wpc-k-server-conjecture.md
 │   └── wpc-smale-6-central-configurations.md
-├── CONTENTS.md                   # Complete annotated index of all 22 audited items
+├── CONTENTS.md                   # Complete annotated index of all 23 audited items
 └── .github/workflows/verify.yml  # CI: hygiene, Lean 4 build & axiom audit, physics verification
 ```
 
@@ -66,7 +67,7 @@ Each directory under `physics/<slug>/` contains:
 - `run.py`: Standalone hardened Python verifier emitting the certified interval as JSON to `stdout`.
 - `claim.json`: Certified rational/decimal interval matching `run.py`.
 
-To verify all thirteen certified physics verifiers (Python 3 with `numpy` and `mpmath`):
+To verify all fourteen certified physics verifiers (Python 3 with `numpy` and `mpmath`):
 
 ```bash
 (cd physics/bb84-one-way-error-threshold && python3 -I run.py)
@@ -79,6 +80,7 @@ To verify all thirteen certified physics verifiers (Python 3 with `numpy` and `m
 (cd physics/growth-constant-polyiamonds-honeycomb-site-animals && python3 -I run.py)
 (cd physics/hausdorff-dimension-classical-lorenz-attractor && python3 -I run.py)
 (cd physics/henon-map-topological-entropy && python3 -I run.py)
+(cd physics/honeycomb-lattice-monomer-dimer-entropy && python3 -I run.py)
 (cd physics/oriented-bond-percolation-threshold-square-lattice && python3 -I run.py)
 (cd physics/pythagorean-three-body-problem-escape-proof && python3 -I run.py)
 (cd physics/standard-map-no-invariant-circles-above-greene-threshold && python3 -I run.py)
