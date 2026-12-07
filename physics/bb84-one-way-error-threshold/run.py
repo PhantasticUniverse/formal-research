@@ -60,6 +60,14 @@ def certify_lower_bound(p_num, p_den, delta_num=1, delta_den=10**9):
 
     gap = Q12_mat - B_base
     assert gap.a > 0, f"Lower bound failed: Q12 - B_base = {gap} is not strictly positive"
+
+    # Explicit finite block-length witness m = 10^72 (Nussbaum-Szkola 2009, Thm. 2.2 / eq. (10) + Chebyshev):
+    # H(V | U E^m) >= (3/8) * Q_{1/2}^m * exp(-8*sqrt(m)) > B_base^m
+    assert (lam_p / lam_m).b < 8, "Eigenvalue ratio lam_p / lam_m >= 8"
+    m_wit = mp.iv.mpf(10) ** 72
+    sqrt_m_wit = mp.iv.mpf(10) ** 36
+    fin_margin = m_wit * mp.iv.log(Q12_mat / B_base) - 8 * sqrt_m_wit - mp.iv.log(mp.iv.mpf(8) / 3)
+    assert fin_margin.a > 0, f"Finite block-length witness m=10^72 failed: {fin_margin}"
     return gap
 
 
