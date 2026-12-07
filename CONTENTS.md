@@ -6,7 +6,7 @@ Complete index of the 21 externally reviewed and audited research items in `Phan
 
 | Directory | Title | Proof System | Toolchain |
 | :--- | :--- | :--- | :--- |
-| [`papers/broadcast-cardinality/`](papers/broadcast-cardinality/) | *The Geometry of Auxiliary-Variable Complexity in Broadcast Channels* (v1.2 frozen; coupled-KL finite-displacement cardinality reduction, sharp channel-rank bounds, tensorization & non-additivity) | Lean 4 + Mathlib (`11,150` lines, 31 theorems, zero `sorry`, standard axioms only, `leanchecker` clean) | `leanprover/lean4:v4.33.1` |
+| [`papers/broadcast-cardinality/`](papers/broadcast-cardinality/) | *The Geometry of Auxiliary-Variable Complexity in Broadcast Information Theory* (v2.0; simultaneous common-observable subspace bounds, sharp channel-rank & noisy BSC sharpness, factor-2 surrogate sharpness, operational Marton sum-rate TV continuity & non-additivity) | Lean 4 + Mathlib (`12,754` lines, 35 theorems, zero `sorry`, standard axioms only, `leanchecker` clean) | `leanprover/lean4:v4.33.1` |
 
 ## 2. Reusable Lean 4 Libraries (`libraries/`)
 

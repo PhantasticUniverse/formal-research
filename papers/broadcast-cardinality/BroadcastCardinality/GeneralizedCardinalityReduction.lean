@@ -13,9 +13,9 @@ broadcast-channel functionals over **arbitrary finite alphabets** (`Fin m`, `Fin
 - `G_gen_cardinality_reduction`: For any `m ≥ 1`, `kY`, `kZ`, any row-stochastic channels
   `TY : Fin m → Fin kY → ℝ`, `TZ : Fin m → Fin kZ → ℝ` with combined channel rank
   `r = channelRank TY TZ ≤ m`, any weights satisfying
-  `1 ≤ β₁`, `1 ≤ β₂`, `0 ≤ δ₁`, `0 ≤ δ₂`, `cY < β₁`, `cZ < β₂`, and the sharp **additive**
-  threshold `1 ≤ (β₁ - cY) + (β₂ - cZ)`, and any linear shaping vector `a : Fin m → ℝ`, the
-  supremum of
+  `1 ≤ β₁`, `1 ≤ β₂`, `0 ≤ δ₁`, `0 ≤ δ₂`, `cY ≤ β₁`, `cZ ≤ β₂`, and the **additive**
+  sufficient threshold `1 ≤ (β₁ - cY) + (β₂ - cZ)` (sharp for singleton subsets), and any linear
+  shaping vector `a : Fin m → ℝ`, the supremum of
   ```
   G_gen(q) = cY * H(Y) + cZ * H(Z) + H(U, V) + δ₁ * H(U) + δ₂ * H(V)
              - (β₁ + δ₁) * H(U, Y) - (β₂ + δ₂) * H(V, Z) + ∑ x, q_X(x) * a(x)
@@ -11115,6 +11115,1606 @@ theorem additive_threshold_necessary_singleton {m : ℕ} (hm : 2 ≤ m)
     linarith
   exact ⟨hT, hr0, hd0, hval_pos, hval_le_M, hle0⟩
 
+/-! ### 24. Factor-2 Sharpness of the Surrogate Optimizer Guarantee (`surrogate_factor_two_sharp`) -/
+
+/-- **Factor-2 Sharpness of `surrogate_optimizer_guarantee` (`surrogate_factor_two_sharp`):**
+For `0 < ε ≤ 1/2`, on binary input `{0, 1}` with receiver 1 alternating between noiseless and
+`[1 - ε, ε]` (`T̂₁ = [[1, 0], [1 - ε, ε]]`, `T₁ = [[1 - ε, ε], [1, 0]]`), receiver 2 constant
+(`d₂ = 1`), weights `β = (1, 1)`, `c = (0, 1)`, and shaping `a = (0, binEnt ε)`:
+1. `T` and `T̂` are row-stochastic with row TV distances `(ε, 0)`;
+2. The point-mass PMF `q̂` concentrated on `X = 0` is a global maximizer of `G_k T̂ c β a`;
+3. `M_k T c β a - G_k T c β a q̂ = 2 * binEnt ε = 2 * ∑ j, sharpWeight (c j) (β j) * F_mod (kY j) (ε_vec j)`.
+Hence the factor `2` in `surrogate_optimizer_guarantee` cannot be uniformly improved! -/
+theorem surrogate_factor_two_sharp {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 2) :
+    let kY : Fin 2 → ℕ := fun j => match j with | ⟨0, _⟩ => 2 | ⟨1, _⟩ => 1
+    let T_hat : ∀ j : Fin 2, Fin 2 → Fin (kY j) → ℝ := fun j => match j with
+      | ⟨0, _⟩ => fun x y => if x = 0 then (if y = 0 then 1 else 0) else (if y = 0 then 1 - ε else ε)
+      | ⟨1, _⟩ => fun _ _ => 1
+    let T : ∀ j : Fin 2, Fin 2 → Fin (kY j) → ℝ := fun j => match j with
+      | ⟨0, _⟩ => fun x y => if x = 0 then (if y = 0 then 1 - ε else ε) else (if y = 0 then 1 else 0)
+      | ⟨1, _⟩ => fun _ _ => 1
+    let c : Fin 2 → ℝ := ![0, 1]
+    let β : Fin 2 → ℝ := ![1, 1]
+    let a : Fin 2 → ℝ := ![0, binEnt ε]
+    let ε_vec : Fin 2 → ℝ := ![ε, 0]
+    let kU_hat : Fin 2 → ℕ := fun _ => 1
+    let q_hat : ((∀ i : Fin 2, Fin (kU_hat i)) × Fin 2) → ℝ := fun ux => if ux.2 = 0 then 1 else 0
+    (∀ j, IsStoch (T j)) ∧
+    (∀ j, IsStoch (T_hat j)) ∧
+    (∀ j x, tvDist (T j x) (T_hat j x) = ε_vec j) ∧
+    IsPmf q_hat ∧
+    (∀ (kU : Fin 2 → ℕ) (q : ((∀ i : Fin 2, Fin (kU i)) × Fin 2) → ℝ),
+      IsPmf q → G_k T_hat c β a q ≤ G_k T_hat c β a q_hat) ∧
+    M_k T c β a - G_k T c β a q_hat =
+      2 * ∑ j : Fin 2, sharpWeight (c j) (β j) * F_mod (kY j) (ε_vec j) := by
+  let kY : Fin 2 → ℕ := fun j => match j with | ⟨0, _⟩ => 2 | ⟨1, _⟩ => 1
+  let T_hat : ∀ j : Fin 2, Fin 2 → Fin (kY j) → ℝ := fun j => match j with
+    | ⟨0, _⟩ => fun x y => if x = 0 then (if y = 0 then 1 else 0) else (if y = 0 then 1 - ε else ε)
+    | ⟨1, _⟩ => fun _ _ => 1
+  let T : ∀ j : Fin 2, Fin 2 → Fin (kY j) → ℝ := fun j => match j with
+    | ⟨0, _⟩ => fun x y => if x = 0 then (if y = 0 then 1 - ε else ε) else (if y = 0 then 1 else 0)
+    | ⟨1, _⟩ => fun _ _ => 1
+  let c : Fin 2 → ℝ := ![0, 1]
+  let β : Fin 2 → ℝ := ![1, 1]
+  let a : Fin 2 → ℝ := ![0, binEnt ε]
+  let ε_vec : Fin 2 → ℝ := ![ε, 0]
+  let kU_hat : Fin 2 → ℕ := fun _ => 1
+  let q_hat : ((∀ i : Fin 2, Fin (kU_hat i)) × Fin 2) → ℝ := fun ux => if ux.2 = 0 then 1 else 0
+  have hT : ∀ j, IsStoch (T j) := fun j => by
+    fin_cases j
+    · refine ⟨fun x y => by fin_cases x <;> fin_cases y <;> simp [T] <;> linarith, fun x => ?_⟩
+      change ∑ y : Fin 2, T 0 x y = 1
+      fin_cases x <;> (rw [Fin.sum_univ_two]; simp [T])
+    · exact ⟨fun _ _ => zero_le_one, fun _ => by simp [T]⟩
+  have hThat : ∀ j, IsStoch (T_hat j) := fun j => by
+    fin_cases j
+    · refine ⟨fun x y => by fin_cases x <;> fin_cases y <;> simp [T_hat] <;> linarith, fun x => ?_⟩
+      change ∑ y : Fin 2, T_hat 0 x y = 1
+      fin_cases x <;> (rw [Fin.sum_univ_two]; simp [T_hat])
+    · exact ⟨fun _ _ => zero_le_one, fun _ => by simp [T_hat]⟩
+  have htv : ∀ j x, tvDist (T j x) (T_hat j x) = ε_vec j := fun j x => by
+    fin_cases j
+    · change (1 / 2 : ℝ) * ∑ y : Fin 2, |T 0 x y - T_hat 0 x y| = ε
+      fin_cases x
+      · rw [Fin.sum_univ_two]; simp [T, T_hat]; rw [abs_of_pos hε0]; ring
+      · rw [Fin.sum_univ_two]; simp [T, T_hat]; rw [abs_of_pos hε0]; ring
+    · simp [tvDist, T, T_hat, ε_vec]
+  -- General upper bound for any channel `S` with `S 1 = const 1`:
+  -- `G_k S ![0, 1] ![1, 1] a q ≤ ∑ x, margXk q x * (a x - entN (S 0 x))`
+  have hG_upper : ∀ (S : ∀ j : Fin 2, Fin 2 → Fin (kY j) → ℝ) (hS : ∀ j, IsStoch (S j))
+      (hS1 : ∀ x y, S 1 x y = 1) (kU : Fin 2 → ℕ) (q : ((∀ i : Fin 2, Fin (kU i)) × Fin 2) → ℝ),
+      IsPmf q → G_k S c β a q ≤ ∑ x : Fin 2, margXk q x * (a x - entN (S 0 x)) := by
+    intro S hS hS1 kU q hq
+    have hmUall : IsPmf (margUall q) := ⟨margUall_nonneg hq, by simpa [margUall, Fintype.sum_prod_type] using hq.2⟩
+    have hU_sub : entN (margUall q) ≤ entN (margUk q 0) + entN (margUk q 1) := by
+      have h := entN_pi_le_sum (margUall q) hmUall
+      rw [Fin.sum_univ_two] at h; exact h
+    have hE_Y1 : entN (margYk S q 1) = 0 := by
+      have hm1 : margYk S q 1 = fun _ => 1 := by
+        ext y; simp only [margYk, margXk, hS1, mul_one]; rw [Finset.sum_comm]; simpa [Fintype.sum_prod_type] using hq.2
+      rw [hm1]; exact Finset.sum_eq_zero fun _ _ => Real.negMulLog_one
+    have hE_UY1 : entN (margUYk S q 1) = entN (margUk q 1) := by
+      simp only [entN, Fintype.sum_prod_type]
+      refine Finset.sum_congr rfl fun u1 _ => ?_
+      rw [Finset.sum_eq_single (0 : Fin (kY 1)) (fun y _ hne => absurd (Subsingleton.elim y 0) hne)
+        (fun h => absurd (Finset.mem_univ _) h)]
+      congr 1; simp only [margUYk, margUk, margUall, hS1, mul_one]
+    let pUX : Fin (kU 0) × Fin 2 → ℝ := fun ux =>
+      ∑ u : (∀ i : Fin 2, Fin (kU i)), if u 0 = ux.1 then q (u, ux.2) else 0
+    have hpUX : IsPmf pUX := ⟨fun ux => Finset.sum_nonneg fun u _ => by split_ifs <;> [exact hq.1 _; exact le_refl 0], by
+      simp only [pUX, Fintype.sum_prod_type]; rw [Finset.sum_comm]
+      have h1 : ∀ x : Fin 2, ∑ u0 : Fin (kU 0), ∑ u, (if u 0 = u0 then q (u, x) else 0) = ∑ u, q (u, x) := fun x => by
+        rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun u _ => by
+          rw [Finset.sum_eq_single (u 0) (fun u0 _ hne => by simp [Ne.symm hne]) (fun h => absurd (Finset.mem_univ _) h), if_pos rfl]
+      simp_rw [h1]; rw [Finset.sum_comm]; simpa [Fintype.sum_prod_type] using hq.2⟩
+    have hdp := condEnt_UY_ge_avg_channel_ent pUX hpUX (S 0) (hS 0)
+    have hmX_eq : ∀ x : Fin 2, ∑ u0 : Fin (kU 0), pUX (u0, x) = margXk q x := fun x => by
+      simp only [pUX, margXk]; rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun u _ => by
+        rw [Finset.sum_eq_single (u 0) (fun u0 _ hne => by simp [Ne.symm hne]) (fun h => absurd (Finset.mem_univ _) h), if_pos rfl]
+    have hmU0_eq : (fun u0 : Fin (kU 0) => ∑ x : Fin 2, pUX (u0, x)) = margUk q 0 := by
+      ext u0; simp only [pUX, margUk, margUall]; rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun u _ => by split_ifs <;> simp
+    have hmUY0_eq : (fun uy : Fin (kU 0) × Fin (kY 0) => ∑ x : Fin 2, pUX (uy.1, x) * S 0 x uy.2) = margUYk S q 0 := by
+      ext ⟨u0, y⟩; simp only [pUX, margUYk]; simp_rw [Finset.sum_mul]; rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun u _ => by split_ifs <;> simp
+    simp_rw [hmX_eq] at hdp; rw [hmU0_eq, hmUY0_eq] at hdp
+    rw [Fin.sum_univ_two] at hdp
+    simp only [G_k, Fin.sum_univ_two, c, β, Matrix.cons_val_zero, Matrix.cons_val_one, zero_mul, one_mul, zero_add]
+    rw [hE_Y1, hE_UY1]
+    simp only [mul_sub]
+    linarith
+  -- Point-mass evaluation helper: for `q_pt x0 (u, x) = if x = x0 then 1 else 0` on `kU = ![1, 1]`,
+  -- `G_k S c β a (q_pt x0) = a x0 - entN (S 0 x0)`
+  have hG_pt : ∀ (S : ∀ j : Fin 2, Fin 2 → Fin (kY j) → ℝ) (hS : ∀ j, IsStoch (S j))
+      (hS1 : ∀ x y, S 1 x y = 1) (x0 : Fin 2),
+      let q_pt : ((∀ i : Fin 2, Fin (kU_hat i)) × Fin 2) → ℝ := fun ux => if ux.2 = x0 then 1 else 0
+      IsPmf q_pt ∧ G_k S c β a q_pt = a x0 - entN (S 0 x0) := by
+    intro S hS hS1 x0
+    let q_pt : ((∀ i : Fin 2, Fin (kU_hat i)) × Fin 2) → ℝ := fun ux => if ux.2 = x0 then 1 else 0
+    have hcard_u : Fintype.card (∀ i : Fin 2, Fin (kU_hat i)) = 1 := by
+      rw [Fintype.card_pi, Fin.prod_univ_two]; simp [kU_hat]
+    have hq_pt : IsPmf q_pt := ⟨fun ux => by dsimp [q_pt]; split_ifs <;> norm_num, by
+      simp only [q_pt, Fintype.sum_prod_type]
+      change (∑ _u : (∀ i : Fin 2, Fin (kU_hat i)), ∑ x : Fin 2, if x = x0 then (1 : ℝ) else 0) = 1
+      simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Finset.sum_const, Finset.card_univ, hcard_u]; norm_num⟩
+    have hmX : ∀ x : Fin 2, margXk q_pt x = if x = x0 then 1 else 0 := fun x => by
+      change (∑ _u : (∀ i : Fin 2, Fin (kU_hat i)), (if x = x0 then (1 : ℝ) else 0)) = _
+      rw [Finset.sum_const, Finset.card_univ, hcard_u, one_smul]
+    have hE_Uall : entN (margUall q_pt) = 0 := by
+      have hm : margUall q_pt = fun _ => 1 := by ext u; simp [margUall, q_pt]
+      rw [hm]; exact Finset.sum_eq_zero fun _ _ => Real.negMulLog_one
+    have hE_Y1 : entN (margYk S q_pt 1) = 0 := by
+      have hm : margYk S q_pt 1 = fun _ => 1 := by ext y; simp [margYk, hmX, hS1]
+      rw [hm]; exact Finset.sum_eq_zero fun _ _ => Real.negMulLog_one
+    have hE_UY1 : entN (margUYk S q_pt 1) = 0 := by
+      have hm : margUYk S q_pt 1 = fun _ => 1 := by
+        ext ⟨u1, y1⟩; simp only [margUYk, q_pt, hS1, mul_one]
+        rw [Finset.sum_eq_single (fun _ => 0) (fun u _ hne => absurd (Subsingleton.elim u _) hne)
+          (fun h => absurd (Finset.mem_univ _) h), if_pos (Subsingleton.elim _ _)]; simp
+      rw [hm]; exact Finset.sum_eq_zero fun _ _ => Real.negMulLog_one
+    have hE_UY0 : entN (margUYk S q_pt 0) = entN (S 0 x0) := by
+      simp only [entN, Fintype.sum_prod_type]
+      rw [Finset.sum_eq_single (0 : Fin (kU_hat 0)) (fun u _ hne => absurd (Subsingleton.elim u 0) hne)
+        (fun h => absurd (Finset.mem_univ _) h)]
+      refine Finset.sum_congr rfl fun y _ => congrArg Real.negMulLog ?_
+      simp only [margUYk, q_pt]
+      rw [Finset.sum_eq_single (fun _ => 0) (fun u _ hne => absurd (Subsingleton.elim u _) hne)
+        (fun h => absurd (Finset.mem_univ _) h), if_pos (Subsingleton.elim _ _)]
+      simp
+    refine ⟨hq_pt, ?_⟩
+    simp only [G_k, Fin.sum_univ_two, c, β, Matrix.cons_val_zero, Matrix.cons_val_one, zero_mul, one_mul, zero_add]
+    rw [hE_Y1, hE_Uall, hE_UY0, hE_UY1]
+    have hlin : ∑ x : Fin 2, margXk q_pt x * a x = a x0 := by
+      simp_rw [hmX]; simp
+    simp only [Fin.sum_univ_two] at hlin ⊢
+    linarith
+  -- Compute row entropies of `T 0` and `T_hat 0`
+  have hE_T0_0 : entN (T 0 0) = binEnt ε := by
+    change ∑ y : Fin 2, Real.negMulLog (T 0 0 y) = binEnt ε
+    rw [Fin.sum_univ_two]; simp [T, binEnt]; ring
+  have hE_T0_1 : entN (T 0 1) = 0 := by
+    change ∑ y : Fin 2, Real.negMulLog (T 0 1 y) = 0
+    rw [Fin.sum_univ_two]; simp [T]
+  have hE_That0_0 : entN (T_hat 0 0) = 0 := by
+    change ∑ y : Fin 2, Real.negMulLog (T_hat 0 0 y) = 0
+    rw [Fin.sum_univ_two]; simp [T_hat]
+  have hE_That0_1 : entN (T_hat 0 1) = binEnt ε := by
+    change ∑ y : Fin 2, Real.negMulLog (T_hat 0 1 y) = binEnt ε
+    rw [Fin.sum_univ_two]; simp [T_hat, binEnt]; ring
+  have hbin_nn : 0 ≤ binEnt ε := add_nonneg (Real.negMulLog_nonneg (le_of_lt hε0) (by linarith))
+    (Real.negMulLog_nonneg (by linarith) (by linarith))
+  -- Global optimality of `q_hat` on `T_hat` (value `0`)
+  rcases hG_pt T_hat hThat (fun _ _ => rfl) 0 with ⟨hq_hat_pmf, hG_That_qhat⟩
+  rw [hE_That0_0] at hG_That_qhat
+  simp only [a, Matrix.cons_val_zero, sub_self] at hG_That_qhat
+  have hmax_hat : ∀ (kU : Fin 2 → ℕ) (q : ((∀ i : Fin 2, Fin (kU i)) × Fin 2) → ℝ),
+      IsPmf q → G_k T_hat c β a q ≤ G_k T_hat c β a q_hat := by
+    intro kU q hq
+    rw [hG_That_qhat]
+    have hle := hG_upper T_hat hThat (fun _ _ => rfl) kU q hq
+    simp only [Fin.sum_univ_two, a, Matrix.cons_val_zero, Matrix.cons_val_one, hE_That0_0, hE_That0_1] at hle
+    linarith
+  -- Value of `q_hat` on `T` is `-binEnt ε`, and `M_k T c β a = binEnt ε` (attained at `x0 = 1`)
+  rcases hG_pt T hT (fun _ _ => rfl) 0 with ⟨_, hG_T_qhat⟩
+  rw [hE_T0_0] at hG_T_qhat
+  simp only [a, Matrix.cons_val_zero, zero_sub] at hG_T_qhat
+  rcases hG_pt T hT (fun _ _ => rfl) 1 with ⟨hq_star_pmf, hG_T_qstar⟩
+  rw [hE_T0_1] at hG_T_qstar
+  simp only [a, Matrix.cons_val_one, Matrix.cons_val_zero, sub_zero] at hG_T_qstar
+  have hmax_T : ∀ (kU : Fin 2 → ℕ) (q : ((∀ i : Fin 2, Fin (kU i)) × Fin 2) → ℝ),
+      IsPmf q → G_k T c β a q ≤ G_k T c β a (fun ux : ((∀ i : Fin 2, Fin (kU_hat i)) × Fin 2) => if ux.2 = 1 then 1 else 0) := by
+    intro kU q hq
+    rw [hG_T_qstar]
+    have hle := hG_upper T hT (fun _ _ => rfl) kU q hq
+    simp only [Fin.sum_univ_two, a, Matrix.cons_val_zero, Matrix.cons_val_one, hE_T0_0, hE_T0_1] at hle
+    have hp0 : 0 ≤ margXk q 0 := margXk_nonneg hq 0
+    have hp1 : margXk q 1 ≤ 1 := by
+      have hsum : margXk q 0 + margXk q 1 = 1 := by
+        have : ∑ x : Fin 2, margXk q x = 1 := by simp only [margXk]; rw [Finset.sum_comm]; simpa [Fintype.sum_prod_type] using hq.2
+        simpa [Fin.sum_univ_two] using this
+      linarith
+    have h1 : margXk q 0 * (0 - binEnt ε) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hp0 (by linarith)
+    have h2 : margXk q 1 * (binEnt ε - 0) ≤ binEnt ε := by nlinarith
+    linarith
+  have hM_T : M_k T c β a = binEnt ε := by
+    rw [M_k_eq_of_max T c β a hq_star_pmf hmax_T, hG_T_qstar]
+  -- Compute `L_*(T, T_hat) = binEnt ε`
+  have hL_eq : ∑ j : Fin 2, sharpWeight (c j) (β j) * F_mod (kY j) (ε_vec j) = binEnt ε := by
+    rw [Fin.sum_univ_two]
+    simp only [c, β, kY, ε_vec, Matrix.cons_val_zero, Matrix.cons_val_one]
+    have hsw0 : sharpWeight 0 1 = 1 := sharpWeight_eq_beta (le_refl 0) zero_le_one
+    have hsw1 : sharpWeight 1 1 = 1 := sharpWeight_eq_beta zero_le_one (le_refl 1)
+    have hF0 : F_mod 2 ε = binEnt ε := by
+      have hle : ε ≤ 1 - (2 : ℝ)⁻¹ := by norm_num; linarith
+      simp [F_mod, hle]
+    have hF1 : F_mod 1 0 = 0 := by simp [F_mod]
+    rw [hsw0, hsw1, hF0, hF1]; ring
+  exact ⟨hT, hThat, htv, hq_hat_pmf, hmax_hat, by rw [hM_T, hG_T_qhat, hL_eq]; ring⟩
+
+/-! ### 25. Sharpness of Common-Observable Correction `d_S > 0` on Strictly Positive Noisy Channels (`common_obs_noisy_sharp`) -/
+
+/-- Strict monotonicity of binary entropy `binEnt` on `(0, 1/2)`. -/
+lemma binEnt_strictMono_Ioo {p₁ p₂ : ℝ} (hp1 : 0 < p₁) (hp12 : p₁ < p₂) (hp2 : p₂ < 1 / 2) :
+    binEnt p₁ < binEnt p₂ := by
+  -- Write `p₂ = (1 - t) * p₁ + t * (1/2)` with `t ∈ (0, 1)` and apply strict concavity of `negMulLog`!
+  have hdenom : 0 < 1 / 2 - p₁ := by linarith
+  let t : ℝ := (p₂ - p₁) / (1 / 2 - p₁)
+  have ht0 : 0 < t := div_pos (by linarith) hdenom
+  have ht1 : t < 1 := (div_lt_one hdenom).mpr (by linarith)
+  have hconv : (1 - t) * p₁ + t * (1 / 2) = p₂ := by
+    have h1 : (1 - t) * p₁ + t * (1 / 2) = p₁ + t * (1 / 2 - p₁) := by ring
+    rw [h1]; dsimp [t]; rw [div_mul_cancel₀ _ (ne_of_gt hdenom)]; ring
+  have hconv1 : (1 - t) * (1 - p₁) + t * (1 - 1 / 2) = 1 - p₂ := by linarith
+  -- Compare `binEnt p₁` vs `binEnt (1/2) = log 2` using `log u ≤ u - 1` (strictly for `u ≠ 1`)
+  have hlt_half : binEnt p₁ < binEnt (1 / 2) := by
+    have h1 : Real.log (1 / (2 * p₁)) < 1 / (2 * p₁) - 1 :=
+      Real.log_lt_sub_one_of_pos (by positivity) (by
+        intro heq
+        have hne : 2 * p₁ ≠ 0 := by positivity
+        rw [div_eq_one_iff_eq hne] at heq; linarith)
+    have h2 : Real.log (1 / (2 * (1 - p₁))) < 1 / (2 * (1 - p₁)) - 1 :=
+      Real.log_lt_sub_one_of_pos (div_pos zero_lt_one (by linarith)) (by
+        intro heq
+        have hne : 2 * (1 - p₁) ≠ 0 := by linarith
+        rw [div_eq_one_iff_eq hne] at heq; linarith)
+    have hm1 := mul_lt_mul_of_pos_left h1 hp1
+    have hm2 := mul_lt_mul_of_pos_left h2 (show 0 < 1 - p₁ by linarith)
+    rw [Real.log_div one_ne_zero (by positivity), Real.log_one, zero_sub,
+      Real.log_mul two_ne_zero (ne_of_gt hp1)] at hm1
+    rw [Real.log_div one_ne_zero (by linarith), Real.log_one, zero_sub,
+      Real.log_mul two_ne_zero (ne_of_gt (show 0 < 1 - p₁ by linarith))] at hm2
+    have hs1 : p₁ * (1 / (2 * p₁) - 1) = 1 / 2 - p₁ := by
+      have hne : p₁ ≠ 0 := ne_of_gt hp1; field_simp
+    have hs2 : (1 - p₁) * (1 / (2 * (1 - p₁)) - 1) = 1 / 2 - (1 - p₁) := by
+      have hne : 1 - p₁ ≠ 0 := by linarith
+      field_simp
+    rw [hs1] at hm1; rw [hs2] at hm2
+    have hhalf : binEnt (1 / 2) = Real.log 2 := by
+      simp only [binEnt, Real.negMulLog]
+      rw [show (1 : ℝ) - 1 / 2 = 2⁻¹ by norm_num, show (1 / 2 : ℝ) = 2⁻¹ by norm_num, Real.log_inv]; ring
+    rw [hhalf]; simp only [binEnt, Real.negMulLog]; linarith
+  have hc1 := Real.concaveOn_negMulLog.2 (Set.mem_Ici.mpr (le_of_lt hp1))
+    (Set.mem_Ici.mpr (by norm_num : (0 : ℝ) ≤ 1 / 2)) (by linarith : 0 ≤ 1 - t) (le_of_lt ht0) (by ring : (1 - t) + t = 1)
+  have hc2 := Real.concaveOn_negMulLog.2 (Set.mem_Ici.mpr (by linarith : 0 ≤ 1 - p₁))
+    (Set.mem_Ici.mpr (by norm_num : (0 : ℝ) ≤ 1 - 1 / 2)) (by linarith : 0 ≤ 1 - t) (le_of_lt ht0) (by ring : (1 - t) + t = 1)
+  simp only [smul_eq_mul, hconv, hconv1] at hc1 hc2
+  dsimp [binEnt] at *
+  nlinarith
+
+/-- **Sharpness of `d_S > 0` on Strictly Positive Noisy Channels (`common_obs_noisy_sharp`):**
+On binary input `X` with two strictly positive BSCs `BSC(p₁)` and `BSC(p₂)` (`0 < p₁ < p₂ < 1/2`),
+and positive Marton weights `b₁, b₂ > 0` (`b₁ + b₂ = 1`, `c_j = 1 - b_j`, `β_j = 1`, `a = 0`):
+1. Every transition entry is strictly positive (no nonconstant channel-wide Gács–Körner component);
+2. `r_Y = r_Z = 2` and `d_{Y,Z} = 1`, so Theorem 3 yields `|U| + |V| ≤ 2 + 2 - 1 = 3 < 4`;
+3. `M_2(T) ≥ -binEnt p₁` (attained at `|U| = 2, |V| = 1`), whereas **every** PMF with `|U| + |V| ≤ 2`
+   achieves `G_2(q) < -binEnt p₁ ≤ M_2(T)`. Hence `|U| + |V| = 3` is strictly required! -/
+theorem common_obs_noisy_sharp {p₁ p₂ b₁ b₂ : ℝ}
+    (hp1 : 0 < p₁) (hp12 : p₁ < p₂) (hp2 : p₂ < 1 / 2)
+    (hb1 : 0 < b₁) (hb2 : 0 < b₂) (hbsum : b₁ + b₂ = 1) :
+    let T : Fin 2 → Fin 2 → Fin 2 → ℝ := fun j => match j with
+      | ⟨0, _⟩ => symChan 2 p₁
+      | ⟨1, _⟩ => symChan 2 p₂
+    let c : Fin 2 → ℝ := ![1 - b₁, 1 - b₂]
+    let β : Fin 2 → ℝ := ![1, 1]
+    (∀ j, IsStoch (T j)) ∧
+    (∀ j x y, 0 < T j x y) ∧
+    receiverRank (T 0) = 2 ∧
+    receiverRank (T 1) = 2 ∧
+    commonObsDim T Finset.univ = 1 ∧
+    -binEnt p₁ ≤ M_k T c β 0 ∧
+    (∀ (kU : Fin 2 → ℕ) (q : ((∀ i : Fin 2, Fin (kU i)) × Fin 2) → ℝ),
+      IsPmf q → kU 0 + kU 1 ≤ 2 → G_k T c β 0 q < -binEnt p₁) := by
+  let T : ∀ j : Fin 2, Fin 2 → Fin 2 → ℝ := fun j => match j with
+    | ⟨0, _⟩ => symChan 2 p₁
+    | ⟨1, _⟩ => symChan 2 p₂
+  let c : Fin 2 → ℝ := ![1 - b₁, 1 - b₂]
+  let β : Fin 2 → ℝ := ![1, 1]
+  have hsym2 : ∀ (p : ℝ), 0 < p → p < 1 / 2 →
+      IsStoch (symChan 2 p) ∧ (∀ x y : Fin 2, 0 < symChan 2 p x y) ∧
+      receiverRank (symChan 2 p) = 2 ∧ obsSpace (symChan 2 p) = ⊤ := by
+    intro p hp0 hp12'
+    have hst : IsStoch (symChan 2 p) :=
+      ⟨fun x y => by fin_cases x <;> fin_cases y <;> simp [symChan] <;> linarith,
+       fun x => by fin_cases x <;> (rw [Fin.sum_univ_two]; simp [symChan])⟩
+    have hpos : ∀ x y : Fin 2, 0 < symChan 2 p x y := fun x y => by
+      fin_cases x <;> fin_cases y <;> simp [symChan] <;> linarith
+    have hinj : Function.Injective (receiverMap (symChan 2 p)) := by
+      intro u v huv
+      have h0 := congr_fun huv 0
+      have h1 := congr_fun huv 1
+      simp [receiverMap, Fin.sum_univ_two, symChan] at h0 h1
+      have hsum : (u 0 - v 0) + (u 1 - v 1) = 0 := by linarith
+      have hdiff : (1 - 2 * p) * ((u 0 - v 0) - (u 1 - v 1)) = 0 := by linarith
+      rcases mul_eq_zero.mp hdiff with h | h
+      · linarith
+      · ext x; fin_cases x <;> dsimp <;> linarith
+    have hker : LinearMap.ker (receiverMap (symChan 2 p)) = ⊥ := LinearMap.ker_eq_bot.mpr hinj
+    have hrk : receiverRank (symChan 2 p) = 2 := by
+      have hrn := LinearMap.finrank_range_add_finrank_ker (receiverMap (symChan 2 p))
+      rw [hker, finrank_bot, add_zero, Module.finrank_fin_fun] at hrn
+      exact hrn
+    have hobs : obsSpace (symChan 2 p) = ⊤ := by
+      rw [eq_top_iff]; intro f _
+      have hinj_obs : Function.Injective (obsMap (symChan 2 p)) := fun a b hab =>
+        Subtype.ext (hinj hab)
+      rcases LinearMap.exists_leftInverse_of_injective (obsMap (symChan 2 p))
+        (LinearMap.ker_eq_bot.mpr hinj_obs) with ⟨L, hL⟩
+      refine ⟨f.comp L, ?_⟩
+      ext v; have hLv : L ((obsMap (symChan 2 p)) v) = v := LinearMap.ext_iff.mp hL v
+      simp [LinearMap.comp_apply, hLv]
+    exact ⟨hst, hpos, hrk, hobs⟩
+  rcases hsym2 p₁ hp1 (hp12.trans hp2) with ⟨hT0, hpos0, hr0, hobs0⟩
+  rcases hsym2 p₂ (hp1.trans hp12) hp2 with ⟨hT1, hpos1, hr1, hobs1⟩
+  have hT : ∀ j, IsStoch (T j) := fun j => by fin_cases j <;> [exact hT0; exact hT1]
+  have hpos : ∀ j x y, 0 < T j x y := fun j x y => by fin_cases j <;> [exact hpos0 x y; exact hpos1 x y]
+  have hd : commonObsDim T Finset.univ = 1 := by
+    have htop : commonObsSubspace T Finset.univ = ⊤ := by
+      rw [eq_top_iff]; intro f _
+      simp only [commonObsSubspace, Submodule.mem_iInf]
+      intro j _; fin_cases j
+      · rw [hobs0]; trivial
+      · rw [hobs1]; trivial
+    have hfin_z : Module.finrank ℝ (zeroSumSubspace 2) = 1 := by
+      have h1 := finrank_obsRange (show 0 < 2 by omega) hT0
+      rw [hr0] at h1
+      have hinj_obs : Function.Injective (obsMap (T 0)) := by
+        intro a b hab
+        have hker : LinearMap.ker (receiverMap (T 0)) = ⊥ := by
+          have hrn := LinearMap.finrank_range_add_finrank_ker (receiverMap (T 0))
+          rw [show Module.finrank ℝ (LinearMap.range (receiverMap (T 0))) = 2 from hr0,
+            Module.finrank_fin_fun] at hrn
+          exact Submodule.finrank_eq_zero.mp (by omega)
+        exact Subtype.ext (LinearMap.ker_eq_bot.mp hker hab)
+      have hrn := LinearMap.finrank_range_add_finrank_ker (obsMap (T 0))
+      rw [LinearMap.ker_eq_bot.mpr hinj_obs, finrank_bot, add_zero] at hrn
+      have h1' : Module.finrank ℝ (LinearMap.range (obsMap (T 0))) + 1 = 2 := h1
+      omega
+    dsimp [commonObsDim]; rw [htop, finrank_top, Subspace.dual_finrank_eq, hfin_z]
+  -- Row entropy of `symChan 2 p` is `binEnt p`
+  have hrow_ent : ∀ (p : ℝ) (x : Fin 2), entN (symChan 2 p x) = binEnt p := fun p x => by
+    fin_cases x
+    · simp [entN, symChan, binEnt, Fin.sum_univ_two]; ring
+    · simp [entN, symChan, binEnt, Fin.sum_univ_two]
+  -- Attainment of `-binEnt p₁` at `kU = ![2, 1]` with uniform `U₀ = X, U₁ = 0`
+  have hval_le_M : -binEnt p₁ ≤ M_k T c β 0 := by
+    let kU : Fin 2 → ℕ := fun i => match i with | ⟨0, _⟩ => 2 | ⟨1, _⟩ => 1
+    let qU : ((∀ i : Fin 2, Fin (kU i)) × Fin 2) → ℝ := fun ux => if ux.1 0 = ux.2 then 1 / 2 else 0
+    have hcard_u : Fintype.card (∀ i : Fin 2, Fin (kU i)) = 2 := by
+      rw [Fintype.card_pi, Fin.prod_univ_two]; simp [kU]
+    have hqU : IsPmf qU := ⟨fun ux => by dsimp [qU]; split_ifs <;> norm_num, by
+      simp only [qU, Fintype.sum_prod_type]
+      have h1 : ∀ u : (∀ i : Fin 2, Fin (kU i)), ∑ x : Fin 2, (if u 0 = x then (1 / 2 : ℝ) else 0) = 1 / 2 := fun u => by
+        rw [Finset.sum_eq_single (u 0) (fun x _ hne => by simp [Ne.symm hne]) (fun h => absurd (Finset.mem_univ _) h), if_pos rfl]
+      simp_rw [h1, Finset.sum_const, Finset.card_univ, hcard_u]; norm_num⟩
+    have hmX : margXk qU = fun _ => 1 / 2 := by
+      ext x; simp only [margXk, qU]
+      let u0 : ∀ i : Fin 2, Fin (kU i) := fun i => match i with | ⟨0, _⟩ => x | ⟨1, _⟩ => 0
+      rw [Finset.sum_eq_single u0 (fun u _ hne => by
+        have h0 : u 0 ≠ x := fun h => hne (by funext i; fin_cases i <;> [exact h; exact Subsingleton.elim _ _])
+        simp [h0]) (fun h => absurd (Finset.mem_univ _) h), if_pos rfl]
+    have hmUall : margUall qU = fun _ => 1 / 2 := by
+      ext u; simp only [margUall, qU]
+      rw [Finset.sum_eq_single (u 0) (fun x _ hne => by simp [Ne.symm hne]) (fun h => absurd (Finset.mem_univ _) h), if_pos rfl]
+    have hmY_unif : ∀ j : Fin 2, margYk T qU j = fun _ => 1 / 2 := fun j => by
+      ext y; simp only [margYk, hmX, Fin.sum_univ_two]
+      fin_cases j <;> fin_cases y <;> (simp [T, symChan]; ring)
+    have hE_unif2 : entN (fun _ : Fin 2 => (1 / 2 : ℝ)) = Real.log 2 := by
+      simp only [entN, Real.negMulLog, Fin.sum_univ_two, one_div, Real.log_inv]; ring
+    have hE_Uall : entN (margUall qU) = Real.log 2 := by
+      rw [hmUall]; simp only [entN, Finset.sum_const, Finset.card_univ, hcard_u, nsmul_eq_mul,
+        Real.negMulLog, one_div, Real.log_inv]; ring
+    have hE_UY1 : entN (margUYk T qU 1) = Real.log 2 := by
+      have hm : margUYk T qU 1 = fun _ => 1 / 2 := by
+        ext ⟨u1, y1⟩; simp only [margUYk, qU]
+        have h1 : ∀ u : (∀ i : Fin 2, Fin (kU i)),
+            (if u 1 = u1 then ∑ x : Fin 2, (if u 0 = x then (1 / 2 : ℝ) else 0) * T 1 x y1 else 0) =
+            (1 / 2 : ℝ) * T 1 (u 0) y1 := fun u => by
+          rw [if_pos (Subsingleton.elim _ _), Finset.sum_eq_single (u 0)
+            (fun x _ hne => by simp [Ne.symm hne]) (fun h => absurd (Finset.mem_univ _) h), if_pos rfl]
+        simp_rw [h1]
+        let e0 : (∀ i : Fin 2, Fin (kU i)) ≃ Fin 2 :=
+          { toFun := fun u => u 0
+            invFun := fun a i => match i with | ⟨0, _⟩ => a | ⟨1, _⟩ => 0
+            left_inv := fun u => by funext i; fin_cases i <;> [rfl; exact Subsingleton.elim _ _]
+            right_inv := fun _ => rfl }
+        rw [← Equiv.sum_comp e0.symm]
+        fin_cases y1 <;> (rw [Fin.sum_univ_two]; simp [e0, T, symChan]; ring)
+      rw [hm]; simp only [entN, Fintype.sum_prod_type]
+      rw [Finset.sum_eq_single (0 : Fin (kU 1)) (fun u _ hne => absurd (Subsingleton.elim u 0) hne)
+        (fun h => absurd (Finset.mem_univ _) h)]
+      exact hE_unif2
+    have hE_UY0 : entN (margUYk T qU 0) = Real.log 2 + binEnt p₁ := by
+      have hm : margUYk T qU 0 = fun uy => (1 / 2 : ℝ) * symChan 2 p₁ uy.1 uy.2 := by
+        ext ⟨u0, y0⟩; simp only [margUYk, qU]
+        let u_pt : ∀ i : Fin 2, Fin (kU i) := fun i => match i with | ⟨0, _⟩ => u0 | ⟨1, _⟩ => 0
+        rw [Finset.sum_eq_single u_pt (fun u _ hne => by
+          have h0 : u 0 ≠ u0 := fun h => hne (by funext i; fin_cases i <;> [exact h; exact Subsingleton.elim _ _])
+          simp [h0]) (fun h => absurd (Finset.mem_univ _) h), if_pos rfl]
+        dsimp [u_pt]
+        rw [Finset.sum_eq_single u0 (fun x _ hne => by simp [Ne.symm hne]) (fun h => absurd (Finset.mem_univ _) h), if_pos rfl]
+      rw [hm]
+      have hpmf : IsPmf (fun uy : Fin 2 × Fin 2 => (1 / 2 : ℝ) * symChan 2 p₁ uy.1 uy.2) :=
+        ⟨fun uy => mul_nonneg (by norm_num) (hT0.1 _ _), by
+          simp only [Fintype.sum_prod_type]
+          have h1 : ∀ a : Fin 2, ∑ y : Fin 2, (1 / 2 : ℝ) * symChan 2 p₁ a y = 1 / 2 := fun a => by
+            rw [← Finset.mul_sum, hT0.2 a, mul_one]
+          simp_rw [h1, Fin.sum_univ_two]; norm_num⟩
+      have hch := entN_joint_eq_add_cond _ hpmf
+      have hm1 : (fun a : Fin 2 => ∑ y : Fin 2, (1 / 2 : ℝ) * symChan 2 p₁ a y) = fun _ => 1 / 2 := by
+        ext a; rw [← Finset.mul_sum, hT0.2 a, mul_one]
+      have hm1_pt : ∀ a : Fin 2, ∑ y : Fin 2, (1 / 2 : ℝ) * symChan 2 p₁ a y = 1 / 2 := congr_fun hm1
+      rw [hm1, hE_unif2] at hch; simp_rw [hm1_pt] at hch
+      rw [hch]; congr 1
+      have hterm : ∀ a : Fin 2, (1 / 2 : ℝ) * entN (fun y : Fin 2 =>
+          if (1 / 2 : ℝ) = 0 then 0 else ((1 / 2 : ℝ) * symChan 2 p₁ a y) / (1 / 2 : ℝ)) =
+          (1 / 2 : ℝ) * binEnt p₁ := fun a => by
+        have hne : (1 / 2 : ℝ) ≠ 0 := by norm_num
+        simp only [hne, ↓reduceIte, mul_div_cancel_left₀ _ hne, hrow_ent]
+      simp_rw [hterm, Fin.sum_univ_two]; ring
+    have hG_qU : G_k T c β 0 qU = -binEnt p₁ := by
+      simp only [G_k, Fin.sum_univ_two, c, β, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Pi.zero_apply, mul_zero, Finset.sum_const_zero, add_zero, one_mul]
+      rw [hmY_unif 0, hmY_unif 1, hE_unif2, hE_Uall, hE_UY0, hE_UY1]
+      have : (1 - b₁) * Real.log 2 + (1 - b₂) * Real.log 2 = Real.log 2 := by
+        rw [← add_mul, show (1 - b₁) + (1 - b₂) = 1 by linarith, one_mul]
+      linarith
+    have hbc : ∀ j, c j ≤ β j := fun j => by fin_cases j <;> (simp [c, β]; linarith)
+    have hβ1 : ∀ j, 1 ≤ β j := fun j => by fin_cases j <;> simp [β]
+    rcases G_k_subset_cardinality_reduction (show 0 < 2 by omega) T hT c β hβ1 hbc 0 with ⟨kUm, _, qm, _, _, hqm, _, hmaxm⟩
+    rw [M_k_eq_of_max T c β 0 hqm hmaxm, ← hG_qU]
+    exact hmaxm kU qU hqU
+  -- Strict upper bound for any `kU 0 + kU 1 ≤ 2`
+  have hstrict : ∀ (kU : Fin 2 → ℕ) (q : ((∀ i : Fin 2, Fin (kU i)) × Fin 2) → ℝ),
+      IsPmf q → kU 0 + kU 1 ≤ 2 → G_k T c β 0 q < -binEnt p₁ := by
+    intro kU q hq hsum2
+    have hk_pos : ∀ i : Fin 2, 0 < kU i := fun i => by
+      by_contra h; have h0 : kU i = 0 := by omega
+      have : IsEmpty (∀ l : Fin 2, Fin (kU l)) := ⟨fun u => Fin.elim0 (h0 ▸ u i)⟩
+      have := hq.2; simp at this
+    have hk0 : kU 0 = 1 := by have := hk_pos 0; have := hk_pos 1; omega
+    have hk1 : kU 1 = 1 := by have := hk_pos 0; have := hk_pos 1; omega
+    have hU0_sub : Subsingleton (Fin (kU 0)) := ⟨fun a b => Fin.ext (by have := a.2; have := b.2; omega)⟩
+    have hU1_sub : Subsingleton (Fin (kU 1)) := ⟨fun a b => Fin.ext (by have := a.2; have := b.2; omega)⟩
+    have hU_sub : Subsingleton (∀ i : Fin 2, Fin (kU i)) :=
+      ⟨fun u v => funext fun i => by fin_cases i <;> [exact hU0_sub.elim _ _; exact hU1_sub.elim _ _]⟩
+    have hE_Uall : entN (margUall q) = 0 := by
+      have hm : margUall q = fun _ => 1 := by
+        ext u; simp only [margUall]
+        have htot := hq.2; simp only [Fintype.sum_prod_type] at htot
+        rw [Finset.sum_eq_single u (fun u' _ hne => absurd (Subsingleton.elim u' u) hne)
+          (fun h => absurd (Finset.mem_univ u) h)] at htot
+        exact htot
+      rw [hm]; exact Finset.sum_eq_zero fun _ _ => Real.negMulLog_one
+    have hE_UY_eq : ∀ j : Fin 2, entN (margUYk T q j) = entN (margYk T q j) := fun j => by
+      have hsub_j : Subsingleton (Fin (kU j)) := by fin_cases j <;> [exact hU0_sub; exact hU1_sub]
+      let u0 : Fin (kU j) := ⟨0, hk_pos j⟩
+      simp only [entN, Fintype.sum_prod_type]
+      rw [Finset.sum_eq_single u0 (fun a _ hne => absurd (Subsingleton.elim a u0) hne)
+        (fun h => absurd (Finset.mem_univ u0) h)]
+      refine Finset.sum_congr rfl fun y _ => congrArg Real.negMulLog ?_
+      simp only [margUYk, margYk, margXk]
+      have h1 : ∀ u : (∀ i : Fin 2, Fin (kU i)),
+          (if u j = u0 then ∑ x : Fin 2, q (u, x) * T j x y else 0) = ∑ x : Fin 2, q (u, x) * T j x y :=
+        fun u => if_pos (Subsingleton.elim _ _)
+      simp_rw [h1]; rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun x _ => (Finset.sum_mul _ _ _).symm
+    have hpX : IsPmf (margXk q) := ⟨margXk_nonneg hq, by
+      simp only [margXk]; rw [Finset.sum_comm]; simpa [Fintype.sum_prod_type] using hq.2⟩
+    have hY0_ge : binEnt p₁ ≤ entN (margYk T q 0) := by
+      have hc := avg_entN_le_entN_mixture (margXk q) hpX (T 0) hT0
+      have havg : ∑ x : Fin 2, margXk q x * entN (T 0 x) = binEnt p₁ := by
+        simp_rw [show ∀ x, entN (T 0 x) = binEnt p₁ from fun x => hrow_ent p₁ x, ← Finset.sum_mul, hpX.2, one_mul]
+      rwa [havg] at hc
+    have hY1_ge : binEnt p₂ ≤ entN (margYk T q 1) := by
+      have hc := avg_entN_le_entN_mixture (margXk q) hpX (T 1) hT1
+      have havg : ∑ x : Fin 2, margXk q x * entN (T 1 x) = binEnt p₂ := by
+        simp_rw [show ∀ x, entN (T 1 x) = binEnt p₂ from fun x => hrow_ent p₂ x, ← Finset.sum_mul, hpX.2, one_mul]
+      rwa [havg] at hc
+    have hbin_lt : binEnt p₁ < binEnt p₂ := binEnt_strictMono_Ioo hp1 hp12 hp2
+    simp only [G_k, Fin.sum_univ_two, c, β, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Pi.zero_apply, mul_zero, Finset.sum_const_zero, add_zero, one_mul]
+    rw [hE_Uall, hE_UY_eq 0, hE_UY_eq 1]
+    have hEq : (1 - b₁) * entN (margYk T q 0) + (1 - b₂) * entN (margYk T q 1) + 0 -
+        (entN (margYk T q 0) + entN (margYk T q 1)) =
+        -(b₁ * entN (margYk T q 0) + b₂ * entN (margYk T q 1)) := by ring
+    rw [hEq]
+    have h1 : b₁ * binEnt p₁ ≤ b₁ * entN (margYk T q 0) := mul_le_mul_of_nonneg_left hY0_ge (le_of_lt hb1)
+    have h2 : b₂ * binEnt p₁ < b₂ * entN (margYk T q 1) := mul_lt_mul_of_pos_left (hbin_lt.trans_le hY1_ge) hb2
+    have h3 : b₁ * binEnt p₁ + b₂ * binEnt p₁ = binEnt p₁ := by rw [← add_mul, hbsum, one_mul]
+    linarith
+  exact ⟨hT, hpos, hr0, hr1, hd, hval_le_M, hstrict⟩
+
+/-! ### 26. Operational Marton Sum-Rate TV Continuity & Non-Additivity Bound (`marton_sum_rate_tv_continuity`, `marton_sum_rate_nonadditivity_bound`) -/
+
+/-- Operational 2-receiver Marton sum-rate objective for a joint PMF `q` on `(W, U, V, X)`:
+`min (I(W; Y)) (I(W; Z)) + I(U; Y | W) + I(V; Z | W) - I(U; V | W)`. -/
+noncomputable def martonObj {m d₁ d₂ kW kU kV : ℕ}
+    (T₁ : Fin m → Fin d₁ → ℝ) (T₂ : Fin m → Fin d₂ → ℝ)
+    (q : Fin kW × Fin kU × Fin kV × Fin m → ℝ) : ℝ :=
+  let pW : Fin kW → ℝ := fun w => ∑ u, ∑ v, ∑ x, q (w, u, v, x)
+  let pWU : Fin kW × Fin kU → ℝ := fun wu => ∑ v, ∑ x, q (wu.1, wu.2, v, x)
+  let pWV : Fin kW × Fin kV → ℝ := fun wv => ∑ u, ∑ x, q (wv.1, u, wv.2, x)
+  let pWUV : Fin kW × Fin kU × Fin kV → ℝ := fun wuv => ∑ x, q (wuv.1, wuv.2.1, wuv.2.2, x)
+  let pY : Fin d₁ → ℝ := fun y => ∑ w, ∑ u, ∑ v, ∑ x, q (w, u, v, x) * T₁ x y
+  let pZ : Fin d₂ → ℝ := fun z => ∑ w, ∑ u, ∑ v, ∑ x, q (w, u, v, x) * T₂ x z
+  let pWY : Fin kW × Fin d₁ → ℝ := fun wy => ∑ u, ∑ v, ∑ x, q (wy.1, u, v, x) * T₁ x wy.2
+  let pWZ : Fin kW × Fin d₂ → ℝ := fun wz => ∑ u, ∑ v, ∑ x, q (wz.1, u, v, x) * T₂ x wz.2
+  let pWUY : Fin kW × Fin kU × Fin d₁ → ℝ := fun wuy => ∑ v, ∑ x, q (wuy.1, wuy.2.1, v, x) * T₁ x wuy.2.2
+  let pWVZ : Fin kW × Fin kV × Fin d₂ → ℝ := fun wvz => ∑ u, ∑ x, q (wvz.1, u, wvz.2.1, x) * T₂ x wvz.2.2
+  let IWY := entN pW + entN pY - entN pWY
+  let IWZ := entN pW + entN pZ - entN pWZ
+  let IUY_W := entN pWU + entN pWY - entN pW - entN pWUY
+  let IVZ_W := entN pWV + entN pWZ - entN pW - entN pWVZ
+  let IUV_W := entN pWU + entN pWV - entN pW - entN pWUV
+  min IWY IWZ + IUY_W + IVZ_W - IUV_W
+
+/-- Operational 2-receiver Marton sum-rate `S_M(T₁, T₂) = sup_{kW, kU, kV, q} martonObj T₁ T₂ q`. -/
+noncomputable def martonSumRate {m d₁ d₂ : ℕ}
+    (T₁ : Fin m → Fin d₁ → ℝ) (T₂ : Fin m → Fin d₂ → ℝ) : ℝ :=
+  sSup {v : ℝ | ∃ (kW kU kV : ℕ) (q : Fin kW × Fin kU × Fin kV × Fin m → ℝ),
+    IsPmf q ∧ v = martonObj T₁ T₂ q}
+
+/-- Regularized (asymptotic multi-letter) operational Marton sum-rate
+`S_M^{(∞)}(T₁, T₂) = sup_{n ≥ 1} S_M(T₁^{\otimes n}, T₂^{\otimes n}) / n`. -/
+noncomputable def martonSumRate_reg {m d₁ d₂ : ℕ}
+    (T₁ : Fin m → Fin d₁ → ℝ) (T₂ : Fin m → Fin d₂ → ℝ) : ℝ :=
+  sSup {v : ℝ | ∃ n : ℕ, 1 ≤ n ∧ v = martonSumRate (tensorChan T₁ n) (tensorChan T₂ n) / (n : ℝ)}
+
+/-- 4-variable coupling cancellation lemma for `|(H(W, Y₁) - H(W, Y₂)) - (H(W, U, Y₁) - H(W, U, Y₂))| ≤ F`:
+if `H(Y₁ | Y₂) ≤ F` and `H(Y₂ | Y₁) ≤ F`, then `0 ≤ A_{UW} ≤ A_W ≤ A_0 ≤ F` and `0 ≤ B_{UW} ≤ B_W ≤ B_0 ≤ F`. -/
+lemma cond_diff_le_of_coupling {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
+    (J : α × β × γ × γ → ℝ) (hJ : IsPmf J) (F : ℝ)
+    (hA : entN (fun yy : γ × γ => ∑ w : α, ∑ u : β, J (w, u, yy.1, yy.2)) -
+          entN (fun y2 : γ => ∑ w : α, ∑ u : β, ∑ y1 : γ, J (w, u, y1, y2)) ≤ F)
+    (hB : entN (fun yy : γ × γ => ∑ w : α, ∑ u : β, J (w, u, yy.1, yy.2)) -
+          entN (fun y1 : γ => ∑ w : α, ∑ u : β, ∑ y2 : γ, J (w, u, y1, y2)) ≤ F) :
+    |(entN (fun wy1 : α × γ => ∑ u : β, ∑ y2 : γ, J (wy1.1, u, wy1.2, y2)) -
+      entN (fun wy2 : α × γ => ∑ u : β, ∑ y1 : γ, J (wy2.1, u, y1, wy2.2))) -
+     (entN (fun wuy1 : α × β × γ => ∑ y2 : γ, J (wuy1.1, wuy1.2.1, wuy1.2.2, y2)) -
+      entN (fun wuy2 : α × β × γ => ∑ y1 : γ, J (wuy2.1, wuy2.2.1, y1, wuy2.2.2)))| ≤ F := by
+  let pWY12 : α × γ × γ → ℝ := fun z => ∑ u : β, J (z.1, u, z.2.1, z.2.2)
+  have hpWY12_pmf : IsPmf pWY12 := ⟨fun z => Finset.sum_nonneg fun u _ => hJ.1 _, by
+    simp only [pWY12, Fintype.sum_prod_type]
+    have h1 : ∀ w : α, ∑ y1 : γ, ∑ y2 : γ, ∑ u : β, J (w, u, y1, y2) = ∑ u : β, ∑ y1 : γ, ∑ y2 : γ, J (w, u, y1, y2) := fun w => by
+      have hi : ∀ y1 : γ, ∑ y2 : γ, ∑ u : β, J (w, u, y1, y2) = ∑ u : β, ∑ y2 : γ, J (w, u, y1, y2) := fun _ => Finset.sum_comm
+      simp_rw [hi]; exact Finset.sum_comm
+    simp_rw [h1]; simpa [Fintype.sum_prod_type] using hJ.2⟩
+  set A0 := entN (fun yy : γ × γ => ∑ w : α, ∑ u : β, J (w, u, yy.1, yy.2)) -
+            entN (fun y2 : γ => ∑ w : α, ∑ u : β, ∑ y1 : γ, J (w, u, y1, y2))
+  set B0 := entN (fun yy : γ × γ => ∑ w : α, ∑ u : β, J (w, u, yy.1, yy.2)) -
+            entN (fun y1 : γ => ∑ w : α, ∑ u : β, ∑ y2 : γ, J (w, u, y1, y2))
+  set AW := entN pWY12 - entN (fun wy2 : α × γ => ∑ u : β, ∑ y1 : γ, J (wy2.1, u, y1, wy2.2))
+  set BW := entN pWY12 - entN (fun wy1 : α × γ => ∑ u : β, ∑ y2 : γ, J (wy1.1, u, wy1.2, y2))
+  set AUW := entN J - entN (fun wuy2 : α × β × γ => ∑ y1 : γ, J (wuy2.1, wuy2.2.1, y1, wuy2.2.2))
+  set BUW := entN J - entN (fun wuy1 : α × β × γ => ∑ y2 : γ, J (wuy1.1, wuy1.2.1, wuy1.2.2, y2))
+  -- `0 ≤ AUW` and `0 ≤ BUW` via `entN_marg_fst_le`
+  have hAUW_nn : 0 ≤ AUW := by
+    let e : (α × β × γ) × γ ≃ α × β × γ × γ :=
+      { toFun := fun z => (z.1.1, z.1.2.1, z.2, z.1.2.2)
+        invFun := fun z => ((z.1, z.2.1, z.2.2.2), z.2.2.1)
+        left_inv := fun ⟨⟨_, _, _⟩, _⟩ => rfl
+        right_inv := fun ⟨_, _, _, _⟩ => rfl }
+    have hle := entN_marg_fst_le (fun z : (α × β × γ) × γ => J (e z)) (fun z => hJ.1 _)
+    have hEq : entN (fun z : (α × β × γ) × γ => J (e z)) = entN J := by
+      simp only [entN]; exact Equiv.sum_comp e (fun z => Real.negMulLog (J z))
+    rw [hEq] at hle; exact sub_nonneg.mpr hle
+  have hBUW_nn : 0 ≤ BUW := by
+    let e : (α × β × γ) × γ ≃ α × β × γ × γ :=
+      { toFun := fun z => (z.1.1, z.1.2.1, z.1.2.2, z.2)
+        invFun := fun z => ((z.1, z.2.1, z.2.2.1), z.2.2.2)
+        left_inv := fun ⟨⟨_, _, _⟩, _⟩ => rfl
+        right_inv := fun ⟨_, _, _, _⟩ => rfl }
+    have hle := entN_marg_fst_le (fun z : (α × β × γ) × γ => J (e z)) (fun z => hJ.1 _)
+    have hEq : entN (fun z : (α × β × γ) × γ => J (e z)) = entN J := by
+      simp only [entN]; exact Equiv.sum_comp e (fun z => Real.negMulLog (J z))
+    rw [hEq] at hle; exact sub_nonneg.mpr hle
+  -- `AUW ≤ AW` via `entN_cond_mi_nonneg` with `(β, γ, α × γ)`
+  have hAUW_le : AUW ≤ AW := by
+    let e : β × γ × (α × γ) ≃ α × β × γ × γ :=
+      { toFun := fun z => (z.2.2.1, z.1, z.2.1, z.2.2.2)
+        invFun := fun z => (z.2.1, z.2.2.1, (z.1, z.2.2.2))
+        left_inv := fun ⟨_, _, _, _⟩ => rfl
+        right_inv := fun ⟨_, _, _, _⟩ => rfl }
+    have hpmf : IsPmf (fun z => J (e z)) := ⟨fun z => hJ.1 _, (Equiv.sum_comp e J).trans hJ.2⟩
+    have hmi := entN_cond_mi_nonneg (fun z => J (e z)) hpmf
+    have hEJ : entN (fun z => J (e z)) = entN J := by simp only [entN]; exact Equiv.sum_comp e (fun z => Real.negMulLog (J z))
+    have hE_uwy2 : entN (fun ac : β × (α × γ) => ∑ y1 : γ, J (e (ac.1, y1, ac.2))) =
+        entN (fun wuy2 : α × β × γ => ∑ y1 : γ, J (wuy2.1, wuy2.2.1, y1, wuy2.2.2)) := by
+      let e1 : β × (α × γ) ≃ α × β × γ :=
+        { toFun := fun z => (z.2.1, z.1, z.2.2)
+          invFun := fun z => (z.2.1, (z.1, z.2.2))
+          left_inv := fun ⟨_, _, _⟩ => rfl
+          right_inv := fun ⟨_, _, _⟩ => rfl }
+      simp only [entN, e, Equiv.coe_fn_mk]
+      exact Equiv.sum_comp e1 (fun wuy2 => Real.negMulLog (∑ y1 : γ, J (wuy2.1, wuy2.2.1, y1, wuy2.2.2)))
+    have hE_wy12 : entN (fun bc : γ × (α × γ) => ∑ u : β, J (e (u, bc.1, bc.2))) = entN pWY12 := by
+      let e2 : γ × (α × γ) ≃ α × γ × γ :=
+        { toFun := fun z => (z.2.1, z.1, z.2.2)
+          invFun := fun z => (z.2.1, (z.1, z.2.2))
+          left_inv := fun ⟨_, _, _⟩ => rfl
+          right_inv := fun ⟨_, _, _⟩ => rfl }
+      simp only [entN, e, pWY12, Equiv.coe_fn_mk]
+      exact Equiv.sum_comp e2 (fun z => Real.negMulLog (∑ u : β, J (z.1, u, z.2.1, z.2.2)))
+    rw [hEJ, hE_uwy2, hE_wy12] at hmi; simp only [e, Equiv.coe_fn_mk] at hmi
+    linarith
+  -- `BUW ≤ BW` symmetrically
+  have hBUW_le : BUW ≤ BW := by
+    let e : β × γ × (α × γ) ≃ α × β × γ × γ :=
+      { toFun := fun z => (z.2.2.1, z.1, z.2.2.2, z.2.1)
+        invFun := fun z => (z.2.1, z.2.2.2, (z.1, z.2.2.1))
+        left_inv := fun ⟨_, _, _, _⟩ => rfl
+        right_inv := fun ⟨_, _, _, _⟩ => rfl }
+    have hpmf : IsPmf (fun z => J (e z)) := ⟨fun z => hJ.1 _, (Equiv.sum_comp e J).trans hJ.2⟩
+    have hmi := entN_cond_mi_nonneg (fun z => J (e z)) hpmf
+    have hEJ : entN (fun z => J (e z)) = entN J := by simp only [entN]; exact Equiv.sum_comp e (fun z => Real.negMulLog (J z))
+    have hE_uwy1 : entN (fun ac : β × (α × γ) => ∑ y2 : γ, J (e (ac.1, y2, ac.2))) =
+        entN (fun wuy1 : α × β × γ => ∑ y2 : γ, J (wuy1.1, wuy1.2.1, wuy1.2.2, y2)) := by
+      let e1 : β × (α × γ) ≃ α × β × γ :=
+        { toFun := fun z => (z.2.1, z.1, z.2.2)
+          invFun := fun z => (z.2.1, (z.1, z.2.2))
+          left_inv := fun ⟨_, _, _⟩ => rfl
+          right_inv := fun ⟨_, _, _⟩ => rfl }
+      simp only [entN, e, Equiv.coe_fn_mk]
+      exact Equiv.sum_comp e1 (fun wuy1 => Real.negMulLog (∑ y2 : γ, J (wuy1.1, wuy1.2.1, wuy1.2.2, y2)))
+    have hE_wy12 : entN (fun bc : γ × (α × γ) => ∑ u : β, J (e (u, bc.1, bc.2))) = entN pWY12 := by
+      let e2 : γ × (α × γ) ≃ α × γ × γ :=
+        { toFun := fun z => (z.2.1, z.2.2, z.1)
+          invFun := fun z => (z.2.2, (z.1, z.2.1))
+          left_inv := fun ⟨_, _, _⟩ => rfl
+          right_inv := fun ⟨_, _, _⟩ => rfl }
+      simp only [entN, e, pWY12, Equiv.coe_fn_mk]
+      exact Equiv.sum_comp e2 (fun z => Real.negMulLog (∑ u : β, J (z.1, u, z.2.1, z.2.2)))
+    rw [hEJ, hE_uwy1, hE_wy12] at hmi; simp only [e, Equiv.coe_fn_mk] at hmi
+    linarith
+  -- `AW ≤ A0` and `BW ≤ B0` via `entN_cond_mi_nonneg` on `pWY12`
+  have hAW_le : AW ≤ A0 := by
+    have hmi := entN_cond_mi_nonneg pWY12 hpWY12_pmf
+    have h1 : (fun c : γ => ∑ w : α, ∑ y1 : γ, pWY12 (w, y1, c)) = fun y2 => ∑ w : α, ∑ u : β, ∑ y1 : γ, J (w, u, y1, y2) := by
+      ext y2; simp only [pWY12]; refine Finset.sum_congr rfl fun w _ => Finset.sum_comm
+    have h2 : (fun ac : α × γ => ∑ y1 : γ, pWY12 (ac.1, y1, ac.2)) = fun wy2 => ∑ u : β, ∑ y1 : γ, J (wy2.1, u, y1, wy2.2) := by
+      ext ⟨w, y2⟩; simp only [pWY12]; exact Finset.sum_comm
+    rw [h1, h2] at hmi; dsimp only [pWY12] at hmi; linarith
+  have hBW_le : BW ≤ B0 := by
+    let eSwap : α × γ × γ ≃ α × γ × γ :=
+      { toFun := fun z => (z.1, z.2.2, z.2.1)
+        invFun := fun z => (z.1, z.2.2, z.2.1)
+        left_inv := fun ⟨_, _, _⟩ => rfl
+        right_inv := fun ⟨_, _, _⟩ => rfl }
+    have hpmf : IsPmf (fun z => pWY12 (eSwap z)) := ⟨fun z => hpWY12_pmf.1 _, (Equiv.sum_comp eSwap pWY12).trans hpWY12_pmf.2⟩
+    have hmi := entN_cond_mi_nonneg (fun z => pWY12 (eSwap z)) hpmf
+    have hEJ : entN (fun z => pWY12 (eSwap z)) = entN pWY12 := by
+      simp only [entN]; exact Equiv.sum_comp eSwap (fun z => Real.negMulLog (pWY12 z))
+    have hE12 : entN (fun bc : γ × γ => ∑ w : α, pWY12 (eSwap (w, bc.1, bc.2))) =
+        entN (fun yy : γ × γ => ∑ w : α, ∑ u : β, J (w, u, yy.1, yy.2)) := by
+      simp only [entN, eSwap, pWY12, Equiv.coe_fn_mk]
+      exact Equiv.sum_comp (Equiv.prodComm γ γ) (fun yy => Real.negMulLog (∑ w : α, ∑ u : β, J (w, u, yy.1, yy.2)))
+    have h1 : (fun c : γ => ∑ w : α, ∑ y2 : γ, pWY12 (eSwap (w, y2, c))) =
+        fun y1 => ∑ w : α, ∑ u : β, ∑ y2 : γ, J (w, u, y1, y2) := by
+      ext y1; simp only [eSwap, pWY12, Equiv.coe_fn_mk]; refine Finset.sum_congr rfl fun w _ => Finset.sum_comm
+    have h2 : (fun ac : α × γ => ∑ y2 : γ, pWY12 (eSwap (ac.1, y2, ac.2))) =
+        fun wy1 => ∑ u : β, ∑ y2 : γ, J (wy1.1, u, wy1.2, y2) := by
+      ext ⟨w, y1⟩; simp only [eSwap, pWY12, Equiv.coe_fn_mk]; exact Finset.sum_comm
+    rw [hEJ, hE12, h1, h2] at hmi; linarith
+  have hdiff_eq : (entN (fun wy1 : α × γ => ∑ u : β, ∑ y2 : γ, J (wy1.1, u, wy1.2, y2)) -
+                   entN (fun wy2 : α × γ => ∑ u : β, ∑ y1 : γ, J (wy2.1, u, y1, wy2.2))) -
+                  (entN (fun wuy1 : α × β × γ => ∑ y2 : γ, J (wuy1.1, wuy1.2.1, wuy1.2.2, y2)) -
+                   entN (fun wuy2 : α × β × γ => ∑ y1 : γ, J (wuy2.1, wuy2.2.1, y1, wuy2.2.2))) =
+                  (AW - AUW) - (BW - BUW) := by ring
+  rw [hdiff_eq, abs_le]
+  constructor <;> linarith
+
+/-- Uniform continuity of `martonObj` under any coupling with `H(Y_i | Y'_i) ≤ F_i` and `H(Y'_i | Y_i) ≤ F_i`. -/
+lemma martonObj_diff_le_of_couplings {m d₁ d₂ kW kU kV : ℕ}
+    (T₁ T₁' : Fin m → Fin d₁ → ℝ) (T₂ T₂' : Fin m → Fin d₂ → ℝ)
+    (q : Fin kW × Fin kU × Fin kV × Fin m → ℝ) (F₁ F₂ : ℝ) (hF1 : 0 ≤ F₁) (hF2 : 0 ≤ F₂)
+    (J₁ : Fin kW × Fin kU × Fin d₁ × Fin d₁ → ℝ) (hJ₁ : IsPmf J₁)
+    (hJ1_m1 : (fun wuy : Fin kW × Fin kU × Fin d₁ => ∑ y2, J₁ (wuy.1, wuy.2.1, wuy.2.2, y2)) =
+              fun wuy => ∑ v, ∑ x, q (wuy.1, wuy.2.1, v, x) * T₁ x wuy.2.2)
+    (hJ1_m2 : (fun wuy : Fin kW × Fin kU × Fin d₁ => ∑ y1, J₁ (wuy.1, wuy.2.1, y1, wuy.2.2)) =
+              fun wuy => ∑ v, ∑ x, q (wuy.1, wuy.2.1, v, x) * T₁' x wuy.2.2)
+    (hJ1_A : entN (fun yy : Fin d₁ × Fin d₁ => ∑ w, ∑ u, J₁ (w, u, yy.1, yy.2)) -
+             entN (fun y2 : Fin d₁ => ∑ w, ∑ u, ∑ y1, J₁ (w, u, y1, y2)) ≤ F₁)
+    (hJ1_B : entN (fun yy : Fin d₁ × Fin d₁ => ∑ w, ∑ u, J₁ (w, u, yy.1, yy.2)) -
+             entN (fun y1 : Fin d₁ => ∑ w, ∑ u, ∑ y2, J₁ (w, u, y1, y2)) ≤ F₁)
+    (J₂ : Fin kW × Fin kV × Fin d₂ × Fin d₂ → ℝ) (hJ₂ : IsPmf J₂)
+    (hJ2_m1 : (fun wvz : Fin kW × Fin kV × Fin d₂ => ∑ z2, J₂ (wvz.1, wvz.2.1, wvz.2.2, z2)) =
+              fun wvz => ∑ u, ∑ x, q (wvz.1, u, wvz.2.1, x) * T₂ x wvz.2.2)
+    (hJ2_m2 : (fun wvz : Fin kW × Fin kV × Fin d₂ => ∑ z1, J₂ (wvz.1, wvz.2.1, z1, wvz.2.2)) =
+              fun wvz => ∑ u, ∑ x, q (wvz.1, u, wvz.2.1, x) * T₂' x wvz.2.2)
+    (hJ2_A : entN (fun zz : Fin d₂ × Fin d₂ => ∑ w, ∑ v, J₂ (w, v, zz.1, zz.2)) -
+             entN (fun z2 : Fin d₂ => ∑ w, ∑ v, ∑ z1, J₂ (w, v, z1, z2)) ≤ F₂)
+    (hJ2_B : entN (fun zz : Fin d₂ × Fin d₂ => ∑ w, ∑ v, J₂ (w, v, zz.1, zz.2)) -
+             entN (fun z1 : Fin d₂ => ∑ w, ∑ v, ∑ z2, J₂ (w, v, z1, z2)) ≤ F₂) :
+    |martonObj T₁ T₂ q - martonObj T₁' T₂' q| ≤ F₁ + F₂ := by
+  -- 4 bounds: `|(H(Y) - H(Y')) - (H(W,U,Y) - H(W,U,Y'))| ≤ F₁`, `|(H(W,Y) - H(W,Y')) - (H(W,U,Y) - H(W,U,Y'))| ≤ F₁`, and symmetric for `Z`!
+  have hcond1 := cond_diff_le_of_coupling J₁ hJ₁ F₁ hJ1_A hJ1_B
+  have hcond2 := cond_diff_le_of_coupling J₂ hJ₂ F₂ hJ2_A hJ2_B
+  have hmarg1 : |(entN (fun y1 : Fin d₁ => ∑ w, ∑ u, ∑ y2, J₁ (w, u, y1, y2)) -
+                  entN (fun y2 : Fin d₁ => ∑ w, ∑ u, ∑ y1, J₁ (w, u, y1, y2))) -
+                 (entN (fun wuy1 : Fin kW × Fin kU × Fin d₁ => ∑ y2, J₁ (wuy1.1, wuy1.2.1, wuy1.2.2, y2)) -
+                  entN (fun wuy2 : Fin kW × Fin kU × Fin d₁ => ∑ y1, J₁ (wuy2.1, wuy2.2.1, y1, wuy2.2.2)))| ≤ F₁ := by
+    let e : (Fin kW × Fin kU) × Fin d₁ × Fin d₁ ≃ Fin kW × Fin kU × Fin d₁ × Fin d₁ :=
+      { toFun := fun z => (z.1.1, z.1.2, z.2.1, z.2.2)
+        invFun := fun z => ((z.1, z.2.1), z.2.2.1, z.2.2.2)
+        left_inv := fun ⟨⟨_, _⟩, _, _⟩ => rfl
+        right_inv := fun ⟨_, _, _, _⟩ => rfl }
+    have hpmf : IsPmf (fun z => J₁ (e z)) := ⟨fun z => hJ₁.1 _, (Equiv.sum_comp e J₁).trans hJ₁.2⟩
+    have hsh := sharp_receiver_diff_of_coupling (fun z => J₁ (e z)) hpmf 1 1 F₁ zero_le_one hF1
+      (by simpa only [Fintype.sum_prod_type, e, Equiv.coe_fn_mk] using hJ1_A)
+      (by simpa only [Fintype.sum_prod_type, e, Equiv.coe_fn_mk] using hJ1_B)
+    rw [sharpWeight_eq_beta zero_le_one (le_refl 1), one_mul] at hsh
+    have hEq1 : entN (fun uy1 : (Fin kW × Fin kU) × Fin d₁ => ∑ y2, J₁ (e (uy1.1, uy1.2, y2))) =
+        entN (fun wuy1 : Fin kW × Fin kU × Fin d₁ => ∑ y2, J₁ (wuy1.1, wuy1.2.1, wuy1.2.2, y2)) := by
+      let e1 : (Fin kW × Fin kU) × Fin d₁ ≃ Fin kW × Fin kU × Fin d₁ := Equiv.prodAssoc _ _ _
+      simp only [entN, e, Equiv.coe_fn_mk]
+      exact Equiv.sum_comp e1 (fun wuy1 => Real.negMulLog (∑ y2, J₁ (wuy1.1, wuy1.2.1, wuy1.2.2, y2)))
+    have hEq2 : entN (fun uy2 : (Fin kW × Fin kU) × Fin d₁ => ∑ y1, J₁ (e (uy2.1, y1, uy2.2))) =
+        entN (fun wuy2 : Fin kW × Fin kU × Fin d₁ => ∑ y1, J₁ (wuy2.1, wuy2.2.1, y1, wuy2.2.2)) := by
+      let e1 : (Fin kW × Fin kU) × Fin d₁ ≃ Fin kW × Fin kU × Fin d₁ := Equiv.prodAssoc _ _ _
+      simp only [entN, e, Equiv.coe_fn_mk]
+      exact Equiv.sum_comp e1 (fun wuy2 => Real.negMulLog (∑ y1, J₁ (wuy2.1, wuy2.2.1, y1, wuy2.2.2)))
+    rw [hEq1, hEq2] at hsh
+    simpa only [one_mul, Fintype.sum_prod_type, e, Equiv.coe_fn_mk] using hsh
+  have hmarg2 : |(entN (fun z1 : Fin d₂ => ∑ w, ∑ v, ∑ z2, J₂ (w, v, z1, z2)) -
+                  entN (fun z2 : Fin d₂ => ∑ w, ∑ v, ∑ z1, J₂ (w, v, z1, z2))) -
+                 (entN (fun wvz1 : Fin kW × Fin kV × Fin d₂ => ∑ z2, J₂ (wvz1.1, wvz1.2.1, wvz1.2.2, z2)) -
+                  entN (fun wvz2 : Fin kW × Fin kV × Fin d₂ => ∑ z1, J₂ (wvz2.1, wvz2.2.1, z1, wvz2.2.2)))| ≤ F₂ := by
+    let e : (Fin kW × Fin kV) × Fin d₂ × Fin d₂ ≃ Fin kW × Fin kV × Fin d₂ × Fin d₂ :=
+      { toFun := fun z => (z.1.1, z.1.2, z.2.1, z.2.2)
+        invFun := fun z => ((z.1, z.2.1), z.2.2.1, z.2.2.2)
+        left_inv := fun ⟨⟨_, _⟩, _, _⟩ => rfl
+        right_inv := fun ⟨_, _, _, _⟩ => rfl }
+    have hpmf : IsPmf (fun z => J₂ (e z)) := ⟨fun z => hJ₂.1 _, (Equiv.sum_comp e J₂).trans hJ₂.2⟩
+    have hsh := sharp_receiver_diff_of_coupling (fun z => J₂ (e z)) hpmf 1 1 F₂ zero_le_one hF2
+      (by simpa only [Fintype.sum_prod_type, e, Equiv.coe_fn_mk] using hJ2_A)
+      (by simpa only [Fintype.sum_prod_type, e, Equiv.coe_fn_mk] using hJ2_B)
+    rw [sharpWeight_eq_beta zero_le_one (le_refl 1), one_mul] at hsh
+    have hEq1 : entN (fun vz1 : (Fin kW × Fin kV) × Fin d₂ => ∑ z2, J₂ (e (vz1.1, vz1.2, z2))) =
+        entN (fun wvz1 : Fin kW × Fin kV × Fin d₂ => ∑ z2, J₂ (wvz1.1, wvz1.2.1, wvz1.2.2, z2)) := by
+      let e1 : (Fin kW × Fin kV) × Fin d₂ ≃ Fin kW × Fin kV × Fin d₂ := Equiv.prodAssoc _ _ _
+      simp only [entN, e, Equiv.coe_fn_mk]
+      exact Equiv.sum_comp e1 (fun wvz1 => Real.negMulLog (∑ z2, J₂ (wvz1.1, wvz1.2.1, wvz1.2.2, z2)))
+    have hEq2 : entN (fun vz2 : (Fin kW × Fin kV) × Fin d₂ => ∑ z1, J₂ (e (vz2.1, z1, vz2.2))) =
+        entN (fun wvz2 : Fin kW × Fin kV × Fin d₂ => ∑ z1, J₂ (wvz2.1, wvz2.2.1, z1, wvz2.2.2)) := by
+      let e1 : (Fin kW × Fin kV) × Fin d₂ ≃ Fin kW × Fin kV × Fin d₂ := Equiv.prodAssoc _ _ _
+      simp only [entN, e, Equiv.coe_fn_mk]
+      exact Equiv.sum_comp e1 (fun wvz2 => Real.negMulLog (∑ z1, J₂ (wvz2.1, wvz2.2.1, z1, wvz2.2.2)))
+    rw [hEq1, hEq2] at hsh
+    simpa only [one_mul, Fintype.sum_prod_type, e, Equiv.coe_fn_mk] using hsh
+  -- Rewrite marginals in `hcond1, hcond2, hmarg1, hmarg2` to match `martonObj`
+  have hY1 : (fun y1 : Fin d₁ => ∑ w, ∑ u, ∑ y2, J₁ (w, u, y1, y2)) = fun y => ∑ w, ∑ u, ∑ v, ∑ x, q (w, u, v, x) * T₁ x y := by
+    ext y; refine Finset.sum_congr rfl fun w _ => Finset.sum_congr rfl fun u _ => congr_fun hJ1_m1 (w, u, y)
+  have hY2 : (fun y2 : Fin d₁ => ∑ w, ∑ u, ∑ y1, J₁ (w, u, y1, y2)) = fun y => ∑ w, ∑ u, ∑ v, ∑ x, q (w, u, v, x) * T₁' x y := by
+    ext y; refine Finset.sum_congr rfl fun w _ => Finset.sum_congr rfl fun u _ => congr_fun hJ1_m2 (w, u, y)
+  have hWY1 : (fun wy : Fin kW × Fin d₁ => ∑ u, ∑ y2, J₁ (wy.1, u, wy.2, y2)) = fun wy => ∑ u, ∑ v, ∑ x, q (wy.1, u, v, x) * T₁ x wy.2 := by
+    ext ⟨w, y⟩; refine Finset.sum_congr rfl fun u _ => congr_fun hJ1_m1 (w, u, y)
+  have hWY2 : (fun wy : Fin kW × Fin d₁ => ∑ u, ∑ y1, J₁ (wy.1, u, y1, wy.2)) = fun wy => ∑ u, ∑ v, ∑ x, q (wy.1, u, v, x) * T₁' x wy.2 := by
+    ext ⟨w, y⟩; refine Finset.sum_congr rfl fun u _ => congr_fun hJ1_m2 (w, u, y)
+  have hZ1 : (fun z1 : Fin d₂ => ∑ w, ∑ v, ∑ z2, J₂ (w, v, z1, z2)) = fun z => ∑ w, ∑ u, ∑ v, ∑ x, q (w, u, v, x) * T₂ x z := by
+    ext z; refine Finset.sum_congr rfl fun w _ => by
+      have h := Finset.sum_congr rfl fun v (_ : v ∈ Finset.univ) => congr_fun hJ2_m1 (w, v, z)
+      exact h.trans Finset.sum_comm
+  have hZ2 : (fun z2 : Fin d₂ => ∑ w, ∑ v, ∑ z1, J₂ (w, v, z1, z2)) = fun z => ∑ w, ∑ u, ∑ v, ∑ x, q (w, u, v, x) * T₂' x z := by
+    ext z; refine Finset.sum_congr rfl fun w _ => by
+      have h := Finset.sum_congr rfl fun v (_ : v ∈ Finset.univ) => congr_fun hJ2_m2 (w, v, z)
+      exact h.trans Finset.sum_comm
+  have hWZ1 : (fun wz : Fin kW × Fin d₂ => ∑ v, ∑ z2, J₂ (wz.1, v, wz.2, z2)) = fun wz => ∑ u, ∑ v, ∑ x, q (wz.1, u, v, x) * T₂ x wz.2 := by
+    ext ⟨w, z⟩
+    have h := Finset.sum_congr rfl fun v (_ : v ∈ Finset.univ) => congr_fun hJ2_m1 (w, v, z)
+    exact h.trans Finset.sum_comm
+  have hWZ2 : (fun wz : Fin kW × Fin d₂ => ∑ v, ∑ z1, J₂ (wz.1, v, z1, wz.2)) = fun wz => ∑ u, ∑ v, ∑ x, q (wz.1, u, v, x) * T₂' x wz.2 := by
+    ext ⟨w, z⟩
+    have h := Finset.sum_congr rfl fun v (_ : v ∈ Finset.univ) => congr_fun hJ2_m2 (w, v, z)
+    exact h.trans Finset.sum_comm
+  rw [hY1, hY2, hJ1_m1, hJ1_m2] at hmarg1
+  rw [hWY1, hWY2, hJ1_m1, hJ1_m2] at hcond1
+  rw [hZ1, hZ2, hJ2_m1, hJ2_m2] at hmarg2
+  rw [hWZ1, hWZ2, hJ2_m1, hJ2_m2] at hcond2
+  -- Expand `martonObj` as `min B₁ B₂` and bound `|min a₁ a₂ - min b₁ b₂| ≤ max |a₁ - b₁| |a₂ - b₂|`!
+  have hmin_add : ∀ a b c : ℝ, min a b + c = min (a + c) (b + c) := fun a b c => by
+    rcases le_total a b with h | h <;> [rw [min_eq_left h, min_eq_left (by linarith)]; rw [min_eq_right h, min_eq_right (by linarith)]]
+  have hM_eq : ∀ (S₁ : Fin m → Fin d₁ → ℝ) (S₂ : Fin m → Fin d₂ → ℝ),
+      martonObj S₁ S₂ q = min
+        (entN (fun y => ∑ w, ∑ u, ∑ v, ∑ x, q (w, u, v, x) * S₁ x y) +
+         entN (fun wz : Fin kW × Fin d₂ => ∑ u, ∑ v, ∑ x, q (wz.1, u, v, x) * S₂ x wz.2) +
+         entN (fun wuv : Fin kW × Fin kU × Fin kV => ∑ x, q (wuv.1, wuv.2.1, wuv.2.2, x)) -
+         entN (fun wuy : Fin kW × Fin kU × Fin d₁ => ∑ v, ∑ x, q (wuy.1, wuy.2.1, v, x) * S₁ x wuy.2.2) -
+         entN (fun wvz : Fin kW × Fin kV × Fin d₂ => ∑ u, ∑ x, q (wvz.1, u, wvz.2.1, x) * S₂ x wvz.2.2))
+        (entN (fun z => ∑ w, ∑ u, ∑ v, ∑ x, q (w, u, v, x) * S₂ x z) +
+         entN (fun wy : Fin kW × Fin d₁ => ∑ u, ∑ v, ∑ x, q (wy.1, u, v, x) * S₁ x wy.2) +
+         entN (fun wuv : Fin kW × Fin kU × Fin kV => ∑ x, q (wuv.1, wuv.2.1, wuv.2.2, x)) -
+         entN (fun wuy : Fin kW × Fin kU × Fin d₁ => ∑ v, ∑ x, q (wuy.1, wuy.2.1, v, x) * S₁ x wuy.2.2) -
+         entN (fun wvz : Fin kW × Fin kV × Fin d₂ => ∑ u, ∑ x, q (wvz.1, u, wvz.2.1, x) * S₂ x wvz.2.2)) := by
+    intro S₁ S₂; dsimp only [martonObj]
+    rw [add_assoc, add_sub_assoc, hmin_add]
+    congr 1 <;> ring
+  rw [hM_eq T₁ T₂, hM_eq T₁' T₂']
+  have hmin_diff : ∀ a₁ a₂ b₁ b₂ B : ℝ, |a₁ - b₁| ≤ B → |a₂ - b₂| ≤ B → |min a₁ a₂ - min b₁ b₂| ≤ B := by
+    intro a₁ a₂ b₁ b₂ B h1 h2
+    rw [abs_le] at h1 h2 ⊢
+    rcases le_total a₁ a₂ with ha | ha <;> rcases le_total b₁ b₂ with hb | hb <;>
+      simp only [min_eq_left, min_eq_right, ha, hb] <;> constructor <;> linarith
+  apply hmin_diff
+  · rw [abs_le] at hmarg1 hcond2 ⊢; constructor <;> linarith
+  · rw [abs_le] at hmarg2 hcond1 ⊢; constructor <;> linarith
+
+/-- Boundedness of `martonObj T₁ T₂ q ≤ log d₁ + log d₂` (hence `martonSumRate` is well-defined). -/
+lemma martonObj_le_log_sum {m d₁ d₂ kW kU kV : ℕ} (hm : 0 < m)
+    (T₁ : Fin m → Fin d₁ → ℝ) (hT₁ : IsStoch T₁)
+    (T₂ : Fin m → Fin d₂ → ℝ) (hT₂ : IsStoch T₂)
+    (q : Fin kW × Fin kU × Fin kV × Fin m → ℝ) (hq : IsPmf q) :
+    martonObj T₁ T₂ q ≤ Real.log (d₁ : ℝ) + Real.log (d₂ : ℝ) := by
+  have hd1_pos : 0 < d₁ := by
+    by_contra h; have h0 : d₁ = 0 := by omega
+    have : IsEmpty (Fin d₁) := by rw [h0]; infer_instance
+    have := hT₁.2 ⟨0, hm⟩; simp at this
+  have hd2_pos : 0 < d₂ := by
+    by_contra h; have h0 : d₂ = 0 := by omega
+    have : IsEmpty (Fin d₂) := by rw [h0]; infer_instance
+    have := hT₂.2 ⟨0, hm⟩; simp at this
+  have : Nonempty (Fin d₁) := ⟨⟨0, hd1_pos⟩⟩
+  have : Nonempty (Fin d₂) := ⟨⟨0, hd2_pos⟩⟩
+  -- Use `martonObj ≤ H(Y) + (H(W, Z) - H(W, V, Z)) + (H(W, U, V) - H(W, U, Y))`?
+  -- Even simpler: `I(W;Y) + I(U;Y|W) = H(Y) + H(W,U) - H(W,U,Y) ≤ H(Y) ≤ log d₁` (since `H(W,U) ≤ H(W,U,Y)`),
+  -- and `I(V;Z|W) - I(U;V|W) = H(W,Z) - H(W,V,Z) + H(W,U,V) - H(W,U) ≤ H(W,Z) - H(W) ≤ H(Z) ≤ log d₂`!
+  -- Wait: `H(W,U,V) - H(W,U) ≤ H(W,V) - H(W)` (by `entN_cond_mi_nonneg`!), and `H(W,V) ≤ H(W,V,Z)`!
+  -- So `I(V;Z|W) - I(U;V|W) = (H(W,Z) - H(W)) + (H(W,U,V) - H(W,U) - H(W,V) + H(W)) + (H(W,V) - H(W,V,Z)) ≤ H(W,Z) - H(W) ≤ H(Z)`!
+  let pWUV : Fin kW × Fin kU × Fin kV → ℝ := fun wuv => ∑ x, q (wuv.1, wuv.2.1, wuv.2.2, x)
+  have hpWUV : IsPmf pWUV := ⟨fun _ => Finset.sum_nonneg fun _ _ => hq.1 _, by
+    simpa [pWUV, Fintype.sum_prod_type] using hq.2⟩
+  -- 1. `H(W, U, V) + H(W) ≤ H(W, U) + H(W, V)` via `entN_cond_mi_nonneg`
+  have hmi_UV : entN (fun w : Fin kW => ∑ u, ∑ v, ∑ x, q (w, u, v, x)) + entN pWUV ≤
+      entN (fun wu : Fin kW × Fin kU => ∑ v, ∑ x, q (wu.1, wu.2, v, x)) +
+      entN (fun wv : Fin kW × Fin kV => ∑ u, ∑ x, q (wv.1, u, wv.2, x)) := by
+    let e : Fin kU × Fin kV × Fin kW ≃ Fin kW × Fin kU × Fin kV :=
+      { toFun := fun z => (z.2.2, z.1, z.2.1)
+        invFun := fun z => (z.2.1, z.2.2, z.1)
+        left_inv := fun ⟨_, _, _⟩ => rfl
+        right_inv := fun ⟨_, _, _⟩ => rfl }
+    have hpmf : IsPmf (fun z => pWUV (e z)) := ⟨fun z => hpWUV.1 _, (Equiv.sum_comp e pWUV).trans hpWUV.2⟩
+    have hmi := entN_cond_mi_nonneg (fun z => pWUV (e z)) hpmf
+    have hE0 : entN (fun z => pWUV (e z)) = entN pWUV := by simp only [entN]; exact Equiv.sum_comp e (fun z => Real.negMulLog (pWUV z))
+    have hE1 : entN (fun ac : Fin kU × Fin kW => ∑ v, pWUV (e (ac.1, v, ac.2))) =
+        entN (fun wu : Fin kW × Fin kU => ∑ v, ∑ x, q (wu.1, wu.2, v, x)) := by
+      simp only [entN, e, pWUV, Equiv.coe_fn_mk]
+      exact Equiv.sum_comp (Equiv.prodComm _ _) (fun wu => Real.negMulLog (∑ v, ∑ x, q (wu.1, wu.2, v, x)))
+    have hE2 : entN (fun bc : Fin kV × Fin kW => ∑ u, pWUV (e (u, bc.1, bc.2))) =
+        entN (fun wv : Fin kW × Fin kV => ∑ u, ∑ x, q (wv.1, u, wv.2, x)) := by
+      simp only [entN, e, pWUV, Equiv.coe_fn_mk]
+      exact Equiv.sum_comp (Equiv.prodComm _ _) (fun wv => Real.negMulLog (∑ u, ∑ x, q (wv.1, u, wv.2, x)))
+    rw [hE0, hE1, hE2] at hmi; simpa only [e, pWUV, Equiv.coe_fn_mk] using hmi
+  -- 2. `H(W, U) ≤ H(W, U, Y)` and `H(W, V) ≤ H(W, V, Z)`
+  have hWU_le : entN (fun wu : Fin kW × Fin kU => ∑ v, ∑ x, q (wu.1, wu.2, v, x)) ≤
+      entN (fun wuy : Fin kW × Fin kU × Fin d₁ => ∑ v, ∑ x, q (wuy.1, wuy.2.1, v, x) * T₁ x wuy.2.2) := by
+    let p : (Fin kW × Fin kU) × Fin d₁ → ℝ := fun z => ∑ v, ∑ x, q (z.1.1, z.1.2, v, x) * T₁ x z.2
+    have hle := entN_marg_fst_le p (fun z => Finset.sum_nonneg fun v _ => Finset.sum_nonneg fun x _ => mul_nonneg (hq.1 _) (hT₁.1 _ _))
+    have hm1 : (fun wu : Fin kW × Fin kU => ∑ y : Fin d₁, p (wu, y)) = fun wu => ∑ v, ∑ x, q (wu.1, wu.2, v, x) := by
+      ext ⟨w, u⟩; simp only [p]; rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun v _ => ?_
+      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun x _ => by rw [← Finset.mul_sum, hT₁.2 x, mul_one]
+    have hEp : entN p = entN (fun wuy : Fin kW × Fin kU × Fin d₁ => ∑ v, ∑ x, q (wuy.1, wuy.2.1, v, x) * T₁ x wuy.2.2) := by
+      simp only [entN, p]; exact Equiv.sum_comp (Equiv.prodAssoc _ _ _) (fun wuy => Real.negMulLog (∑ v, ∑ x, q (wuy.1, wuy.2.1, v, x) * T₁ x wuy.2.2))
+    rwa [hm1, hEp] at hle
+  have hWV_le : entN (fun wv : Fin kW × Fin kV => ∑ u, ∑ x, q (wv.1, u, wv.2, x)) ≤
+      entN (fun wvz : Fin kW × Fin kV × Fin d₂ => ∑ u, ∑ x, q (wvz.1, u, wvz.2.1, x) * T₂ x wvz.2.2) := by
+    let p : (Fin kW × Fin kV) × Fin d₂ → ℝ := fun z => ∑ u, ∑ x, q (z.1.1, u, z.1.2, x) * T₂ x z.2
+    have hle := entN_marg_fst_le p (fun z => Finset.sum_nonneg fun u _ => Finset.sum_nonneg fun x _ => mul_nonneg (hq.1 _) (hT₂.1 _ _))
+    have hm1 : (fun wv : Fin kW × Fin kV => ∑ z : Fin d₂, p (wv, z)) = fun wv => ∑ u, ∑ x, q (wv.1, u, wv.2, x) := by
+      ext ⟨w, v⟩; simp only [p]; rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun u _ => ?_
+      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun x _ => by rw [← Finset.mul_sum, hT₂.2 x, mul_one]
+    have hEp : entN p = entN (fun wvz : Fin kW × Fin kV × Fin d₂ => ∑ u, ∑ x, q (wvz.1, u, wvz.2.1, x) * T₂ x wvz.2.2) := by
+      simp only [entN, p]; exact Equiv.sum_comp (Equiv.prodAssoc _ _ _) (fun wvz => Real.negMulLog (∑ u, ∑ x, q (wvz.1, u, wvz.2.1, x) * T₂ x wvz.2.2))
+    rwa [hm1, hEp] at hle
+  -- 3. `H(W, Z) ≤ H(W) + H(Z)` via `entN_cond_mi_nonneg` with `Unit`
+  have hWZ_sub : entN (fun wz : Fin kW × Fin d₂ => ∑ u, ∑ v, ∑ x, q (wz.1, u, v, x) * T₂ x wz.2) ≤
+      entN (fun w : Fin kW => ∑ u, ∑ v, ∑ x, q (w, u, v, x)) +
+      entN (fun z : Fin d₂ => ∑ w, ∑ u, ∑ v, ∑ x, q (w, u, v, x) * T₂ x z) := by
+    let Q3 : Fin kW × Fin d₂ × Unit → ℝ := fun a => ∑ u, ∑ v, ∑ x, q (a.1, u, v, x) * T₂ x a.2.1
+    have hQ3 : IsPmf Q3 := ⟨fun a => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+        mul_nonneg (hq.1 _) (hT₂.1 _ _), by
+      simp only [Q3, Fintype.sum_prod_type, Finset.univ_unique, Finset.sum_singleton]
+      have h1 : ∀ w, ∑ z, ∑ u, ∑ v, ∑ x, q (w, u, v, x) * T₂ x z = ∑ u, ∑ v, ∑ x, q (w, u, v, x) := fun w => by
+        rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun u _ => ?_
+        rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun v _ => ?_
+        rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun x _ => by rw [← Finset.mul_sum, hT₂.2 x, mul_one]
+      simp_rw [h1]; simpa [Fintype.sum_prod_type] using hq.2⟩
+    have hmi := entN_cond_mi_nonneg Q3 hQ3
+    have hC0 : entN (fun _ : Unit => ∑ w : Fin kW, ∑ z : Fin d₂, Q3 (w, z, ())) = 0 := by
+      have h1 : (∑ w : Fin kW, ∑ z : Fin d₂, Q3 (w, z, ())) = 1 := by
+        simpa [Fintype.sum_prod_type] using hQ3.2
+      simp [entN, h1]
+    have hEQ3 : entN Q3 = entN (fun wz : Fin kW × Fin d₂ => ∑ u, ∑ v, ∑ x, q (wz.1, u, v, x) * T₂ x wz.2) := by
+      simp only [entN, Q3, Fintype.sum_prod_type, Finset.univ_unique, Finset.sum_singleton]
+    have hEA : entN (fun ac : Fin kW × Unit => ∑ z : Fin d₂, Q3 (ac.1, z, ac.2)) =
+        entN (fun w : Fin kW => ∑ u, ∑ v, ∑ x, q (w, u, v, x)) := by
+      simp only [entN, Q3, Fintype.sum_prod_type, Finset.univ_unique, Finset.sum_singleton]
+      refine Finset.sum_congr rfl fun w _ => congrArg Real.negMulLog ?_
+      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun u _ => ?_
+      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun v _ => ?_
+      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun x _ => by rw [← Finset.mul_sum, hT₂.2 x, mul_one]
+    have hEB : entN (fun bc : Fin d₂ × Unit => ∑ w : Fin kW, Q3 (w, bc.1, bc.2)) =
+        entN (fun z : Fin d₂ => ∑ w, ∑ u, ∑ v, ∑ x, q (w, u, v, x) * T₂ x z) := by
+      simp only [entN, Q3, Fintype.sum_prod_type, Finset.univ_unique, Finset.sum_singleton]
+    rw [hC0, hEQ3, hEA, hEB, zero_add] at hmi; exact hmi
+  -- 4. `H(Y) ≤ log d₁` and `H(Z) ≤ log d₂`
+  have hY_le : entN (fun y : Fin d₁ => ∑ w, ∑ u, ∑ v, ∑ x, q (w, u, v, x) * T₁ x y) ≤ Real.log (d₁ : ℝ) := by
+    have hpmf : IsPmf (fun y : Fin d₁ => ∑ w, ∑ u, ∑ v, ∑ x, q (w, u, v, x) * T₁ x y) :=
+      ⟨fun _ => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+          Finset.sum_nonneg fun _ _ => mul_nonneg (hq.1 _) (hT₁.1 _ _), by
+        rw [Finset.sum_comm]
+        have h1 : ∀ w, ∑ y, ∑ u, ∑ v, ∑ x, q (w, u, v, x) * T₁ x y = ∑ u, ∑ v, ∑ x, q (w, u, v, x) := fun w => by
+          rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun u _ => ?_
+          rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun v _ => ?_
+          rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun x _ => by rw [← Finset.mul_sum, hT₁.2 x, mul_one]
+        simp_rw [h1]; simpa [Fintype.sum_prod_type] using hq.2⟩
+    simpa [Fintype.card_fin] using entN_le_log_card _ hpmf
+  have hZ_le : entN (fun z : Fin d₂ => ∑ w, ∑ u, ∑ v, ∑ x, q (w, u, v, x) * T₂ x z) ≤ Real.log (d₂ : ℝ) := by
+    have hpmf : IsPmf (fun z : Fin d₂ => ∑ w, ∑ u, ∑ v, ∑ x, q (w, u, v, x) * T₂ x z) :=
+      ⟨fun _ => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+          Finset.sum_nonneg fun _ _ => mul_nonneg (hq.1 _) (hT₂.1 _ _), by
+        rw [Finset.sum_comm]
+        have h1 : ∀ w, ∑ z, ∑ u, ∑ v, ∑ x, q (w, u, v, x) * T₂ x z = ∑ u, ∑ v, ∑ x, q (w, u, v, x) := fun w => by
+          rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun u _ => ?_
+          rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun v _ => ?_
+          rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun x _ => by rw [← Finset.mul_sum, hT₂.2 x, mul_one]
+        simp_rw [h1]; simpa [Fintype.sum_prod_type] using hq.2⟩
+    simpa [Fintype.card_fin] using entN_le_log_card _ hpmf
+  dsimp only [martonObj]
+  have hmin_le : min (entN (fun w => ∑ u, ∑ v, ∑ x, q (w, u, v, x)) +
+                      entN (fun y => ∑ w, ∑ u, ∑ v, ∑ x, q (w, u, v, x) * T₁ x y) -
+                      entN (fun wy : Fin kW × Fin d₁ => ∑ u, ∑ v, ∑ x, q (wy.1, u, v, x) * T₁ x wy.2))
+                     (entN (fun w => ∑ u, ∑ v, ∑ x, q (w, u, v, x)) +
+                      entN (fun z => ∑ w, ∑ u, ∑ v, ∑ x, q (w, u, v, x) * T₂ x z) -
+                      entN (fun wz : Fin kW × Fin d₂ => ∑ u, ∑ v, ∑ x, q (wz.1, u, v, x) * T₂ x wz.2)) ≤
+                 entN (fun w => ∑ u, ∑ v, ∑ x, q (w, u, v, x)) +
+                 entN (fun y => ∑ w, ∑ u, ∑ v, ∑ x, q (w, u, v, x) * T₁ x y) -
+                 entN (fun wy : Fin kW × Fin d₁ => ∑ u, ∑ v, ∑ x, q (wy.1, u, v, x) * T₁ x wy.2) := min_le_left _ _
+  dsimp only [pWUV] at hmi_UV
+  linarith
+
+/-- **Operational Marton Sum-Rate TV Continuity (`marton_sum_rate_tv_continuity`):**
+For any two 2-receiver broadcast channels `(T₁, T₂)` and `(T₁', T₂')` with worst-case row TV
+distances `≤ ε₁, ε₂`:
+`|martonSumRate T₁ T₂ - martonSumRate T₁' T₂'| ≤ F_mod d₁ ε₁ + F_mod d₂ ε₂`. -/
+theorem marton_sum_rate_tv_continuity {m d₁ d₂ : ℕ} (hm : 0 < m)
+    (T₁ T₁' : Fin m → Fin d₁ → ℝ) (T₂ T₂' : Fin m → Fin d₂ → ℝ)
+    (hT₁ : IsStoch T₁) (hT₁' : IsStoch T₁') (hT₂ : IsStoch T₂) (hT₂' : IsStoch T₂')
+    (ε₁ ε₂ : ℝ) (hε₁ : ∀ x, tvDist (T₁ x) (T₁' x) ≤ ε₁) (hε₂ : ∀ x, tvDist (T₂ x) (T₂' x) ≤ ε₂) :
+    |martonSumRate T₁ T₂ - martonSumRate T₁' T₂'| ≤ F_mod d₁ ε₁ + F_mod d₂ ε₂ := by
+  have hε1_nn : 0 ≤ ε₁ := (mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ => abs_nonneg _)).trans (hε₁ ⟨0, hm⟩)
+  have hε2_nn : 0 ≤ ε₂ := (mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ => abs_nonneg _)).trans (hε₂ ⟨0, hm⟩)
+  -- Pointwise bound `|martonObj T₁ T₂ q - martonObj T₁' T₂' q| ≤ F_mod d₁ ε₁ + F_mod d₂ ε₂`
+  have hpt : ∀ (kW kU kV : ℕ) (q : Fin kW × Fin kU × Fin kV × Fin m → ℝ), IsPmf q →
+      |martonObj T₁ T₂ q - martonObj T₁' T₂' q| ≤ F_mod d₁ ε₁ + F_mod d₂ ε₂ := by
+    intro kW kU kV q hq
+    -- Helper to build the conditional maximal coupling `J` for a single receiver
+    have hbuild : ∀ {d kA kB : ℕ} (S S' : Fin m → Fin d → ℝ) (hS : IsStoch S) (hS' : IsStoch S')
+        (ε : ℝ) (hε : ∀ x, tvDist (S x) (S' x) ≤ ε) (pABX : Fin kA × Fin kB × Fin m → ℝ) (hpABX : IsPmf pABX),
+        ∃ J : Fin kA × Fin kB × Fin d × Fin d → ℝ, IsPmf J ∧
+          ((fun aby : Fin kA × Fin kB × Fin d => ∑ y2, J (aby.1, aby.2.1, aby.2.2, y2)) =
+            fun aby => ∑ x, pABX (aby.1, aby.2.1, x) * S x aby.2.2) ∧
+          ((fun aby : Fin kA × Fin kB × Fin d => ∑ y1, J (aby.1, aby.2.1, y1, aby.2.2)) =
+            fun aby => ∑ x, pABX (aby.1, aby.2.1, x) * S' x aby.2.2) ∧
+          (entN (fun yy : Fin d × Fin d => ∑ a, ∑ b, J (a, b, yy.1, yy.2)) -
+           entN (fun y2 : Fin d => ∑ a, ∑ b, ∑ y1, J (a, b, y1, y2)) ≤ F_mod d ε) ∧
+          (entN (fun yy : Fin d × Fin d => ∑ a, ∑ b, J (a, b, yy.1, yy.2)) -
+           entN (fun y1 : Fin d => ∑ a, ∑ b, ∑ y2, J (a, b, y1, y2)) ≤ F_mod d ε) := by
+      intro d kA kB S S' hS hS' ε hε pABX hpABX
+      have hspec := fun x => maxCouplingRow_spec ⟨hS.1 x, hS.2 x⟩ ⟨hS'.1 x, hS'.2 x⟩
+      let J : Fin kA × Fin kB × Fin d × Fin d → ℝ := fun z =>
+        ∑ x : Fin m, pABX (z.1, z.2.1, x) * maxCouplingRow (S x) (S' x) (z.2.2.1, z.2.2.2)
+      have hJ_pmf : IsPmf J := ⟨fun z => Finset.sum_nonneg fun x _ => mul_nonneg (hpABX.1 _) ((hspec x).1 _), by
+        simp only [J, Fintype.sum_prod_type]
+        have h1 : ∀ a b, ∑ y1 : Fin d, ∑ y2 : Fin d, ∑ x : Fin m, pABX (a, b, x) * maxCouplingRow (S x) (S' x) (y1, y2) =
+            ∑ x : Fin m, pABX (a, b, x) := fun a b => by
+          have hi : ∀ y1, ∑ y2 : Fin d, ∑ x : Fin m, pABX (a, b, x) * maxCouplingRow (S x) (S' x) (y1, y2) =
+              ∑ x : Fin m, pABX (a, b, x) * S x y1 := fun y1 => by
+            rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun x _ => by rw [← Finset.mul_sum, (hspec x).2.1 y1]
+          simp_rw [hi]; rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun x _ => by rw [← Finset.mul_sum, hS.2 x, mul_one]
+        simp_rw [h1]; simpa [Fintype.sum_prod_type] using hpABX.2⟩
+      have hm1 : (fun aby : Fin kA × Fin kB × Fin d => ∑ y2, J (aby.1, aby.2.1, aby.2.2, y2)) =
+          fun aby => ∑ x, pABX (aby.1, aby.2.1, x) * S x aby.2.2 := by
+        ext ⟨a, b, y1⟩; simp only [J]; rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun x _ => by rw [← Finset.mul_sum, (hspec x).2.1 y1]
+      have hm2 : (fun aby : Fin kA × Fin kB × Fin d => ∑ y1, J (aby.1, aby.2.1, y1, aby.2.2)) =
+          fun aby => ∑ x, pABX (aby.1, aby.2.1, x) * S' x aby.2.2 := by
+        ext ⟨a, b, y2⟩; simp only [J]; rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun x _ => by rw [← Finset.mul_sum, (hspec x).2.2.1 y2]
+      let P12 : Fin d × Fin d → ℝ := fun yy => ∑ a, ∑ b, J (a, b, yy.1, yy.2)
+      have hP12_pmf : IsPmf P12 := ⟨fun _ => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => hJ_pmf.1 _, by
+        simp only [P12, Fintype.sum_prod_type]
+        calc ∑ y1 : Fin d, ∑ y2 : Fin d, ∑ a : Fin kA, ∑ b : Fin kB, J (a, b, y1, y2)
+            = ∑ y1 : Fin d, ∑ a : Fin kA, ∑ y2 : Fin d, ∑ b : Fin kB, J (a, b, y1, y2) :=
+              Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+          _ = ∑ a : Fin kA, ∑ y1 : Fin d, ∑ y2 : Fin d, ∑ b : Fin kB, J (a, b, y1, y2) := Finset.sum_comm
+          _ = ∑ a : Fin kA, ∑ y1 : Fin d, ∑ b : Fin kB, ∑ y2 : Fin d, J (a, b, y1, y2) :=
+              Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+          _ = ∑ a : Fin kA, ∑ b : Fin kB, ∑ y1 : Fin d, ∑ y2 : Fin d, J (a, b, y1, y2) :=
+              Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+          _ = 1 := by simpa [Fintype.sum_prod_type] using hJ_pmf.2⟩
+      let pX : Fin m → ℝ := fun x => ∑ a, ∑ b, pABX (a, b, x)
+      have hpX_sum : ∑ x : Fin m, pX x = 1 := by
+        simp only [pX]
+        calc ∑ x : Fin m, ∑ a : Fin kA, ∑ b : Fin kB, pABX (a, b, x)
+            = ∑ a : Fin kA, ∑ x : Fin m, ∑ b : Fin kB, pABX (a, b, x) := Finset.sum_comm
+          _ = ∑ a : Fin kA, ∑ b : Fin kB, ∑ x : Fin m, pABX (a, b, x) :=
+              Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+          _ = 1 := by simpa [Fintype.sum_prod_type] using hpABX.2
+      have hP12_eq : ∀ y1 y2, P12 (y1, y2) = ∑ x : Fin m, pX x * maxCouplingRow (S x) (S' x) (y1, y2) := fun y1 y2 => by
+        simp only [P12, J, pX, Finset.sum_mul]
+        calc ∑ a : Fin kA, ∑ b : Fin kB, ∑ x : Fin m, pABX (a, b, x) * maxCouplingRow (S x) (S' x) (y1, y2)
+            = ∑ a : Fin kA, ∑ x : Fin m, ∑ b : Fin kB, pABX (a, b, x) * maxCouplingRow (S x) (S' x) (y1, y2) :=
+              Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+          _ = ∑ x : Fin m, ∑ a : Fin kA, ∑ b : Fin kB, pABX (a, b, x) * maxCouplingRow (S x) (S' x) (y1, y2) := Finset.sum_comm
+      have herr_le : (∑ y2 : Fin d, ∑ y1 : Fin d, if y2 = y1 then 0 else P12 (y1, y2)) ≤ ε := by
+        simp_rw [hP12_eq]
+        have hpull : ∀ y2 y1, (if y2 = y1 then (0 : ℝ) else ∑ x : Fin m, pX x * maxCouplingRow (S x) (S' x) (y1, y2)) =
+            ∑ x : Fin m, if y2 = y1 then 0 else pX x * maxCouplingRow (S x) (S' x) (y1, y2) := fun _ _ => by split_ifs <;> simp
+        simp_rw [hpull]
+        have hsw : ∀ y2, ∑ y1 : Fin d, ∑ x : Fin m, (if y2 = y1 then (0 : ℝ) else pX x * maxCouplingRow (S x) (S' x) (y1, y2)) =
+            ∑ x : Fin m, ∑ y1 : Fin d, if y2 = y1 then 0 else pX x * maxCouplingRow (S x) (S' x) (y1, y2) := fun _ => Finset.sum_comm
+        simp_rw [hsw]; rw [Finset.sum_comm]
+        have hrew : ∀ x : Fin m, (∑ y2 : Fin d, ∑ y1 : Fin d, if y2 = y1 then (0 : ℝ) else pX x * maxCouplingRow (S x) (S' x) (y1, y2)) =
+            pX x * tvDist (S x) (S' x) := fun x => by
+          rw [← (hspec x).2.2.2, Finset.mul_sum]; refine Finset.sum_congr rfl fun y2 _ => ?_
+          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun y1 _ => by split_ifs <;> simp
+        simp_rw [hrew]
+        calc ∑ x : Fin m, pX x * tvDist (S x) (S' x)
+            ≤ ∑ x : Fin m, pX x * ε := Finset.sum_le_sum fun x _ =>
+              mul_le_mul_of_nonneg_left (hε x) (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => hpABX.1 _)
+          _ = ε := by rw [← Finset.sum_mul, hpX_sum, one_mul]
+      have hA : entN P12 - entN (fun y2 : Fin d => ∑ a, ∑ b, ∑ y1, J (a, b, y1, y2)) ≤ F_mod d ε := by
+        have hEq : (fun y2 : Fin d => ∑ y1 : Fin d, P12 (y1, y2)) = fun y2 => ∑ a, ∑ b, ∑ y1, J (a, b, y1, y2) := by
+          ext y2; simp only [P12]
+          calc ∑ y1 : Fin d, ∑ a : Fin kA, ∑ b : Fin kB, J (a, b, y1, y2)
+              = ∑ a : Fin kA, ∑ y1 : Fin d, ∑ b : Fin kB, J (a, b, y1, y2) := Finset.sum_comm
+            _ = ∑ a : Fin kA, ∑ b : Fin kB, ∑ y1 : Fin d, J (a, b, y1, y2) := Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+        rw [← hEq]; exact entN_pair_cond_le_F_mod P12 hP12_pmf herr_le
+      have hB : entN P12 - entN (fun y1 : Fin d => ∑ a, ∑ b, ∑ y2, J (a, b, y1, y2)) ≤ F_mod d ε := by
+        let P21 : Fin d × Fin d → ℝ := fun yy => P12 (yy.2, yy.1)
+        have hP21 : IsPmf P21 := ⟨fun _ => hP12_pmf.1 _, (Equiv.sum_comp (Equiv.prodComm _ _) P12).trans hP12_pmf.2⟩
+        have hEP : entN P21 = entN P12 := by simp only [entN, P21]; exact Equiv.sum_comp (Equiv.prodComm _ _) (fun yy => Real.negMulLog (P12 yy))
+        have hEq : (fun y1 : Fin d => ∑ y2 : Fin d, P21 (y2, y1)) = fun y1 => ∑ a, ∑ b, ∑ y2, J (a, b, y1, y2) := by
+          ext y1; simp only [P21, P12]
+          calc ∑ y2 : Fin d, ∑ a : Fin kA, ∑ b : Fin kB, J (a, b, y1, y2)
+              = ∑ a : Fin kA, ∑ y2 : Fin d, ∑ b : Fin kB, J (a, b, y1, y2) := Finset.sum_comm
+            _ = ∑ a : Fin kA, ∑ b : Fin kB, ∑ y2 : Fin d, J (a, b, y1, y2) := Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+        have herr21 : (∑ y1 : Fin d, ∑ y2 : Fin d, if y1 = y2 then 0 else P21 (y2, y1)) ≤ ε := by
+          have hsw : (∑ y1 : Fin d, ∑ y2 : Fin d, if y1 = y2 then 0 else P21 (y2, y1)) =
+              ∑ y2 : Fin d, ∑ y1 : Fin d, if y2 = y1 then 0 else P12 (y1, y2) := by
+            rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun y2 _ => Finset.sum_congr rfl fun y1 _ => by simp only [P21, eq_comm]
+          rw [hsw]; exact herr_le
+        have hf := entN_pair_cond_le_F_mod P21 hP21 herr21
+        rwa [hEP, hEq] at hf
+      exact ⟨J, hJ_pmf, hm1, hm2, hA, hB⟩
+    let pWUX : Fin kW × Fin kU × Fin m → ℝ := fun z => ∑ v, q (z.1, z.2.1, v, z.2.2)
+    have hpWUX : IsPmf pWUX := ⟨fun _ => Finset.sum_nonneg fun _ _ => hq.1 _, by
+      simp only [pWUX, Fintype.sum_prod_type]
+      have h1 : ∀ w u, ∑ x, ∑ v, q (w, u, v, x) = ∑ v, ∑ x, q (w, u, v, x) := fun _ _ => Finset.sum_comm
+      simp_rw [h1]; simpa [Fintype.sum_prod_type] using hq.2⟩
+    let pWVX : Fin kW × Fin kV × Fin m → ℝ := fun z => ∑ u, q (z.1, u, z.2.1, z.2.2)
+    have hpWVX : IsPmf pWVX := ⟨fun _ => Finset.sum_nonneg fun _ _ => hq.1 _, by
+      simp only [pWVX, Fintype.sum_prod_type]
+      have h1 : ∀ w, ∑ v, ∑ x, ∑ u, q (w, u, v, x) = ∑ u, ∑ v, ∑ x, q (w, u, v, x) := fun w => by
+        have hi : ∀ v, ∑ x, ∑ u, q (w, u, v, x) = ∑ u, ∑ x, q (w, u, v, x) := fun _ => Finset.sum_comm
+        simp_rw [hi]; exact Finset.sum_comm
+      simp_rw [h1]; simpa [Fintype.sum_prod_type] using hq.2⟩
+    rcases hbuild T₁ T₁' hT₁ hT₁' ε₁ hε₁ pWUX hpWUX with ⟨J₁, hJ₁, hm1_1, hm1_2, hA1, hB1⟩
+    rcases hbuild T₂ T₂' hT₂ hT₂' ε₂ hε₂ pWVX hpWVX with ⟨J₂, hJ₂, hm2_1, hm2_2, hA2, hB2⟩
+    have hm1_1' : (fun wuy : Fin kW × Fin kU × Fin d₁ => ∑ y2, J₁ (wuy.1, wuy.2.1, wuy.2.2, y2)) =
+        fun wuy => ∑ v, ∑ x, q (wuy.1, wuy.2.1, v, x) * T₁ x wuy.2.2 := by
+      rw [hm1_1]; ext ⟨w, u, y⟩; simp only [pWUX, Finset.sum_mul]; exact Finset.sum_comm
+    have hm1_2' : (fun wuy : Fin kW × Fin kU × Fin d₁ => ∑ y1, J₁ (wuy.1, wuy.2.1, y1, wuy.2.2)) =
+        fun wuy => ∑ v, ∑ x, q (wuy.1, wuy.2.1, v, x) * T₁' x wuy.2.2 := by
+      rw [hm1_2]; ext ⟨w, u, y⟩; simp only [pWUX, Finset.sum_mul]; exact Finset.sum_comm
+    have hm2_1' : (fun wvz : Fin kW × Fin kV × Fin d₂ => ∑ z2, J₂ (wvz.1, wvz.2.1, wvz.2.2, z2)) =
+        fun wvz => ∑ u, ∑ x, q (wvz.1, u, wvz.2.1, x) * T₂ x wvz.2.2 := by
+      rw [hm2_1]; ext ⟨w, v, z⟩; simp only [pWVX, Finset.sum_mul]; exact Finset.sum_comm
+    have hm2_2' : (fun wvz : Fin kW × Fin kV × Fin d₂ => ∑ z1, J₂ (wvz.1, wvz.2.1, z1, wvz.2.2)) =
+        fun wvz => ∑ u, ∑ x, q (wvz.1, u, wvz.2.1, x) * T₂' x wvz.2.2 := by
+      rw [hm2_2]; ext ⟨w, v, z⟩; simp only [pWVX, Finset.sum_mul]; exact Finset.sum_comm
+    exact martonObj_diff_le_of_couplings T₁ T₁' T₂ T₂' q (F_mod d₁ ε₁) (F_mod d₂ ε₂)
+      (F_mod_nonneg d₁ hε1_nn) (F_mod_nonneg d₂ hε2_nn) J₁ hJ₁ hm1_1' hm1_2' hA1 hB1 J₂ hJ₂ hm2_1' hm2_2' hA2 hB2
+  -- Take `sSup` over all `(kW, kU, kV, q)`
+  let q0 : Fin 1 × Fin 1 × Fin 1 × Fin m → ℝ := fun z => if z.2.2.2 = ⟨0, hm⟩ then 1 else 0
+  have hq0 : IsPmf q0 := ⟨fun z => by dsimp [q0]; split_ifs <;> norm_num, by
+    simp only [q0, Fintype.sum_prod_type]; simp⟩
+  have hne1 : {v : ℝ | ∃ (kW kU kV : ℕ) (q : Fin kW × Fin kU × Fin kV × Fin m → ℝ), IsPmf q ∧ v = martonObj T₁ T₂ q}.Nonempty :=
+    ⟨martonObj T₁ T₂ q0, 1, 1, 1, q0, hq0, rfl⟩
+  have hne2 : {v : ℝ | ∃ (kW kU kV : ℕ) (q : Fin kW × Fin kU × Fin kV × Fin m → ℝ), IsPmf q ∧ v = martonObj T₁' T₂' q}.Nonempty :=
+    ⟨martonObj T₁' T₂' q0, 1, 1, 1, q0, hq0, rfl⟩
+  have hbdd1 : BddAbove {v : ℝ | ∃ (kW kU kV : ℕ) (q : Fin kW × Fin kU × Fin kV × Fin m → ℝ), IsPmf q ∧ v = martonObj T₁ T₂ q} :=
+    ⟨Real.log (d₁ : ℝ) + Real.log (d₂ : ℝ), by rintro _ ⟨_, _, _, q, hq, rfl⟩; exact martonObj_le_log_sum hm T₁ hT₁ T₂ hT₂ q hq⟩
+  have hbdd2 : BddAbove {v : ℝ | ∃ (kW kU kV : ℕ) (q : Fin kW × Fin kU × Fin kV × Fin m → ℝ), IsPmf q ∧ v = martonObj T₁' T₂' q} :=
+    ⟨Real.log (d₁ : ℝ) + Real.log (d₂ : ℝ), by rintro _ ⟨_, _, _, q, hq, rfl⟩; exact martonObj_le_log_sum hm T₁' hT₁' T₂' hT₂' q hq⟩
+  have h1 : martonSumRate T₁ T₂ ≤ martonSumRate T₁' T₂' + (F_mod d₁ ε₁ + F_mod d₂ ε₂) := by
+    apply csSup_le hne1; rintro _ ⟨kW, kU, kV, q, hq, rfl⟩
+    have hd := hpt kW kU kV q hq; rw [abs_le] at hd
+    have hmem : martonObj T₁' T₂' q ≤ martonSumRate T₁' T₂' := le_csSup hbdd2 ⟨kW, kU, kV, q, hq, rfl⟩
+    linarith
+  have h2 : martonSumRate T₁' T₂' ≤ martonSumRate T₁ T₂ + (F_mod d₁ ε₁ + F_mod d₂ ε₂) := by
+    apply csSup_le hne2; rintro _ ⟨kW, kU, kV, q, hq, rfl⟩
+    have hd := hpt kW kU kV q hq; rw [abs_le] at hd
+    have hmem : martonObj T₁ T₂ q ≤ martonSumRate T₁ T₂ := le_csSup hbdd1 ⟨kW, kU, kV, q, hq, rfl⟩
+    linarith
+  exact abs_le.mpr ⟨by linarith, by linarith⟩
+
+/-- **Operational Marton Sum-Rate Non-Additivity Gap Bound (`marton_sum_rate_nonadditivity_bound`):**
+For any 2-receiver channel `(T₁, T₂)` within row TV distances `(ε₁, ε₂)` of ANY channel `(T₁', T₂')`
+whose operational Marton sum-rate tensorizes (`martonSumRate_reg T₁' T₂' = martonSumRate T₁' T₂'`):
+`0 ≤ martonSumRate_reg T₁ T₂ - martonSumRate T₁ T₂ ≤ 2 * (F_mod d₁ ε₁ + F_mod d₂ ε₂)`. -/
+theorem marton_sum_rate_nonadditivity_bound {m d₁ d₂ : ℕ} (hm : 0 < m)
+    (T₁ T₁' : Fin m → Fin d₁ → ℝ) (T₂ T₂' : Fin m → Fin d₂ → ℝ)
+    (hT₁ : IsStoch T₁) (hT₁' : IsStoch T₁') (hT₂ : IsStoch T₂) (hT₂' : IsStoch T₂')
+    (ε₁ ε₂ : ℝ) (hε₁ : ∀ x, tvDist (T₁ x) (T₁' x) ≤ ε₁) (hε₂ : ∀ x, tvDist (T₂ x) (T₂' x) ≤ ε₂)
+    (htensor : martonSumRate_reg T₁' T₂' = martonSumRate T₁' T₂') :
+    0 ≤ martonSumRate_reg T₁ T₂ - martonSumRate T₁ T₂ ∧
+    martonSumRate_reg T₁ T₂ - martonSumRate T₁ T₂ ≤ 2 * (F_mod d₁ ε₁ + F_mod d₂ ε₂) := by
+  have hε1_nn : 0 ≤ ε₁ := (mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ => abs_nonneg _)).trans (hε₁ ⟨0, hm⟩)
+  have hε2_nn : 0 ≤ ε₂ := (mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ => abs_nonneg _)).trans (hε₂ ⟨0, hm⟩)
+  -- Step 1: Normalized `n`-letter continuity `|S_M(T^{\otimes n})/n - S_M(T'^{\otimes n})/n| ≤ F_mod d₁ ε₁ + F_mod d₂ ε₂`
+  have htensor_cont : ∀ n : ℕ, 1 ≤ n →
+      |martonSumRate (tensorChan T₁ n) (tensorChan T₂ n) / (n : ℝ) -
+       martonSumRate (tensorChan T₁' n) (tensorChan T₂' n) / (n : ℝ)| ≤ F_mod d₁ ε₁ + F_mod d₂ ε₂ := by
+    intro n hn
+    have hm_n : 0 < Fintype.card (Fin n → Fin m) := Fintype.card_pos_iff.mpr ⟨fun _ => ⟨0, hm⟩⟩
+    have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
+    -- Helper to build the coordinatewise `n`-letter maximal coupling for a single receiver
+    have hbuild_n : ∀ {d kA kB : ℕ} (S S' : Fin m → Fin d → ℝ) (hS : IsStoch S) (hS' : IsStoch S')
+        (ε : ℝ) (hε : ∀ x, tvDist (S x) (S' x) ≤ ε)
+        (pABX : Fin kA × Fin kB × Fin (Fintype.card (Fin n → Fin m)) → ℝ) (hpABX : IsPmf pABX),
+        ∃ J : Fin kA × Fin kB × Fin (Fintype.card (Fin n → Fin d)) × Fin (Fintype.card (Fin n → Fin d)) → ℝ, IsPmf J ∧
+          ((fun aby : Fin kA × Fin kB × Fin (Fintype.card (Fin n → Fin d)) => ∑ y2, J (aby.1, aby.2.1, aby.2.2, y2)) =
+            fun aby => ∑ x, pABX (aby.1, aby.2.1, x) * tensorChan S n x aby.2.2) ∧
+          ((fun aby : Fin kA × Fin kB × Fin (Fintype.card (Fin n → Fin d)) => ∑ y1, J (aby.1, aby.2.1, y1, aby.2.2)) =
+            fun aby => ∑ x, pABX (aby.1, aby.2.1, x) * tensorChan S' n x aby.2.2) ∧
+          (entN (fun yy : Fin (Fintype.card (Fin n → Fin d)) × Fin (Fintype.card (Fin n → Fin d)) => ∑ a, ∑ b, J (a, b, yy.1, yy.2)) -
+           entN (fun y2 : Fin (Fintype.card (Fin n → Fin d)) => ∑ a, ∑ b, ∑ y1, J (a, b, y1, y2)) ≤ (n : ℝ) * F_mod d ε) ∧
+          (entN (fun yy : Fin (Fintype.card (Fin n → Fin d)) × Fin (Fintype.card (Fin n → Fin d)) => ∑ a, ∑ b, J (a, b, yy.1, yy.2)) -
+           entN (fun y1 : Fin (Fintype.card (Fin n → Fin d)) => ∑ a, ∑ b, ∑ y2, J (a, b, y1, y2)) ≤ (n : ℝ) * F_mod d ε) := by
+      intro d kA kB S S' hS hS' ε hε pABX hpABX
+      let eX := Fintype.equivFin (Fin n → Fin m)
+      let eY := Fintype.equivFin (Fin n → Fin d)
+      have hspec := fun x => maxCouplingRow_spec ⟨hS.1 x, hS.2 x⟩ ⟨hS'.1 x, hS'.2 x⟩
+      let J : Fin kA × Fin kB × Fin (Fintype.card (Fin n → Fin d)) × Fin (Fintype.card (Fin n → Fin d)) → ℝ := fun z =>
+        ∑ x : Fin n → Fin m, pABX (z.1, z.2.1, eX x) *
+          ∏ t : Fin n, maxCouplingRow (S (x t)) (S' (x t)) (eY.symm z.2.2.1 t, eY.symm z.2.2.2 t)
+      have hprod_m1 : ∀ (x : Fin n → Fin m) (y1 : Fin n → Fin d),
+          ∑ y2 : Fin n → Fin d, (∏ t : Fin n, maxCouplingRow (S (x t)) (S' (x t)) (y1 t, y2 t)) =
+            ∏ t : Fin n, S (x t) (y1 t) := fun x y1 => by
+        rw [← Fintype.prod_sum (fun t y => maxCouplingRow (S (x t)) (S' (x t)) (y1 t, y))]
+        exact Finset.prod_congr rfl fun t _ => (hspec (x t)).2.1 (y1 t)
+      have hprod_m2 : ∀ (x : Fin n → Fin m) (y2 : Fin n → Fin d),
+          ∑ y1 : Fin n → Fin d, (∏ t : Fin n, maxCouplingRow (S (x t)) (S' (x t)) (y1 t, y2 t)) =
+            ∏ t : Fin n, S' (x t) (y2 t) := fun x y2 => by
+        rw [← Fintype.prod_sum (fun t y => maxCouplingRow (S (x t)) (S' (x t)) (y, y2 t))]
+        exact Finset.prod_congr rfl fun t _ => (hspec (x t)).2.2.1 (y2 t)
+      have hm1 : (fun aby : Fin kA × Fin kB × Fin (Fintype.card (Fin n → Fin d)) => ∑ y2, J (aby.1, aby.2.1, aby.2.2, y2)) =
+          fun aby => ∑ x, pABX (aby.1, aby.2.1, x) * tensorChan S n x aby.2.2 := by
+        ext ⟨a, b, y1⟩; simp only [J, tensorChan]; rw [← Equiv.sum_comp eX, Finset.sum_comm]
+        refine Finset.sum_congr rfl fun x _ => ?_
+        rw [← Finset.mul_sum, ← Equiv.sum_comp eY]
+        simp only [eX, eY, Equiv.symm_apply_apply]; rw [hprod_m1 x]
+      have hm2 : (fun aby : Fin kA × Fin kB × Fin (Fintype.card (Fin n → Fin d)) => ∑ y1, J (aby.1, aby.2.1, y1, aby.2.2)) =
+          fun aby => ∑ x, pABX (aby.1, aby.2.1, x) * tensorChan S' n x aby.2.2 := by
+        ext ⟨a, b, y2⟩; simp only [J, tensorChan]; rw [← Equiv.sum_comp eX, Finset.sum_comm]
+        refine Finset.sum_congr rfl fun x _ => ?_
+        rw [← Finset.mul_sum, ← Equiv.sum_comp eY]
+        simp only [eX, eY, Equiv.symm_apply_apply]; rw [hprod_m2 x]
+      have hJ_pmf : IsPmf J := ⟨fun z => Finset.sum_nonneg fun x _ =>
+          mul_nonneg (hpABX.1 _) (Finset.prod_nonneg fun t _ => (hspec _).1 _), by
+        simp only [Fintype.sum_prod_type]
+        have h1 : ∀ a b, ∑ y1, ∑ y2, J (a, b, y1, y2) = ∑ x, pABX (a, b, x) := fun a b => by
+          have hi : ∀ y1, ∑ y2, J (a, b, y1, y2) = ∑ x, pABX (a, b, x) * tensorChan S n x y1 :=
+            fun y1 => congr_fun hm1 (a, b, y1)
+          simp_rw [hi]; rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun x _ => by rw [← Finset.mul_sum, (isStoch_tensorChan hS n).2 x, mul_one]
+        simp_rw [h1]; simpa [Fintype.sum_prod_type] using hpABX.2⟩
+      let pX : (Fin n → Fin m) → ℝ := fun x => ∑ a, ∑ b, pABX (a, b, eX x)
+      have hpX_sum : ∑ x : Fin n → Fin m, pX x = 1 := by
+        simp only [pX]; rw [Equiv.sum_comp eX (fun x => ∑ a, ∑ b, pABX (a, b, x))]
+        rw [Finset.sum_comm]
+        have h1 : ∑ a : Fin kA, ∑ x, ∑ b : Fin kB, pABX (a, b, x) =
+            ∑ a : Fin kA, ∑ b : Fin kB, ∑ x, pABX (a, b, x) :=
+          Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+        simpa [Fintype.sum_prod_type] using h1.trans (by simpa [Fintype.sum_prod_type] using hpABX.2)
+      let P12 : (Fin n → Fin d) × (Fin n → Fin d) → ℝ := fun yy =>
+        ∑ x : Fin n → Fin m, pX x * ∏ t : Fin n, maxCouplingRow (S (x t)) (S' (x t)) (yy.1 t, yy.2 t)
+      have hP12_match : ∀ y1 y2, (∑ a, ∑ b, J (a, b, eY y1, eY y2)) = P12 (y1, y2) := fun y1 y2 => by
+        simp only [J, P12, pX, Finset.sum_mul, eY, Equiv.symm_apply_apply]
+        calc ∑ a : Fin kA, ∑ b : Fin kB, ∑ x : Fin n → Fin m, pABX (a, b, eX x) * ∏ t : Fin n, maxCouplingRow (S (x t)) (S' (x t)) (y1 t, y2 t)
+            = ∑ a : Fin kA, ∑ x : Fin n → Fin m, ∑ b : Fin kB, pABX (a, b, eX x) * ∏ t : Fin n, maxCouplingRow (S (x t)) (S' (x t)) (y1 t, y2 t) :=
+              Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+          _ = ∑ x : Fin n → Fin m, ∑ a : Fin kA, ∑ b : Fin kB, pABX (a, b, eX x) * ∏ t : Fin n, maxCouplingRow (S (x t)) (S' (x t)) (y1 t, y2 t) := Finset.sum_comm
+      have hP12_pmf : IsPmf P12 := ⟨fun yy => Finset.sum_nonneg fun x _ =>
+          mul_nonneg (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => hpABX.1 _)
+            (Finset.prod_nonneg fun t _ => (hspec _).1 _), by
+        simp only [P12, Fintype.sum_prod_type]
+        have h1 : ∀ y1 : Fin n → Fin d, ∑ y2 : Fin n → Fin d, ∑ x : Fin n → Fin m,
+            pX x * ∏ t : Fin n, maxCouplingRow (S (x t)) (S' (x t)) (y1 t, y2 t) =
+            ∑ x : Fin n → Fin m, pX x * ∏ t : Fin n, S (x t) (y1 t) := fun y1 => by
+          rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun x _ => by rw [← Finset.mul_sum, hprod_m1 x y1]
+        simp_rw [h1]; rw [Finset.sum_comm]
+        have h2 : ∀ x : Fin n → Fin m, ∑ y1 : Fin n → Fin d, pX x * ∏ t : Fin n, S (x t) (y1 t) = pX x := fun x => by
+          rw [← Finset.mul_sum, ← Fintype.prod_sum (fun t y => S (x t) y), Finset.prod_eq_one fun t _ => hS.2 (x t), mul_one]
+        simp_rw [h2]; exact hpX_sum⟩
+      have hcoord_err : ∀ t : Fin n,
+          (∑ b : Fin d, ∑ a : Fin d, if b = a then 0 else
+            ∑ y1 : Fin n → Fin d, ∑ y2 : Fin n → Fin d, if y1 t = a ∧ y2 t = b then P12 (y1, y2) else 0) ≤ ε := by
+        intro t
+        have hcoord_P : ∀ a b : Fin d,
+            (∑ y1 : Fin n → Fin d, ∑ y2 : Fin n → Fin d, if y1 t = a ∧ y2 t = b then P12 (y1, y2) else 0) =
+            ∑ x : Fin n → Fin m, pX x * maxCouplingRow (S (x t)) (S' (x t)) (a, b) := fun a b => by
+          simp only [P12]
+          have hpull : ∀ y1 y2 : Fin n → Fin d,
+              (if y1 t = a ∧ y2 t = b then ∑ x : Fin n → Fin m, pX x * ∏ s : Fin n, maxCouplingRow (S (x s)) (S' (x s)) (y1 s, y2 s) else 0) =
+              ∑ x : Fin n → Fin m, if y1 t = a ∧ y2 t = b then pX x * ∏ s : Fin n, maxCouplingRow (S (x s)) (S' (x s)) (y1 s, y2 s) else 0 :=
+            fun _ _ => by split_ifs <;> simp
+          simp_rw [hpull]
+          have hsw : ∀ y1 : Fin n → Fin d, ∑ y2 : Fin n → Fin d, ∑ x : Fin n → Fin m,
+              (if y1 t = a ∧ y2 t = b then pX x * ∏ s : Fin n, maxCouplingRow (S (x s)) (S' (x s)) (y1 s, y2 s) else 0) =
+              ∑ x : Fin n → Fin m, ∑ y2 : Fin n → Fin d,
+              if y1 t = a ∧ y2 t = b then pX x * ∏ s : Fin n, maxCouplingRow (S (x s)) (S' (x s)) (y1 s, y2 s) else 0 :=
+            fun _ => Finset.sum_comm
+          simp_rw [hsw]; rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun x _ => ?_
+          let hsplit : (Fin n → Fin d) ≃ Fin d × ({s : Fin n // s ≠ t} → Fin d) :=
+            { toFun := fun y => (y t, fun s => y s.1)
+              invFun := fun z s => if h : s = t then z.1 else z.2 ⟨s, h⟩
+              left_inv := fun y => by funext s; by_cases h : s = t <;> [subst h; simp [h]]; simp
+              right_inv := fun ⟨c, r⟩ => Prod.ext (by simp) (funext fun s => by simp [s.2]) }
+          rw [← Equiv.sum_comp hsplit.symm, Fintype.sum_prod_type]
+          rw [Finset.sum_eq_single a (fun a' _ hne => Finset.sum_eq_zero fun _ _ => Finset.sum_eq_zero fun _ _ => by simp [hsplit, hne])
+            (fun h => absurd (Finset.mem_univ a) h)]
+          have hinner : ∀ r1 : ({s : Fin n // s ≠ t} → Fin d),
+              (∑ y2 : Fin n → Fin d, if hsplit.symm (a, r1) t = a ∧ y2 t = b then
+                pX x * ∏ s : Fin n, maxCouplingRow (S (x s)) (S' (x s)) (hsplit.symm (a, r1) s, y2 s) else 0) =
+              pX x * maxCouplingRow (S (x t)) (S' (x t)) (a, b) * ∏ s : {s : Fin n // s ≠ t}, S (x s.1) (r1 s) := fun r1 => by
+            rw [← Equiv.sum_comp hsplit.symm, Fintype.sum_prod_type]
+            rw [Finset.sum_eq_single b (fun b' _ hne => Finset.sum_eq_zero fun _ _ => by simp [hsplit, hne])
+              (fun h => absurd (Finset.mem_univ b) h)]
+            have hterm : ∀ r2 : ({s : Fin n // s ≠ t} → Fin d),
+                (if hsplit.symm (a, r1) t = a ∧ hsplit.symm (b, r2) t = b then
+                  pX x * ∏ s : Fin n, maxCouplingRow (S (x s)) (S' (x s)) (hsplit.symm (a, r1) s, hsplit.symm (b, r2) s) else 0) =
+                pX x * maxCouplingRow (S (x t)) (S' (x t)) (a, b) *
+                  ∏ s : {s : Fin n // s ≠ t}, maxCouplingRow (S (x s.1)) (S' (x s.1)) (r1 s, r2 s) := fun r2 => by
+              have ha1 : hsplit.symm (a, r1) t = a := by simp [hsplit]
+              have hb1 : hsplit.symm (b, r2) t = b := by simp [hsplit]
+              rw [if_pos ⟨ha1, hb1⟩, ← Finset.mul_prod_erase _ _ (Finset.mem_univ t), ha1, hb1, mul_assoc]
+              congr 2
+              rw [← Finset.prod_attach (Finset.univ.erase t)]
+              refine Finset.prod_bij (fun s _ => ⟨s.1, (Finset.mem_erase.mp s.2).1⟩)
+                (fun _ _ => Finset.mem_univ _)
+                (fun s1 _ s2 _ h => Subtype.ext (Subtype.mk.inj h))
+                (fun s _ => ⟨⟨s.1, Finset.mem_erase.mpr ⟨s.2, Finset.mem_univ _⟩⟩, Finset.mem_attach _ _, rfl⟩)
+                (fun s _ => by simp [hsplit, (Finset.mem_erase.mp s.2).1])
+            simp_rw [hterm, ← Finset.mul_sum,
+              ← Fintype.prod_sum (fun (s : {s : Fin n // s ≠ t}) y => maxCouplingRow (S (x s.1)) (S' (x s.1)) (r1 s, y))]
+            congr 1; exact Finset.prod_congr rfl fun s _ => (hspec (x s.1)).2.1 (r1 s)
+          simp_rw [hinner, ← Finset.mul_sum, ← Fintype.prod_sum (fun (s : {s : Fin n // s ≠ t}) y => S (x s.1) y)]
+          rw [Finset.prod_eq_one fun s _ => hS.2 (x s.1), mul_one]
+        simp_rw [hcoord_P]
+        have hpull : ∀ b a, (if b = a then (0 : ℝ) else ∑ x : Fin n → Fin m, pX x * maxCouplingRow (S (x t)) (S' (x t)) (a, b)) =
+            ∑ x : Fin n → Fin m, if b = a then 0 else pX x * maxCouplingRow (S (x t)) (S' (x t)) (a, b) := fun _ _ => by split_ifs <;> simp
+        simp_rw [hpull]
+        have hsw : ∀ b, ∑ a : Fin d, ∑ x : Fin n → Fin m, (if b = a then (0 : ℝ) else pX x * maxCouplingRow (S (x t)) (S' (x t)) (a, b)) =
+            ∑ x : Fin n → Fin m, ∑ a : Fin d, if b = a then 0 else pX x * maxCouplingRow (S (x t)) (S' (x t)) (a, b) := fun _ => Finset.sum_comm
+        simp_rw [hsw]; rw [Finset.sum_comm]
+        have hrew : ∀ x : Fin n → Fin m,
+            (∑ b : Fin d, ∑ a : Fin d, if b = a then (0 : ℝ) else pX x * maxCouplingRow (S (x t)) (S' (x t)) (a, b)) =
+            pX x * tvDist (S (x t)) (S' (x t)) := fun x => by
+          rw [← (hspec (x t)).2.2.2, Finset.mul_sum]; refine Finset.sum_congr rfl fun b _ => ?_
+          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun a _ => by split_ifs <;> simp
+        simp_rw [hrew]
+        calc ∑ x : Fin n → Fin m, pX x * tvDist (S (x t)) (S' (x t))
+            ≤ ∑ x : Fin n → Fin m, pX x * ε := Finset.sum_le_sum fun x _ =>
+              mul_le_mul_of_nonneg_left (hε (x t)) (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => hpABX.1 _)
+          _ = ε := by rw [← Finset.sum_mul, hpX_sum, one_mul]
+      have hEP12 : entN (fun yy : Fin (Fintype.card (Fin n → Fin d)) × Fin (Fintype.card (Fin n → Fin d)) => ∑ a, ∑ b, J (a, b, yy.1, yy.2)) = entN P12 := by
+        simp only [entN]; rw [← Equiv.sum_comp (Equiv.prodCongr eY eY)]
+        refine Finset.sum_congr rfl fun ⟨y1, y2⟩ _ => congrArg Real.negMulLog (hP12_match y1 y2)
+      have hEY2 : entN (fun y2 => ∑ a, ∑ b, ∑ y1, J (a, b, y1, y2)) = entN (fun y2 => ∑ y1, P12 (y1, y2)) := by
+        simp only [entN]; rw [← Equiv.sum_comp eY]
+        refine Finset.sum_congr rfl fun y2 _ => congrArg Real.negMulLog ?_
+        calc ∑ a : Fin kA, ∑ b : Fin kB, ∑ y1, J (a, b, y1, eY y2)
+            = ∑ a : Fin kA, ∑ b : Fin kB, ∑ y1 : Fin n → Fin d, J (a, b, eY y1, eY y2) :=
+              Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => (Equiv.sum_comp eY _).symm
+          _ = ∑ a : Fin kA, ∑ y1 : Fin n → Fin d, ∑ b : Fin kB, J (a, b, eY y1, eY y2) :=
+              Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+          _ = ∑ y1 : Fin n → Fin d, ∑ a : Fin kA, ∑ b : Fin kB, J (a, b, eY y1, eY y2) := Finset.sum_comm
+          _ = ∑ y1 : Fin n → Fin d, P12 (y1, y2) := Finset.sum_congr rfl fun y1 _ => hP12_match y1 y2
+      have hEY1 : entN (fun y1 => ∑ a, ∑ b, ∑ y2, J (a, b, y1, y2)) = entN (fun y1 => ∑ y2, P12 (y1, y2)) := by
+        simp only [entN]; rw [← Equiv.sum_comp eY]
+        refine Finset.sum_congr rfl fun y1 _ => congrArg Real.negMulLog ?_
+        calc ∑ a : Fin kA, ∑ b : Fin kB, ∑ y2, J (a, b, eY y1, y2)
+            = ∑ a : Fin kA, ∑ b : Fin kB, ∑ y2 : Fin n → Fin d, J (a, b, eY y1, eY y2) :=
+              Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => (Equiv.sum_comp eY _).symm
+          _ = ∑ a : Fin kA, ∑ y2 : Fin n → Fin d, ∑ b : Fin kB, J (a, b, eY y1, eY y2) :=
+              Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+          _ = ∑ y2 : Fin n → Fin d, ∑ a : Fin kA, ∑ b : Fin kB, J (a, b, eY y1, eY y2) := Finset.sum_comm
+          _ = ∑ y2 : Fin n → Fin d, P12 (y1, y2) := Finset.sum_congr rfl fun y2 _ => hP12_match y1 y2
+      have hA : entN (fun yy : Fin (Fintype.card (Fin n → Fin d)) × Fin (Fintype.card (Fin n → Fin d)) => ∑ a, ∑ b, J (a, b, yy.1, yy.2)) -
+          entN (fun y2 : Fin (Fintype.card (Fin n → Fin d)) => ∑ a, ∑ b, ∑ y1, J (a, b, y1, y2)) ≤ (n : ℝ) * F_mod d ε := by
+        rw [hEP12, hEY2]
+        refine (entN_cond_pi_le_sum n P12 hP12_pmf).trans ?_
+        calc ∑ t : Fin n, _
+            ≤ ∑ _t : Fin n, F_mod d ε := Finset.sum_le_sum fun t _ => by
+              let Pt : Fin d × Fin d → ℝ := fun ab =>
+                ∑ y1 : Fin n → Fin d, ∑ y2 : Fin n → Fin d, if y1 t = ab.1 ∧ y2 t = ab.2 then P12 (y1, y2) else 0
+              have hPt_pmf : IsPmf Pt := ⟨fun _ => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => by
+                  split_ifs <;> [exact hP12_pmf.1 _; exact le_refl 0], by
+                simp only [Pt, Fintype.sum_prod_type]
+                have h1 : ∀ a, ∑ b : Fin d, ∑ y1, ∑ y2, (if y1 t = a ∧ y2 t = b then P12 (y1, y2) else 0) =
+                    ∑ y1, ∑ y2, if y1 t = a then P12 (y1, y2) else 0 := fun a => by
+                  rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun y1 _ => ?_
+                  rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun y2 _ => ?_
+                  rw [Finset.sum_eq_single (y2 t) (fun b _ hne => by simp [Ne.symm hne]) (fun h => absurd (Finset.mem_univ _) h)]
+                  by_cases h : y1 t = a <;> simp [h]
+                simp_rw [h1]; rw [Finset.sum_comm]
+                have h2 : ∀ y1, ∑ a : Fin d, ∑ y2, (if y1 t = a then P12 (y1, y2) else 0) = ∑ y2, P12 (y1, y2) := fun y1 => by
+                  rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun y2 _ => by
+                    rw [Finset.sum_eq_single (y1 t) (fun a _ hne => by simp [Ne.symm hne]) (fun h => absurd (Finset.mem_univ _) h), if_pos rfl]
+                simp_rw [h2]; simpa [Fintype.sum_prod_type] using hP12_pmf.2⟩
+              have hPt_m2 : (fun b : Fin d => ∑ a : Fin d, Pt (a, b)) =
+                  fun b : Fin d => ∑ y1 : Fin n → Fin d, ∑ y2 : Fin n → Fin d, if y2 t = b then P12 (y1, y2) else 0 := by
+                ext b; simp only [Pt]; rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun y1 _ => ?_
+                rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun y2 _ => ?_
+                rw [Finset.sum_eq_single (y1 t) (fun a _ hne => by simp [Ne.symm hne]) (fun h => absurd (Finset.mem_univ _) h)]
+                by_cases h : y2 t = b <;> simp [h]
+              have hf := entN_pair_cond_le_F_mod Pt hPt_pmf (hcoord_err t)
+              rwa [hPt_m2] at hf
+          _ = (n : ℝ) * F_mod d ε := by simp [Finset.sum_const, nsmul_eq_mul]
+      have hB : entN (fun yy : Fin (Fintype.card (Fin n → Fin d)) × Fin (Fintype.card (Fin n → Fin d)) => ∑ a, ∑ b, J (a, b, yy.1, yy.2)) -
+          entN (fun y1 : Fin (Fintype.card (Fin n → Fin d)) => ∑ a, ∑ b, ∑ y2, J (a, b, y1, y2)) ≤ (n : ℝ) * F_mod d ε := by
+        rw [hEP12, hEY1]
+        let P21 : (Fin n → Fin d) × (Fin n → Fin d) → ℝ := fun yy => P12 (yy.2, yy.1)
+        have hP21 : IsPmf P21 := ⟨fun _ => hP12_pmf.1 _, (Equiv.sum_comp (Equiv.prodComm _ _) P12).trans hP12_pmf.2⟩
+        have hEP : entN P21 = entN P12 := by simp only [entN, P21]; exact Equiv.sum_comp (Equiv.prodComm _ _) (fun yy => Real.negMulLog (P12 yy))
+        rw [← hEP]
+        refine (entN_cond_pi_le_sum n P21 hP21).trans ?_
+        calc ∑ t : Fin n, _
+            ≤ ∑ _t : Fin n, F_mod d ε := Finset.sum_le_sum fun t _ => by
+              let Qt : Fin d × Fin d → ℝ := fun ab =>
+                ∑ y2 : Fin n → Fin d, ∑ y1 : Fin n → Fin d, if y2 t = ab.1 ∧ y1 t = ab.2 then P21 (y2, y1) else 0
+              have hQt_pmf : IsPmf Qt := ⟨fun _ => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => by
+                  split_ifs <;> [exact hP21.1 _; exact le_refl 0], by
+                simp only [Qt, Fintype.sum_prod_type]
+                have h1 : ∀ a, ∑ b : Fin d, ∑ y2, ∑ y1, (if y2 t = a ∧ y1 t = b then P21 (y2, y1) else 0) =
+                    ∑ y2, ∑ y1, if y2 t = a then P21 (y2, y1) else 0 := fun a => by
+                  rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun y2 _ => ?_
+                  rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun y1 _ => ?_
+                  rw [Finset.sum_eq_single (y1 t) (fun b _ hne => by simp [Ne.symm hne]) (fun h => absurd (Finset.mem_univ _) h)]
+                  by_cases h : y2 t = a <;> simp [h]
+                simp_rw [h1]; rw [Finset.sum_comm]
+                have h2 : ∀ y2, ∑ a : Fin d, ∑ y1, (if y2 t = a then P21 (y2, y1) else 0) = ∑ y1, P21 (y2, y1) := fun y2 => by
+                  rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun y1 _ => by
+                    rw [Finset.sum_eq_single (y2 t) (fun a _ hne => by simp [Ne.symm hne]) (fun h => absurd (Finset.mem_univ _) h), if_pos rfl]
+                simp_rw [h2]; simpa [Fintype.sum_prod_type] using hP21.2⟩
+              have hQt_m2 : (fun b : Fin d => ∑ a : Fin d, Qt (a, b)) =
+                  fun b : Fin d => ∑ y2 : Fin n → Fin d, ∑ y1 : Fin n → Fin d, if y1 t = b then P21 (y2, y1) else 0 := by
+                ext b; simp only [Qt]; rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun y2 _ => ?_
+                rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun y1 _ => ?_
+                rw [Finset.sum_eq_single (y2 t) (fun a _ hne => by simp [Ne.symm hne]) (fun h => absurd (Finset.mem_univ _) h)]
+                by_cases h : y1 t = b <;> simp [h]
+              have hQt_err : (∑ b : Fin d, ∑ a : Fin d, if b = a then 0 else Qt (a, b)) ≤ ε := by
+                have hsw : (∑ b : Fin d, ∑ a : Fin d, if b = a then 0 else Qt (a, b)) =
+                    ∑ a : Fin d, ∑ b : Fin d, if a = b then 0 else
+                      ∑ y1 : Fin n → Fin d, ∑ y2 : Fin n → Fin d, if y1 t = b ∧ y2 t = a then P12 (y1, y2) else 0 := by
+                  rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+                  by_cases hab : a = b
+                  · simp [hab]
+                  · rw [if_neg (Ne.symm hab), if_neg hab]; simp only [Qt, P21]; rw [Finset.sum_comm]
+                    refine Finset.sum_congr rfl fun y1 _ => Finset.sum_congr rfl fun y2 _ => by simp only [and_comm]
+                rw [hsw]; exact hcoord_err t
+              have hf := entN_pair_cond_le_F_mod Qt hQt_pmf hQt_err
+              rwa [hQt_m2] at hf
+          _ = (n : ℝ) * F_mod d ε := by simp [Finset.sum_const, nsmul_eq_mul]
+      exact ⟨J, hJ_pmf, hm1, hm2, hA, hB⟩
+    have hpt_n : ∀ (kW kU kV : ℕ) (q : Fin kW × Fin kU × Fin kV × Fin (Fintype.card (Fin n → Fin m)) → ℝ), IsPmf q →
+        |martonObj (tensorChan T₁ n) (tensorChan T₂ n) q - martonObj (tensorChan T₁' n) (tensorChan T₂' n) q| ≤
+          (n : ℝ) * F_mod d₁ ε₁ + (n : ℝ) * F_mod d₂ ε₂ := by
+      intro kW kU kV q hq
+      let pWUX : Fin kW × Fin kU × Fin (Fintype.card (Fin n → Fin m)) → ℝ := fun z => ∑ v, q (z.1, z.2.1, v, z.2.2)
+      have hpWUX : IsPmf pWUX := ⟨fun _ => Finset.sum_nonneg fun _ _ => hq.1 _, by
+        simp only [pWUX, Fintype.sum_prod_type]
+        have h1 : ∀ w u, ∑ x, ∑ v, q (w, u, v, x) = ∑ v, ∑ x, q (w, u, v, x) := fun _ _ => Finset.sum_comm
+        simp_rw [h1]; simpa [Fintype.sum_prod_type] using hq.2⟩
+      let pWVX : Fin kW × Fin kV × Fin (Fintype.card (Fin n → Fin m)) → ℝ := fun z => ∑ u, q (z.1, u, z.2.1, z.2.2)
+      have hpWVX : IsPmf pWVX := ⟨fun _ => Finset.sum_nonneg fun _ _ => hq.1 _, by
+        simp only [pWVX, Fintype.sum_prod_type]
+        have h1 : ∀ w, ∑ v, ∑ x, ∑ u, q (w, u, v, x) = ∑ u, ∑ v, ∑ x, q (w, u, v, x) := fun w => by
+          have hi : ∀ v, ∑ x, ∑ u, q (w, u, v, x) = ∑ u, ∑ x, q (w, u, v, x) := fun _ => Finset.sum_comm
+          simp_rw [hi]; exact Finset.sum_comm
+        simp_rw [h1]; simpa [Fintype.sum_prod_type] using hq.2⟩
+      rcases hbuild_n T₁ T₁' hT₁ hT₁' ε₁ hε₁ pWUX hpWUX with ⟨J₁, hJ₁, hm1_1, hm1_2, hA1, hB1⟩
+      rcases hbuild_n T₂ T₂' hT₂ hT₂' ε₂ hε₂ pWVX hpWVX with ⟨J₂, hJ₂, hm2_1, hm2_2, hA2, hB2⟩
+      have hm1_1' : (fun wuy : Fin kW × Fin kU × Fin (Fintype.card (Fin n → Fin d₁)) => ∑ y2, J₁ (wuy.1, wuy.2.1, wuy.2.2, y2)) =
+          fun wuy => ∑ v, ∑ x, q (wuy.1, wuy.2.1, v, x) * tensorChan T₁ n x wuy.2.2 := by
+        rw [hm1_1]; ext ⟨w, u, y⟩; simp only [pWUX, Finset.sum_mul]; exact Finset.sum_comm
+      have hm1_2' : (fun wuy : Fin kW × Fin kU × Fin (Fintype.card (Fin n → Fin d₁)) => ∑ y1, J₁ (wuy.1, wuy.2.1, y1, wuy.2.2)) =
+          fun wuy => ∑ v, ∑ x, q (wuy.1, wuy.2.1, v, x) * tensorChan T₁' n x wuy.2.2 := by
+        rw [hm1_2]; ext ⟨w, u, y⟩; simp only [pWUX, Finset.sum_mul]; exact Finset.sum_comm
+      have hm2_1' : (fun wvz : Fin kW × Fin kV × Fin (Fintype.card (Fin n → Fin d₂)) => ∑ z2, J₂ (wvz.1, wvz.2.1, wvz.2.2, z2)) =
+          fun wvz => ∑ u, ∑ x, q (wvz.1, u, wvz.2.1, x) * tensorChan T₂ n x wvz.2.2 := by
+        rw [hm2_1]; ext ⟨w, v, z⟩; simp only [pWVX, Finset.sum_mul]; exact Finset.sum_comm
+      have hm2_2' : (fun wvz : Fin kW × Fin kV × Fin (Fintype.card (Fin n → Fin d₂)) => ∑ z1, J₂ (wvz.1, wvz.2.1, z1, wvz.2.2)) =
+          fun wvz => ∑ u, ∑ x, q (wvz.1, u, wvz.2.1, x) * tensorChan T₂' n x wvz.2.2 := by
+        rw [hm2_2]; ext ⟨w, v, z⟩; simp only [pWVX, Finset.sum_mul]; exact Finset.sum_comm
+      exact martonObj_diff_le_of_couplings (tensorChan T₁ n) (tensorChan T₁' n) (tensorChan T₂ n) (tensorChan T₂' n) q
+        ((n : ℝ) * F_mod d₁ ε₁) ((n : ℝ) * F_mod d₂ ε₂)
+        (mul_nonneg (Nat.cast_nonneg n) (F_mod_nonneg d₁ hε1_nn))
+        (mul_nonneg (Nat.cast_nonneg n) (F_mod_nonneg d₂ hε2_nn))
+        J₁ hJ₁ hm1_1' hm1_2' hA1 hB1 J₂ hJ₂ hm2_1' hm2_2' hA2 hB2
+    let q0 : Fin 1 × Fin 1 × Fin 1 × Fin (Fintype.card (Fin n → Fin m)) → ℝ := fun z => if z.2.2.2 = ⟨0, hm_n⟩ then 1 else 0
+    have hq0 : IsPmf q0 := ⟨fun z => by dsimp [q0]; split_ifs <;> norm_num, by simp only [q0, Fintype.sum_prod_type]; simp⟩
+    have hne1 : {v : ℝ | ∃ (kW kU kV : ℕ) (q : Fin kW × Fin kU × Fin kV × Fin (Fintype.card (Fin n → Fin m)) → ℝ),
+        IsPmf q ∧ v = martonObj (tensorChan T₁ n) (tensorChan T₂ n) q}.Nonempty :=
+      ⟨martonObj (tensorChan T₁ n) (tensorChan T₂ n) q0, 1, 1, 1, q0, hq0, rfl⟩
+    have hne2 : {v : ℝ | ∃ (kW kU kV : ℕ) (q : Fin kW × Fin kU × Fin kV × Fin (Fintype.card (Fin n → Fin m)) → ℝ),
+        IsPmf q ∧ v = martonObj (tensorChan T₁' n) (tensorChan T₂' n) q}.Nonempty :=
+      ⟨martonObj (tensorChan T₁' n) (tensorChan T₂' n) q0, 1, 1, 1, q0, hq0, rfl⟩
+    have hbdd1 : BddAbove {v : ℝ | ∃ (kW kU kV : ℕ) (q : Fin kW × Fin kU × Fin kV × Fin (Fintype.card (Fin n → Fin m)) → ℝ),
+        IsPmf q ∧ v = martonObj (tensorChan T₁ n) (tensorChan T₂ n) q} :=
+      ⟨Real.log (Fintype.card (Fin n → Fin d₁) : ℝ) + Real.log (Fintype.card (Fin n → Fin d₂) : ℝ), by
+        rintro _ ⟨_, _, _, q, hq, rfl⟩
+        exact martonObj_le_log_sum hm_n _ (isStoch_tensorChan hT₁ n) _ (isStoch_tensorChan hT₂ n) q hq⟩
+    have hbdd2 : BddAbove {v : ℝ | ∃ (kW kU kV : ℕ) (q : Fin kW × Fin kU × Fin kV × Fin (Fintype.card (Fin n → Fin m)) → ℝ),
+        IsPmf q ∧ v = martonObj (tensorChan T₁' n) (tensorChan T₂' n) q} :=
+      ⟨Real.log (Fintype.card (Fin n → Fin d₁) : ℝ) + Real.log (Fintype.card (Fin n → Fin d₂) : ℝ), by
+        rintro _ ⟨_, _, _, q, hq, rfl⟩
+        exact martonObj_le_log_sum hm_n _ (isStoch_tensorChan hT₁' n) _ (isStoch_tensorChan hT₂' n) q hq⟩
+    have h1 : martonSumRate (tensorChan T₁ n) (tensorChan T₂ n) ≤
+        martonSumRate (tensorChan T₁' n) (tensorChan T₂' n) + ((n : ℝ) * F_mod d₁ ε₁ + (n : ℝ) * F_mod d₂ ε₂) := by
+      apply csSup_le hne1; rintro _ ⟨kW, kU, kV, q, hq, rfl⟩
+      have hd := hpt_n kW kU kV q hq; rw [abs_le] at hd
+      have hmem : martonObj (tensorChan T₁' n) (tensorChan T₂' n) q ≤ martonSumRate (tensorChan T₁' n) (tensorChan T₂' n) :=
+        le_csSup hbdd2 ⟨kW, kU, kV, q, hq, rfl⟩
+      linarith
+    have h2 : martonSumRate (tensorChan T₁' n) (tensorChan T₂' n) ≤
+        martonSumRate (tensorChan T₁ n) (tensorChan T₂ n) + ((n : ℝ) * F_mod d₁ ε₁ + (n : ℝ) * F_mod d₂ ε₂) := by
+      apply csSup_le hne2; rintro _ ⟨kW, kU, kV, q, hq, rfl⟩
+      have hd := hpt_n kW kU kV q hq; rw [abs_le] at hd
+      have hmem : martonObj (tensorChan T₁ n) (tensorChan T₂ n) q ≤ martonSumRate (tensorChan T₁ n) (tensorChan T₂ n) :=
+        le_csSup hbdd1 ⟨kW, kU, kV, q, hq, rfl⟩
+      linarith
+    rw [← sub_div, abs_div, abs_of_pos hn_pos, div_le_iff₀ hn_pos, abs_le]
+    constructor <;> linarith
+  -- Step 2: Regularized continuity `|S_M^{(∞)}(T) - S_M^{(∞)}(T')| ≤ F_mod d₁ ε₁ + F_mod d₂ ε₂`
+  have hbdd_reg : ∀ (S₁ : Fin m → Fin d₁ → ℝ) (S₂ : Fin m → Fin d₂ → ℝ), IsStoch S₁ → IsStoch S₂ →
+      BddAbove {v : ℝ | ∃ n : ℕ, 1 ≤ n ∧ v = martonSumRate (tensorChan S₁ n) (tensorChan S₂ n) / (n : ℝ)} := by
+    intro S₁ S₂ hS₁ hS₂
+    refine ⟨Real.log (d₁ : ℝ) + Real.log (d₂ : ℝ), ?_⟩
+    rintro _ ⟨n, hn, rfl⟩
+    have hm_n : 0 < Fintype.card (Fin n → Fin m) := Fintype.card_pos_iff.mpr ⟨fun _ => ⟨0, hm⟩⟩
+    have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
+    rw [div_le_iff₀ hn_pos]
+    let q0 : Fin 1 × Fin 1 × Fin 1 × Fin (Fintype.card (Fin n → Fin m)) → ℝ := fun z => if z.2.2.2 = ⟨0, hm_n⟩ then 1 else 0
+    have hq0 : IsPmf q0 := ⟨fun z => by dsimp [q0]; split_ifs <;> norm_num, by simp only [q0, Fintype.sum_prod_type]; simp⟩
+    have hne : {v : ℝ | ∃ (kW kU kV : ℕ) (q : Fin kW × Fin kU × Fin kV × Fin (Fintype.card (Fin n → Fin m)) → ℝ),
+        IsPmf q ∧ v = martonObj (tensorChan S₁ n) (tensorChan S₂ n) q}.Nonempty :=
+      ⟨martonObj (tensorChan S₁ n) (tensorChan S₂ n) q0, 1, 1, 1, q0, hq0, rfl⟩
+    apply csSup_le hne; rintro _ ⟨_, _, _, q, hq, rfl⟩
+    have hle := martonObj_le_log_sum hm_n _ (isStoch_tensorChan hS₁ n) _ (isStoch_tensorChan hS₂ n) q hq
+    have hc1 : (Fintype.card (Fin n → Fin d₁) : ℝ) = (d₁ : ℝ) ^ n := by simp [Fintype.card_fin]
+    have hc2 : (Fintype.card (Fin n → Fin d₂) : ℝ) = (d₂ : ℝ) ^ n := by simp [Fintype.card_fin]
+    rw [hc1, hc2, Real.log_pow, Real.log_pow] at hle
+    linarith
+  have hreg_cont : |martonSumRate_reg T₁ T₂ - martonSumRate_reg T₁' T₂'| ≤ F_mod d₁ ε₁ + F_mod d₂ ε₂ := by
+    have hne1 : {v : ℝ | ∃ n : ℕ, 1 ≤ n ∧ v = martonSumRate (tensorChan T₁ n) (tensorChan T₂ n) / (n : ℝ)}.Nonempty :=
+      ⟨martonSumRate (tensorChan T₁ 1) (tensorChan T₂ 1) / ((1 : ℕ) : ℝ), 1, le_refl 1, rfl⟩
+    have hne2 : {v : ℝ | ∃ n : ℕ, 1 ≤ n ∧ v = martonSumRate (tensorChan T₁' n) (tensorChan T₂' n) / (n : ℝ)}.Nonempty :=
+      ⟨martonSumRate (tensorChan T₁' 1) (tensorChan T₂' 1) / ((1 : ℕ) : ℝ), 1, le_refl 1, rfl⟩
+    have h1 : martonSumRate_reg T₁ T₂ ≤ martonSumRate_reg T₁' T₂' + (F_mod d₁ ε₁ + F_mod d₂ ε₂) := by
+      apply csSup_le hne1; rintro _ ⟨n, hn, rfl⟩
+      have hd := htensor_cont n hn; rw [abs_le] at hd
+      have hmem : martonSumRate (tensorChan T₁' n) (tensorChan T₂' n) / (n : ℝ) ≤ martonSumRate_reg T₁' T₂' :=
+        le_csSup (hbdd_reg T₁' T₂' hT₁' hT₂') ⟨n, hn, rfl⟩
+      linarith
+    have h2 : martonSumRate_reg T₁' T₂' ≤ martonSumRate_reg T₁ T₂ + (F_mod d₁ ε₁ + F_mod d₂ ε₂) := by
+      apply csSup_le hne2; rintro _ ⟨n, hn, rfl⟩
+      have hd := htensor_cont n hn; rw [abs_le] at hd
+      have hmem : martonSumRate (tensorChan T₁ n) (tensorChan T₂ n) / (n : ℝ) ≤ martonSumRate_reg T₁ T₂ :=
+        le_csSup (hbdd_reg T₁ T₂ hT₁ hT₂) ⟨n, hn, rfl⟩
+      linarith
+    exact abs_le.mpr ⟨by linarith, by linarith⟩
+  -- Step 3: `martonSumRate T₁ T₂ = martonSumRate (tensorChan T₁ 1) (tensorChan T₂ 1) ≤ martonSumRate_reg T₁ T₂`
+  have h1_eq : martonSumRate (tensorChan T₁ 1) (tensorChan T₂ 1) = martonSumRate T₁ T₂ := by
+    let eX : Fin (Fintype.card (Fin 1 → Fin m)) ≃ Fin m :=
+      (Fintype.equivFin (Fin 1 → Fin m)).symm.trans (Equiv.funUnique (Fin 1) (Fin m))
+    let eY1 : Fin (Fintype.card (Fin 1 → Fin d₁)) ≃ Fin d₁ :=
+      (Fintype.equivFin (Fin 1 → Fin d₁)).symm.trans (Equiv.funUnique (Fin 1) (Fin d₁))
+    let eY2 : Fin (Fintype.card (Fin 1 → Fin d₂)) ≃ Fin d₂ :=
+      (Fintype.equivFin (Fin 1 → Fin d₂)).symm.trans (Equiv.funUnique (Fin 1) (Fin d₂))
+    have hT1_1 : ∀ x y, tensorChan T₁ 1 x y = T₁ (eX x) (eY1 y) := fun x y => by
+      simp [tensorChan, eX, eY1]
+    have hT2_1 : ∀ x y, tensorChan T₂ 1 x y = T₂ (eX x) (eY2 y) := fun x y => by
+      simp [tensorChan, eX, eY2]
+    have hobj_eq : ∀ (kW kU kV : ℕ) (q : Fin kW × Fin kU × Fin kV × Fin (Fintype.card (Fin 1 → Fin m)) → ℝ),
+        martonObj (tensorChan T₁ 1) (tensorChan T₂ 1) q =
+        martonObj T₁ T₂ (fun z => q (z.1, z.2.1, z.2.2.1, eX.symm z.2.2.2)) := by
+      intro kW kU kV q
+      dsimp only [martonObj]
+      have hsumX : ∀ (f : Fin (Fintype.card (Fin 1 → Fin m)) → ℝ), (∑ x, f x) = ∑ x : Fin m, f (eX.symm x) :=
+        fun f => (Equiv.sum_comp eX.symm f).symm
+      have hEY : entN (fun y => ∑ w, ∑ u, ∑ v, ∑ x, q (w, u, v, x) * tensorChan T₁ 1 x y) =
+          entN (fun y => ∑ w, ∑ u, ∑ v, ∑ x, q (w, u, v, eX.symm x) * T₁ x y) := by
+        simp only [entN]; rw [← Equiv.sum_comp eY1.symm]
+        refine Finset.sum_congr rfl fun y _ => congrArg Real.negMulLog ?_
+        refine Finset.sum_congr rfl fun w _ => Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => ?_
+        rw [hsumX]; refine Finset.sum_congr rfl fun x _ => by rw [hT1_1, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+      have hEZ : entN (fun z => ∑ w, ∑ u, ∑ v, ∑ x, q (w, u, v, x) * tensorChan T₂ 1 x z) =
+          entN (fun z => ∑ w, ∑ u, ∑ v, ∑ x, q (w, u, v, eX.symm x) * T₂ x z) := by
+        simp only [entN]; rw [← Equiv.sum_comp eY2.symm]
+        refine Finset.sum_congr rfl fun z _ => congrArg Real.negMulLog ?_
+        refine Finset.sum_congr rfl fun w _ => Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => ?_
+        rw [hsumX]; refine Finset.sum_congr rfl fun x _ => by rw [hT2_1, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+      have hEWY : entN (fun wy : Fin kW × _ => ∑ u, ∑ v, ∑ x, q (wy.1, u, v, x) * tensorChan T₁ 1 x wy.2) =
+          entN (fun wy : Fin kW × Fin d₁ => ∑ u, ∑ v, ∑ x, q (wy.1, u, v, eX.symm x) * T₁ x wy.2) := by
+        simp only [entN, Fintype.sum_prod_type]
+        refine Finset.sum_congr rfl fun w _ => ?_
+        rw [← Equiv.sum_comp eY1.symm]
+        refine Finset.sum_congr rfl fun y _ => congrArg Real.negMulLog ?_
+        refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => ?_
+        rw [hsumX]; refine Finset.sum_congr rfl fun x _ => by rw [hT1_1, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+      have hEWZ : entN (fun wz : Fin kW × _ => ∑ u, ∑ v, ∑ x, q (wz.1, u, v, x) * tensorChan T₂ 1 x wz.2) =
+          entN (fun wz : Fin kW × Fin d₂ => ∑ u, ∑ v, ∑ x, q (wz.1, u, v, eX.symm x) * T₂ x wz.2) := by
+        simp only [entN, Fintype.sum_prod_type]
+        refine Finset.sum_congr rfl fun w _ => ?_
+        rw [← Equiv.sum_comp eY2.symm]
+        refine Finset.sum_congr rfl fun z _ => congrArg Real.negMulLog ?_
+        refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => ?_
+        rw [hsumX]; refine Finset.sum_congr rfl fun x _ => by rw [hT2_1, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+      have hEWUY : entN (fun wuy : Fin kW × Fin kU × _ => ∑ v, ∑ x, q (wuy.1, wuy.2.1, v, x) * tensorChan T₁ 1 x wuy.2.2) =
+          entN (fun wuy : Fin kW × Fin kU × Fin d₁ => ∑ v, ∑ x, q (wuy.1, wuy.2.1, v, eX.symm x) * T₁ x wuy.2.2) := by
+        simp only [entN, Fintype.sum_prod_type]
+        refine Finset.sum_congr rfl fun w _ => Finset.sum_congr rfl fun u _ => ?_
+        rw [← Equiv.sum_comp eY1.symm]
+        refine Finset.sum_congr rfl fun y _ => congrArg Real.negMulLog ?_
+        refine Finset.sum_congr rfl fun v _ => ?_
+        rw [hsumX]; refine Finset.sum_congr rfl fun x _ => by rw [hT1_1, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+      have hEWVZ : entN (fun wvz : Fin kW × Fin kV × _ => ∑ u, ∑ x, q (wvz.1, u, wvz.2.1, x) * tensorChan T₂ 1 x wvz.2.2) =
+          entN (fun wvz : Fin kW × Fin kV × Fin d₂ => ∑ u, ∑ x, q (wvz.1, u, wvz.2.1, eX.symm x) * T₂ x wvz.2.2) := by
+        simp only [entN, Fintype.sum_prod_type]
+        refine Finset.sum_congr rfl fun w _ => Finset.sum_congr rfl fun v _ => ?_
+        rw [← Equiv.sum_comp eY2.symm]
+        refine Finset.sum_congr rfl fun z _ => congrArg Real.negMulLog ?_
+        refine Finset.sum_congr rfl fun u _ => ?_
+        rw [hsumX]; refine Finset.sum_congr rfl fun x _ => by rw [hT2_1, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+      have hEW : (fun w : Fin kW => ∑ u, ∑ v, ∑ x, q (w, u, v, x)) = fun w => ∑ u, ∑ v, ∑ x, q (w, u, v, eX.symm x) := by
+        ext w; refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => hsumX _
+      have hEWU : (fun wu : Fin kW × Fin kU => ∑ v, ∑ x, q (wu.1, wu.2, v, x)) = fun wu => ∑ v, ∑ x, q (wu.1, wu.2, v, eX.symm x) := by
+        ext ⟨w, u⟩; refine Finset.sum_congr rfl fun v _ => hsumX _
+      have hEWV : (fun wv : Fin kW × Fin kV => ∑ u, ∑ x, q (wv.1, u, wv.2, x)) = fun wv => ∑ u, ∑ x, q (wv.1, u, wv.2, eX.symm x) := by
+        ext ⟨w, v⟩; refine Finset.sum_congr rfl fun u _ => hsumX _
+      have hEWUV : (fun wuv : Fin kW × Fin kU × Fin kV => ∑ x, q (wuv.1, wuv.2.1, wuv.2.2, x)) =
+          fun wuv => ∑ x, q (wuv.1, wuv.2.1, wuv.2.2, eX.symm x) := by
+        ext ⟨w, u, v⟩; exact hsumX _
+      rw [hEY, hEZ, hEWY, hEWZ, hEWUY, hEWVZ, hEW, hEWU, hEWV, hEWUV]
+    dsimp only [martonSumRate]
+    congr 1; ext v; change (∃ kW kU kV q, _) ↔ (∃ kW kU kV q, _)
+    constructor
+    · rintro ⟨kW, kU, kV, q, hq, rfl⟩
+      refine ⟨kW, kU, kV, fun z => q (z.1, z.2.1, z.2.2.1, eX.symm z.2.2.2), ?_, hobj_eq kW kU kV q⟩
+      refine ⟨fun z => hq.1 _, ?_⟩
+      simp only [Fintype.sum_prod_type]
+      have h1 : ∀ w u v, ∑ x : Fin m, q (w, u, v, eX.symm x) = ∑ x, q (w, u, v, x) :=
+        fun w u v => Equiv.sum_comp eX.symm (fun x => q (w, u, v, x))
+      simp_rw [h1]; simpa [Fintype.sum_prod_type] using hq.2
+    · rintro ⟨kW, kU, kV, q, hq, rfl⟩
+      let q' : Fin kW × Fin kU × Fin kV × Fin (Fintype.card (Fin 1 → Fin m)) → ℝ := fun z => q (z.1, z.2.1, z.2.2.1, eX z.2.2.2)
+      refine ⟨kW, kU, kV, q', ⟨fun _ => hq.1 _, ?_⟩, ?_⟩
+      · simp only [q', Fintype.sum_prod_type]
+        have h1 : ∀ w u v, ∑ x, q (w, u, v, eX x) = ∑ x : Fin m, q (w, u, v, x) :=
+          fun w u v => Equiv.sum_comp eX (fun x => q (w, u, v, x))
+        simp_rw [h1]; simpa [Fintype.sum_prod_type] using hq.2
+      · rw [hobj_eq kW kU kV q']; congr 1; ext ⟨w, u, v, x⟩; simp [q']
+  have h1_le : martonSumRate T₁ T₂ ≤ martonSumRate_reg T₁ T₂ := by
+    have hmem := le_csSup (hbdd_reg T₁ T₂ hT₁ hT₂) ⟨1, le_refl 1, rfl⟩
+    rw [h1_eq] at hmem; simpa [martonSumRate_reg] using hmem
+  have hM1 := marton_sum_rate_tv_continuity hm T₁ T₁' T₂ T₂' hT₁ hT₁' hT₂ hT₂' ε₁ ε₂ hε₁ hε₂
+  rw [abs_le] at hM1 hreg_cont
+  exact ⟨by linarith, by linarith⟩
+
 end CoupledKLCardinality
 
 #print axioms CoupledKLCardinality.G_gen_cardinality_reduction_strict
@@ -11148,3 +12748,7 @@ end CoupledKLCardinality
 #print axioms CoupledKLCardinality.near_noisy_product_nonadditivity_bound
 #print axioms CoupledKLCardinality.continuity_modulus_sharp
 #print axioms CoupledKLCardinality.additive_threshold_necessary_singleton
+#print axioms CoupledKLCardinality.surrogate_factor_two_sharp
+#print axioms CoupledKLCardinality.common_obs_noisy_sharp
+#print axioms CoupledKLCardinality.marton_sum_rate_tv_continuity
+#print axioms CoupledKLCardinality.marton_sum_rate_nonadditivity_bound

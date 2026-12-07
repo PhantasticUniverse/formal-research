@@ -89,7 +89,7 @@ jobs:
           lake exe cache get
           lake build BroadcastCardinality 2>&1 | tee /tmp/lean_build.log
           lake env leanchecker BroadcastCardinality BroadcastCardinality.GeneralizedCardinalityReduction
-      - name: Verify #print axioms covers all 31 source theorems with standard axioms only
+      - name: Verify #print axioms covers all 35 source theorems with standard axioms only
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
           import re, sys
@@ -128,6 +128,10 @@ jobs:
               "CoupledKLCardinality.near_noisy_product_nonadditivity_bound",
               "CoupledKLCardinality.continuity_modulus_sharp",
               "CoupledKLCardinality.additive_threshold_necessary_singleton",
+              "CoupledKLCardinality.surrogate_factor_two_sharp",
+              "CoupledKLCardinality.common_obs_noisy_sharp",
+              "CoupledKLCardinality.marton_sum_rate_tv_continuity",
+              "CoupledKLCardinality.marton_sum_rate_nonadditivity_bound",
           }
           matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", log)
           if not matches:
