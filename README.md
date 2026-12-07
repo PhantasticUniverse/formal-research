@@ -4,7 +4,7 @@ An open, independently operated archive of machine-checked mathematics in **Lean
 
 ## Epistemic & Verification Standards
 
-- **CI-verified in this repository vs. upstream-hosted formalizations:** GitHub Actions CI (`.github/workflows/verify.yml`) directly compiles, runs `leanchecker` on, and axiom-audits `papers/broadcast-cardinality/` (all 35 source theorems), `libraries/tarski-seidenberg/` (all 15 principal audited theorems), and `libraries/congruent-number/` (all 8 principal public theorems), and executes `python3 -I run.py` against `claim.json` for every entry under `physics/`. Technical reports under `formalizations/` document Lean 4 proofs and reductions hosted in upstream pull requests (`lefttosolve2/open-math-agents`) and are **not** compiled by this repository's CI; each report links directly to its exact upstream PR, commit hash, and verification status.
+- **CI-verified in this repository vs. upstream-hosted formalizations:** GitHub Actions CI (`.github/workflows/verify.yml`) directly compiles, runs `leanchecker` on, and axiom-audits `papers/broadcast-cardinality/` (all 35 source theorems), `libraries/tarski-seidenberg/` (all 15 principal audited theorems), `libraries/congruent-number/` (8 pinned public declarations — 7 theorems + 1 definition; `leanchecker` verified on all 5 submodules), and `libraries/stepanov-elliptic/` (all 9 pinned public theorems; `leanchecker` verified on all 7 modules), and executes `python3 -I run.py` against `claim.json` for every entry under `physics/`. Technical reports under `formalizations/` document Lean 4 proofs and reductions hosted in upstream pull requests (`lefttosolve2/open-math-agents`) and are **not** compiled by this repository's CI; each report links directly to its exact upstream PR, commit hash, and verification status.
 - **Kernel correctness vs. statement fidelity:** A green Lean 4 build with standard axioms (`[propext, Classical.choice, Quot.sound]`) certifies logical validity of the formalized theorem statement, which is distinct from verifying that the formal statement faithfully captures the intended mathematical problem. Both are audited separately.
 - **Priority, credit, and revision history:** Manuscripts and technical notes are shared as open research data with full Git revision history. Claims of priority and credit are deferred to the mathematical community and to formal peer review.
 
@@ -16,6 +16,7 @@ formal-research/
 │   └── broadcast-cardinality/    # Standalone Lean 4.33.1 / Mathlib Lake project + manuscript (v2.0, 35 theorems)
 ├── libraries/
 │   ├── congruent-number/         # Standalone Lean 4.33.1 congruent-number descent & j=1728 local-polynomial library
+│   ├── stepanov-elliptic/        # Standalone Lean 4.33.1 Stepanov 1969 polynomial-method point-counting library (13√ℓ)
 │   └── tarski-seidenberg/        # Standalone Lean 4.33.1 Cohen–Hörmander real QE & semialgebraic library
 ├── physics/
 │   ├── bb84-one-way-error-threshold/
@@ -40,7 +41,7 @@ formal-research/
 │   ├── burdzy-percolation-dimension-planar-brownian-trace.md
 │   ├── wpc-k-server-conjecture.md
 │   └── wpc-smale-6-central-configurations.md
-├── CONTENTS.md                   # Complete annotated index of all 23 audited items
+├── CONTENTS.md                   # Complete annotated index of all 24 audited items
 └── .github/workflows/verify.yml  # CI: hygiene, Lean 4 build & axiom audit, physics verification
 ```
 

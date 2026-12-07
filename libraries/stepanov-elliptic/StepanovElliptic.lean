@@ -1,0 +1,16 @@
+import StepanovElliptic.Multiplicity
+import StepanovElliptic.DifferentialOperators
+import StepanovElliptic.AuxiliaryPolynomial
+import StepanovElliptic.CharacterBounds
+import StepanovElliptic.PointCount
+import StepanovElliptic.Examples
+
+#print axioms StepanovElliptic.pow_sub_dvd_of_iterate_derivative_eval_zero
+#print axioms StepanovElliptic.prod_pow_sub_dvd
+#print axioms StepanovElliptic.iterate_derivative_term
+#print axioms StepanovElliptic.exists_stepanov_coeffs
+#print axioms StepanovElliptic.stepanov_card_mul_le
+#print axioms StepanovElliptic.stepanov_card_le_sqrt
+#print axioms StepanovElliptic.stepanov_card_le_rpow
+#print axioms StepanovElliptic.card_weierstrass_sub_bound_sqrt
+#print axioms StepanovElliptic.card_weierstrass_sub_bound

@@ -2,13 +2,13 @@
 
 ## Claim and Scope
 
-`claim.json` certifies $\chi \in [1, 1]$, establishing that the solution of Burrau's classical Pythagorean three-body initial-value problem ($G = 1$, masses $m_1 = 3$, $m_2 = 4$, $m_3 = 5$, initial positions $q_1(0) = (1, 3)$, $q_2(0) = (-2, -1)$, $q_3(0) = (1, -1)$, and zero initial velocities):
+`claim.json` encodes the Boolean pass/fail flag $\chi \in [1, 1]$ (`["1", "1"]` indicates that the full validated integration and terminal escape/confinement/non-collision checks all succeeded; quantitative certified bounds are printed to `stderr` and tabulated in Section 5). Together with the analytic bootstrap theorem in Section 4, this establishes that the solution of the Meissel–Burrau Pythagorean three-body initial-value problem ($G = 1$, masses $m_1 = 3$, $m_2 = 4$, $m_3 = 5$, initial positions $q_1(0) = (1, 3)$, $q_2(0) = (-2, -1)$, $q_3(0) = (1, -1)$, and zero initial velocities):
 
 1. is **collision-free for all $t \ge 0$**,
 2. satisfies $|q_1(t) - (4 q_2(t) + 5 q_3(t))/9| \to \infty$ as $t \to \infty$ (permanent escape of the lightest body $m_1$), and
 3. keeps $|q_2(t) - q_3(t)|$ bounded for all $t \ge 0$ (formation of a permanent binary by $m_2$ and $m_3$).
 
-To our knowledge, this is the first computer-assisted proof using validated numerical integration that establishes permanent escape and global collision-freeness for Burrau's classical Pythagorean three-body initial-value problem.
+**Prior work and scope:** Jeomseon (2026, Zenodo `10.5281/zenodo.23317643`, October 12, 2026) previously presented a computer-assisted proof of the final hyperbolic–elliptic evolution of the Pythagorean three-body problem using 128-bit Lohner–QR Taylor integration to $t = 61.0055$ and Yoshida's corrected escape criterion (handling hypothetical post-escape binary collisions via Levi-Civita regularization). The present work provides an **independent computer-assisted confirmation** via a standalone single-file Python verifier (`run.py`) with two additional features: (a) a self-contained elementary Standish-type radial/energy/tidal-torque bootstrap on $[T, \infty)$, and (b) an explicit uniform lower bound $|q_3(t) - q_2(t)| > 0.001974$ for all $t \ge T$, establishing global collision-freeness directly without regularization.
 
 ---
 

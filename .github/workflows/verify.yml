@@ -235,8 +235,8 @@ jobs:
           set -euo pipefail
           lake exe cache get
           lake build CongruentNumber 2>&1 | tee /tmp/cn_build.log
-          lake env leanchecker CongruentNumber CongruentNumber.Basic CongruentNumber.LocalPolynomial CongruentNumber.SquareStripping CongruentNumber.FermatGenocchi CongruentNumber.Consequences
-      - name: Verify #print axioms for all 8 pinned public CongruentNumber theorems
+          lake env leanchecker CongruentNumber.Basic CongruentNumber.LocalPolynomial CongruentNumber.SquareStripping CongruentNumber.FermatGenocchi CongruentNumber.Consequences
+      - name: Verify #print axioms for all 8 pinned public CongruentNumber declarations (7 theorems + 1 definition)
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
           import re, sys
@@ -269,7 +269,60 @@ jobs:
           if missing:
               print(f"ERROR: Missing expected CongruentNumber #print axioms theorems: {sorted(missing)}")
               sys.exit(1)
-          print(f"CongruentNumber axiom audit OK: all {len(expected)} pinned theorems depend strictly on {sorted(allowed)}.")
+          print(f"CongruentNumber axiom audit OK: all {len(expected)} pinned declarations depend strictly on {sorted(allowed)}.")
+          EOF
+
+  lean-stepanov-elliptic:
+    name: Lean 4 Build & Axiom Audit (libraries/stepanov-elliptic)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache, build, and run leanchecker
+        working-directory: libraries/stepanov-elliptic
+        run: |
+          set -euo pipefail
+          lake exe cache get
+          lake build StepanovElliptic 2>&1 | tee /tmp/se_build.log
+          lake env leanchecker StepanovElliptic.Multiplicity StepanovElliptic.DifferentialOperators StepanovElliptic.AuxiliaryPolynomial StepanovElliptic.CharacterBounds StepanovElliptic.PointCount StepanovElliptic.Examples StepanovElliptic
+      - name: Verify #print axioms for all 9 pinned public StepanovElliptic theorems
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
+          import re, sys
+
+          log = open("/tmp/se_build.log", "r", encoding="utf-8").read()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          expected = {
+              "StepanovElliptic.pow_sub_dvd_of_iterate_derivative_eval_zero",
+              "StepanovElliptic.prod_pow_sub_dvd",
+              "StepanovElliptic.iterate_derivative_term",
+              "StepanovElliptic.exists_stepanov_coeffs",
+              "StepanovElliptic.stepanov_card_mul_le",
+              "StepanovElliptic.stepanov_card_le_sqrt",
+              "StepanovElliptic.stepanov_card_le_rpow",
+              "StepanovElliptic.card_weierstrass_sub_bound_sqrt",
+              "StepanovElliptic.card_weierstrass_sub_bound",
+          }
+          matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", log)
+          if not matches:
+              print("ERROR: No '#print axioms' outputs found in StepanovElliptic build log!")
+              sys.exit(1)
+          seen = set()
+          for thm, ax_str in matches:
+              seen.add(thm)
+              axs = {a.strip() for a in ax_str.split(",") if a.strip()}
+              extra = axs - allowed
+              if extra:
+                  print(f"ERROR: {thm} depends on non-standard axioms: {sorted(extra)}")
+                  sys.exit(1)
+          missing = expected - seen
+          if missing:
+              print(f"ERROR: Missing expected StepanovElliptic #print axioms theorems: {sorted(missing)}")
+              sys.exit(1)
+          print(f"StepanovElliptic axiom audit OK: all {len(expected)} pinned theorems depend strictly on {sorted(allowed)}.")
           EOF
 
   physics-verify:

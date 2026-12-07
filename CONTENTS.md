@@ -1,18 +1,19 @@
 # Contents
 
-Complete index of the 23 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
+Complete index of the 24 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
 
 ## 1. Machine-Checked Papers (`papers/`)
 
 | Directory | Title | Proof System | Toolchain |
 | :--- | :--- | :--- | :--- |
-| [`papers/broadcast-cardinality/`](papers/broadcast-cardinality/) | *The Geometry of Auxiliary-Variable Complexity in Broadcast Information Theory* (v2.0; simultaneous common-observable subspace bounds, sharp channel-rank & noisy BSC sharpness, factor-2 surrogate sharpness, operational Marton sum-rate TV continuity & non-additivity) | Lean 4 + Mathlib (`12,754` lines, 35 theorems, zero `sorry`, standard axioms only, `leanchecker` clean) | `leanprover/lean4:v4.33.1` |
+| [`papers/broadcast-cardinality/`](papers/broadcast-cardinality/) | *The Geometry of Auxiliary-Variable Complexity in Broadcast Information Theory* (v2.0 + typeset PDF preprint; simultaneous common-observable subspace bounds, sharp channel-rank & noisy BSC sharpness, factor-2 surrogate sharpness, Marton inner-bound sum-rate TV continuity & non-additivity) | Lean 4 + Mathlib (`12,754` lines, 35 theorems, zero `sorry`, standard axioms only, `leanchecker` clean) | `leanprover/lean4:v4.33.1` |
 
 ## 2. Reusable Lean 4 Libraries (`libraries/`)
 
 | Directory | Topic | Proof System | Toolchain |
 | :--- | :--- | :--- | :--- |
-| [`libraries/congruent-number/`](libraries/congruent-number/) | Standalone congruent-number arithmetic-geometry library: general $j=1728$ DVR local-polynomial invariance, square-stripping $L$-function & Mordell–Weil invariance, Fermat–Genocchi infinite descent, and combined square-class rank-zero corollary | Lean 4 + Mathlib (`1,866` lines, 6 modules, 8 principal public theorems, zero `sorry`, standard axioms only, `leanchecker` clean) | `leanprover/lean4:v4.33.1` |
+| [`libraries/congruent-number/`](libraries/congruent-number/) | Standalone congruent-number arithmetic-geometry library: general $j=1728$ DVR local-polynomial invariance, square-stripping $L$-function & Mordell–Weil invariance, Fermat–Genocchi infinite descent, and combined square-class rank-zero corollary | Lean 4 + Mathlib (`1,866` lines, 6 modules, 7 theorems + 1 definition pinned, zero `sorry`, standard axioms only, `leanchecker` clean on all 5 submodules) | `leanprover/lean4:v4.33.1` |
+| [`libraries/stepanov-elliptic/`](libraries/stepanov-elliptic/) | Standalone Stepanov (1969) auxiliary-polynomial point-counting library for elliptic curves over finite prime fields: characteristic-$\ell$ differential operators, degree-residue nonvanishing, parameterized character bounds, and the square-root-order elliptic point-count bound $\|\ell + 1 - \#E(\mathbb{F}_\ell)\| \le 13\sqrt{\ell}$ | Lean 4 + Mathlib (`1,238` lines, 7 modules, 9 principal public theorems, zero `sorry`, standard axioms only, `leanchecker` clean on all 7 modules) | `leanprover/lean4:v4.33.1` |
 | [`libraries/tarski-seidenberg/`](libraries/tarski-seidenberg/) | Standalone semantic Tarski–Seidenberg real quantifier elimination & semialgebraic sets over $\mathbb{R}$ via the Cohen–Hörmander sign-table construction (Boolean closure, iterated projection, 1D interval dichotomy) | Lean 4 + Mathlib (`2,795` lines, 15 principal audited theorems, zero `sorry`, standard axioms only, `leanchecker` clean) | `leanprover/lean4:v4.33.1` |
 
 ## 3. Certified Computational Physics (`physics/`)
@@ -21,7 +22,7 @@ Each directory contains `README.md`, standalone hardened verifier `run.py`, and 
 
 | Slug | Certified Interval | Summary |
 | :--- | :--- | :--- |
-| [`pythagorean-three-body-problem-escape-proof`](physics/pythagorean-three-body-problem-escape-proof/) | `["1", "1"]` | **Complete computer-assisted proof** of permanent escape ($m_1=3$), permanent binary confinement ($|r(t)| \le 1.4951 < 1.6$), and global non-collision ($t \ge 0$) for Burrau's 1913 Pythagorean three-body problem (15,700 validated order-28 Taylor + Lohner QR steps to $T \approx 61.46$, exact `Fraction` $E=-769/60$ and $L_{\mathrm{tot}}=0$ containment, and 256-bit analytic tidal-torque bootstrap on $[T, \infty)$) |
+| [`pythagorean-three-body-problem-escape-proof`](physics/pythagorean-three-body-problem-escape-proof/) | `["1", "1"]` (Boolean pass/fail flag) | **Independent computer-assisted confirmation** of permanent escape ($m_1=3$), permanent binary confinement ($0.001974 < |r(t)| \le 1.4951 < 1.6$), and global non-collision ($t \ge 0$, without regularization) for the Meissel–Burrau Pythagorean three-body problem, complementing Jeomseon (2026, Zenodo `10.5281/zenodo.23317643`) via 15,700 validated order-28 Taylor + Lohner QR steps to $T \approx 61.46$ and a self-contained 256-bit analytic tidal-torque bootstrap on $[T, \infty)$ |
 | [`cubic-lattice-saw-connective-constant`](physics/cubic-lattice-saw-connective-constant/) | `[46307/10000, 59233/12500]` | Certified enclosure for the 3D simple-cubic self-avoiding walk connective constant (hardened `run.py`, zero `mp.mpf` float-rounded bounds) |
 | [`growth-constant-polyhexes-triangular-lattice-site-animals`](physics/growth-constant-polyhexes-triangular-lattice-site-animals/) | `[2513/500, 27933/5000]` | Certified two-sided enclosure $5.026 \le \lambda_H \le 5.5866$ for the growth constant of fixed polyhexes / triangular-lattice site animals (100% exact integer arithmetic: $W=18$ twisted cylinder + 28,595-state pair-collision-branched recurrence, $-49.03\%$ width vs. Vöge & Guttmann 2003) |
 | [`standard-map-no-invariant-circles-above-greene-threshold`](physics/standard-map-no-invariant-circles-above-greene-threshold/) | `[0.9716, 0.974]` | Certified converse-KAM upper bound $K^* \le 0.974$ for the Chirikov–Taylor standard map (hardened `run.py`, zero libm trig or `mpf` shortcuts) |
