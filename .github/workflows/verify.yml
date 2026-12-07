@@ -144,7 +144,51 @@ jobs:
           if missing:
               print(f"ERROR: Missing expected #print axioms theorems: {sorted(missing)}")
               sys.exit(1)
-          print(f"Axiom audit OK: all {len(expected)} pinned theorems depend strictly on {sorted(allowed)}.")
+          # Also dynamically require every top-level `theorem` in source to be audited
+          src = open("papers/broadcast-cardinality/BroadcastCardinality/GeneralizedCardinalityReduction.lean", "r", encoding="utf-8").read()
+          src_no_comments = re.sub(r"/-.*?-/", "", src, flags=re.S)
+          src_no_comments = re.sub(r"--[^\n]*", "", src_no_comments)
+          src_thms = {f"CoupledKLCardinality.{m}" for m in re.findall(r"^\s*theorem\s+([A-Za-z0-9_']+)", src_no_comments, flags=re.M)}
+          unprinted = src_thms - seen
+          if unprinted:
+              print(f"ERROR: Source theorems missing #print axioms: {sorted(unprinted)}")
+              sys.exit(1)
+          print(f"Axiom audit OK: all {len(src_thms)} source theorems ({len(expected)} pinned) depend strictly on {sorted(allowed)}.")
+          EOF
+
+  lean-tarski-seidenberg:
+    name: Lean 4 Build & Axiom Audit (libraries/tarski-seidenberg)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache, build, and run leanchecker
+        working-directory: libraries/tarski-seidenberg
+        run: |
+          lake exe cache get
+          lake build TarskiSeidenberg 2>&1 | tee /tmp/ts_build.log
+          lake env leanchecker TarskiSeidenberg TarskiSeidenberg.Basic
+      - name: Verify #print axioms for all 15 public TarskiSeidenberg theorems
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
+          import re, sys
+
+          log = open("/tmp/ts_build.log", "r", encoding="utf-8").read()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", log)
+          if len(matches) < 15:
+              print(f"ERROR: Expected >= 15 '#print axioms' outputs, found {len(matches)}")
+              sys.exit(1)
+          for thm, ax_str in matches:
+              axs = {a.strip() for a in ax_str.split(",") if a.strip()}
+              extra = axs - allowed
+              if extra:
+                  print(f"ERROR: {thm} depends on non-standard axioms: {sorted(extra)}")
+                  sys.exit(1)
+          print(f"TarskiSeidenberg axiom audit OK: {len(matches)} theorems depend strictly on {sorted(allowed)}.")
           EOF
 
   physics-verify:

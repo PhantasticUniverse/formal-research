@@ -15,7 +15,7 @@ with constant Jacobian determinant $\det DH(x, y) = -b = -0.3$. Hénon's closed 
 
 A periodic orbit $\{z_0, H(z_0), \dots, H^{p-1}(z_0)\} \subset Q$ of least period $p$ is *attracting* (a *sink*) if the spectral radius of $DH^p(z_0)$ is strictly less than $1$. Galias and Tucker (2014, 2015) proved the existence of sinks at parameter values extremely close to $(1.4, 0.3)$ and conjectured that the classical Hénon attractor may itself be a high-period sink. Because finite-period exhaustive enumeration cannot establish exclusion at all periods, the checkable quantity is $1 / p^* \in [0, 1/(N+1)]$, where $p^*$ is the minimal period of any sink in $Q$ ($p^* = \infty$ if none exists).
 
-Galias (2001) rigorously located all periodic orbits up to period $30$ via interval methods; the problem's progress threshold requires either a certified sink or rigorous exclusion up to $N \ge 32$. Our zero-trust verifier exhaustively excludes every attracting periodic orbit in $Q$ up to **$N = 37$**, certifying $1/p^* \in [0, 1/38]$ in **253.2 s** wall time (`2.44 GiB` peak RSS on commit `dcf068e`).
+Galias (2001) rigorously located all periodic orbits up to period $30$ via interval methods; the problem's progress threshold requires either a certified sink or rigorous exclusion up to $N \ge 32$. Our standalone verifier exhaustively excludes every attracting periodic orbit in $Q$ up to **$N = 37$**, certifying $1/p^* \in [0, 1/38]$ in **~253–476 s** wall time depending on hardware (`~1.08–2.44 GiB` peak RSS on commit `dcf068e`). Note that scope is strictly sinks inside Hénon's trapping quadrilateral $Q$ (with $H(Q) \subset Q$ cited from Hénon 1976 rather than re-checked by `run.py`).
 
 ---
 
@@ -64,8 +64,9 @@ Exact outer float64 brackets `A_LO <= 7/5 <= A_HI`, `B_LO <= 3/10 <= B_HI`, and 
 
 ## 4. Verification & Audit Summary
 
-- **Independent execution on frozen commit `dcf068e` (`python3 -I run.py`):** Exited `0`, emitted `{"interval": ["0", "1/38"]}` in **253.24 s** wall time (`162.35 s` user, `86.88 s` sys; `2,622,734,336` bytes ≈ `2.44 GiB` peak RSS via `/usr/bin/time -l`).
-- **Official checker (`tools/physics_evidence_check.py`):** `0` errors (`ACCEPTED`), zero data blobs (`run.py` is `18,817` bytes of pure Python + NumPy).
+- **Independent execution on frozen commit `dcf068e` (`python3 -I run.py`):** Exited `0`, emitted `{"interval": ["0", "1/38"]}` in **253.24 s** wall time (`2.44 GiB` peak RSS via `/usr/bin/time -l` on Apple Silicon) and **475.74 s** (`1.08 GiB` peak RSS, single-threaded Linux sandbox replay).
+- **Numerical method caveat:** `run.py` (`18,817` bytes, zero data blobs) uses conservatively inflated round-to-nearest `float64` interval arithmetic (`1e-15·|x| + 1e-300` outward inflation plus Higham `g_p` and Krawczyk error margins) rather than hardware-directed rounding or arbitrary-precision rational arithmetic, and takes $H(Q) \subset Q$ from Hénon (1976).
+- **Official checker (`tools/physics_evidence_check.py`):** `0` errors (`ACCEPTED`).
 - **Blind fault-injection audit (2/2 caught):**
   1. Substituting $a = 3/10, b = 3/10$ (where the Hénon map has a genuine period-1 sink at $x_+ = 1.0$ with $|\mathrm{tr}| = 0.6 < 0.7 = 1 - b$) triggers `AssertionError: Unresolved sink candidates remaining: 1`, cleanly isolating the true sink.
   2. Corrupting `A_HI` below $7/5$ triggers the startup `Fraction` bracket assertion.

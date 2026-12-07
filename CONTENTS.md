@@ -1,6 +1,6 @@
 # Contents
 
-Complete index of the 12 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
+Complete index of the 13 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
 
 ## 1. Machine-Checked Papers (`papers/`)
 
@@ -8,7 +8,13 @@ Complete index of the 12 externally reviewed and audited research items in `Phan
 | :--- | :--- | :--- | :--- |
 | [`papers/broadcast-cardinality/`](papers/broadcast-cardinality/) | *The Geometry of Auxiliary-Variable Complexity in Broadcast Channels* (v1.2 frozen; coupled-KL finite-displacement cardinality reduction, sharp channel-rank bounds, tensorization & non-additivity) | Lean 4 + Mathlib (`11,150` lines, 31 theorems, zero `sorry`, standard axioms only, `leanchecker` clean) | `leanprover/lean4:v4.33.1` |
 
-## 2. Certified Computational Physics (`physics/`)
+## 2. Reusable Lean 4 Libraries (`libraries/`)
+
+| Directory | Topic | Proof System | Toolchain |
+| :--- | :--- | :--- | :--- |
+| [`libraries/tarski-seidenberg/`](libraries/tarski-seidenberg/) | Standalone Cohen–Hörmander Tarski–Seidenberg real quantifier elimination & semialgebraic sets (full Boolean closure, existential & universal projection, 1D o-minimality) | Lean 4 + Mathlib (`2,795` lines, 15 public theorems, zero `sorry`, standard axioms only, `leanchecker` clean) | `leanprover/lean4:v4.33.1` |
+
+## 3. Certified Computational Physics (`physics/`)
 
 Each directory contains `README.md`, standalone hardened verifier `run.py`, and certified interval `claim.json`.
 
@@ -22,7 +28,7 @@ Each directory contains `README.md`, standalone hardened verifier `run.py`, and 
 | [`growth-constant-polyiamonds-honeycomb-site-animals`](physics/growth-constant-polyiamonds-honeycomb-site-animals/) | `[7427/2500, 16117/5000]` | Certified two-sided enclosure $2.9708 \le \lambda_T \le 3.2234$ for the growth constant of polyiamonds / honeycomb site animals (100% exact integer arithmetic: $W=25$ compressed twisted cylinder + 988-pattern Bellman convolutional recurrence) |
 | [`henon-map-topological-entropy`](physics/henon-map-topological-entropy/) | `[46469/100000, 1309/2000]` | Certified upper bound $h_{\mathrm{top}}(H) \le 0.6545$ for the classical Hénon map ($a=1.4, b=0.3$) via exact dyadic spatial transitions, 30-digit directed `mpmath.iv` projective-cone lift, and exact `int64` cohomological potential (closing $99.41\%$ of the gap to $\log|\lambda_1(p_+)|$) |
 
-## 3. Lean 4 Formalization Writeups (`formalizations/`)
+## 4. Lean 4 Formalization Writeups (`formalizations/`)
 
 | File | Topic |
 | :--- | :--- |
