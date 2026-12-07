@@ -1,6 +1,6 @@
 # Contents
 
-Complete index of the 6 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
+Complete index of the 7 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
 
 ## 1. Machine-Checked Papers (`papers/`)
 
@@ -16,6 +16,7 @@ Each directory contains `README.md`, standalone hardened verifier `run.py`, and 
 | :--- | :--- | :--- |
 | [`cubic-lattice-saw-connective-constant`](physics/cubic-lattice-saw-connective-constant/) | `[46307/10000, 59233/12500]` | Certified enclosure for the 3D simple-cubic self-avoiding walk connective constant (hardened `run.py`, zero `mp.mpf` float-rounded bounds) |
 | [`standard-map-no-invariant-circles-above-greene-threshold`](physics/standard-map-no-invariant-circles-above-greene-threshold/) | `[0.9716, 0.974]` | Certified converse-KAM upper bound $K^* \le 0.974$ for the Chirikov–Taylor standard map (hardened `run.py`, zero libm trig or `mpf` shortcuts) |
+| [`bb84-one-way-error-threshold`](physics/bb84-one-way-error-threshold/) | `[1311510107076601/10^16, 1464466094067263/10^16]` | Independent two-sided certification of the BB84 one-way QKD error threshold (80-digit `mpmath.iv` Chernoff lower bound + exact $\mathbb{Q}(\sqrt{2}, i)$ algebraic upper bound) |
 
 ## 3. Lean 4 Formalization Writeups (`formalizations/`)
 
