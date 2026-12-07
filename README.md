@@ -19,12 +19,13 @@ formal-research/
 │   ├── classical-henon-map-attracting-periodic-orbit/
 │   ├── couette-2d-global-stability-reynolds/
 │   ├── cubic-lattice-saw-connective-constant/
+│   ├── growth-constant-polyiamonds-honeycomb-site-animals/
 │   └── standard-map-no-invariant-circles-above-greene-threshold/
 ├── formalizations/
 │   ├── itp-broadcast-channel.md
 │   ├── aist-border-rank-3x3-matrix-multiplication.md
 │   └── aist-real-grothendieck-constant.md
-├── CONTENTS.md                   # Complete annotated index of all 9 audited items
+├── CONTENTS.md                   # Complete annotated index of all 10 audited items
 └── .github/workflows/verify.yml  # CI: hygiene, Lean 4 build & axiom audit, physics verification
 ```
 
@@ -51,13 +52,14 @@ Each directory under `physics/<slug>/` contains:
 - `run.py`: Standalone hardened Python verifier emitting the certified interval as JSON to `stdout`.
 - `claim.json`: Certified rational/decimal interval matching `run.py`.
 
-To verify all five certified physics enclosures (Python 3 with `numpy` and `mpmath`):
+To verify all six certified physics enclosures (Python 3 with `numpy` and `mpmath`):
 
 ```bash
 (cd physics/bb84-one-way-error-threshold && python3 -I run.py)
 (cd physics/classical-henon-map-attracting-periodic-orbit && python3 -I run.py)
 (cd physics/couette-2d-global-stability-reynolds && python3 -I run.py)
 (cd physics/cubic-lattice-saw-connective-constant && python3 -I run.py)
+(cd physics/growth-constant-polyiamonds-honeycomb-site-animals && python3 -I run.py)
 (cd physics/standard-map-no-invariant-circles-above-greene-threshold && python3 -I run.py)
 ```
 

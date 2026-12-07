@@ -1,6 +1,6 @@
 # Contents
 
-Complete index of the 9 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
+Complete index of the 10 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
 
 ## 1. Machine-Checked Papers (`papers/`)
 
@@ -19,6 +19,7 @@ Each directory contains `README.md`, standalone hardened verifier `run.py`, and 
 | [`bb84-one-way-error-threshold`](physics/bb84-one-way-error-threshold/) | `[1311510107076601/10^16, 1464466094067263/10^16]` | Independent two-sided certification of the BB84 one-way QKD error threshold (80-digit `mpmath.iv` Chernoff lower bound + exact $\mathbb{Q}(\sqrt{2}, i)$ algebraic upper bound) |
 | [`couette-2d-global-stability-reynolds`](physics/couette-2d-global-stability-reynolds/) | `[0, 1/210]` | Certified global asymptotic stability of 2D plane Couette flow for every $Re \in (0, 210]$ at $L = 1659/1000$ (8 exact `mpmath.iv` Gram–Schmidt modes, resolved–tail coupling, pure `mpmath.iv` Cholesky residual PD certification) |
 | [`classical-henon-map-attracting-periodic-orbit`](physics/classical-henon-map-attracting-periodic-orbit/) | `[0, 1/38]` | Exhaustive exclusion of attracting periodic orbits up to period $37$ in Hénon's trapping quadrilateral ($a=1.4, b=0.3$) via $L=20$ SFT minimal-rotation enumeration and $O(p^2)$ Centered-Quadratic Krawczyk contraction |
+| [`growth-constant-polyiamonds-honeycomb-site-animals`](physics/growth-constant-polyiamonds-honeycomb-site-animals/) | `[7427/2500, 16117/5000]` | Certified two-sided enclosure $2.9708 \le \lambda_T \le 3.2234$ for the growth constant of polyiamonds / honeycomb site animals (100% exact integer arithmetic: $W=25$ compressed twisted cylinder + 988-pattern Bellman convolutional recurrence) |
 
 ## 3. Lean 4 Formalization Writeups (`formalizations/`)
 
