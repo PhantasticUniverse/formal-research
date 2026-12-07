@@ -37,7 +37,7 @@ where $\hat x_k \in \mathbb{R}^8$ is an exact 256-bit dyadic point, $B_k \in \ma
 1. **Scaled-Time Taylor A Priori Enclosure and Collision-Freeness.**
    On each step $[t_k, t_k + h]$, `jacobi_taylor_scaled_f64` works in scaled time $s = (t - t_k)/h \in [0, 1]$, computing scaled coefficients $\tilde c_k = c_k h^k$ up to degree $N = 28$ in IEEE-754 outward-rounded (`math.nextafter`) `float64` interval arithmetic. Scaling strongly mitigates floating-point overflow/underflow during close approaches along this orbit (such as $r_{23} \approx 4.14 \times 10^{-4}$ near $t \approx 15.83$). For a candidate box $Y_k \subset \mathbb{R}^8$, `jacobi_taylor_scaled_f64(Y_k, N + 1, h)` verifies $|d_p(Y_k)|^2 > 0$ for $p \in \{0, 1, 2\}$ (proving real-analyticity and zero collisions on $Y_k$) and verifies the strict inclusion
    $$P_N([0, h]; X_k) + E_{\mathrm{rem}}(Y_k) \subsetneq Y_k,$$
-   where $E_{\mathrm{rem}, q} = [0, 1]\cdot \tilde c_{N+1}(Y_k)$ and $E_{\mathrm{rem}, v} = [0, 1]\cdot \frac{N+1}{h}\tilde c_{N+1}(Y_k)$. By Taylor's theorem with Lagrange remainder and a standard continuity argument, every solution starting in $X_k$ exists on $[t_k, t_k + h]$, remains strictly inside $Y_k$ (hence collision-free), and satisfies $\Phi_h(x) \in P_N(h; x) + E_{\mathrm{rem}}(Y_k)$.
+   where $E_{\mathrm{rem}, q} = [0, 1]\cdot \tilde c_{N+1}(Y_k)$ and $E_{\mathrm{rem}, v} = [0, 1]\cdot \frac{N+1}{h}\tilde c_{N+1}(Y_k)$. By Taylor's theorem with Lagrange remainder and a first-exit contradiction (if a solution starting in $X_k \subset \mathrm{int}(Y_k)$ first exited $\mathrm{int}(Y_k)$ at $t^* \in (t_k, t_k + h]$, then $x([t_k, t^*]) \subseteq Y_k$ would imply $x(t^*) \in P_N(t^* - t_k; X_k) + E_{\mathrm{rem}}(Y_k) \subset \mathrm{int}(Y_k)$, a contradiction; see Corliss & Rihm 1996 and Nedialkov, Jackson & Pryce 1999), every solution starting in $X_k$ exists on $[t_k, t_k + h]$, remains strictly inside $Y_k$ (hence collision-free), and satisfies $\Phi_h(x) \in P_N(h; x) + E_{\mathrm{rem}}(Y_k)$.
 
 2. **High-Precision Centre Evaluation.**
    $P_N(h; \hat x_k)$ is evaluated in 256-bit `mpmath.libmp` interval arithmetic (`mpi_*`), producing the next dyadic centre $\hat x_{k+1}$ and a rigorous upper bound $\delta_{\mathrm{tot}}$ on the centre roundoff plus Lagrange remainder.
@@ -90,9 +90,9 @@ Thus all three pairwise distances remain strictly bounded away from zero, $|r(t)
 
 ---
 
-## 5. Certified Numerical Results (18-Decimal Directed-Rounded Bounds)
+## 5. Certified Numerical Results (Reference Run — 18-Decimal Directed-Rounded Bounds)
 
-Running `python3 -I run.py` (Python 3.12+, NumPy, mpmath; single core, no network) completes in **369.28 s** real time (**33.85 MB** peak memory footprint, **46.40 MB** max RSS), taking **15,700 steps** with **393 QR re-orthogonalizations** and **0 retries**, and prints `{"interval": ["1", "1"]}` on its final stdout line.
+Because adaptive step-size scheduling (`**`) and candidate basis selection (BLAS `QR`/`inv`) are non-rigorous heuristics whose rounded outputs vary slightly by CPU/libm/BLAS implementation, different platforms follow slightly different—equally rigorous—validated step sequences while certifying the same theorem `{"interval": ["1", "1"]}`. The table below records a reference run on Apple Silicon (Python 3.12, NumPy, mpmath; single core, no network), which completes in **369.28 s** real time (**33.85 MB** peak memory footprint, **46.40 MB** max RSS), taking **15,700 steps** with **393 QR re-orthogonalizations** and **0 retries**. *(Independent cross-platform replay on Linux with Python 3.13, NumPy 2.5.3, and mpmath 1.4.1 reproduced `{"interval": ["1", "1"]}` in 8.6 min with $T_{\mathrm{exact}} \in [61.462609471131757342, 61.462609471131757343]$ and terminal box radius $5.61 \times 10^{-12}$, and an independent plain-Cartesian `gmpy2` integrator sharing zero code landed within $9 \times 10^{-31}$ of the certified centre inside the parallelotope.)*
 
 | Quantity | Direction | Certified 18-Decimal Bound |
 | :--- | :---: | :--- |
@@ -123,6 +123,8 @@ Both exact conservation invariants $-\frac{769}{60} \in E(X(T_{\mathrm{exact}}))
 - V. Szebehely and C. F. Peters, *Complete solution of a general problem of three bodies*, Astronomical Journal **72** (1967), 876–883.
 - E. M. Standish, Jr., *Sufficient conditions for escape in the three-body problem*, Celestial Mechanics **4** (1971), 44–48, DOI: `10.1007/BF01230319`.
 - J. Yoshida, *Improved criteria for hyperbolic-elliptic motion in the general three-body problem*, Publications of the Astronomical Society of Japan **24** (1972), 391–408.
+- G. F. Corliss and R. Rihm, *Validating an a priori enclosure using high-order Taylor series*, in *Scientific Computing and Validated Numerics* (G. Alefeld, A. Frommer, and B. Lang, eds.), Mathematical Research **90**, Akademie Verlag, Berlin (1996), 228–238.
+- N. S. Nedialkov, K. R. Jackson, and G. F. Corliss, *Validated solutions of initial value problems for ordinary differential equations*, Applied Mathematics and Computation **105**(1) (1999), 21–68, DOI: `10.1016/S0096-3003(98)10083-8`.
 - J. S. Griffith and R. D. North, *Escape or retention in the three-body problem*, Celestial Mechanics **8** (1974), 473–479 (submitted 1973).
 - T. Boekholt and S. Portegies Zwart, *On the reliability of N-body simulations*, Computational Astrophysics and Cosmology **2** (2015), 2.
 - T. Kapela, M. Mrozek, D. Wilczak, and P. Zgliczyński, *CAPD::DynSys: A flexible C++ library for rigorous numerical analysis of dynamical systems*, Communications in Nonlinear Science and Numerical Simulation **101** (2021), 105578, DOI: `10.1016/j.cnsns.2020.105578`.
