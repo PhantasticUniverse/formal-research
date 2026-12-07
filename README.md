@@ -30,10 +30,9 @@ formal-research/
 │   ├── aist-border-rank-3x3-matrix-multiplication.md
 │   ├── aist-real-grothendieck-constant.md
 │   ├── burdzy-percolation-dimension-planar-brownian-trace.md
-│   ├── weakBSD-lseries-convergence.md
 │   ├── wpc-k-server-conjecture.md
 │   └── wpc-smale-6-central-configurations.md
-├── CONTENTS.md                   # Complete annotated index of all 17 audited items
+├── CONTENTS.md                   # Complete annotated index of all 16 audited items
 └── .github/workflows/verify.yml  # CI: hygiene, Lean 4 build & axiom audit, physics verification
 ```
 

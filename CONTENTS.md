@@ -1,6 +1,6 @@
 # Contents
 
-Complete index of the 17 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
+Complete index of the 16 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
 
 ## 1. Machine-Checked Papers (`papers/`)
 
@@ -39,4 +39,3 @@ Each directory contains `README.md`, standalone hardened verifier `run.py`, and 
 | [`wpc-smale-6-central-configurations.md`](formalizations/wpc-smale-6-central-configurations.md) | Semialgebraic interval-projection lemma (`R2.H1.R1.H2`) in a reduction of Smale's 6th problem (not a finiteness proof; proved via Cohen–Hörmander Tarski–Seidenberg QE over $\mathbb{R}$, `PR #220359`, CI `SUCCESS`) |
 | [`burdzy-percolation-dimension-planar-brownian-trace.md`](formalizations/burdzy-percolation-dimension-planar-brownian-trace.md) | Universal measurability of the rational-time small-arc event (`R1.H1`) via Borel Hausdorff-dimension covers and self-contained Choquet–Lusin theorem `ArcBorel.analyticSet_nullMeasurableSet` (`PR #220439`, CI `ACCEPTED`) |
 | [`wpc-k-server-conjecture.md`](formalizations/wpc-k-server-conjecture.md) | Independent self-contained formalization of the finite determinantal representation of $k$-server work functions (`R1.H1`, Theorem 2.4 of Coester–Koutsoupias–Zbysiński) via successive indeterminate extensions over `HahnSeries ℝ F` (`PR #220592`, CI `ACCEPTED`) |
-| [`weakBSD-lseries-convergence.md`](formalizations/weakBSD-lseries-convergence.md) | Elementary zero-Hasse-bound proofs of elliptic $L$-series absolute convergence ($s = [K:\mathbb{Q}] + 4$, `PR #220513`) and degree-independent abscissa $\sigma_a \le 3$ (`PR #220620`, CI `ACCEPTED`, alternative to upstream's 7,714-line Hasse-bound proof) |
