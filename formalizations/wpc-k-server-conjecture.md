@@ -67,7 +67,7 @@ $$\det\bigl(q'(X_i, \mathrm{tag}_i, l)\bigr) = \sum_{j=0}^{k-1} \sum_{s=0}^{k-1}
 
 1. M. S. Manasse, L. A. McGeoch, and D. D. Sleator, *Competitive algorithms for server problems*, Journal of Algorithms **11** (1990), no. 2, 208–230. DOI: [10.1016/0196-6774(90)90003-W](https://doi.org/10.1016/0196-6774(90)90003-W).
 2. E. Koutsoupias and C. H. Papadimitriou, *On the $k$-server conjecture*, Journal of the ACM **42** (1995), no. 5, 971–983. DOI: [10.1145/210118.210128](https://doi.org/10.1145/210118.210128).
-3. C. Coester, E. Koutsoupias, and P. Zbysiński, reduction source cited in upstream `reductions/wpc-k-server-conjecture.R1.lean` (`arXiv:2609.15979`, Theorem 2.4).
+3. C. Coester, E. Koutsoupias, and M. Zbysiński, reduction source cited in upstream `reductions/wpc-k-server-conjecture.R1.lean` (`arXiv:2609.15979`, Theorem 2.4).
 
 ---
 

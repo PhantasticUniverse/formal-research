@@ -117,4 +117,4 @@ $$d_L(0) = 3 - \frac{2(\sigma + \beta + 1)}{\sigma + 1 + \sqrt{(\sigma - 1)^2 + 
 
 ## AI-Assistance Disclosure
 
-This certified construction, the standalone zero-trust verifier `run.py`, and this technical note were developed with the assistance of AI coding and research agents, with every numerical and interval-arithmetic claim independently verified by executing the standalone certificate checker from first principles.
+This certified construction, the standalone reproducible computer-assisted verifier `run.py`, and this technical note were developed with the assistance of AI coding and research agents, with every numerical and interval-arithmetic claim independently verified by executing the standalone certificate checker from first principles.
