@@ -6,10 +6,11 @@ Every directory below contains a **self-contained, deterministic, computer-assis
 
 ---
 
-## Certified Results (12 Audited Entries)
+## Certified Results (13 Audited Entries)
 
 | Problem | Certified Bound | Prior Published Benchmark | Certification Method |
 | :--- | :--- | :--- | :--- |
+| [**Burrau's Pythagorean Three-Body Problem (COMPLETE SOLVE)**](pythagorean-three-body-problem-escape-proof/) | $\chi = 1$ (`["1", "1"]`, exact) | Open rigorous proof (Burrau 1913; Szebehely & Peters 1967 numerical) | Exact 8D Jacobi reduction, 15,700 validated order-28 Taylor + Lohner QR steps to $T \approx 61.46$ (box radius $\le 5.47 \times 10^{-12}$) + 256-bit analytic escape/binary/tidal-torque bootstrap on $[T, \infty)$ |
 | [**2D Plane Couette Flow — Global Stability**](couette-2d-global-stability-reynolds/) | $Re_G \ge 210$ | $Re_G \ge 177.2$ (Joseph 1966) | 8-mode exact `mpmath.iv` Gram–Schmidt basis, resolved–tail coupling, pure `mpmath.iv` Cholesky PD certificate |
 | [**2D Oriented Bond Percolation (Square Lattice)**](oriented-bond-percolation-threshold-square-lattice/) | $0.6389 \le p_c \le \frac{2}{3}$ | $0.636893 \le p_c \le \frac{2}{3}$ (Couronné 2023/2025; Liggett 1995) | $k = 21$ ($2^{21}$ states) dominating right-edge Lyapunov drift, 100% exact upward-rounded `int64` butterfly ($D = 10^8$) |
 | [**3D Cubic-Lattice Self-Avoiding Walks**](cubic-lattice-saw-connective-constant/) | $4.6307 \le \mu_3 \le 4.73864$ | $4.572 \le \mu_3 \le 4.756$ (Pönitz & Tittmann 2000) | Exact integer transfer-matrix / bridge-counting & finite-memory loop-avoiding enclosures |
@@ -46,7 +47,7 @@ cd physics/oriented-bond-percolation-threshold-square-lattice
 python3 -I run.py
 ```
 
-To verify **all 12 results** against their `claim.json` files (matching GitHub Actions CI):
+To verify **all 13 results** against their `claim.json` files (matching GitHub Actions CI):
 
 ```bash
 python3 - <<'EOF'

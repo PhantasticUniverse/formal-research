@@ -1,6 +1,6 @@
 # Contents
 
-Complete index of the 21 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
+Complete index of the 22 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
 
 ## 1. Machine-Checked Papers (`papers/`)
 
@@ -21,6 +21,7 @@ Each directory contains `README.md`, standalone hardened verifier `run.py`, and 
 
 | Slug | Certified Interval | Summary |
 | :--- | :--- | :--- |
+| [`pythagorean-three-body-problem-escape-proof`](physics/pythagorean-three-body-problem-escape-proof/) | `["1", "1"]` | **Complete computer-assisted proof** of permanent escape ($m_1=3$), permanent binary confinement ($|r(t)| \le 1.4951 < 1.6$), and global non-collision ($t \ge 0$) for Burrau's 1913 Pythagorean three-body problem (15,700 validated order-28 Taylor + Lohner QR steps to $T \approx 61.46$, exact `Fraction` $E=-769/60$ and $L_{\mathrm{tot}}=0$ containment, and 256-bit analytic tidal-torque bootstrap on $[T, \infty)$) |
 | [`cubic-lattice-saw-connective-constant`](physics/cubic-lattice-saw-connective-constant/) | `[46307/10000, 59233/12500]` | Certified enclosure for the 3D simple-cubic self-avoiding walk connective constant (hardened `run.py`, zero `mp.mpf` float-rounded bounds) |
 | [`growth-constant-polyhexes-triangular-lattice-site-animals`](physics/growth-constant-polyhexes-triangular-lattice-site-animals/) | `[2513/500, 27933/5000]` | Certified two-sided enclosure $5.026 \le \lambda_H \le 5.5866$ for the growth constant of fixed polyhexes / triangular-lattice site animals (100% exact integer arithmetic: $W=18$ twisted cylinder + 28,595-state pair-collision-branched recurrence, $-49.03\%$ width vs. Vöge & Guttmann 2003) |
 | [`standard-map-no-invariant-circles-above-greene-threshold`](physics/standard-map-no-invariant-circles-above-greene-threshold/) | `[0.9716, 0.974]` | Certified converse-KAM upper bound $K^* \le 0.974$ for the Chirikov–Taylor standard map (hardened `run.py`, zero libm trig or `mpf` shortcuts) |
