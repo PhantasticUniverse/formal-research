@@ -376,7 +376,7 @@ jobs:
               "PythagoreanEscape.certified_numerical_instantiation",
               "PythagoreanEscape.certified_theorem3_full",
           }
-          matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", log)
+          matches = re.findall(r"'([^\n]+?)' depends on axioms: \[([^\]]*)\]", log)
           if not matches:
               print("ERROR: No '#print axioms' outputs found in PythagoreanEscape build log!")
               sys.exit(1)
