@@ -11,8 +11,8 @@ namespace StepanovElliptic
 
 open Polynomial
 
-/-- If `P` and its first `m` derivatives vanish at `x` in `ZMod ℓ` with `m ≤ ℓ` (`ℓ` prime),
-then `(X - C x) ^ m ∣ P`. -/
+/-- If derivatives of `P` of orders `0, ..., m - 1` vanish at `x` in `ZMod ℓ` with `m ≤ ℓ`
+(`ℓ` prime), then `(X - C x) ^ m ∣ P`. -/
 lemma pow_sub_dvd_of_iterate_derivative_eval_zero {ℓ : ℕ} [Fact ℓ.Prime]
     (m : ℕ) (hm : m ≤ ℓ) (x : ZMod ℓ) :
     ∀ P : (ZMod ℓ)[X], (∀ k < m, (derivative^[k] P).eval x = 0) →
