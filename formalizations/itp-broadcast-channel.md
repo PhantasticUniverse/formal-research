@@ -2,7 +2,7 @@
 
 **Problem ID:** `itp-broadcast-channel` (Difficulty 100/100; 92/100 at session start)  
 **Result:** Complete, single-file, kernel-verified Lean 4 **disproof** (`OMA.disproof : ¬ (type_of% @OMA.S_itp_broadcast_channel.main)`)  
-**Submission:** PR `#219171` (`https://github.com/lefttosolve2/open-math-agents/pull/219171`, commit `b4f7f407ff`), `508.62 KiB` (`520,823` bytes, `7,271` lines, `< 512 KiB` cap), `tools/lint.py` `"ok": true`  
+**Submission:** PR `#219171` (`https://github.com/lefttosolve2/open-math-agents/pull/219171`, commit `b4f7f407ff`; **open, awaiting upstream CI re-check** — a leaner-RSS revision is in preparation for standard 16 GiB CI runners), `508.62 KiB` (`520,823` bytes, `7,271` lines, `< 512 KiB` cap), `tools/lint.py` `"ok": true`  
 **Axioms:** `[propext, Classical.choice, Quot.sound]` — zero `sorry`, zero `admit`, zero `native_decide`, zero extra axioms.
 
 ---
@@ -100,7 +100,7 @@ To aid independent scholarly review of the compacted submission (`proofs/itp-bro
 
 ## 4. Research Spin-Off: From Part C1 to a Standalone Geometric Theory
 
-A notable outcome of this formalization is that the **coupled-KL finite-displacement perturbation method** developed for Part C1 (originally designed merely to avoid second-order Hessians in Lean) turned out to be substantially more general than the $|\mathcal{X}| = 3$ Marton channel needed here. Extracting and generalizing that proof mechanism produced a standalone, kernel-verified research manuscript (`coupled_kl_cardinality_reduction.md` and `generalized_cardinality_reduction.lean`) establishing:
+A notable outcome of this formalization is that the **coupled-KL finite-displacement perturbation method** developed for Part C1 (originally designed merely to avoid second-order Hessians in Lean) turned out to be substantially more general than the $|\mathcal{X}| = 3$ Marton channel needed here. Extracting and generalizing that proof mechanism produced a standalone, kernel-verified research manuscript (`papers/broadcast-cardinality/README.md` and `papers/broadcast-cardinality/BroadcastCardinality/GeneralizedCardinalityReduction.lean`) establishing:
 
 1. **Additive weight threshold & receiver-rank geometry:** Generalizing to arbitrary finite alphabets, $k$ receivers, and the weaker additive condition $\sum_{i \in S} (\beta_i - c_i) \ge 1$, replacing $|\mathcal{X}| + 1$ with individual receiver-rank bounds $|U_i| \le r_i$ and simultaneous weighted-average common-observable subset bounds $\sum_{i \in S} |U_i| \le \sum_{i \in S} r_i - d_S$ (with exact sharpness on product channels).
 2. **Gács–Körner common-component decomposition:** Exact block decomposition $M(T) = \max_c M(T^{(c)})$ when receivers share a deterministically recoverable component $C = f(X)$, plus noisy Fano robustness when $C$ is imperfectly recoverable.

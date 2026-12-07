@@ -4,7 +4,7 @@ An open, independently operated archive of machine-checked mathematics in **Lean
 
 ## Epistemic & Verification Standards
 
-- **CI-verified in this repository vs. upstream-hosted formalizations:** GitHub Actions CI (`.github/workflows/verify.yml`) directly compiles and axiom-audits `papers/broadcast-cardinality/` (all 30 theorems) and executes `python3 -I run.py` against `claim.json` for every entry under `physics/`. Technical reports under `formalizations/` document Lean 4 proofs and reductions hosted in upstream pull requests (`lefttosolve2/open-math-agents`) and are **not** compiled by this repository's CI; each report links directly to its exact upstream PR, commit hash, and verification status.
+- **CI-verified in this repository vs. upstream-hosted formalizations:** GitHub Actions CI (`.github/workflows/verify.yml`) directly compiles, runs `leanchecker` on, and axiom-audits `papers/broadcast-cardinality/` (all 31 source theorems) and executes `python3 -I run.py` against `claim.json` for every entry under `physics/`. Technical reports under `formalizations/` document Lean 4 proofs and reductions hosted in upstream pull requests (`lefttosolve2/open-math-agents`) and are **not** compiled by this repository's CI; each report links directly to its exact upstream PR, commit hash, and verification status.
 - **Kernel correctness vs. statement fidelity:** A green Lean 4 build with standard axioms (`[propext, Classical.choice, Quot.sound]`) certifies logical validity of the formalized theorem statement, which is distinct from verifying that the formal statement faithfully captures the intended mathematical problem. Both are audited separately.
 - **Priority, credit, and revision history:** Manuscripts and technical notes are shared as open research data with full Git revision history. Claims of priority and credit are deferred to the mathematical community and to formal peer review.
 
@@ -41,7 +41,7 @@ lake exe cache get
 lake build
 ```
 
-All 30 top-level theorems print strictly `[propext, Classical.choice, Quot.sound]` with zero `sorry`, `admit`, `native_decide`, or custom axioms.
+All 31 source theorems print strictly `[propext, Classical.choice, Quot.sound]` with zero `sorry`, `admit`, `native_decide`, or custom axioms, and both project modules pass `lake env leanchecker`.
 
 ### 2. Certified Computational Physics (`physics/`)
 

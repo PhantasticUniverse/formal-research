@@ -12,12 +12,13 @@ For the Chirikov–Taylor standard map $T_K(\theta, p) = (\theta + p',\; p')$, $
 
 $$K^* \in [0.9716,\; 0.974].$$
 
-| Reference | Lower Bound | Upper Bound | Gap Above $0.9716$ |
+| Reference | Lower Bound | Upper Bound / Nonexistence Scope | Gap Above $0.9716$ |
 |---|---|---|---|
-| MacKay & Percival (1985) + Figueras–Haro–Luque (2017) | $0.9716$ | $63/64 = 0.984375$ | $0.012775$ |
-| **This work (`PhantasticUniverse-1`)** | **$0.9716$** | **$0.974$** | **$0.002400$ (−81.2% gap, 5.32× narrower)** |
+| MacKay & Percival (1985) + Figueras–Haro–Luque (2017) | $0.9716$ (cited) | $K^* \le 63/64 = 0.984375$ (continuum $K \ge 63/64$) | $0.012775$ |
+| Jungreis (1991) | — | Pointwise nonexistence at isolated values incl. $k = 0.9718$ (does not rule out reappearance on $(0.9718, 63/64)$) | — |
+| **This work (`PhantasticUniverse-1`)** | **$0.9716$ (imported from FHL 2017)** | **$K^* \le 0.974$ (filled continuum $[0.974, 63/64]$)** | **$0.002400$ (−81.2% vs. continuum bound $63/64$)** |
 
-The upper bound improves the 41-year-old MacKay & Percival (1985) rigorous range bound by **$-0.010375$** in a **~16 KB zero-blob `run.py`** running on a single CPU core. (Note: Yamaguchi & Tanikawa 1999 reported a numerical nonexistence estimate around $0.97196$ / $0.972$ via a non-interval grid search, without an outward-rounded continuous parameter-range certificate; our verifier rigorously excludes the entire continuum $[0.974, 63/64]$.)
+Note on lower and upper endpoints: the lower endpoint $0.9716$ is imported directly from the computer-assisted KAM proof of Figueras, Haro & Luque (2017) and is not recomputed by `run.py`; what `run.py` rigorously certifies from scratch is the **continuum** converse-KAM exclusion of rotational invariant circles for every $K \in [0.974, 63/64]$ in a **~16 KB zero-blob script** running on a single CPU core. While Jungreis (1991) proved computer-assisted nonexistence at specific isolated parameter values including $k = 0.9718$ (and Yamaguchi & Tanikawa 1999 reported a non-interval numerical grid estimate near $0.97196$ / $0.972$), pointwise nonexistence at a single parameter does not by itself bound $K^* = \sup\{K \ge 0 : T_K \text{ has a rotational invariant circle}\}$ because invariant circles could in principle reappear at larger $K$. Covering the entire continuum $[0.974, 63/64]$ (combined with MacKay & Percival 1985 for $K \ge 63/64$) rigorously certifies $K^* \le 0.974$ and narrows the continuum upper-bound gap above $0.9716$ by $81.2\%$ ($5.32\times$) relative to $63/64$.
 
 ---
 
@@ -47,7 +48,7 @@ No pivot can vanish on an RIC: if $s^E_k = 0$, the zero eigenvector $v$ on $[-k,
 
 ## 4. Reproducibility & Provenance
 
-- **Command:** `python3 -I run.py` (Python 3.12 stdlib + `numpy` + `mpmath`; no network access; ~13.8 KB zero-blob script; ~2.5 minutes on 1 CPU core, < 150 MB RAM; prints `{"interval": ["0.9716", "0.974"]}`).
+- **Command:** `python3 -I run.py` (Python 3.12+ stdlib + `numpy` + `mpmath`; no network access; ~13.8 KB zero-blob script; ~2.5–4.2 minutes on 1 CPU core depending on hardware — allow a $\ge 6$ minute timeout for local replays — < 150 MB RAM; prints `{"interval": ["0.9716", "0.974"]}`).
 - **AI-Assistance Disclosure:** Developed with assistance from Antigravity / Gemini for sheared QR-Lohner algorithm design and certification scripting; the entire parameter domain $[0.974, 63/64]$ is verified from scratch by `run.py`.
 
 ---
@@ -61,5 +62,6 @@ No pivot can vanish on an RIC: if $s^E_k = 0$, the zero eigenvector $v$ on $[-k,
 5. S. Aubry and P. Y. Le Daëron, "The discrete Frenkel–Kontorova model and its extensions," *Physica D: Nonlinear Phenomena*, vol. 8, no. 3, pp. 381–422, Sep. 1983 (DOI: `10.1016/0167-2789(83)90233-6`).
 6. R. S. MacKay and I. C. Percival, "Converse KAM: Theory and practice," *Communications in Mathematical Physics*, vol. 98, no. 4, pp. 469–512, Dec. 1985 (DOI: `10.1007/BF01209326`).
 7. R. J. Lohner, "Enclosing the solutions of ordinary initial and boundary value problems," in *Computer Arithmetic: Scientific Computation and Programming Languages* (E. Kaucher et al., eds.), B. G. Teubner, Stuttgart, pp. 255–286, 1987.
-8. Y. Yamaguchi and K. Tanikawa, "A remark on the smoothness of critical KAM curves in the standard mapping," *Progress of Theoretical Physics*, vol. 101, no. 1, pp. 1–24, Jan. 1999 (DOI: `10.1143/PTP.101.1`).
-9. J.-Ll. Figueras, À. Haro, and A. Luque, "Rigorous computer-assisted application of KAM theory: A modern approach," *Foundations of Computational Mathematics*, vol. 17, no. 5, pp. 1123–1193, Oct. 2017 (DOI: `10.1007/s10208-016-9339-3`).
+8. I. Jungreis, "A method for proving that monotone twist maps have no invariant circles," *Ergodic Theory and Dynamical Systems*, vol. 11, no. 1, pp. 79–84, Mar. 1991 (DOI: `10.1017/S0143385700006027`).
+9. Y. Yamaguchi and K. Tanikawa, "A remark on the smoothness of critical KAM curves in the standard mapping," *Progress of Theoretical Physics*, vol. 101, no. 1, pp. 1–24, Jan. 1999 (DOI: `10.1143/PTP.101.1`).
+10. J.-Ll. Figueras, À. Haro, and A. Luque, "Rigorous computer-assisted application of KAM theory: A modern approach," *Foundations of Computational Mathematics*, vol. 17, no. 5, pp. 1123–1193, Oct. 2017 (DOI: `10.1007/s10208-016-9339-3`).

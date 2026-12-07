@@ -11117,6 +11117,7 @@ theorem additive_threshold_necessary_singleton {m : ℕ} (hm : 2 ≤ m)
 
 end CoupledKLCardinality
 
+#print axioms CoupledKLCardinality.G_gen_cardinality_reduction_strict
 #print axioms CoupledKLCardinality.G_gen_cardinality_reduction
 #print axioms CoupledKLCardinality.G_T_cardinality_reduction
 #print axioms CoupledKLCardinality.AGN_2019_theorem3

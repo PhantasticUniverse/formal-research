@@ -23,7 +23,9 @@ exists and governs the exponential growth of linear polymers with excluded volum
 | Published state of the art combined | $4.572140$ | $4.7387$ | $0.16656$ | Combined literature bounds |
 | **This work (`PhantasticUniverse-1`)** | **$46307/10000 = 4.6307$** | **$59233/12500 = 4.73864$** | **$0.10794$** | **Weighted memory-9 Hölder loop erasure ($k=8, \alpha=1/16$) + exact pruned memory-14 automaton** |
 
-This work improves **both** published endpoints simultaneously, narrowing the published certified interval by **$35.2\%$**. Most notably, the lower bound $\mu_3 \ge 4.6307$ breaks the 33-year-old record $4.572140$ of Hara, Slade, and Sokal (1993) by **$+0.05856$**, closing **$52.3\%$** of the entire lower-bound gap to Clisby's estimate $4.68404$ (and even surpassing the non-rigorous 3D Ising critical-point bound $\coth J_{c,\text{Ising}} \approx 4.58507$).
+This work improves **both** uncontested published endpoints simultaneously, narrowing the combined Hara–Slade–Sokal / Pönitz–Tittmann certified interval by **$35.2\%$**. Most notably, the lower bound $\mu_3 \ge 4.6307$ breaks the 33-year-old record $4.572140$ of Hara, Slade, and Sokal (1993) by **$+0.05856$**, closing **$52.3\%$** of the entire lower-bound gap to Clisby's estimate $4.68404$ (and even surpassing the non-rigorous 3D Ising critical-point bound $\coth J_{c,\text{Ising}} \approx 4.58507$).
+
+*Literature caveat on the upper bound:* MacDonald et al. (2000) reported a claimed rigorous upper bound $\mu_3 < 4.7114$ from their 26-step enumeration; however, Clisby, Liang, and Slade (2007) subsequently noted that this claim was erroneous and that the standard root bound from $c_{26}$ yields only $\mu_3 \le 4.7626$. Accordingly, Pönitz and Tittmann's (2000) finite-memory automaton bound $4.7387$ remains the uncontested published rigorous upper bound, which our memory-14 automaton marginally tightens to $59233/12500 = 4.73864$.
 
 ---
 
@@ -71,7 +73,7 @@ certifying $\mu_3 \le \mu_{14} \le 59233/12500 = 4.73864$.
 
 ## 4. Verification Summary
 
-- **Standalone execution (`python3 -I run.py`):** Outputs `{"interval": ["46307/10000", "59233/12500"]}` in `86.7s` wall time (`1.06 GB` peak memory footprint, `run.py` size `17,719 B`, zero precomputed blobs).
+- **Standalone execution (`python3 -I run.py`):** Outputs `{"interval": ["46307/10000", "59233/12500"]}` in `~87–113 s` wall time depending on CPU (`86.7 s` on Apple Silicon; `113.1 s` on Linux replay hardware; `1.06 GB` peak memory footprint, `run.py` size `17,719 B`, zero precomputed blobs).
 - **Official checker (`physics_evidence_check.py`):** `0` errors.
 - **Blind fault-injection:**
   - Tightening $P_L$ by $+2$ to $46309/10000 = 4.6309$ fails the `mpmath.iv` lower-bound assertion.
@@ -83,8 +85,10 @@ certifying $\mu_3 \le \mu_{14} \le 59233/12500 = 4.73864$.
 
 1. T. Hara, G. Slade, and A. D. Sokal, *"New lower bounds on the self-avoiding-walk connective constant,"* Journal of Statistical Physics **72** (1993), 479–517; Erratum: **78** (1995), 1187–1188. DOI: [10.1007/BF01048021](https://doi.org/10.1007/BF01048021); arXiv: [hep-lat/9302003](https://arxiv.org/abs/hep-lat/9302003).
 2. A. Pönitz and P. Tittmann, *"Improved Upper Bounds for Self-Avoiding Walks in $\mathbf{Z}^d$,"* The Electronic Journal of Combinatorics **7** (2000), #R21. DOI: [10.37236/1499](https://doi.org/10.37236/1499).
-3. N. Clisby, *"Calculation of the connective constant for self-avoiding walks via the pivot algorithm,"* Journal of Physics A: Mathematical and Theoretical **46** (2013), 245001. DOI: [10.1088/1751-8113/46/24/245001](https://doi.org/10.1088/1751-8113/46/24/245001); arXiv: [1302.2106](https://arxiv.org/abs/1302.2106).
-4. Q. He, *"Upper bounds for the connective constant of weighted self-avoiding walks,"* Journal of Physics A: Mathematical and Theoretical **58** (2025), 505003. arXiv: [2508.01993](https://arxiv.org/abs/2508.01993).
+3. D. MacDonald, S. Joseph, D. L. Hunter, L. L. Moseley, N. Jan, and A. J. Guttmann, *"Self-avoiding walks on the simple cubic lattice,"* Journal of Physics A: Mathematical and General **33** (2000), no. 34, 5973–5983. DOI: [10.1088/0305-4470/33/34/303](https://doi.org/10.1088/0305-4470/33/34/303).
+4. N. Clisby, R. Liang, and G. Slade, *"Self-avoiding walk enumeration via the lace expansion,"* Journal of Physics A: Mathematical and Theoretical **40** (2007), no. 36, 10973–11017. DOI: [10.1088/1751-8113/40/36/003](https://doi.org/10.1088/1751-8113/40/36/003).
+5. N. Clisby, *"Calculation of the connective constant for self-avoiding walks via the pivot algorithm,"* Journal of Physics A: Mathematical and Theoretical **46** (2013), 245001. DOI: [10.1088/1751-8113/46/24/245001](https://doi.org/10.1088/1751-8113/46/24/245001); arXiv: [1302.2106](https://arxiv.org/abs/1302.2106).
+6. Q. He, *"Upper bounds for the connective constant of weighted self-avoiding walks,"* Journal of Physics A: Mathematical and Theoretical **58** (2025), 505003. arXiv: [2508.01993](https://arxiv.org/abs/2508.01993).
 
 ---
 

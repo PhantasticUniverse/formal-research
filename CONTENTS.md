@@ -6,7 +6,7 @@ Complete index of the 8 externally reviewed and audited research items in `Phant
 
 | Directory | Title | Proof System | Toolchain |
 | :--- | :--- | :--- | :--- |
-| [`papers/broadcast-cardinality/`](papers/broadcast-cardinality/) | *The Geometry of Auxiliary-Variable Complexity in Broadcast Channels* (v1.2 frozen; coupled-KL finite-displacement cardinality reduction, sharp channel-rank bounds, tensorization & non-additivity) | Lean 4 + Mathlib (`11,149` lines, 30 theorems, zero `sorry`, standard axioms only) | `leanprover/lean4:v4.33.1` |
+| [`papers/broadcast-cardinality/`](papers/broadcast-cardinality/) | *The Geometry of Auxiliary-Variable Complexity in Broadcast Channels* (v1.2 frozen; coupled-KL finite-displacement cardinality reduction, sharp channel-rank bounds, tensorization & non-additivity) | Lean 4 + Mathlib (`11,150` lines, 31 theorems, zero `sorry`, standard axioms only, `leanchecker` clean) | `leanprover/lean4:v4.33.1` |
 
 ## 2. Certified Computational Physics (`physics/`)
 
