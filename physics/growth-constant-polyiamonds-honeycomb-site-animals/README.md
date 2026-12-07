@@ -67,7 +67,7 @@ Each pattern $S_i = (O_i, F_i)$ counts occurrences of a connected required-occup
 
 Offline discovery used sensitivity-guided Bellman policy iteration paired with sparse Newton solves (`scipy.sparse.linalg.spsolve`) to expand the highest-sensitivity `cut` states (ranked by left Perron sensitivity $w_i v_i$) up to $|O| \le 8$ and forbidden radius $3$, yielding a closed 988-pattern policy with critical point $\lambda_c \approx 3.2233825$.
 
-### Zero-trust exact integer verification
+### Exact integer verification
 The 988-pattern certificate (20.5 KB compressed) is verified from scratch in `run.py`:
 - Half-plane relaxation of root patterns $0$ and $1$.
 - Connectivity, valid coordinates, and $O_i \cap F_i = \emptyset$ for all 988 patterns.
@@ -91,7 +91,7 @@ The 988-pattern certificate (20.5 KB compressed) is verified from scratch in `ru
 
 ## 5. AI-Assistance Disclosure
 
-This certified enclosure, its offline Bellman/transfer-matrix discovery scripts, its standalone zero-trust verifier `run.py`, and this technical note were developed with AI assistance. All mathematical bounds are independently certified by deterministic exact integer arithmetic inside `run.py` with zero reliance on floating-point approximations or unverified heuristics.
+This certified enclosure, its offline Bellman/transfer-matrix discovery scripts, its standalone reproducible verifier `run.py`, and this technical note were developed with AI assistance. All mathematical bounds are independently certified by deterministic exact integer arithmetic inside `run.py` with zero reliance on floating-point approximations or unverified heuristics.
 
 ---
 

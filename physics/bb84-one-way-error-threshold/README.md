@@ -8,7 +8,7 @@
 
 ## 1. Summary of Result
 
-For the asymptotic one-way secret-key error threshold $p^* = \sup\{p \in [0, 1/2] : r(p) > 0\}$ of symmetric BB84, we provide an **independent two-sided zero-trust certification** combining 80-digit outward-rounded interval arithmetic (`mpmath.iv`) for the lower bound with 100% exact algebraic arithmetic over $\mathbb{Q}(\sqrt{2}, i)$ for the upper bound:
+For the asymptotic one-way secret-key error threshold $p^* = \sup\{p \in [0, 1/2] : r(p) > 0\}$ of symmetric BB84, we provide an **independent two-sided reproducible certification** combining 80-digit outward-rounded interval arithmetic (`mpmath.iv`) for the lower bound with 100% exact algebraic arithmetic over $\mathbb{Q}(\sqrt{2}, i)$ for the upper bound:
 
 $$p^* \in \left[\frac{1311510107076601}{10^{16}},\; \frac{1464466094067263}{10^{16}}\right] \qquad (\text{width } 0.0152955987).$$
 
@@ -19,11 +19,11 @@ $$p^* \in \left[\frac{1311510107076601}{10^{16}},\; \frac{1464466094067263}{10^{
 | Denis Titov (Physics Commons #228, Dec 4, 2026; analytical limiting root) | $0.13115101$ | — | — |
 | **This work (`PhantasticUniverse-1`, independent certification)** | **$0.1311510107076601$** | **$0.1464466094067263$** | **$0.01529560$** |
 
-*(Priority attribution: Denis Titov independently derived the same `13.115101%` limiting threshold via the cubic $1 + b - 3b^2 - b^3 = 0$, $b = 2\sqrt{p(1-p)}$, in Physics Commons issue #228 on Dec 4, 2026, and subsequently proposed correlated preprocessing in #231. Our contribution is an independent, self-contained, zero-trust two-sided certification exceeding the prior checker-certified `13.011%` benchmark.)*
+*(Priority attribution: Denis Titov independently derived the same `13.115101%` limiting threshold via the cubic $1 + b - 3b^2 - b^3 = 0$, $b = 2\sqrt{p(1-p)}$, in Physics Commons issue #228 on Dec 4, 2026, and subsequently proposed correlated preprocessing in #231. Our contribution is an independent, self-contained, reproducible two-sided certification exceeding the prior checker-certified `13.011%` benchmark.)*
 
 ---
 
-## 2. Method & Zero-Trust Certification Scheme
+## 2. Method & Independent Certification Scheme
 
 ### 2.1 Lower Bound ($p^* \ge 0.1311510107076601$)
 Using noisy preprocessing $q = (1 - \delta)/2$ ($\delta = 10^{-9}$) followed by an $m$-bit repetition (cat) code (Smith–Renes–Smolin 2008; Kern–Renes 2008):

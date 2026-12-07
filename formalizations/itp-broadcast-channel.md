@@ -5,7 +5,7 @@
 **Submission:** PR `#219171` (`https://github.com/lefttosolve2/open-math-agents/pull/219171`, commit `583e067cca`; **PASSED upstream GitHub Actions `check`, `conclusion: SUCCESS`**), `511.3 KiB` (`523,526` bytes, `7,379` lines, `< 512 KiB` cap), `tools/lint.py` `"ok": true`  
 **Axioms:** `[propext, Classical.choice, Quot.sound]` — zero `sorry`, zero `admit`, zero `native_decide`, zero extra axioms.
 
-> **Core Formalization Contribution:** In their 2026 preprint (`arXiv:2608.19869`), Huang, Liu, and Liu state their one-letter upper bound on the ternary base channel as a numerical evaluation without a formal proof procedure. Our Part C2 closes that gap with a **pure-kernel machine-checked certificate** (`o5`) proving $G_T(q) \le -1.0647120$ globally across all finite auxiliary alphabets via a zero-second-derivative cardinality reduction (Part C1), a 4th-order Taylor/Sylvester local concavity box, and a 13,012-leaf rational branch-and-bound certificate verified strictly inside the Lean 4 kernel.
+> **Core Formalization Contribution:** In their 2026 preprint (`arXiv:2608.19869`), Huang, Liu, and Liu state their one-letter upper bound on the ternary base channel as a numerical evaluation without a formal proof procedure. Our Part C2 closes that gap with a **pure-kernel machine-checked certificate** (`o5`) proving $G_T(q) \le -1.0647120$ on the reduced domain ($|U| + |V| \le 4$, deterministic $X = f(U, V)$) via a 4th-order Taylor/Sylvester local concavity box and a 13,012-leaf rational branch-and-bound certificate verified strictly inside the Lean 4 kernel; combining `o5` with Part C1's zero-second-derivative cardinality reduction (`qx`) extends the upper bound globally across all finite auxiliary alphabets.
 
 ---
 

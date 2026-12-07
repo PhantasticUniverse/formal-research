@@ -50,7 +50,7 @@ $$5^{16} \le \mu_3^{15} \cdot \rho\bigl(T_9(1/16)\bigr),$$
 
 where $T_9(1/16)$ is the weighted transfer matrix on the $8{,}453$ $O_h$-canonical 8-step SAW states with edge weights $w(u, e)^{16}$. Crucially, when quotienting by the 48-element octahedral symmetry group $O_h$, multiple distinct physical next-step directions $e$ from a canonical state $u$ can map to the same canonical target state $u'$; `run.py` preserves **transition multiplicities** by summing each physical step's contribution $w(u, e)^{16}$ separately into $(T_9(1/16))_{u, u'}$ (and identically retains multiedge multiplicities in the memory-14 upper-bound automaton). This captures two simultaneous gains over Hara–Slade–Sokal (1993): (i) doubling the taboo depth from $k = 4$ to $k = 8$, and (ii) replacing the worst-case taboo loop weight with the entropy-averaged weighted spectral radius over memory-9 walks (which also forbids all 4-, 6-, and 8-cycles).
 
-### Zero-Trust Certification Pipeline
+### Independent Certification Pipeline
 `run.py` certifies $\mu_3 \ge 46307/10000$ from first principles with zero precomputed data blobs:
 
 1. **Self-contained pure-`mpmath.iv` 3D lattice Green's function:** All 286 needed entries of $G(a, b, c) = C_0(0, (a,b,c); 1/6) = 3 \int_0^\infty e^{-3u} I_a(u) I_b(u) I_c(u)\,du$ ($0 \le a \le b \le c \le 10$) are enclosed strictly inside 25-digit `mpmath.iv` interval arithmetic (with **zero** conversions to round-to-nearest `mp.mpf` anywhere in the quadrature, Bessel-series remainder, or tail-error calculations; the final float64 midpoint-radius conversion uses exact `mp.iv.mpf(mid_f)` and inflates the outward-rounded radius by `(1 + 10^{-12}) + 10^{-15}`). On $u \in [0, 36]$, 300-panel 4-point Gauss–Legendre quadrature is paired with the exact derivative bound $|(f_a f_b f_c)^{(8)}| \le 6^8$ (derived from $f_n'(u) = \frac{1}{2}(f_{n-1} + f_{n+1}) - f_n$). On $u \ge 36$, substituting $s = u^{-1/2} \in [0, 1/6]$ transforms the tail into an analytical polynomial integral of the exact hypergeometric expansion of $\cos(2n\arcsin y)/\sqrt{1-y^2}$ with elementary remainder bounds ($< 10^{-12}$).
@@ -94,4 +94,4 @@ certifying $\mu_3 \le \mu_{14} \le 59233/12500 = 4.73864$.
 
 ## 6. AI-Assistance Disclosure
 
-This certified enclosure, its generalized weighted Hölder loop-erasure proof, its standalone zero-trust verifier `run.py`, and this technical note were developed with AI assistance. All numerical bounds are independently certified by deterministic interval (`mpmath.iv`), outward-rounded Neumaier–Rump, and exact `int64` Collatz–Wielandt verification inside `run.py`.
+This certified enclosure, its generalized weighted Hölder loop-erasure proof, its standalone reproducible verifier `run.py`, and this technical note were developed with AI assistance. All numerical bounds are independently certified by deterministic interval (`mpmath.iv`), outward-rounded Neumaier–Rump, and exact `int64` Collatz–Wielandt verification inside `run.py`.

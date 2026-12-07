@@ -25,7 +25,7 @@ which improves on Newhouse's $\log 2$ bound by $-0.038647$, closes **$99.41\%$**
 
 ---
 
-## 2. Mathematical Proof & Zero-Trust Certification Architecture
+## 2. Mathematical Proof & Independent Certification Architecture
 
 The entire upper-bound proof is verified from first principles in a standalone, zero-blob Python script (`run.py`, `23,425` bytes) with zero precomputed certificates, zero `math` / `libm` trig/log calls, and zero heuristic padding, running in **26.37 seconds** under `python3 -I`.
 

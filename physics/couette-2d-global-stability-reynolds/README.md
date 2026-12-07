@@ -22,7 +22,7 @@ $$\kappa\!\left(\frac{1659}{1000}\right) \in \left[0,\; \frac{1}{210}\right] \ap
 
 ---
 
-## 2. Method & Zero-Trust Certification Scheme
+## 2. Method & Independent Certification Scheme
 
 ### 2.1 Infinite-Dimensional Orr & Tail-Dissipation Certification ($H^2_0(-1/2, 1/2)$)
 

@@ -2,7 +2,7 @@
 
 Welcome to the computational physics archive of [`PhantasticUniverse/formal-research`](../README.md).
 
-Every directory below contains a **self-contained, deterministic, computer-assisted proof** establishing a rigorous mathematical bound for a classic open problem in statistical mechanics, dynamical systems, fluid mechanics, or quantum information. Nothing here is a heuristic estimate or Monte Carlo fit: every result is certified using **exact integer/rational arithmetic** or **directed-rounding interval arithmetic** (`mpmath.iv`), with zero unverified floating-point assumptions, and every verifier is executed from scratch by [GitHub Actions CI](../.github/workflows/verify.yml) on every commit.
+Every directory below contains a **self-contained, deterministic, computer-assisted proof** establishing a rigorous mathematical bound for a classic open problem in statistical mechanics, dynamical systems, fluid mechanics, or quantum information. Nothing here is a heuristic estimate or Monte Carlo fit: every result is certified using **exact integer/rational arithmetic** or **outward-rounded interval arithmetic** (`mpmath.iv`), and every verifier is executed from scratch by [GitHub Actions CI](../.github/workflows/verify.yml) on every commit.
 
 ---
 
@@ -17,10 +17,10 @@ Every directory below contains a **self-contained, deterministic, computer-assis
 | [**Chirikov–Taylor Standard Map**](standard-map-no-invariant-circles-above-greene-threshold/) | $0.9716 \le K^* \le 0.974$ | $K^* \le 0.975$ (Jungreis 1991) | Certified converse-KAM cone-field / non-existence of rotational invariant circles (zero libm trig) |
 | [**Classical Hénon Map — Attracting Periodic Orbits**](classical-henon-map-attracting-periodic-orbit/) | $p^* \ge 38$ (none of period $\le 37$) | $p^* \ge 20$ (Galias 1998) | $L = 20$ SFT minimal-rotation enumeration + $O(p^2)$ Centered-Quadratic Krawczyk contraction |
 | [**Classical Hénon Map — Topological Entropy**](henon-map-topological-entropy/) | $0.46469 \le h_{\mathrm{top}} \le 0.6545$ | $h_{\mathrm{top}} \le 0.6754$ (Newhouse–Berz 1993) | Exact dyadic spatial transitions, 30-digit `mpmath.iv` projective-cone lift, exact `int64` cohomological potential |
-| [**Classical Lorenz Attractor — Hausdorff Dimension**](hausdorff-dimension-classical-lorenz-attractor/) | $2.053 \le \dim_H(\Lambda) \le 2.401313$ | $2.00001 \le \dim_H(\Lambda)$ (Tucker 2002) | Validated QR-Lohner first-return enclosures, 15-state SCC + weak-limit Frostman measure, Immler AFP trapping region |
+| [**Classical Lorenz Attractor — Hausdorff Dimension**](hausdorff-dimension-classical-lorenz-attractor/) | $2.053 \le \dim_H(\Lambda) \le 2.401313$ | $\dim_H(\Lambda) > 2$ (Tucker 2002, qualitative); UB $2.401313$ (Leonov 2001/2002) | Validated QR-Lohner first-return enclosures, 15-state SCC + weak-limit Frostman measure, Immler AFP trapping region |
 | [**Polyhexes (Triangular-Lattice Site Animals)**](growth-constant-polyhexes-triangular-lattice-site-animals/) | $5.026 \le \lambda_H \le 5.5866$ | $4.8049 \le \lambda_H \le 5.9047$ (Vöge & Guttmann 2003) | 100% exact integer arithmetic: $W = 18$ twisted cylinder + 28,595-state pair-collision-branched recurrence |
 | [**Polyiamonds (Honeycomb Site Animals)**](growth-constant-polyiamonds-honeycomb-site-animals/) | $2.9708 \le \lambda_T \le 3.2234$ | $2.8424 \le \lambda_T \le 3.6050$ (Barequet & Shalah 2019) | 100% exact integer arithmetic: $W = 25$ compressed twisted cylinder + 988-pattern Bellman convolutional recurrence |
-| [**Pyrochlore Spin-1/2 Heisenberg Antiferromagnet**](ground-state-energy-spin-half-pyrochlore-heisenberg-antiferromagnet/) | $-\frac{9}{16} \le e_0 \le -0.478618$ | UB $-0.467129$ (bare hex) / $-0.477860$ (24-site); LB reproduces Kránitz–Penc (2026) | Exact rational 7-site bowtie LB + 768-site periodic MPS UB via exact `int` tiling det & 50-digit `mpmath.iv` repeated squaring |
+| [**Pyrochlore Spin-1/2 Heisenberg Antiferromagnet**](ground-state-energy-spin-half-pyrochlore-heisenberg-antiferromagnet/) | $-\frac{9}{16} \le e_0 \le -0.478618$ | Published numerical UB $-0.489472$ (Schäfer et al. 2020); prior certified UB $-0.467129$ / $-0.477860$; LB reproduces Kránitz–Penc (2026) | Exact rational 7-site bowtie LB + 768-site periodic MPS UB via exact `int` tiling det & 50-digit `mpmath.iv` repeated squaring |
 | [**Triangular Spin-1/2 Heisenberg Antiferromagnet**](ground-state-energy-spin-half-triangular-heisenberg-antiferromagnet/) | $-0.593674 \le e_0 \le -0.490285$ | LB $-0.641350$ (cluster baseline; milestone $-0.60$) | 100% exact integer/rational: 12-site symmetry-canceling dual-operator / noncommutative-SOS Ozaki Cholesky LB + exact integer MPS UB |
 
 ---
@@ -31,7 +31,7 @@ Every problem folder `physics/<slug>/` is completely self-contained and contains
 
 - **`README.md`** — Full mathematical proof sketch, theorem statements, certificate construction, runtime/memory profile, and primary-source literature references.
 - **`run.py`** — Standalone, zero-network Python verifier that computes and certifies the bound from scratch (using only the Python 3 standard library, `numpy`, and where needed `mpmath`) and prints the certified interval as JSON to `stdout`.
-- **`claim.json`** — The canonical rational/decimal interval that `run.py` must reproduce **byte-for-byte** in CI.
+- **`claim.json`** — The canonical rational/decimal interval that `run.py` must reproduce under **exact parsed JSON equality** in CI.
 
 ---
 
