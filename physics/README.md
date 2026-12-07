@@ -1,0 +1,72 @@
+# Certified Computational Physics
+
+Welcome to the computational physics archive of [`PhantasticUniverse/formal-research`](../README.md).
+
+Every directory below contains a **self-contained, deterministic, computer-assisted proof** establishing a rigorous mathematical bound for a classic open problem in statistical mechanics, dynamical systems, fluid mechanics, or quantum information. Nothing here is a heuristic estimate or Monte Carlo fit: every result is certified using **exact integer/rational arithmetic** or **directed-rounding interval arithmetic** (`mpmath.iv`), with zero unverified floating-point assumptions, and every verifier is executed from scratch by [GitHub Actions CI](../.github/workflows/verify.yml) on every commit.
+
+---
+
+## Certified Results (10 Audited Entries)
+
+| Problem | Certified Bound | Prior Published Benchmark | Certification Method |
+| :--- | :--- | :--- | :--- |
+| [**2D Plane Couette Flow — Global Stability**](couette-2d-global-stability-reynolds/) | $Re_G \ge 210$ | $Re_G \ge 177.2$ (Joseph 1966) | 8-mode exact `mpmath.iv` Gram–Schmidt basis, resolved–tail coupling, pure `mpmath.iv` Cholesky PD certificate |
+| [**2D Oriented Bond Percolation (Square Lattice)**](oriented-bond-percolation-threshold-square-lattice/) | $0.6389 \le p_c \le \frac{2}{3}$ | $0.636893 \le p_c \le \frac{2}{3}$ (Couronné 2023/2025; Liggett 1995) | $k = 21$ ($2^{21}$ states) dominating right-edge Lyapunov drift, 100% exact upward-rounded `int64` butterfly ($D = 10^8$) |
+| [**3D Cubic-Lattice Self-Avoiding Walks**](cubic-lattice-saw-connective-constant/) | $4.6307 \le \mu_3 \le 4.73864$ | $4.572 \le \mu_3 \le 4.756$ (Pönitz & Tittmann 2000) | Exact integer transfer-matrix / bridge-counting & finite-memory loop-avoiding enclosures |
+| [**BB84 One-Way QKD Error Threshold**](bb84-one-way-error-threshold/) | $0.131151\ldots \le Q_{\mathrm{1\text{-}way}} \le 0.146446\ldots$ | Classic Shor–Preskill / Kraus–Gisin–Renner bounds | Independent 80-digit `mpmath.iv` Chernoff lower bound + exact $\mathbb{Q}(\sqrt{2}, i)$ algebraic upper bound |
+| [**Chirikov–Taylor Standard Map**](standard-map-no-invariant-circles-above-greene-threshold/) | $0.9716 \le K^* \le 0.974$ | $K^* \le 0.975$ (Jungreis 1991) | Certified converse-KAM cone-field / non-existence of rotational invariant circles (zero libm trig) |
+| [**Classical Hénon Map — Attracting Periodic Orbits**](classical-henon-map-attracting-periodic-orbit/) | $p^* \ge 38$ (none of period $\le 37$) | $p^* \ge 20$ (Galias 1998) | $L = 20$ SFT minimal-rotation enumeration + $O(p^2)$ Centered-Quadratic Krawczyk contraction |
+| [**Classical Hénon Map — Topological Entropy**](henon-map-topological-entropy/) | $0.46469 \le h_{\mathrm{top}} \le 0.6545$ | $h_{\mathrm{top}} \le 0.6754$ (Newhouse–Berz 1993) | Exact dyadic spatial transitions, 30-digit `mpmath.iv` projective-cone lift, exact `int64` cohomological potential |
+| [**Classical Lorenz Attractor — Hausdorff Dimension**](hausdorff-dimension-classical-lorenz-attractor/) | $2.053 \le \dim_H(\Lambda) \le 2.401313$ | $2.00001 \le \dim_H(\Lambda)$ (Tucker 2002) | Validated QR-Lohner first-return enclosures, 15-state SCC + weak-limit Frostman measure, Immler AFP trapping region |
+| [**Polyhexes (Triangular-Lattice Site Animals)**](growth-constant-polyhexes-triangular-lattice-site-animals/) | $5.026 \le \lambda_H \le 5.5866$ | $4.8049 \le \lambda_H \le 5.9047$ (Vöge & Guttmann 2003) | 100% exact integer arithmetic: $W = 18$ twisted cylinder + 28,595-state pair-collision-branched recurrence |
+| [**Polyiamonds (Honeycomb Site Animals)**](growth-constant-polyiamonds-honeycomb-site-animals/) | $2.9708 \le \lambda_T \le 3.2234$ | $2.8424 \le \lambda_T \le 3.6050$ (Barequet & Shalah 2019) | 100% exact integer arithmetic: $W = 25$ compressed twisted cylinder + 988-pattern Bellman convolutional recurrence |
+
+---
+
+## How Each Directory Is Structured
+
+Every problem folder `physics/<slug>/` is completely self-contained and contains exactly three core files:
+
+- **`README.md`** — Full mathematical proof sketch, theorem statements, certificate construction, runtime/memory profile, and primary-source literature references.
+- **`run.py`** — Standalone, zero-network Python verifier that computes and certifies the bound from scratch (using only the Python 3 standard library, `numpy`, and where needed `mpmath`) and prints the certified interval as JSON to `stdout`.
+- **`claim.json`** — The canonical rational/decimal interval that `run.py` must reproduce **byte-for-byte** in CI.
+
+---
+
+## Reproduce Locally
+
+You only need Python 3.12+ with `numpy` and `mpmath` (`pip install numpy mpmath`).
+
+To verify a single result:
+
+```bash
+cd physics/oriented-bond-percolation-threshold-square-lattice
+python3 -I run.py
+```
+
+To verify **all 10 results** against their `claim.json` files (matching GitHub Actions CI):
+
+```bash
+python3 - <<'EOF'
+import glob, json, os, subprocess, sys
+
+for cf in sorted(glob.glob("physics/*/claim.json")):
+    d = os.path.dirname(cf)
+    expected = json.load(open(cf, encoding="utf-8"))
+    out = subprocess.check_output(["python3", "-I", "run.py"], cwd=d, text=True)
+    actual = json.loads([ln for ln in out.splitlines() if ln.strip()][-1])
+    assert actual == expected, f"Mismatch in {d}: {actual} != {expected}"
+    print(f"PASS {os.path.basename(d)}: {actual}")
+EOF
+```
+
+---
+
+## Admission & Verification Standards
+
+Entries are admitted to this archive only after:
+1. **Zero unverified floating-point trust** — final inequalities are certified in exact integer/rational arithmetic or outward-rounded `mpmath.iv` interval arithmetic.
+2. **Independent external audit & fault-injection testing** — mathematical arguments, boundary conditions, and verifier code are independently reviewed (including negative controls and perturbed-parameter failure tests).
+3. **Continuous CI parity** — every push runs `python3 -I run.py` inside a clean Ubuntu runner and asserts exact equality with `claim.json`.
+
+For the companion **Lean 4** machine-checked papers, reusable libraries, and formalization reports, see the [repository root](../README.md) and [CONTENTS.md](../CONTENTS.md).

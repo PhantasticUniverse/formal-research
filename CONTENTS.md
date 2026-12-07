@@ -1,6 +1,6 @@
 # Contents
 
-Complete index of the 17 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
+Complete index of the 18 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
 
 ## 1. Machine-Checked Papers (`papers/`)
 
@@ -29,6 +29,7 @@ Each directory contains `README.md`, standalone hardened verifier `run.py`, and 
 | [`growth-constant-polyiamonds-honeycomb-site-animals`](physics/growth-constant-polyiamonds-honeycomb-site-animals/) | `[7427/2500, 16117/5000]` | Certified two-sided enclosure $2.9708 \le \lambda_T \le 3.2234$ for the growth constant of polyiamonds / honeycomb site animals (100% exact integer arithmetic: $W=25$ compressed twisted cylinder + 988-pattern Bellman convolutional recurrence) |
 | [`hausdorff-dimension-classical-lorenz-attractor`](physics/hausdorff-dimension-classical-lorenz-attractor/) | `[2053/1000, 2401313/1000000]` | Certified Hausdorff dimension enclosure $2.053 \le \dim_H(\Lambda) \le 2.401313$ for the classical Lorenz attractor (validated QR-Lohner first-return enclosures, 15-state SCC Perron–Frobenius + weak-limit Frostman bound, explicit inclusion in Immler's 800-rectangle AFP trapping region $N$) |
 | [`henon-map-topological-entropy`](physics/henon-map-topological-entropy/) | `[46469/100000, 1309/2000]` | Certified upper bound $h_{\mathrm{top}}(H) \le 0.6545$ for the classical Hénon map ($a=1.4, b=0.3$) via exact dyadic spatial transitions, 30-digit directed `mpmath.iv` projective-cone lift, and exact `int64` cohomological potential (closing $99.41\%$ of the gap to $\log|\lambda_1(p_+)|$) |
+| [`oriented-bond-percolation-threshold-square-lattice`](physics/oriented-bond-percolation-threshold-square-lattice/) | `[6389/10000, 2/3]` | Certified lower bound $p_c \ge 0.6389$ for 2D oriented bond percolation on the square lattice ($k=21$ dominating right-edge chain, $2^{21}$ states, 100% exact upward-rounded `int64` butterfly with common denominator $D=10^8$, zero floating-point trust; cutting $25.7\%$ of the remaining lower gap vs. Couronné 2023/2025) |
 
 ## 4. Lean 4 Formalization Writeups (`formalizations/`)
 
