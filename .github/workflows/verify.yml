@@ -85,6 +85,7 @@ jobs:
       - name: Fetch Mathlib cache, build, and run leanchecker
         working-directory: papers/broadcast-cardinality
         run: |
+          set -euo pipefail
           lake exe cache get
           lake build BroadcastCardinality 2>&1 | tee /tmp/lean_build.log
           lake env leanchecker BroadcastCardinality BroadcastCardinality.GeneralizedCardinalityReduction
@@ -168,27 +169,51 @@ jobs:
       - name: Fetch Mathlib cache, build, and run leanchecker
         working-directory: libraries/tarski-seidenberg
         run: |
+          set -euo pipefail
           lake exe cache get
           lake build TarskiSeidenberg 2>&1 | tee /tmp/ts_build.log
           lake env leanchecker TarskiSeidenberg TarskiSeidenberg.Basic
-      - name: Verify #print axioms for all 15 public TarskiSeidenberg theorems
+      - name: Verify #print axioms for all 15 pinned public TarskiSeidenberg theorems
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
           import re, sys
 
           log = open("/tmp/ts_build.log", "r", encoding="utf-8").read()
           allowed = {"propext", "Classical.choice", "Quot.sound"}
+          expected = {
+              "TarskiSeidenberg.Semialgebraic.empty",
+              "TarskiSeidenberg.Semialgebraic.univ",
+              "TarskiSeidenberg.Semialgebraic.eq_zero",
+              "TarskiSeidenberg.Semialgebraic.pos",
+              "TarskiSeidenberg.Semialgebraic.inter",
+              "TarskiSeidenberg.Semialgebraic.sInter_finset",
+              "TarskiSeidenberg.Semialgebraic.union",
+              "TarskiSeidenberg.Semialgebraic.biUnion",
+              "TarskiSeidenberg.Semialgebraic.compl",
+              "TarskiSeidenberg.Semialgebraic.sdiff",
+              "TarskiSeidenberg.semialgebraic_1d_interval_of_infinite",
+              "TarskiSeidenberg.Semialgebraic.exists_proj",
+              "TarskiSeidenberg.Semialgebraic.exists_proj_many",
+              "TarskiSeidenberg.Semialgebraic.forall_proj",
+              "TarskiSeidenberg.Semialgebraic.forall_proj_many",
+          }
           matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", log)
-          if len(matches) < 15:
-              print(f"ERROR: Expected >= 15 '#print axioms' outputs, found {len(matches)}")
+          if not matches:
+              print("ERROR: No '#print axioms' outputs found in TarskiSeidenberg build log!")
               sys.exit(1)
+          seen = set()
           for thm, ax_str in matches:
+              seen.add(thm)
               axs = {a.strip() for a in ax_str.split(",") if a.strip()}
               extra = axs - allowed
               if extra:
                   print(f"ERROR: {thm} depends on non-standard axioms: {sorted(extra)}")
                   sys.exit(1)
-          print(f"TarskiSeidenberg axiom audit OK: {len(matches)} theorems depend strictly on {sorted(allowed)}.")
+          missing = expected - seen
+          if missing:
+              print(f"ERROR: Missing expected TarskiSeidenberg #print axioms theorems: {sorted(missing)}")
+              sys.exit(1)
+          print(f"TarskiSeidenberg axiom audit OK: all {len(expected)} pinned theorems depend strictly on {sorted(allowed)}.")
           EOF
 
   physics-verify:

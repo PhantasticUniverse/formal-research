@@ -1,7 +1,7 @@
-# Formal Proof of the Semialgebraic Interval-Projection Property for Smale's 6th Problem (`wpc-smale-6-central-configurations.R2.H1.R1.H2`)
+# A Semialgebraic Interval-Projection Lemma in a Reduction of Smale's 6th Problem (`wpc-smale-6-central-configurations.R2.H1.R1.H2`)
 
 **Date:** 2026-12-07
-**Target:** `wpc-smale-6-central-configurations.R2.H1.R1.H2` (difficulty `88/100`)
+**Target:** `wpc-smale-6-central-configurations.R2.H1.R1.H2` (reduction step; difficulty `88/100`; **does not establish finiteness of central configurations for any $n$**)
 **PR:** `#220359`
 **Status:** Verified single-file Lean 4 proof (`165.47 KiB`, `11.33 s`, `5.88 GB` peak RSS, `0` errors, `0` warnings, `0` `sorry`, `tools/lint.py` `"ok": true`, axioms `[propext, Classical.choice, Quot.sound]`)
 

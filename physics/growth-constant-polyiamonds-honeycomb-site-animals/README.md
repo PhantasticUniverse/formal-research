@@ -47,6 +47,8 @@ $$P_L^2 (T_{00} v) + P_L Q_L (T_{01} v + T_{10} v) + Q_L^2 (T_{11} v) \ge P_L^2 
 
 Inductively $M(x)^k v \ge v$ for all $k \ge 1$. Appending a closing block of $W$ occupied sites $\{2k, \dots, 2k+W-1\}$ to any length-$k$ path from the single-occupied seed state $s_0$ (which itself contributes an initial factor of $x$) merges all active frontier components into a single connected polyiamond on $\mathcal{H}_W$ of unique span $2k + W$, so different $k$ and different paths yield distinct polyiamonds. Thus $\sum_{n \ge 1} Z_{25}(n) x^n \ge x^{W+1} \sum_{k \ge 1} v_{s_0} / \max_j v_j = +\infty$, proving $\lambda_T \ge \lambda_{25} \ge 7427/2500$.
 
+*Lower-bound verification scope:* `run.py` mechanically certifies the exact 2-limb integer Collatz–Wielandt inequality on the `5,351,932`-state compressed twisted-cylinder transfer matrix $M(x)$; the covering-map lift $Z_W(n) \le T(n)$ (Barequet–Moffie–Ribó–Rote, 2006, Lemma 1), the 2-step frontier compression correctness, and the closing-block divergence argument are proved analytically above rather than inside `run.py`.
+
 ---
 
 ## 3. Upper Bound: Sensitivity-Guided Bellman Convolutional Recurrence (988 Patterns)
