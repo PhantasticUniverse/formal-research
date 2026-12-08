@@ -6,7 +6,7 @@ on the simple cubic lattice Z^3:
     46307/10000 <= mu_3 <= 59233/12500
     (4.6307 <= mu_3 <= 4.73864)
 
-Zero-trust verification (zero precomputed blobs, zero floating-point trust):
+Self-contained verification (zero precomputed blobs, exact integer/rational arithmetic):
   1. Lower bound (mu_3 >= 46307/10000 = 4.6307):
      - Encloses all 220 needed entries of the 3D critical lattice Green's function
        G(a, b, c) = C_0(0, (a,b,c); 1/6) = 3 * int_0^inf e^{-3u} I_a(u) I_b(u) I_c(u) du

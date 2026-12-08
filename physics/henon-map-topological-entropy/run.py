@@ -7,7 +7,7 @@ of bounded full orbits:
     46469/100000 <= h <= 1309/2000
     (0.46469 <= h <= 0.6545)
 
-Method and zero-trust certification:
+Method and self-contained certification:
   - Lower bound (46469/100000 = 0.46469): published rigorous lower bound of
     Newhouse, Berz, Grote, and Makino (Contemp. Math. 469, 2008, pp. 243-270).
   - Upper bound (1309/2000 = 0.6545, improving Newhouse 1988's log 2 = 0.693147...

@@ -1,5 +1,5 @@
 """
-Zero-trust certified enclosure for `hausdorff-dimension-classical-lorenz-attractor`.
+Self-contained certified enclosure for `hausdorff-dimension-classical-lorenz-attractor`.
 
 Proves rigorously for the classical Lorenz system
     dx/dt = 10 (y - x),   dy/dt = x (28 - z) - y,   dz/dt = x y - (8/3) z
@@ -7,7 +7,7 @@ that the Hausdorff dimension d = dim_H(Lambda) of the classical Lorenz attractor
 Lambda = closure(W^u(0)) satisfies:
     2053/1000 <= d <= 2401313/1000000   (2.053 <= d <= 2.401313).
 
-Lower bound proof (zero-trust, from first principles):
+Lower bound proof (self-contained, from first principles):
   1. Constructs 16 pairwise-disjoint compact Markov parallelograms B_0, ..., B_15 on the
      right wing W_+ = {y - (3/2) x < 0} of the Poincare section Sigma = {z = 27} in
      stable-aligned coordinates u = x + (13/5) y and v = y - P(x) (|v| <= 1/16), mirrored

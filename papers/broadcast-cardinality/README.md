@@ -1,4 +1,4 @@
-# The Geometry of Auxiliary-Variable Complexity in Broadcast Information Theory: Common-Observable Subspaces, Coupled KL Perturbations, and Operational Stability
+# The Geometry of Auxiliary-Variable Complexity in Broadcast Information Theory: Common-Observable Subspaces, Coupled KL Perturbations, and Marton Sum-Rate Stability
 
 **Version:** v2.0 Preprint  
 **Date:** 2026-12-07  
@@ -190,7 +190,7 @@ $$M_2(T) - G_{2,T}(\widehat q) = 2 h(\varepsilon) = 2\, L_*(T, \widehat T).$$
 
 ---
 
-## Pillar IV — Multi-Letter Tensor-Power Geometry & Operational Marton Sum-Rate Stability
+## Pillar IV — Multi-Letter Tensor-Power Geometry & Marton Sum-Rate Stability
 
 ### 4.1 Exact Tensor-Power Subspace Scaling & Dual Multi-Letter Continuity
 
@@ -290,7 +290,7 @@ $$0 \le S_M^{(\infty)}(T_1, T_2) - S_M(T_1, T_2) \le 2\bigl(F_{d_1}(\varepsilon_
 | **Gohari, El Gamal, & Anantharam (2014)**, *IEEE Trans. Inf. Theory* 60(7):3748–3762 | Structural properties and evaluation of Marton's inner bound | Perturbation analysis and outer-bound comparisons for Marton's region. |
 | **Alhejji & Smith (2020)**, *ISIT* 2020 (`arXiv:1909.00787`) | Tight uniform continuity bound for equivocation | Optimal TV-continuity bounds for conditional Shannon entropy. |
 | **Huang, Liu, & Liu (2026)**, `arXiv:2608.19869` | Sub-optimality ($S_M < S_M^{(\infty)}$) of Marton's inner bound for two-receiver broadcast channels | Ternary base channel with a fixed-input-distribution multi-letter gain, followed by an alphabet-enlarging construction ($\widetilde{\mathcal{X}} = \{0,1,2\} \times [N]$, Theorem 5) establishing the unconstrained operational counterexample. |
-| **This paper (2026)** | Simultaneous $k$-receiver common-observable bounds ($\sum_{i \in S}|U_i| \le \sum_{i \in S} r_i - d_S$), noisy $d_S > 0$ sharpness, full AGN endpoint closure; exact & noisy common-component decomposition; sharp TV-continuity $L_*$ & exact factor-2 surrogate sharpness; tensor-power scaling, dual & **operational Marton sum-rate** TV-continuity and non-additivity bounds | Finite-displacement coupled-KL perturbations + weighted-average coupling + common-component chain rule + slice-subspace tensor-power intersection + coordinatewise maximal coupling + operational branch decomposition; 35 theorems machine-checked end-to-end in Lean 4.33.1. |
+| **This paper (2026)** | Simultaneous $k$-receiver common-observable bounds ($\sum_{i \in S}|U_i| \le \sum_{i \in S} r_i - d_S$), noisy $d_S > 0$ sharpness, full AGN endpoint closure; exact & noisy common-component decomposition; sharp TV-continuity $L_*$ & exact factor-2 surrogate sharpness; tensor-power scaling, dual & **Marton sum-rate** TV-continuity and non-additivity bounds | Finite-displacement coupled-KL perturbations + weighted-average coupling + common-component chain rule + slice-subspace tensor-power intersection + coordinatewise maximal coupling + two-branch Marton decomposition; 35 theorems machine-checked end-to-end in Lean 4.33.1. |
 
 ---
 
@@ -335,8 +335,8 @@ $$0 \le S_M^{(\infty)}(T_1, T_2) - S_M(T_1, T_2) \le 2\bigl(F_{d_1}(\varepsilon_
 | **Corollary 3** | `near_deterministic_nonadditivity_bound` | 9961 | Near-deterministic dual non-additivity bound |
 | **Lemma 2** | `noisy_product_tensorizes` | 10333 | Exact tensorization of component-separated channels |
 | **Lemma 2** | `near_noisy_product_nonadditivity_bound` | 10656 | Near-component-separated dual non-additivity bound |
-| **Theorem 9** | `marton_sum_rate_tv_continuity` | 12078 | Operational 2-receiver Marton sum-rate TV-continuity |
-| **Theorem 10** | `marton_sum_rate_nonadditivity_bound` | 12246 | Operational Marton sum-rate non-additivity gap bound |
+| **Theorem 9** | `marton_sum_rate_tv_continuity` | 12078 | 2-receiver Marton sum-rate TV-continuity |
+| **Theorem 10** | `marton_sum_rate_nonadditivity_bound` | 12246 | Marton sum-rate non-additivity gap bound |
 
 Kernel `#print axioms` output (all 35 source theorems strictly `[propext, Classical.choice, Quot.sound]`):
 ```text

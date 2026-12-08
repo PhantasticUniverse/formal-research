@@ -6,7 +6,7 @@ Certified rational enclosure for the growth constant lambda_T of fixed polyiamon
     7427/2500 <= lambda_T <= 16117/5000
     (2.9708 <= lambda_T <= 3.2234)
 
-Zero-trust verification:
+Self-contained exact-integer verification:
   1. Lower bound (lambda_T >= 7427/2500 = 2.9708):
      Constructs the exact 2-step compressed-frontier transfer matrix M(x) of the
      honeycomb twisted cylinder H_W of width W = 25 (m = 13 active sites, 5,351,932 states),

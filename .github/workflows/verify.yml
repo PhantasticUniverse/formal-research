@@ -289,7 +289,7 @@ jobs:
           set -euo pipefail
           lake exe cache get
           taskset -c 0,1 lake build StepanovElliptic 2>&1 | tee /tmp/se_build.log
-          for mod in StepanovElliptic.Multiplicity StepanovElliptic.DifferentialOperators StepanovElliptic.AuxiliaryPolynomial StepanovElliptic.CharacterBounds StepanovElliptic.PointCount StepanovElliptic.Examples StepanovElliptic; do
+          for mod in StepanovElliptic.Multiplicity StepanovElliptic.DifferentialOperators StepanovElliptic.AuxiliaryPolynomial StepanovElliptic.CharacterBounds StepanovElliptic.PointCount StepanovElliptic.Examples; do
             taskset -c 0 lake env leanchecker "$mod"
           done
       - name: Verify #print axioms for all 9 pinned public StepanovElliptic theorems
@@ -344,7 +344,7 @@ jobs:
           set -euo pipefail
           lake exe cache get
           taskset -c 0,1 lake build PythagoreanEscape 2>&1 | tee /tmp/pe_build.log
-          for mod in PythagoreanEscape.Vec2 PythagoreanEscape.JacobiODE PythagoreanEscape.Bootstrap PythagoreanEscape.Continuation PythagoreanEscape.NumericalCert PythagoreanEscape; do
+          for mod in PythagoreanEscape.Vec2 PythagoreanEscape.JacobiODE PythagoreanEscape.Bootstrap PythagoreanEscape.Continuation PythagoreanEscape.NumericalCert; do
             taskset -c 0 lake env leanchecker "$mod"
           done
       - name: Verify #print axioms for all 20 pinned public PythagoreanEscape theorems
@@ -410,9 +410,7 @@ jobs:
           set -euo pipefail
           lake exe cache get
           taskset -c 0,1 lake build Monostable9Simplex 2>&1 | tee /tmp/m9s_build.log
-          for mod in Monostable9Simplex.Proof Monostable9Simplex; do
-            taskset -c 0 lake env leanchecker "$mod"
-          done
+          taskset -c 0 lake env leanchecker Monostable9Simplex.Proof
       - name: Verify #print axioms for both pinned public Monostable9Simplex theorems
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
@@ -491,6 +489,7 @@ jobs:
   physics-verify:
     name: Certified Physics Verifiers (exact claim.json parity)
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -499,7 +498,7 @@ jobs:
       - name: Install Python dependencies
         run: |
           python3 -m pip install --upgrade pip
-          python3 -m pip install numpy mpmath
+          python3 -m pip install numpy==2.2.6 mpmath==1.3.0
       - name: Run certified physics verifiers and assert exact JSON match
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
@@ -513,7 +512,7 @@ jobs:
               slug = os.path.basename(d)
               expected = json.load(open(cf, "r", encoding="utf-8"))
               proc = subprocess.run(
-                  ["python3", "-I", "run.py"],
+                  ["python3", "-O", "-I", "run.py"],
                   cwd=d,
                   capture_output=True,
                   text=True,

@@ -1,5 +1,5 @@
 """
-Zero-trust certified verifier for `classical-henon-map-attracting-periodic-orbit`.
+Self-contained certified verifier for `classical-henon-map-attracting-periodic-orbit`.
 
 Proves rigorously that the classical Henon map
     H(x, y) = (1 + y - a x^2, b x),   a = 7/5 = 1.4,  b = 3/10 = 0.3

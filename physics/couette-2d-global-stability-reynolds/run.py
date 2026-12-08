@@ -4,7 +4,7 @@ Rigorous global asymptotic stability certificate for 2D plane Couette flow at
 streamwise period L = 1659/1000 for all Reynolds numbers 0 < Re <= 210, certifying
     kappa(1659/1000) = 1 / Re_G(1659/1000) in [0, 1/210].
 
-Complete zero-trust verification in 35-digit mpmath.iv interval arithmetic:
+Complete self-contained verification in 35-digit mpmath.iv interval arithmetic:
 1. Orr energy stability on (0, 177] and tail dissipation Gamma(v; 1/Re) <= kappa ||v||^2
    on [177, 210] certified on infinite-dimensional H^2_0(-1/2, 1/2) via exact mpmath.iv
    Legendre inner products, exact Legendre-tail Schur-complement bounds (k = 1, 2, 3),

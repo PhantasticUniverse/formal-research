@@ -36,7 +36,7 @@ $$\lim_{s \downarrow 0} \mathcal{N}[\theta](s) = \frac{1}{3\pi} \int_0^\infty \l
 
 and $K(\pi, t) = 0$ gives $\mathcal{N}[\theta](\pi) = 0$. Defining $\mathcal{N}[\theta](0) := \lim_{s \downarrow 0} \mathcal{N}[\theta](s) = \pi/6$ extends $\mathcal{N}[\theta]$ continuously to $[0, \pi]$, so $\mathcal{N}$ maps $\overline{B}(\tilde\theta, r) \subset X$ into $X$.
 
-**Global Uniqueness.** By Kobayashi (2010), the limiting Nekrasov integral equation admits a unique odd solution with $\theta(s) > 0$ on $(0, \pi)$ (complementing the constructive existence proof of Fraenkel 2007 and local uniqueness of Fraenkel & Harwin 2010). By Amick, Fraenkel & Toland (1982), any extreme deep-water Stokes wave solves this equation with $\theta(0^+) = \pi/6$.
+**Global Uniqueness & Prior Rigorous Enclosure.** By Kobayashi (2010), the limiting Nekrasov integral equation admits a unique odd solution $\theta^*$ with $\theta^*(s) > 0$ on $(0, \pi)$ (complementing the constructive existence proof of Fraenkel 2007 and local uniqueness of Fraenkel & Harwin 2010). Kobayashi (2010) also obtained a rigorous computer-assisted enclosure of $\theta^*$ in $C([0, \pi])$ (at the $\sim 10^{-3}$–$10^{-2}$ level, which implies a correspondingly coarse enclosure of $H/\lambda$); our contraction certificate narrows the uniform enclosure radius to $r = 5.6242 \times 10^{-9}$, yielding $H/\lambda \in [0.14106348055, 0.14106348742]$ (width $6.870 \times 10^{-9} < 10^{-8}$). By Amick, Fraenkel & Toland (1982), any extreme deep-water Stokes wave solves this equation with $\theta(0^+) = \pi/6$.
 
 ---
 
