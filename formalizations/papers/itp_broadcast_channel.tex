@@ -102,7 +102,7 @@ Our top-level theorem has exact signature
 
 \subsection{Part A: Bypassing Marton's Random-Coding Achievability Theorem}
 
-A direct proof that $\frac{1}{2}\mathcal{M}(W^{\otimes 2}) \subseteq \mathcal{C}(W)$ for an arbitrary broadcast channel $W$ would ordinarily rely on Marton's random-coding achievability theorem (which has itself been formalized in Lean~4 by Mergen in \texttt{Bridge/MartonCoding.lean} and in \texttt{open-math-agents} PR~\#118392). To keep our single-file disproof compact, our formalization instead exploits a clean logical shortcut: assuming \texttt{hmain} (equation~\eqref{eq:main-conj}) for contradiction yields \emph{both} equalities simultaneously for any finite channel $W$:
+A direct proof that $\frac{1}{2}\mathcal{M}(W^{\otimes 2}) \subseteq \mathcal{C}(W)$ for an arbitrary broadcast channel $W$ would ordinarily rely on Marton's random-coding achievability theorem (which has itself been formalized in Lean~4 by Mergen in \texttt{Bridge/MartonCoding.lean} and by \texttt{@Balllvin} in \texttt{open-math-agents} PR~\#118392). To keep our single-file disproof compact, our formalization instead exploits a clean logical shortcut: assuming \texttt{hmain} (equation~\eqref{eq:main-conj}) for contradiction yields \emph{both} equalities simultaneously for any finite channel $W$:
 \begin{equation*}
   \mathcal{C}(W) = \mathcal{M}(W) \qquad\text{and}\qquad \mathcal{C}(W^{\otimes 2}) = \mathcal{M}(W^{\otimes 2}),
 \end{equation*}
