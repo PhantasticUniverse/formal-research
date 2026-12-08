@@ -4,7 +4,7 @@
 **Problem:** `monostable-homogeneous-simplex-dimension-nine` (Dawson 1985; Dawson–Finbow 2001)  
 **Answer:** **No.** Every nondegenerate homogeneous $9$-simplex in $\mathbb{R}^9$ has at least two distinct stable facets; consequently, no monostable homogeneous $9$-simplex exists, and $d = 10$ is the sharp minimum dimension for homogeneous monostable simplices.
 
-**Contribution & Prior Art:** Nonexistence of monostable homogeneous $9$-simplices already follows from **Papp, Regős, Domokos, and Bozóki (2023)** (`arXiv:2302.04252`, Corollary 6 and §2), where ordering the $10$ zero-sum barycentric gradients by decreasing norm yields their Eq. (1) (including boundary equality), and this $d = 9$ deduction is also explicitly stated in Zenodo `10.5281/zenodo.22997339` (2026-09-26). Methodologically, positive quadratic infeasibility certificates for equilibrium-count problems were pioneered by **Bozóki, Domokos, Kovács, and Regős (2022)** (*Int. J. Solids Struct.*, `arXiv:2103.12769`). This directory provides a **standalone, end-to-end Lean 4 kernel-verified proof** via a **rooted-tree reduction to all $719$ unlabeled rooted trees on $10$ vertices (`A000081(10)`)** and **exact-integer fraction-free Bareiss SPD certificates**—verified with zero `sorry`, zero `native_decide`, zero custom axioms, and clean `leanchecker` certification.
+**Contribution & Prior Art:** Nonexistence of monostable homogeneous $9$-simplices already follows from **Papp, Regős, Domokos, and Bozóki (2023)** (`arXiv:2302.04252`, Corollary 6 and §2), where ordering the $10$ zero-sum barycentric gradients by decreasing norm yields their Eq. (1) (including boundary equality), and this $d = 9$ deduction is also explicitly stated in Zenodo `10.5281/zenodo.22997339` (2026-09-27 UTC; C. Zhao & M. Li). (An independent Lean argument was also reported in OMA `#226041`.) Methodologically, positive quadratic infeasibility certificates for equilibrium-count problems were pioneered by **Bozóki, Domokos, Kovács, and Regős (2022)** (*Int. J. Solids Struct.*, `arXiv:2103.12769`). This directory provides a **standalone, end-to-end Lean 4 kernel-verified proof** via a **rooted-tree reduction to all $719$ unlabeled rooted trees on $10$ vertices (`A000081(10)`)** and **exact-integer fraction-free Bareiss SPD certificates**—verified with zero `sorry`, zero `native_decide`, zero custom axioms, and clean `leanchecker` certification.
 
 ---
 
@@ -99,8 +99,8 @@ lake env leanchecker Monostable9Simplex
 3. R. J. MacG. Dawson and W. Finbow, *Monostatic simplexes III*, Geom. Dedicata **84** (2001), 101–113.
 4. G. Domokos and F. Kovács, *Conway's spiral and a discrete Gömböc with 21 point masses*, `arXiv:2103.13727` (2021).
 5. S. Bozóki, G. Domokos, F. Kovács, and K. Regős, *Mono-unstable polyhedra with point masses have at least 8 vertices*, Int. J. Solids Struct. **234–235** (2022), 111276, `arXiv:2103.12769`.
-6. D. Papp, K. Regős, G. Domokos, and S. Bozóki, *Monostatic polyhedra with point masses* / Corollary 6 & §2, `arXiv:2302.04252` (2023).
-7. Zenodo record `10.5281/zenodo.22997339` (2026-09-26), explicitly stating the $d = 9$ nonexistence deduction.
+6. D. Papp, K. Regős, G. Domokos, and S. Bozóki, *The smallest mono-unstable convex polyhedron with point masses has 8 faces and 11 vertices*, Corollary 6 & §2, `arXiv:2302.04252` (2023).
+7. C. Zhao and M. Li, *The Minimum Dimension of a Homogeneous Monostable Simplex Is Ten*, Zenodo `10.5281/zenodo.22997339` (2026-09-27 UTC).
 8. OEIS Foundation Inc., *Entry A000081 (Number of unlabeled rooted trees with $n$ nodes)*, `https://oeis.org/A000081` ($a(10) = 719$).
 
 ---

@@ -113,6 +113,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -O -I run.py
 - L. E. Fraenkel & P. J. Harwin (2010), *On the local uniqueness and the profile of the extreme Stokes wave*, Eur. J. Appl. Math. 21(2), 137–163.
 - K. Kobayashi (2010), *On the global uniqueness of Stokes' wave of extreme form*, IMA J. Appl. Math. 75(5), 647–675.
 - N. G. Kuznetsov (2020), *A tale of two Nekrasov's integral equations*, `arXiv:2009.01754`.
-- B. Deconinck, S. A. Dyachenko, P. M. Lushnikov & A. Semenova (2023), *The instability of near-extreme Stokes waves*, PNAS 120(32) / `arXiv:2211.05473`.
+- B. Deconinck, S. A. Dyachenko, P. M. Lushnikov & A. Semenova (2023), *The dominant instability of near-extreme Stokes waves*, PNAS 120(32), DOI `10.1073/pnas.2308935120` / `arXiv:2211.05473`.
 
 *AI-assistance disclosure:* This proof architecture, basis construction, interval-arithmetic verifier, and documentation were developed with AI assistance and verified end-to-end by independent outward-rounded `mpmath.iv` execution and fault-injection testing.

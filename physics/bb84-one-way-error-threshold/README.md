@@ -10,7 +10,7 @@ This strictly improves upon:
 - Kern & Renes (2008): $p^* \ge 0.129379$ (`+0.003821`),
 - Physics Commons PC-250 checker-accepted record (Dec 2026): $p^* \ge 0.13011$ (`+0.003090`),
 - One-layer noisy preprocessing + Quantum Chernoff bound: $p^* \ge 0.131151$ (`+0.002049`),
-- Earlier correlated-block lower bound (`PR #219580`): $p^* \ge 0.13303$ (`+0.00017`).
+- Earlier correlated-block lower bound (`PR #219580`): $p^* \ge 0.13303$ (`+0.00017`). *(Note: higher unrefereed claims predate this version, including D. Titov's correlated-preprocessing limit $(2 - \sqrt{3})/2 \approx 0.13397$ in Physics Commons `#231` (Dec. 5, 2026; `#228` gives $0.131151$), OMA `#222118` ($0.1335$), and OMA `#222873` ($0.13397$); our $0.1332$ exceeds the best refereed threshold $0.129379$ of Kern–Renes 2008.)*
 
 The proof is completely self-contained and finite-dimensional: it uses an explicit finite inner block length $m = 1024$ with a 13-point exact rational correlated-bias prior and an explicit finite outer repetition length $n = 2\,097\,152$, with zero asymptotic Gaussian / QLAN approximations.
 

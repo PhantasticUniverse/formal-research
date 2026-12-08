@@ -77,8 +77,9 @@ Telescoping along any $n$-step orbit inside $\Lambda$ yields $\frac{1}{n} \log \
 | Source | Lower Bound | Upper Bound | Width | Notes |
 | --- | --- | --- | --- | --- |
 | Newhouse (1988) + Newhouse–Berz–Grote–Makino (2008) | $0.46469$ | $\log 2 \approx 0.693147$ | $0.228457$ | Published rigorous baseline |
-| Prior Left to Solve PR `#218008` | $0.46469$ | $0.680$ | $0.21531$ | — |
-| Prior Left to Solve PR `#218253` | $0.46469$ | $0.6579$ | $0.19321$ | — |
+| Prior Left to Solve PR `#218008` | $0.46469$ | $0.657$ | $0.19231$ | — |
+| Prior Left to Solve PR `#218253` | $0.46469$ | $0.65583$ | $0.19114$ | — |
+| Later Left to Solve PR `#225739` | $0.46469$ | $0.6542706$ | $0.18958$ | Saddle limit (supersedes $0.6545$) |
 | Prior Left to Solve PR `#218570` | $0.46469$ | $0.655675$ | $0.190985$ | Tightest prior open PR |
 | **This work (`PhantasticUniverse-1`)** | **$46469/100000 = 0.46469$** | **$1309/2000 = 0.6545$** | **$0.18981$** | **Rigorous; closes $99.41\%$ of gap to $\log|\lambda_1(p_+)|$** |
 | Anikushin & Romanov (2025, `arXiv:2503.11150`) | — | $\approx 0.65427$ | — | Numerical adapted-metric estimate |

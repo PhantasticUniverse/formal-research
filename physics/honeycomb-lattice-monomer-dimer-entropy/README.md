@@ -4,7 +4,7 @@
 
 `claim.json` certifies the rigorous enclosure
 $$0.5817003663789093 \le h_{\mathrm{hc}} \le 0.5817003663803039$$
-for the monomer-dimer entropy per site $h_{\mathrm{hc}} = \lim_{L_1, L_2 \to \infty} \frac{\ln M(L_1, L_2)}{L_1 L_2}$ of the brick-wall honeycomb lattice $H(L_1, L_2)$ (monomer and dimer activities equal to $1$, natural logarithm). The certified interval has width $1.3946 \times 10^{-12}$, tightening the previous published rigorous bound of Abért, Csikvári, and Hubai (2015), $[0.58170036482,\; 0.58170036794]$ (width $3.12 \times 10^{-9}$), by a factor of **$2{,}237\times$** — the tightest rigorous enclosure identified in the literature — and containing the high-precision VUMPS numerical estimate $0.581700366379569$ of D.-Z. Li, J. Liu, and X. Wang (2026).
+for the monomer-dimer entropy per site $h_{\mathrm{hc}} = \lim_{L_1, L_2 \to \infty} \frac{\ln M(L_1, L_2)}{L_1 L_2}$ of the brick-wall honeycomb lattice $H(L_1, L_2)$ (monomer and dimer activities equal to $1$, natural logarithm). The certified interval has width $1.3946 \times 10^{-12}$, tightening the previous refereed bound of Abért, Csikvári, and Hubai (2015), $[0.58170036482,\; 0.58170036794]$ (width $3.12 \times 10^{-9}$), by a factor of **$2{,}237\times$** (several earlier unrefereed OMA submissions report narrower enclosures, down to $\sim 2 \times 10^{-21}$ in `#217540`), and containing the high-precision VUMPS numerical estimate $0.581700366379569$ of D.-Z. Li, J. Liu, and X. Wang (2026).
 
 ---
 

@@ -67,6 +67,6 @@ $$4\frac{\partial V}{\partial Q}\langle v, S_\nu u_a \rangle \le \frac{\partial 
 
 1. W. M. F. Orr, "The stability or instability of the steady motions of a perfect liquid and of a viscous liquid. Part II: A viscous liquid," *Proceedings of the Royal Irish Academy, Section A: Mathematical and Physical Sciences*, vol. 27, pp. 69–138, 1907.
 2. F. Fuentes, D. Goluskin, and S. Chernyshenko, "Global stability of fluid flows despite transient growth of energy," *Physical Review Letters*, vol. 128, no. 20, 204502, May 2022 (arXiv:1911.09079; DOI: `10.1103/PhysRevLett.128.204502`).
-3. Darrow, Carlson, and D. Goluskin, "Global stability of plane Couette flow" (three-parameter quartic Lyapunov family), arXiv:2606.18232, June 2026.
+3. Darrow, Carlson, and D. Goluskin, "Quartic Lyapunov functions for global fluid stability," arXiv:2606.18232, June 2026. (Note: earlier same-day OMA submissions reached $Re_G \ge 203.4$ (`#217952`), and later ones exceed $210$, including `#222195` at $269.64$ and our own `#224818` at $275$.)
 4. Zhang, Computer-assisted proof of global stability for 2D plane Couette flow at $L = 1659/1000$ ($Re \le 197.639065$), Zenodo, November 2026 (DOI: `10.5281/zenodo.24031059`).
 5. N. J. Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd ed., SIAM, Philadelphia, 2002 (Theorem 3.1; DOI: `10.1137/1.9780898718027`).
