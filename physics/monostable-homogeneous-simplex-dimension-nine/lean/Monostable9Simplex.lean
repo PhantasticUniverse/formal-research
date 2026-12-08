@@ -1,0 +1,4 @@
+import Monostable9Simplex.Proof
+
+#print axioms OMA.Physics.monostable_homogeneous_simplex_dimension_nine.main
+#print axioms OMA.Physics.monostable_homogeneous_simplex_dimension_nine.exists_two_stable_facets

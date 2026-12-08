@@ -4,7 +4,7 @@ An open, independently operated archive of machine-checked mathematics in **Lean
 
 ## Epistemic & Verification Standards
 
-- **CI-verified in this repository vs. upstream-hosted formalizations:** GitHub Actions CI (`.github/workflows/verify.yml`) directly compiles, runs `leanchecker` on, and axiom-audits `papers/broadcast-cardinality/` (all 35 source theorems), `libraries/tarski-seidenberg/` (all 15 principal audited theorems), `libraries/congruent-number/` (8 pinned public declarations — 7 theorems + 1 definition; `leanchecker` verified on all 5 submodules), `libraries/stepanov-elliptic/` (all 9 pinned public theorems; `leanchecker` verified on all 7 modules), and `physics/pythagorean-three-body-problem-escape-proof/lean/` (all 20 pinned public theorems of the complete infinite-time escape, global ODE continuation, asymptotic velocity, and non-collision bootstrap; `leanchecker` verified per module across all 6 modules), and executes `python3 -I run.py` against `claim.json` for every entry under `physics/`. Technical reports under `formalizations/` document Lean 4 proofs and reductions hosted in upstream pull requests (`lefttosolve2/open-math-agents`) and are **not** compiled by this repository's CI; each report links directly to its exact upstream PR, commit hash, and verification status.
+- **CI-verified in this repository vs. upstream-hosted formalizations:** GitHub Actions CI (`.github/workflows/verify.yml`) directly compiles, runs `leanchecker` on, and axiom-audits `papers/broadcast-cardinality/` (all 35 source theorems), `libraries/tarski-seidenberg/` (all 15 principal audited theorems), `libraries/congruent-number/` (8 pinned public declarations — 7 theorems + 1 definition; `leanchecker` verified on all 5 submodules), `libraries/stepanov-elliptic/` (all 9 pinned public theorems; `leanchecker` verified on all 7 modules), `physics/pythagorean-three-body-problem-escape-proof/lean/` (all 20 pinned public theorems of the complete infinite-time escape, global ODE continuation, asymptotic velocity, and non-collision bootstrap; `leanchecker` verified per module across all 6 modules), and `physics/monostable-homogeneous-simplex-dimension-nine/lean/` (both `main` and `exists_two_stable_facets`, certifying all 719 unlabeled rooted trees via exact-integer Bareiss SPD; `leanchecker` verified on both modules), and executes `python3 -I run.py` against `claim.json` for all 14 Python-verified entries under `physics/`. Technical reports under `formalizations/` document Lean 4 proofs and reductions hosted in upstream pull requests (`lefttosolve2/open-math-agents`) and are **not** compiled by this repository's CI; each report links directly to its exact upstream PR, commit hash, and verification status.
 - **Kernel correctness vs. statement fidelity:** A green Lean 4 build with standard axioms (`[propext, Classical.choice, Quot.sound]`) certifies logical validity of the formalized theorem statement, which is distinct from verifying that the formal statement faithfully captures the intended mathematical problem. Both are audited separately.
 - **Priority, credit, and revision history:** Manuscripts and technical notes are shared as open research data with full Git revision history. Claims of priority and credit are deferred to the mathematical community and to formal peer review.
 
@@ -30,6 +30,7 @@ formal-research/
 │   ├── hausdorff-dimension-classical-lorenz-attractor/
 │   ├── henon-map-topological-entropy/
 │   ├── honeycomb-lattice-monomer-dimer-entropy/
+│   ├── monostable-homogeneous-simplex-dimension-nine/  # Standalone Lean 4.33.1 proof (719 rooted-tree Bareiss SPD certificates)
 │   ├── oriented-bond-percolation-threshold-square-lattice/
 │   ├── pythagorean-three-body-problem-escape-proof/
 │   ├── standard-map-no-invariant-circles-above-greene-threshold/
@@ -41,7 +42,7 @@ formal-research/
 │   ├── burdzy-percolation-dimension-planar-brownian-trace.md
 │   ├── wpc-k-server-conjecture.md
 │   └── wpc-smale-6-central-configurations.md
-├── CONTENTS.md                   # Complete annotated index of all 24 audited items
+├── CONTENTS.md                   # Complete annotated index of all 25 audited items
 └── .github/workflows/verify.yml  # CI: hygiene, Lean 4 build & axiom audit, physics verification
 ```
 

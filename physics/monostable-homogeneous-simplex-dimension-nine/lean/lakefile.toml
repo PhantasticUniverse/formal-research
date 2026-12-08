@@ -1,0 +1,12 @@
+name = "monostable_9_simplex"
+version = "0.1.0"
+keywords = ["math", "physics", "geometry", "simplex", "monostable", "lean4"]
+defaultTargets = ["Monostable9Simplex"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Monostable9Simplex"
