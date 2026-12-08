@@ -4,7 +4,7 @@
 
 We present a complete, self-contained, machine-verified Lean 4 formalization of `wpc-k-server-conjecture.R1.H1`, the finite determinantal representation theorem for $k$-server work functions (Theorem 2.4 of Coester–Koutsoupias–Zbysiński in the upstream reduction of the $k$-Server Conjecture).
 
-*Context & Attribution:* The parent deterministic $k$-server conjecture has already been formalized upstream (`lefttosolve2/open-math-agents#135450`, merged, using simultaneous rational specialization). Our standalone proof (`PR #220592`) provides an independent, self-contained alternative formalization of the central determinantal representation (`H1`) via successive transcendental extensions of the Hahn-series coefficient field by fresh indeterminates.
+*Context & Attribution:* This is the first *merged* proof of the `R1.H1` node (`PR #220592`, merged Dec. 8, 2026). The full deterministic $k$-server conjecture was formalized earlier (`lefttosolve2/open-math-agents#135450`, merged Dec. 2, 2026, using simultaneous rational specialization), and an earlier unmerged proof of this same `R1.H1` node is pending in batch PR `#187184` (Dec. 4, 2026). Our fresh-indeterminate construction follows Coester–Koutsoupias–Zbysiński's Lemma 2.1 (`arXiv:2609.15979`); it differs from `#135450`'s simultaneous-specialization route.
 
 **Theorem (`OMA.solution`).** For every finite metric space $M$, every $k \ge 1$, every initial server configuration $\mathrm{initial} : \mathrm{Fin}\ k \to M$, every work function $W : \mathrm{List}\ M \to (\mathrm{Fin}\ k \to M) \to \mathbb{R}$ satisfying the standard initial matching and dynamic-programming recurrences
 $$W([], X) = \min_{\sigma \in S_k} \sum_{i=0}^{k-1} d(\mathrm{initial}_i, X_{\sigma(i)}), \qquad W(h \mathbin{+\!+} [r], X) = \min_{i \in \mathrm{Fin}\ k} \bigl(W(h, X[i \mapsto r]) + d(X_i, r)\bigr),$$
@@ -67,7 +67,7 @@ $$\det\bigl(q'(X_i, \mathrm{tag}_i, l)\bigr) = \sum_{j=0}^{k-1} \sum_{s=0}^{k-1}
 
 1. M. S. Manasse, L. A. McGeoch, and D. D. Sleator, *Competitive algorithms for server problems*, Journal of Algorithms **11** (1990), no. 2, 208–230. DOI: [10.1016/0196-6774(90)90003-W](https://doi.org/10.1016/0196-6774(90)90003-W).
 2. E. Koutsoupias and C. H. Papadimitriou, *On the $k$-server conjecture*, Journal of the ACM **42** (1995), no. 5, 971–983. DOI: [10.1145/210118.210128](https://doi.org/10.1145/210118.210128).
-3. C. Coester, E. Koutsoupias, and M. Zbysiński, reduction source cited in upstream `reductions/wpc-k-server-conjecture.R1.lean` (`arXiv:2609.15979`, Theorem 2.4).
+3. C. Coester, E. Koutsoupias, and M. Zbysiński, *The $k$-server conjecture is true*, `arXiv:2609.15979` (September 2026), Theorem 2.4 and Lemmas 2.1–2.3.
 
 ---
 

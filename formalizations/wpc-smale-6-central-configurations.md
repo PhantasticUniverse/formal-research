@@ -17,7 +17,7 @@ is infinite, then $S$ contains a nonempty open interval $(l, r) \subseteq S$.
 
 ## 2. Proof Architecture
 
-The proof is completely self-contained, combining a from-scratch formalization of **Tarski–Seidenberg quantifier elimination over $\mathbb{R}$** via the Cohen–Hörmander sign-table method (`TarskiSeidenberg`) with an explicit polynomial lifting of the planar $n$-body central-configuration equations (`CentralConfigSemialg`).
+The proof is completely self-contained, combining an independent single-file Lean 4 formalization of **Tarski–Seidenberg quantifier elimination over $\mathbb{R}$** via the Cohen–Hörmander sign-table method (`TarskiSeidenberg`) with an explicit polynomial lifting of the planar $n$-body central-configuration equations (`CentralConfigSemialg`). *(Prior formalizations: Tarski–Seidenberg / real quantifier elimination has been formalized before in Coq by Cohen & Mahboubi (2012), in HOL Light using the same Cohen–Hörmander algorithm by McLaughlin & Harrison (2005), in Isabelle/HOL by Kosaian, Tan & Platzer (2022), and in Lean 4 via CAD in `TauCeti` (Oct.–Nov. 2026). For Smale's 6th problem itself, finiteness was proved for $n = 4$ by Hampton & Moeckel (2006) and for generic $n = 5$ by Albouy & Kaloshin (2012), with recent 2026 preprints addressing $n = 5, 6$.)*
 
 ### 2.1 Semialgebraic Sets & 1D Interval Dichotomy (`TarskiSeidenberg`)
 
@@ -53,11 +53,15 @@ Proving `mem_ratioSet_iff_exists_lift` and `liftSet_sign_determined`, projecting
 
 ## References
 
+- **Albouy, A., & Kaloshin, V. (2012).** *Finiteness of central configurations of five bodies in the plane.* Annals of Mathematics, 176(1), 535–588. DOI: `10.4007/annals.2012.176.1.10`.
 - **Basu, S., Pollack, R., & Roy, M.-F. (2006).** *Algorithms in Real Algebraic Geometry* (2nd ed.). Algorithms and Computation in Mathematics, Vol. 10, Springer-Verlag, Berlin. DOI: `10.1007/3-540-33099-2`.
 - **Bochnak, J., Coste, M., & Roy, M.-F. (1998).** *Real Algebraic Geometry.* Ergebnisse der Mathematik und ihrer Grenzgebiete, 3. Folge, Vol. 36, Springer-Verlag, Berlin.
 - **Cohen, C., & Mahboubi, A. (2012).** *Formal proofs in real algebraic geometry: from ordered fields to quantifier elimination.* Logical Methods in Computer Science, 8(1), article 2. DOI: `10.2168/LMCS-8(1:2)2012`.
-- **Cohen, P. J. (1969).** *Decision procedures for real and $p$-adic fields.* Communications on Pure and Applied Mathematics, 22(2), 131–151.
+- **Cohen, P. J. (1969).** *Decision procedures for real and $p$-adic fields.* Communications on Pure and Applied Mathematics, 22(2), 131–151. DOI: `10.1002/cpa.3160220202`.
+- **Hampton, M., & Moeckel, R. (2006).** *Finiteness of relative equilibria of the four-body problem.* Inventiones Mathematicae, 163(2), 289–312. DOI: `10.1007/s00222-005-0461-0`.
 - **Hörmander, L. (1983).** *The Analysis of Linear Partial Differential Operators II: Differential Operators with Constant Coefficients.* Grundlehren der mathematischen Wissenschaften, Vol. 257, Springer-Verlag, Berlin (Appendix A).
+- **Kosaian, K., Tan, Y. K., & Platzer, A. (2022).** *A First Complete Algorithm for Real Quantifier Elimination in Isabelle/HOL.* Archive of Formal Proofs.
+- **McLaughlin, S., & Harrison, J. (2005).** *A proof-producing decision procedure for real arithmetic.* CADE-20, LNCS 3632, 295–314. DOI: `10.1007/11532231_22`.
 - **Seidenberg, A. (1954).** *A new decision method for elementary algebra.* Annals of Mathematics (Second Series), 60(2), 365–374.
 - **Smale, S. (1998).** *Mathematical problems for the next century.* The Mathematical Intelligencer, 20(2), 7–15.
 - **Tarski, A. (1951).** *A Decision Method for Elementary Algebra and Geometry* (2nd rev. ed., prepared for publication with the assistance of J. C. C. McKinsey). University of California Press, Berkeley and Los Angeles.

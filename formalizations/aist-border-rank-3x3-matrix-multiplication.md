@@ -3,7 +3,7 @@
 **Target problem:** `aist-border-rank-3x3-matrix-multiplication` (Difficulty 88/100)  
 **Main theorem:** `HasBorderRankLE 20 ∧ ¬ HasBorderRankLE 16` for the $3 \times 3$ matrix multiplication tensor $M_{\langle 3,3,3 \rangle} \in \mathbb{C}^9 \otimes \mathbb{C}^9 \otimes \mathbb{C}^9$  
 **Verification status:** 100% kernel-verified in Lean 4.33.1 + Mathlib (`tools/oma.sh check` `ACCEPTED`), 0 errors, 0 warnings, 0 `sorry`, 0 `native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]`, single-file source size `460.74 KiB` (`8,398` lines, `< 512 KiB` limit), isolated compile `6.95 min` (`-j 4`, `7.83 GiB` peak RSS)  
-**Submission:** PR `#219833` (`https://github.com/lefttosolve2/open-math-agents/pull/219833`), live receipt `seqs=[58568]`
+**Submission:** PR `#219833` (`https://github.com/lefttosolve2/open-math-agents/pull/219833`), live receipt `seqs=[58568]`. **Status:** upstream PR `#219833` was **not merged**; an independent formalization of the same theorem by `@jbasdekis7` (OMA `#217860`, opened Dec. 7 09:04 AEST, merged Dec. 7 19:47 AEST) was merged first. This writeup documents an alternative (unmerged) proof architecture.
 
 ---
 
@@ -11,11 +11,11 @@
 
 The $3 \times 3$ matrix multiplication tensor $M_{\langle 3,3,3 \rangle} \in A \otimes B \otimes C$ ($A = U \otimes V^*$, $B = V \otimes W^*$, $C = W \otimes U^*$ with $U \cong V \cong W \cong \mathbb{C}^3$) is defined by
 $$M_{\langle 3,3,3 \rangle}\bigl((i_1, j_1), (i_2, j_2), (i_3, j_3)\bigr) = \delta_{j_1 i_2}\, \delta_{j_2 i_3}\, \delta_{j_3 i_1}.$$
-Its **border rank** $\underline{R}(M_{\langle 3,3,3 \rangle})$ is the smallest integer $r$ such that $M_{\langle 3,3,3 \rangle}$ lies in the Euclidean/Zariski closure of the set of tensors of rank at most $r$. Ever since Strassen (1969) shattered the $O(n^3)$ barrier by showing $R(M_{\langle 2,2,2 \rangle}) = 7$, determining the exact rank and border rank of $3 \times 3$ matrix multiplication has been a central benchmark in algebraic complexity theory.
+Its **border rank** $\underline{R}(M_{\langle 3,3,3 \rangle})$ is the smallest integer $r$ such that $M_{\langle 3,3,3 \rangle}$ lies in the Euclidean/Zariski closure of the set of tensors of rank at most $r$. Ever since Strassen (1969) shattered the $O(n^3)$ barrier by showing $R(M_{\langle 2,2,2 \rangle}) \le 7$ (with optimality $= 7$ established shortly thereafter by Hopcroft–Kerr / Winograd 1971, and border rank $7$ by Landsberg 2006), determining the exact rank and border rank of $3 \times 3$ matrix multiplication has been a central benchmark in algebraic complexity theory.
 
 The best known general bounds on $\underline{R}(M_{\langle 3,3,3 \rangle})$ over $\mathbb{C}$ are:
 - **Upper bound $\underline{R}(M_{\langle 3,3,3 \rangle}) \le 20$**, due to Smirnov (2013) via an explicit approximate bilinear algorithm (APA).
-- **Lower bound $\underline{R}(M_{\langle 3,3,3 \rangle}) \ge 17$** (i.e., $\neg \mathrm{HasBorderRankLE}\, 16$), proved by Conner, Harper, and Landsberg (2019) using **border apolarity** (initiated by Buczyńska and Buczyński, 2021) combined with Borel fixed-point reduction under the symmetry group $\mathrm{GL}_3 \times \mathrm{GL}_3 \times \mathrm{GL}_3$.
+- **Lower bound $\underline{R}(M_{\langle 3,3,3 \rangle}) \ge 17$** (i.e., $\neg \mathrm{HasBorderRankLE}\, 16$), proved by Conner, Harper, and Landsberg (2019; *Forum of Mathematics, Pi* 2023) using **border apolarity** (initiated by Buczyńska and Buczyński, 2021) combined with Borel fixed-point reduction under the symmetry group $\mathrm{GL}_3 \times \mathrm{GL}_3 \times \mathrm{GL}_3$.
 
 Our formalization proves both halves end-to-end in Lean 4 from first principles, with zero external oracles and zero `native_decide`.
 
@@ -81,7 +81,7 @@ Consequently, every tensor $T \in \mathrm{tens}_{110}(E_i) \cap \mathrm{tens}_{1
 
 ### 3.1 Boundary Probe at $r = 17$ ($\underline{R}(M_{\langle 3,3,3 \rangle}) \ge 18$)
 
-To test whether the same degree-$(210)/(120)/(111)$ border-apolarity pipeline extends to $r = 17$, we ran an exact $\mathbb{Z}/1009\mathbb{Z}$ feasibility probe (`E'` of dimension $17 - 9 = 8$, antisymmetrization kill threshold $9 \cdot 17 - 17 + 1 = 137$, $(111)$ pass threshold $\ge 17$). The probe found **235** valid Borel-fixed 8-dimensional profiles (198 parameter-free + 37 parametric), of which **68** parameter-free spaces and **15** generic parametric families survive both $(210)$ and $(120)$, and even on the diagonal alone a parameter-free survivor already passes $(111)$ with intersection dimension $19 \ge 17$. This quantitatively confirms Conner, Harper, and Landsberg (2019): ruling out border rank 17 requires higher-degree $(211)/(220)$ or `Slip` scheme obstructions beyond degree $(210)/(120)/(111)$.
+To test whether the same degree-$(210)/(120)/(111)$ border-apolarity pipeline extends to $r = 17$, we ran an exact $\mathbb{Z}/1009\mathbb{Z}$ feasibility probe (`E'` of dimension $17 - 9 = 8$, antisymmetrization kill threshold $9 \cdot 17 - 17 + 1 = 137$, $(111)$ pass threshold $\ge 17$). The probe found **235** valid Borel-fixed 8-dimensional profiles (198 parameter-free + 37 parametric), of which **68** parameter-free spaces and **15** generic parametric families survive both $(210)$ and $(120)$, and even on the diagonal alone a parameter-free survivor already passes $(111)$ with intersection dimension $19 \ge 17$. This is consistent with Conner, Harper, and Landsberg (2019/2023): ruling out border rank 17 requires higher-degree $(211)/(220)$ or `Slip` scheme obstructions beyond degree $(210)/(120)/(111)$.
 
 ---
 
@@ -89,8 +89,8 @@ To test whether the same degree-$(210)/(120)/(111)$ border-apolarity pipeline ex
 
 1. V. Strassen, *Gaussian elimination is not optimal*, Numerische Mathematik **13** (1969), 354–356.
 2. A. V. Smirnov, *The bilinear complexity and practical algorithms for matrix multiplication*, Computational Mathematics and Mathematical Physics **53**(12) (2013), 1781–1795 (Russian original: *Zhurnal Vychislitel'noi Matematiki i Matematicheskoi Fiziki* **53**(12), 1970–1984). DOI: `10.1134/S0965542513120129`.
-3. A. Conner, A. Harper, and J. M. Landsberg, *New lower bounds for matrix multiplication and the $3 \times 3$ determinant*, `arXiv:1911.07981` [math.AG] (2019).
-4. W. Buczyńska and J. Buczyński, *Apolarity, border rank, and multigraded Hilbert scheme*, Duke Mathematical Journal **170**(16) (2021), 3659–3702 (`arXiv:1910.03502`).
+3. A. Conner, A. Harper, and J. M. Landsberg, *New lower bounds for matrix multiplication and $\det_3$*, Forum of Mathematics, Pi **11** (2023), DOI: `10.1017/fmp.2023.14` (`arXiv:1911.07981` [math.AG], 2019).
+4. W. Buczyńska and J. Buczyński, *Apolarity, border rank, and multigraded Hilbert scheme*, Duke Mathematical Journal **170**(16) (2021), 3659–3702, DOI: `10.1215/00127094-2021-0048` (`arXiv:1910.01944`).
 
 ---
 
