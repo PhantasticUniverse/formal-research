@@ -65,7 +65,7 @@ We construct a finite open-boundary spin-1/2 MPS $|\Psi\rangle$ on the 768-site 
 ---
 
 ## 3. Reproducibility & Provenance
-- Run `PYTHONDONTWRITEBYTECODE=1 python3 -O -I run.py` (Python 3.12 with `numpy` and `mpmath`, no `scipy`, no network; completes in ~78 seconds on 1 CPU core, peak RAM `~3.4 GB`).
+- Run `PYTHONDONTWRITEBYTECODE=1 python3 -O -I run.py` (Python 3.12 with `numpy` and `mpmath`, no `scipy`, no network; completes in ~120–150 seconds on 1 CPU core, peak RAM `~3.4 GB`).
 - Assisted by Antigravity / Gemini for dual-operator bundle optimization, MPS/DMRG optimization, and certification scripting; all bounds are independently verified from scratch by `run.py`.
 
 ---

@@ -3,7 +3,7 @@
 **Certified Enclosure:**
 $$\frac{1}{2} \le Z_c \le \frac{45551413}{50000000} \qquad \bigl(0.5 \le Z_c \le 0.91102826\bigr).$$
 
-This upper bound matches the high-precision numerical value $Z_c \approx 0.911028224077\ldots$ (Estienne, Busuttil, Moini & Drake, *Phys. Rev. Lett.* **112**, 2014; Erratum *Phys. Rev. Lett.* **112**, 2014) to within $3.6 \times 10^{-8}$—approximately $2{,}000\times$ closer (`1,998×`) to the published numerical estimate than the $0.9111$ benchmark—providing a compact, independently executable 100% exact rational (`fractions.Fraction`) variational binding certificate with zero floating-point trust. The lower endpoint $1/2$ is Lieb's rigorous bound $N < 2Z + 1$ (Lieb 1984).
+This upper bound sits $3.6 \times 10^{-8}$ above the high-precision numerical value $Z_c \approx 0.911028224077\ldots$ (Estienne, Busuttil, Moini & Drake, *Phys. Rev. Lett.* **112**, 173001 (2014); Erratum *Phys. Rev. Lett.* **113**, 039902 (2014))—approximately $2{,}000\times$ closer (`1,998×`) to the published numerical estimate than the $0.9111$ benchmark. Its contribution is an independently executable exact rational (`fractions.Fraction`) variational binding certificate (floating-point arithmetic is used only to propose candidate coefficients; the final proof is verified exclusively in exact rational arithmetic), rather than a new numerical estimate. The lower endpoint $1/2$ is Lieb's rigorous bound $N < 2Z + 1$ (Lieb 1984).
 
 ---
 
@@ -47,7 +47,7 @@ $$H(A,B,C;p,q) = \sum_{k=0}^{A} \sum_{j=1}^{C} \binom{A}{k} \binom{C}{j} 2^j \fr
 $$\nabla_1 u \cdot \nabla_1 v = u_1 v_1 + u_{12} v_{12} + \frac{r_1^2 + r_{12}^2 - r_2^2}{2 r_1 r_{12}} (u_1 v_{12} + u_{12} v_1),$$
 with the symmetric expression for $\nabla_2 u \cdot \nabla_2 v$. Every term reduces to a finite rational combination of $I(a, b, c; p, q)$ with $a, b, c \ge -1$.
 
-**Exact verification with zero floating-point trust.** In `run.py`, the exact rational matrices $S, T, V_{\mathrm{en}}, V_{\mathrm{ee}}$ are constructed entirely in `fractions.Fraction`. An untrusted 40-digit shifted inverse iteration (`mpmath.lu_solve`) proposes a candidate vector $c$, which is quantized to exact rationals (`10^-24` grid). The final proof evaluates $\|\psi\|_2^2 / (8\pi^2) = c^T S c$ and $(Q_Z(\psi) + \frac{Z^2}{2}\|\psi\|_2^2)/(8\pi^2) = c^T(T - Z V_{\mathrm{en}} + V_{\mathrm{ee}} + \frac{Z^2}{2} S)c$ exclusively in exact `fractions.Fraction` arithmetic, verifying $c^T S c > 0$ and excess $< 0$ (yielding $E - (-Z^2/2) \approx -1.18 \times 10^{-9} < 0$).
+**Exact rational verification.** In `run.py`, the exact rational matrices $S, T, V_{\mathrm{en}}, V_{\mathrm{ee}}$ are constructed entirely in `fractions.Fraction`. An untrusted 40-digit shifted inverse iteration (`mpmath.lu_solve`) proposes a candidate vector $c$, which is quantized to exact rationals (`10^-24` grid). The final proof evaluates $\|\psi\|_2^2 / (8\pi^2) = c^T S c$ and $(Q_Z(\psi) + \frac{Z^2}{2}\|\psi\|_2^2)/(8\pi^2) = c^T(T - Z V_{\mathrm{en}} + V_{\mathrm{ee}} + \frac{Z^2}{2} S)c$ exclusively in exact `fractions.Fraction` arithmetic, verifying $c^T S c > 0$ and excess $< 0$ (yielding $E - (-Z^2/2) \approx -1.18 \times 10^{-9} < 0$).
 
 ---
 
@@ -57,7 +57,7 @@ with the symmetric expression for $\nabla_2 u \cdot \nabla_2 v$. Every term redu
 python3 -O -I run.py
 ```
 - **Dependencies:** Python 3, `numpy`, `mpmath`.
-- **Runtime:** $\approx 38\ \mathrm{s}$ on a single core; peak RSS $\approx 150\ \mathrm{MB}$.
+- **Runtime:** $\approx 50\text{–}60\ \mathrm{s}$ on a single core; peak RSS $\approx 170\ \mathrm{MiB}$.
 - **Output:** Final stdout line is `{"interval": ["1/2", "45551413/50000000"]}`.
 - **Fail-closed checks:** Every invariant raises `RuntimeError` if violated (including independent exact checks on the $1s^2$ orbital and the $r_{12}$-correlated gradient formula).
 
@@ -71,7 +71,7 @@ python3 -O -I run.py
 4. E. H. Lieb, *Bound on the maximum negative ionization of atoms and molecules*, Physical Review A **29** (1984), 3018–3028.
 5. J. D. Baker, D. E. Freund, R. N. Hill, and J. D. Morgan III, *Radius of convergence and analytic behavior of the $1/Z$ expansion*, Physical Review A **41** (1990), 1247–1273, DOI `10.1103/PhysRevA.41.1247`.
 6. A. V. Sergeev and S. Kais, *Critical nuclear charges for $N$-electron atoms*, International Journal of Quantum Chemistry **75** (1999), 533–542.
-7. C. S. Estienne, M. Busuttil, A. Moini, and G. W. F. Drake, *Critical nuclear charge for two-electron atoms*, Physical Review Letters **112** (2014), 173001; Erratum: Physical Review Letters **112** (2014), 209901.
+7. C. S. Estienne, M. Busuttil, A. Moini, and G. W. F. Drake, *Critical nuclear charge for two-electron atoms*, Physical Review Letters **112** (2014), 173001; Erratum: Physical Review Letters **113** (2014), 039902.
 8. A. W. King, L. C. Rhodes, C. A. Readman, and H. Cox, *Effect of nuclear motion on the critical nuclear charge for two-electron atoms*, Physical Review A **91** (2015), 042512.
 
 ---
