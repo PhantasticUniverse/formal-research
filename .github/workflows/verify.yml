@@ -443,6 +443,51 @@ jobs:
           print(f"Monostable9Simplex axiom audit OK: all {len(expected)} pinned theorems depend strictly on {sorted(allowed)}.")
           EOF
 
+  lean-sharp-quantum-bell-setting-bound:
+    name: Lean 4 Build & Axiom Audit (physics/sharp-quantum-bell-setting-bound/lean)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache, build, and run leanchecker
+        working-directory: physics/sharp-quantum-bell-setting-bound/lean
+        run: |
+          set -euo pipefail
+          lake exe cache get
+          taskset -c 0,1 lake build SharpQuantumBellSettingBound 2>&1 | tee /tmp/sqbsb_build.log
+          taskset -c 0 lake env leanchecker SharpQuantumBellSettingBound.Proof
+      - name: Verify #print axioms for pinned public SharpQuantumBellSettingBound theorem
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
+          import re, sys
+
+          log = open("/tmp/sqbsb_build.log", "r", encoding="utf-8").read()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          expected = {
+              "OMA.Physics.sharp_quantum_bell_setting_bound.main",
+          }
+          matches = re.findall(r"'([^\n]+?)' depends on axioms: \[([^\]]*)\]", log)
+          if not matches:
+              print("ERROR: No '#print axioms' outputs found in SharpQuantumBellSettingBound build log!")
+              sys.exit(1)
+          seen = set()
+          for thm, ax_str in matches:
+              seen.add(thm)
+              axs = {a.strip() for a in ax_str.split(",") if a.strip()}
+              extra = axs - allowed
+              if extra:
+                  print(f"ERROR: {thm} depends on non-standard axioms: {sorted(extra)}")
+                  sys.exit(1)
+          missing = expected - seen
+          if missing:
+              print(f"ERROR: Missing expected SharpQuantumBellSettingBound #print axioms theorems: {sorted(missing)}")
+              sys.exit(1)
+          print(f"SharpQuantumBellSettingBound axiom audit OK: all {len(expected)} pinned theorems depend strictly on {sorted(allowed)}.")
+          EOF
+
   physics-verify:
     name: Certified Physics Verifiers (exact claim.json parity)
     runs-on: ubuntu-latest

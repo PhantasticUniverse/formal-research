@@ -1,0 +1,12 @@
+name = "sharp_quantum_bell_setting_bound"
+version = "0.1.0"
+keywords = ["math", "physics", "quantum", "bell-inequality", "nonlocality", "lean4"]
+defaultTargets = ["SharpQuantumBellSettingBound"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "SharpQuantumBellSettingBound"
