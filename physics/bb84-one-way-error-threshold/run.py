@@ -1,651 +1,497 @@
 #!/usr/bin/env python3
 """
-Rigorous two-sided certified enclosure for the BB84 one-way secret-key error threshold p*:
-    p* in [13303/100000, 1464466094067263/10000000000000000]
-          = [0.13303, 0.1464466094067263].
+Rigorous computer-assisted lower bound on the BB84 one-way secret-key error threshold p*:
+    p* in [1332/10000, 1464467/10000000]  (0.1332 <= p* <= 0.1464467).
 
-Both endpoints are independently certified from scratch with zero floating-point trust:
-
-1. Lower bound (p* >= 13303/100000 = 0.13303):
-   - One-way k-bit ferromagnetic correlated noisy preprocessing (k = 260) with exact integer
-     Hamming-weight profile w_0, ..., w_k, followed by one-way Alice->Bob repetition-syndrome
-     post-selection (S = 0, probability 2^{1-k} > 0) and an outer m-block repetition code.
-   - Exact single-round isometry + flag-dephasing data-processing reduction reduces all
-     Bell-diagonal states with Q_Z = Q_X = p and t in [0, p] to the independent-error state
-     t = p^2 (where Eve's k-round states sigma_0, sigma_1 are S_k-invariant and unitarily
-     conjugate via Z^{otimes k}).
-   - Exact Schur-Weyl decomposition into spin-J sectors (J = k/2 - r, dim d = k - 2r + 1,
-     multiplicity C(k,r) - C(k,r-1)), where the Hadamard basis change U^{(d)} is given
-     analytically by exact integer Krawtchouk polynomials K_c(i; d-1).
-   - For each active sector r, low-rank Lowner-Heinz certificates (Y_0, Y_1, R_0, R_1) are
-     verified in 145-digit outward-rounded mpmath.iv via fail-closed interval Cholesky:
-       I - Y_a^T Y_a > 0,  R_a > 0,  I - R_a H_a R_a > 0  (a in {0, 1}),
-     proving 0 <= S_a^2 <= sigma_a^{(r)} and hence 0 <= S_a <= (sigma_a^{(r)})^{1/2},
-     so Tr((sigma_0^{(r)})^{1/2} (sigma_1^{(r)})^{1/2}) >= Tr(R_0 K R_1 K^T).
-   - Classical Bhattacharyya coefficient B_k(p) is enclosed from above via exact integer
-     polynomial convolution and 145-digit mpmath.iv.
-   - Certifying Q_{1/2}(sigma_0, sigma_1) > B_k(p) establishes K_to(p) > 0 via
-     Audenaert (2014, Thm. 14) and the Quantum Chernoff Theorem (Audenaert et al. 2007;
-     Nussbaum & Szkola 2009, Thm. 2.2).
-
-2. Upper bound (p* <= 1464466094067263/10^16):
-   - 100% exact algebraic arithmetic over Q(sqrt(2), i): explicit 3-qubit (8x8) Bell-twirled
-     Y-equator phase-covariant 1->2 cloner symmetric extension rho_{ABB'} (Moroder-Curty-
-     Lutkenhaus 2006), verified via exact equality (==) to be PSD, trace-1, B<->B'-symmetric,
-     with Bell-diagonal marginal having e_X = e_Z = (2 - sqrt(2))/4 < u.
+Proof architecture (100% rigorous, zero float64 trust, zero assert statements):
+1. By data processing under Eve's local bit-error-flag instrument K_d, the
+   independent-error Bell-diagonal state (q_I=(1-p)^2, q_X=q_Z=p(1-p), q_Y=p^2)
+   is the exact worst case across all admissible Bell-diagonal states with
+   bit-error rate p and phase-error rate p.
+2. Construct an explicit finite-block one-way correlated-preprocessing protocol
+   with inner block length m = 1024 and a 13-point exact rational prior
+   (w_r, t_r) with sum(w_r) = 1 and |t_r| < 1.
+3. Compute a rigorous outward-rounded upper bound C_B_hi on Bob's exact
+   Bhattacharyya affinity C_B = sum_{k=0}^m sqrt(B_+(k) B_-(k)) in 30-digit mpmath.iv.
+4. Decompose Eve's permutation-invariant m-qubit states E_+, E_- = Z^{otimes m} E_+ Z^{otimes m}
+   into exact SU(2) Schur-Weyl spin sectors j. Dropping omitted spin sectors
+   and truncating diagonal eigenvalues beyond D_in = 14 only decreases C_E by
+   positivity and Lowner-Heinz operator monotonicity of sqrt(.).
+5. In each kept sector j, compute the exact D_out x D_in (104 x 14) Wigner
+   d-matrix block U and exact column norm tail tau_j in 30-digit mpmath.iv via
+   exact generating-function polynomial recurrence (half-angle square roots,
+   zero trig calls). Form an explicit finite binary64 (exact dyadic rational)
+   matrix G ~ A_11^{1/4} and define the exact mathematical Gram witness
+   R := G G^T, which is algebraically symmetric positive semidefinite (R >= 0)
+   with zero Cholesky proof obligation. Bound ||A_11 - R^2||_F and enclose
+   Tr(R S R S) with zero heuristic multipliers using Higham's IEEE-754
+   Theorems 3.1 & 3.4 (u = 2^-53, subnormal underflow eta_min = 2^-1074) and
+   pure mpmath.iv componentwise perturbation bounds, then subtract both
+   Powers-Stormer errors in mpmath.iv to obtain a rigorous lower bound C_E_lo.
+6. Certify C_E_lo > C_B_hi strictly, compute an explicit finite even outer block
+   length n where H(U | E^n) > H(U | B^n) via the Nussbaum-Szkola /
+   Konig-Renner-Schaffner / Fano bounds, and verify the Moroder-Curty-Lutkenhaus
+   symmetric-extension upper bound (2 - sqrt(2))/4 < 1464467/10000000.
 """
-from fractions import Fraction
+
 import json
 import math
-from operator import mul
-import mpmath as mp
+import sys
+from fractions import Fraction
 import numpy as np
+import mpmath as mp
+
+# Exact rational parameters
+P_NUM = 1332
+P_DEN = 10000
+UPPER_NUM = 1464467
+UPPER_DEN = 10000000
+
+M_BLOCK = 1024
+PRIOR_DEN = 10 ** 10
+W_NUMS = [
+    272, 115266, 6812364, 117705605, 791689559, 2378715230,
+    3409923408,
+    2378715230, 791689559, 117705605, 6812364, 115266, 272,
+]
+T_NUMS = [
+    -3427990080, -2583337201, -1865032459, -1206262790, -580672746,
+    26377005, 625000000, 1223622995, 1830672746, 2456262790,
+    3115032459, 3833337201, 4677990080,
+]
+
+D_IN = 14
+D_OUT = 104
 
 
-def _require(cond, msg):
-    """Fail-closed runtime guard (never stripped by python3 -O)."""
+def require(cond, msg):
     if not cond:
         raise RuntimeError(msg)
 
 
-def _check_finite_iv(x, name="interval"):
-    """Fail-closed finiteness check for an mpmath.iv interval."""
-    _require(
-        mp.isfinite(x.a) and mp.isfinite(x.b) and x.a <= x.b,
-        f"Non-finite or invalid interval for {name}: {x}",
-    )
+def iv_lo(x):
+    return mp.mpf(x.a)
 
 
-def _iv_mid_mpf(x):
-    return (mp.mpf(x.a) + mp.mpf(x.b)) / 2
+def iv_hi(x):
+    return mp.mpf(x.b)
 
 
-def krawtchouk_int_matrix(d):
-    """Exact integer Krawtchouk matrix K[i][c] = K_c(i; d-1) for i, c in 0..d-1."""
-    n = d - 1
-    K = [[0] * d for _ in range(d)]
-    for i in range(d):
-        K[i][0] = 1
-        if d > 1:
-            K[i][1] = n - 2 * i
-        for c in range(1, d - 1):
-            num = (n - 2 * i) * K[i][c] - (n - c + 1) * K[i][c - 1]
-            _require(num % (c + 1) == 0, f"Krawtchouk integrality failed at d={d}, i={i}, c={c}")
-            K[i][c + 1] = num // (c + 1)
-    return K
+def iv_from_frac(fr):
+    return mp.iv.mpf(fr.numerator) / mp.iv.mpf(fr.denominator)
 
 
-def iv_cholesky_pd(M):
-    """Fail-closed interval Cholesky: returns True iff symmetric interval matrix M is strictly PD."""
-    m = len(M)
-    L = [[mp.iv.mpf(0)] * m for _ in range(m)]
-    for i in range(m):
-        for j in range(i + 1):
-            s = M[i][j]
-            for t in range(j):
-                s = s - L[i][t] * L[j][t]
-            _check_finite_iv(s, f"chol({i},{j})")
-            if i == j:
-                if not (s.a > 0):
-                    return False
-                L[i][i] = mp.iv.sqrt(s)
-            else:
-                L[i][j] = s / L[j][j]
-    return True
+def mpf_to_fraction(x):
+    """Exact conversion of a finite binary mpmath.mpf to fractions.Fraction."""
+    sign, man, exp, _bc = x._mpf_
+    val = Fraction(man, 1) * (Fraction(1 << exp, 1) if exp >= 0 else Fraction(1, 1 << (-exp)))
+    return -val if sign else val
 
 
-def _sym_gram_iv(B_iv, dim, m):
-    H = [[None] * m for _ in range(m)]
-    for a in range(m):
-        for b in range(a, m):
-            s = mp.iv.mpf(0)
-            for i in range(dim):
-                s = s + B_iv[i][a] * B_iv[i][b]
-            H[a][b] = s
-            H[b][a] = s
-    return H
+def fmt_directed(x_mpf, direction, digits=12):
+    """Directed decimal formatting ('up' or 'down') via exact binary-to-Fraction conversion."""
+    scale = 10 ** digits
+    fr = mpf_to_fraction(x_mpf)
+    if direction == "down":
+        k = (fr.numerator * scale) // fr.denominator
+    elif direction == "up":
+        k = -((-fr.numerator * scale) // fr.denominator)
+    else:
+        raise RuntimeError(f"Unknown direction: {direction}")
+    sign_str = "-" if k < 0 else ""
+    ak = abs(k)
+    return f"{sign_str}{ak // scale}.{ak % scale:0{digits}d}"
 
 
-def _witness_inv_sqrt_sym(H_iv, shrink_eps):
-    """Untrusted witness R ~ (1 - shrink_eps) H^{-1/2} computed on the tiny m x m matrix H."""
-    m = len(H_iv)
-    old_dps = mp.mp.dps
-    mp.mp.dps = 45
-    try:
-        sc = max(abs(_iv_mid_mpf(H_iv[i][i])) for i in range(m))
-        _require(sc > 0, "Zero diagonal scale in witness H")
-        H_mp = mp.matrix([[_iv_mid_mpf(H_iv[i][j]) / sc for j in range(m)] for i in range(m)])
-        evals, V = mp.eigsy(H_mp)
-        inv_sqrt_sc = mp.mpf(1) / mp.sqrt(sc)
-        factor = (mp.mpf(1) - mp.mpf(shrink_eps)) * inv_sqrt_sc
-        R_iv = [[mp.iv.mpf(0)] * m for _ in range(m)]
-        inv_sq = []
-        for t in range(m):
-            _require(evals[t] > 0, f"Non-positive witness eigenvalue {evals[t]}")
-            inv_sq.append(factor / mp.sqrt(evals[t]))
-        for a in range(m):
-            for b in range(a, m):
-                s = mp.mpf(0)
-                for t in range(m):
-                    s += V[a, t] * V[b, t] * inv_sq[t]
-                val = mp.iv.mpf(s)
-                R_iv[a][b] = val
-                R_iv[b][a] = val
-    finally:
-        mp.mp.dps = old_dps
-    return R_iv
+def check_f64_finite_bounded(arr, max_abs=1e50, label="array"):
+    """Verify IEEE-754 binary64 no-overflow hypothesis (all finite, max |x| <= max_abs)."""
+    require(bool(np.all(np.isfinite(arr))), f"Non-finite entry in {label}")
+    if arr.size > 0:
+        require(float(np.max(np.abs(arr))) <= max_abs, f"Magnitude exceeds {max_abs} in {label}")
 
 
-def compute_Bk_iv(k, p_num, p_den, w_int):
-    """Exact integer convolution + mp.iv enclosure of the classical Bhattacharyya coefficient B_k(p)."""
-    combs = [math.comb(k, j) for j in range(k + 1)]
-    Z_int = sum(combs[j] * w_int[j] for j in range(k + 1))
-    _require(Z_int > 0, "Partition function Z_int must be positive")
-
-    P, Q = p_num, p_den
-    Q_P = Q - P
-    A_poly = [[1]]
-    B_poly = [[1]]
-    for _ in range(k):
-        prev = A_poly[-1]
-        nxt = [0] * (len(prev) + 1)
-        for i, v in enumerate(prev):
-            nxt[i] += v * P
-            nxt[i + 1] += v * Q_P
-        A_poly.append(nxt)
-        prev = B_poly[-1]
-        nxt = [0] * (len(prev) + 1)
-        for i, v in enumerate(prev):
-            nxt[i] += v * Q_P
-            nxt[i + 1] += v * P
-        B_poly.append(nxt)
-
-    num_pY0 = []
-    for r in range(k + 1):
-        ar, bkr = A_poly[r], B_poly[k - r]
-        poly = [0] * (k + 1)
-        for i, va in enumerate(ar):
-            for j, vb in enumerate(bkr):
-                poly[i + j] += va * vb
-        num_pY0.append(sum(w_int[j] * poly[j] for j in range(k + 1)))
-
-    denom_B = mp.iv.mpf(Z_int) * (mp.iv.mpf(Q) ** k)
-    B_iv = mp.iv.mpf(0)
-    for r in range(k + 1):
-        prod_int = num_pY0[r] * num_pY0[k - r]
-        _require(prod_int > 0, f"Non-positive classical probability product at r={r}")
-        B_iv = B_iv + mp.iv.mpf(combs[r]) * mp.iv.sqrt(mp.iv.mpf(prod_int)) / denom_B
-    _check_finite_iv(B_iv, "B_k")
-    return B_iv
+def gamma_higham_iv(n):
+    """Exact outward-rounded Higham constant gamma_n = n*u / (1 - n*u) for IEEE-754 binary64."""
+    u = mp.iv.mpf(1) / mp.iv.mpf(1 << 53)
+    require(n >= 1 and iv_hi(mp.iv.mpf(n) * u) < mp.mpf('0.1'), f"Higham n*u too large: n={n}")
+    return (mp.iv.mpf(n) * u) / (1 - mp.iv.mpf(n) * u)
 
 
-def build_weight_profile(k, a2=1.85, c_damp=0.05, delta=0.08):
-    """Construct exact positive integer Hamming-weight profile w_int[0..k]."""
-    w_int = []
-    for j in range(k + 1):
-        x = (k / 2.0 - j) / math.sqrt(k)
-        lw = a2 * x * x + delta * x * math.exp(-c_damp * x * x)
-        w_int.append(max(1, int(round(math.exp(lw) * 1e15))))
-    return w_int
-
-
-def run_startup_self_tests():
+def sum_nonneg_squares_iv(arr, u_iv, eta_min_iv):
     """
-    Independent startup self-tests in mpmath.iv:
-    1. Exact orthogonality U^{(d)T} U^{(d)} = I_d of the Krawtchouk basis change for d = 6.
-    2. Exact match between Schur-Weyl Krawtchouk block trace Tr(sigma_0^{(r)}) and 1,
-       and between brute-force 2^5 x 2^5 Q_{1/2}(sigma_0, sigma_1) and our Schur-Weyl
-       Lowner-Heinz lower bound at k = 5.
+    Rigorous IEEE-754 enclosure of sum_{r=1}^N arr[r]^2 for a finite float64 array arr
+    via Higham Theorem 3.1 (zero heuristic multipliers):
+      Each fl(x^2) satisfies (1 - u)*x^2 - eta_min <= fl(x^2) <= (1 + u)*x^2 + eta_min;
+      Summing N >= 1 nonnegative floats satisfies
+        (1 - gamma_N) * sum(fl(x^2)) - N*eta_min <= S_fl <= (1 + gamma_N) * sum(fl(x^2)) + N*eta_min.
     """
-    mp.mp.dps = 50
-    mp.iv.dps = 50
+    check_f64_finite_bounded(arr, max_abs=1e50, label="sum_nonneg_squares")
+    n_el = arr.size
+    if n_el == 0:
+        return mp.iv.mpf(0)
+    sq = arr * arr
+    check_f64_finite_bounded(sq, max_abs=1e100, label="sum_nonneg_squares_sq")
+    s_fl = float(np.sum(sq, dtype=np.float64))
+    require(math.isfinite(s_fl) and s_fl >= 0.0, "Non-finite or negative float64 sum of squares")
+    g_n = gamma_higham_iv(n_el)
+    s_iv = mp.iv.mpf(s_fl)
+    uf = mp.iv.mpf(2 * n_el) * eta_min_iv
+    denom_lo = (1 + g_n) * (1 + u_iv)
+    denom_hi = (1 - g_n) * (1 - u_iv)
+    require(iv_lo(denom_hi) > 0, "Invalid Higham denominator")
+    lo = (s_iv - uf) / denom_lo
+    hi = (s_iv + uf) / denom_hi
+    lo_val = iv_lo(lo)
+    if lo_val < 0:
+        lo_val = mp.mpf(0)
+    return mp.iv.mpf([lo_val, iv_hi(hi)])
 
-    # Test 1: Orthogonality of U^{(6)}
-    d = 6
-    n = d - 1
-    K6 = krawtchouk_int_matrix(d)
-    c_n = [math.comb(n, i) for i in range(d)]
-    inv_2 = mp.iv.mpf(1) / mp.iv.sqrt(mp.iv.mpf(1 << n))
-    U = [
-        [
-            inv_2 * mp.iv.sqrt(mp.iv.mpf(c_n[i]) / mp.iv.mpf(c_n[c])) * mp.iv.mpf(K6[i][c])
-            for c in range(d)
-        ]
-        for i in range(d)
-    ]
-    for a in range(d):
-        for b in range(d):
-            dot = sum(U[i][a] * U[i][b] for i in range(d))
-            target = mp.iv.mpf(1) if a == b else mp.iv.mpf(0)
-            _require(
-                abs((dot - target).a) < mp.mpf("1e-40") and abs((dot - target).b) < mp.mpf("1e-40"),
-                f"Krawtchouk orthogonality self-test failed at ({a},{b}): {dot}",
-            )
 
-    # Test 2: Brute-force 2^5 x 2^5 Q_{1/2} vs Schur-Weyl Lowner-Heinz at k = 5
-    k = 5
-    p_num, p_den = 13, 100
-    w5 = [100, 70, 55, 50, 62, 85]
-    combs5 = [math.comb(k, j) for j in range(k + 1)]
-    Z5 = sum(combs5[j] * w5[j] for j in range(k + 1))
+def frob_norm_iv(arr, u_iv, eta_min_iv):
+    """Rigorous outward-rounded Frobenius norm enclosure ||arr||_F in mpmath.iv."""
+    return mp.iv.sqrt(sum_nonneg_squares_iv(arr, u_iv, eta_min_iv))
 
-    # Brute force 32x32 in mp.mp (50 digits)
-    p_mp = mp.mpf(p_num) / mp.mpf(p_den)
-    q_mp = 1 - p_mp
-    N = 1 << k
-    pN = [mp.mpf(w5[bin(x).count("1")]) / Z5 for x in range(N)]
-    pN_flip = [mp.mpf(w5[k - bin(x).count("1")]) / Z5 for x in range(N)]
-    # Build M = (sqrt(2) diag(sqrt(1-p), sqrt(p)) H)^{\otimes k}
-    M1 = [[mp.sqrt(q_mp), mp.sqrt(q_mp)], [mp.sqrt(p_mp), -mp.sqrt(p_mp)]]
-    M = [[mp.mpf(1)]]
-    for _ in range(k):
-        sz = len(M)
-        M_new = [[mp.mpf(0)] * (2 * sz) for _ in range(2 * sz)]
-        for r0 in range(2):
-            for c0 in range(2):
-                for r1 in range(sz):
-                    for c1 in range(sz):
-                        M_new[r0 * sz + r1][c0 * sz + c1] = M1[r0][c0] * M[r1][c1]
-        M = M_new
-    s0 = mp.zeros(N, N)
-    s1 = mp.zeros(N, N)
-    for i in range(N):
-        for j in range(i, N):
-            v0 = sum(M[i][x] * M[j][x] * pN[x] for x in range(N))
-            v1 = sum(M[i][x] * M[j][x] * pN_flip[x] for x in range(N))
-            s0[i, j] = s0[j, i] = v0
-            s1[i, j] = s1[j, i] = v1
-    e0, V0 = mp.eigsy(s0)
-    e1, V1 = mp.eigsy(s1)
-    Q_bf = mp.mpf(0)
-    for a in range(N):
-        if e0[a] <= 0:
-            continue
-        sa = mp.sqrt(e0[a])
-        for b in range(N):
-            if e1[b] <= 0:
+
+def wigner_d_iv_fast(two_j, c, s, d_out, d_in, sc):
+    """
+    Exact outward-rounded top-left d_out x d_in block of the spin-j Wigner d-matrix
+    U_{n, np} = <j, j-n | exp(-i theta J_y) | j, j-np> in mpmath.iv via exact
+    generating-function polynomial recurrence:
+        sum_n sqrt(C(2j, n)) U_{n, np} y^n = sqrt(C(2j, np)) (c + s y)^{2j-np} (-s + c y)^{np},
+    where c = cos(theta/2) and s = sin(theta/2).
+    """
+    n0 = two_j - (d_in - 1)
+    require(n0 >= d_out, "two_j too small for requested (d_out, d_in)")
+
+    q = [c ** n0]
+    ratio = s / c
+    for n in range(d_out - 1):
+        q.append(q[-1] * (n0 - n) / (n + 1) * ratio)
+
+    qs = [None] * d_in
+    qs[d_in - 1] = q
+    for np_ in range(d_in - 2, -1, -1):
+        prev = qs[np_ + 1]
+        qs[np_] = [c * prev[0]] + [c * prev[n] + s * prev[n - 1] for n in range(1, d_out)]
+
+    b_poly = [[mp.iv.mpf(1)]]
+    for k in range(1, d_in):
+        prev = b_poly[-1]
+        b_poly.append([-s * prev[0]] + [-s * prev[i] + c * prev[i - 1] for i in range(1, k)] + [c * prev[k - 1]])
+
+    u_mat = [[None] * d_in for _ in range(d_out)]
+    for np_ in range(d_in):
+        qn = qs[np_]
+        bn = b_poly[np_]
+        sc_np = sc[np_]
+        for n in range(d_out):
+            acc = mp.iv.mpf(0)
+            kmax = min(n, np_)
+            for k in range(kmax + 1):
+                acc = acc + qn[n - k] * bn[k]
+            u_mat[n][np_] = acc * sc_np / sc[n]
+    return u_mat
+
+
+def verify_bob_affinity(m, a_iv, w_iv, t_iv):
+    """Compute rigorous outward-rounded upper bound C_B_hi on Bob's exact affinity C_B."""
+    bp = [mp.iv.mpf(0)] * (m + 1)
+    p1_list = [(1 + a_iv * tr) / 2 for tr in t_iv]
+    p0_list = [(1 - a_iv * tr) / 2 for tr in t_iv]
+    for p1, p0 in zip(p1_list, p0_list):
+        require(iv_lo(p1) > 0 and iv_lo(p0) > 0, "Invalid Bob channel probability")
+
+    for wr, p1, p0 in zip(w_iv, p1_list, p0_list):
+        p1_pow = [mp.iv.mpf(1)] * (m + 1)
+        p0_pow = [mp.iv.mpf(1)] * (m + 1)
+        for k in range(1, m + 1):
+            p1_pow[k] = p1_pow[k - 1] * p1
+            p0_pow[k] = p0_pow[k - 1] * p0
+        for k in range(m + 1):
+            comb_iv = mp.iv.mpf(math.comb(m, k))
+            bp[k] = bp[k] + wr * comb_iv * p1_pow[k] * p0_pow[m - k]
+
+    tot_b = sum(bp, mp.iv.mpf(0))
+    require(iv_lo(tot_b) <= 1 <= iv_hi(tot_b), f"Bob distribution normalization failed: {tot_b}")
+
+    c_b_iv = mp.iv.mpf(0)
+    for k in range(m + 1):
+        c_b_iv = c_b_iv + mp.iv.sqrt(bp[k] * bp[m - k])
+    return c_b_iv
+
+
+def verify_eve_affinity_lower(m, a_iv, b_iv, w_iv, t_iv):
+    """
+    Compute rigorous lower bound C_E_lo on Eve's Schur-Weyl affinity C_E using:
+    - Exact 30-digit mpmath.iv Wigner d-matrices and exact column tails tau_j,
+    - Algebraically PSD Gram witness R := G G^T >= 0 (exact dyadic float64 G),
+    - Complete Higham Theorems 3.1 & 3.4 IEEE-754 bounds (zero heuristic multipliers).
+    """
+    half_m = m // 2
+    k_prior = len(w_iv)
+
+    # Precompute per-component exact mpmath.iv parameters (half-angle square roots, zero trig)
+    rads_iv = [mp.iv.sqrt(a_iv * a_iv + b_iv * b_iv * tr * tr) for tr in t_iv]
+    cos_h_iv = [mp.iv.sqrt((1 + a_iv / r) / 2) for r in rads_iv]
+    sin_h_iv = [(b_iv * tr / r) / (2 * ch) for tr, r, ch in zip(t_iv, rads_iv, cos_h_iv)]
+    lam_p_iv = [(1 + r) / 2 for r in rads_iv]
+    lam_m_iv = [(1 - r) / 2 for r in rads_iv]
+    det_iv = [(b_iv * b_iv * (1 - tr * tr)) / 4 for tr in t_iv]
+    for lp, lm, dt in zip(lam_p_iv, lam_m_iv, det_iv):
+        require(iv_lo(lp) > 0 and iv_lo(lm) > 0 and iv_lo(dt) > 0, "Non-positive eigenvalue or determinant")
+
+    # Spin sector band around j ~ a*m/2 (dropping outside sectors only decreases C_E!)
+    a_f = float(iv_lo(a_iv))
+    b_f = float(iv_hi(b_iv))
+    j_center = int(round(0.5 * a_f * m))
+    sigma_j = 0.5 * math.sqrt(m * (1.0 - a_f * a_f))
+    s_max = max(abs(t) for t in T_NUMS) / PRIOR_DEN * math.sqrt(m)
+    j_shift = int(math.ceil(b_f * b_f * s_max * s_max / (4.0 * a_f)))
+    j_lo = max(D_OUT, int(j_center - 5.2 * sigma_j))
+    j_hi = min(half_m, int(j_center + 5.2 * sigma_j + j_shift))
+
+    # Exact IEEE-754 binary64 constants in mpmath.iv
+    u_iv = mp.iv.mpf(1) / mp.iv.mpf(1 << 53)
+    eta_min_iv = mp.iv.mpf(1) / mp.iv.mpf(1 << 1074)
+    g_a_matmul = gamma_higham_iv(D_IN + k_prior + 2)
+    g_d = gamma_higham_iv(D_OUT)
+
+    # Parity masks for Tr(R S R S) = sum_{a+b even} R_{ab}^2 - sum_{a+b odd} R_{ab}^2
+    idx_grid = np.arange(D_OUT)
+    even_mask = ((idx_grid[:, None] + idx_grid[None, :]) % 2) == 0
+    odd_mask = ~even_mask
+
+    c_e_lo_acc = mp.iv.mpf(0)
+    total_ps_err = mp.mpf(0)
+    total_sq_err = mp.mpf(0)
+    total_tau = mp.mpf(0)
+    n_sectors_used = 0
+
+    for j in range(j_lo, j_hi + 1):
+        two_j = 2 * j
+        d_frac = Fraction(two_j + 1, half_m + j + 1) * math.comb(m, half_m - j)
+        require(d_frac.denominator == 1 and d_frac.numerator > 0, "Multiplicity must be positive integer")
+        d_iv = mp.iv.mpf(d_frac.numerator)
+
+        sc = [mp.iv.mpf(1)]
+        for n in range(D_OUT - 1):
+            sc.append(sc[-1] * mp.iv.sqrt(mp.iv.mpf(two_j - n) / (n + 1)))
+
+        a11_f64 = np.zeros((D_OUT, D_OUT), dtype=np.float64)
+        tau_j_iv = mp.iv.mpf(0)
+        tr_a11_iv = mp.iv.mpf(0)
+        eps_a_iv = mp.iv.mpf(0)
+
+        for r_idx in range(k_prior):
+            pref = w_iv[r_idx] * d_iv * (det_iv[r_idx] ** (half_m - j))
+            lp = lam_p_iv[r_idx]
+            lm = lam_m_iv[r_idx]
+            lam0 = pref * (lp ** two_j)
+            if iv_hi(lam0) < mp.mpf('1e-26'):
                 continue
-            dot = sum(V0[i, a] * V1[i, b] for i in range(N))
-            Q_bf += sa * mp.sqrt(e1[b]) * dot * dot
+            ratio_lm = lm / lp
+            lams_iv = [lam0]
+            for _ in range(D_IN - 1):
+                lams_iv.append(lams_iv[-1] * ratio_lm)
 
-    Q_sw_iv = certify_Q12_lower_bound(
-        k=5,
-        p_num=p_num,
-        p_den=p_den,
-        w_int=w5,
-        r_min=0,
-        r_max=k // 2,
-        m_rank=6,
-        sv_tol=1e-12,
-        dps=50,
-    )
-    # Lowner-Heinz lower bound must satisfy Q_sw_iv.a <= Q_bf and match to within ~1e-10 (witness shrinkage)
-    _require(Q_sw_iv.a <= Q_bf + mp.mpf("1e-35"), f"Lowner-Heinz exceeded exact Q_bf: {Q_sw_iv.a} > {Q_bf}")
-    _require(Q_bf - Q_sw_iv.a < mp.mpf("1e-9"), f"Lowner-Heinz too loose at k=5: diff={Q_bf - Q_sw_iv.a}")
+            u_mat_iv = wigner_d_iv_fast(two_j, cos_h_iv[r_idx], sin_h_iv[r_idx], D_OUT, D_IN, sc)
 
+            u_f64 = np.empty((D_OUT, D_IN), dtype=np.float64)
+            lams_f64 = np.empty(D_IN, dtype=np.float64)
+            comp_pert_iv = mp.iv.mpf(0)
+            comp_matmul_scale_iv = mp.iv.mpf(0)
 
-def certify_Q12_lower_bound(k, p_num, p_den, w_int, r_min, r_max, m_rank=18, sv_tol=1e-6, dps=145):
-    """
-    Certify a rigorous lower bound on Q_{1/2}(sigma_0(p, p^2), sigma_1(p, p^2))
-    using exact Schur-Weyl Krawtchouk decomposition and low-rank Lowner-Heinz
-    interval-Cholesky certificates across active spin sectors r in [r_min, r_max].
-    """
-    mp.mp.dps = dps
-    mp.iv.dps = dps
+            for np_ in range(D_IN):
+                lam_entry = lams_iv[np_]
+                lam_f = float(lam_entry.mid)
+                require(math.isfinite(lam_f) and lam_f >= 0.0, "Invalid float64 eigenvalue")
+                lams_f64[np_] = lam_f
+                lam_f_iv = mp.iv.mpf(lam_f)
+                # Pure mpmath.iv eigenvalue rounding error delta_np >= |lam - lam_f|
+                delta_np = mp.iv.mpf(iv_hi(abs(lam_entry - lam_f_iv)))
 
-    _require(0 < p_num < p_den, f"Invalid error rate {p_num}/{p_den}")
-    _require(len(w_int) == k + 1 and all(isinstance(w, int) and w > 0 for w in w_int), "Invalid w_int")
-    _require(0 <= r_min <= r_max <= k // 2, "Invalid sector range")
+                col_n2 = mp.iv.mpf(0)
+                du_col_sq = mp.iv.mpf(0)
+                for n in range(D_OUT):
+                    entry = u_mat_iv[n][np_]
+                    col_n2 = col_n2 + entry * entry
+                    val_f = float(entry.mid)
+                    require(math.isfinite(val_f), "Non-finite Wigner entry")
+                    u_f64[n, np_] = val_f
+                    # Pure mpmath.iv entrywise error
+                    diff_iv = abs(entry - mp.iv.mpf(val_f))
+                    du_col_sq = du_col_sq + diff_iv * diff_iv
 
-    combs = [math.comb(k, j) for j in range(k + 1)]
-    Z_int = sum(combs[j] * w_int[j] for j in range(k + 1))
+                eps_col = mp.iv.sqrt(du_col_sq)  # ||u_{:,np} - u_f_{:,np}||_2
+                # Exact column tail tau_{j, r, np} = lam * (1 - ||u_{:,np}||_2^2)
+                tail_np = 1 - col_n2
+                if iv_hi(tail_np) > 0:
+                    tau_j_iv = tau_j_iv + lam_entry * mp.iv.mpf([0, iv_hi(tail_np)])
+                tr_a11_iv = tr_a11_iv + lam_entry * col_n2
 
-    P, Q = p_num, p_den
-    Q_P = Q - P
-    p_iv = mp.iv.mpf(P) / mp.iv.mpf(Q)
-    q_iv = mp.iv.mpf(Q_P) / mp.iv.mpf(Q)
-    Z_iv = mp.iv.mpf(Z_int)
-    inv_sqrt_Z = mp.iv.mpf(1) / mp.iv.sqrt(Z_iv)
+                # Complete rank-1 perturbation bound (with ||u||_2 <= 1 => ||u_f||_2 <= 1 + eps_col):
+                # ||lam u u^T - lam_f u_f u_f^T||_F <= lam*(2*eps + eps^2) + delta*(1 + eps)^2
+                one_p_eps_sq = (1 + eps_col) ** 2
+                comp_pert_iv = comp_pert_iv + lam_entry * (2 * eps_col + eps_col * eps_col) + delta_np * one_p_eps_sq
+                comp_matmul_scale_iv = comp_matmul_scale_iv + lam_f_iv * one_p_eps_sq
 
-    p_f = P / Q
-    log2 = math.log(2.0)
-    log1p = math.log(1.0 - p_f)
-    logp = math.log(p_f)
-    log_Z = math.log(Z_int)
+            check_f64_finite_bounded(u_f64, max_abs=2.0, label="u_f64")
+            a11_f64 += (u_f64 * lams_f64[None, :]) @ u_f64.T
+            check_f64_finite_bounded(a11_f64, max_abs=1e50, label="a11_f64")
 
-    Q_lb = mp.iv.mpf(0)
+            # Higham Theorem 3.4 matmul + scaling + accumulation rounding bound with underflow term
+            matmul_uf = mp.iv.mpf(D_OUT * (D_IN + k_prior + 2)) * eta_min_iv
+            eps_a_iv = eps_a_iv + comp_pert_iv + g_a_matmul * comp_matmul_scale_iv + matmul_uf
 
-    for r in range(r_min, r_max + 1):
-        dim = k - 2 * r + 1
-        n = dim - 1
-        mult_int = combs[r] - (combs[r - 1] if r > 0 else 0)
-        _require(mult_int > 0, f"Invalid multiplicity at r={r}")
+        if iv_hi(tr_a11_iv) <= mp.mpf('1e-22'):
+            continue
+        n_sectors_used += 1
+        # Symmetrizing 0.5*(A + A^T) preserves distance to exact symmetric A11 (||0.5*(E+E^T)||_F <= ||E||_F)
+        # up to at most u*||a11_f64||_F + D_OUT*eta_min rounding of the average
+        a11_pre_frob_iv = frob_norm_iv(a11_f64, u_iv, eta_min_iv)
+        a11_f64 = 0.5 * (a11_f64 + a11_f64.T)
+        eps_a_iv = eps_a_iv + u_iv * a11_pre_frob_iv + mp.iv.mpf(D_OUT) * eta_min_iv
 
-        K_int = krawtchouk_int_matrix(dim)
-        K_abs = [[abs(v) for v in row] for row in K_int]
+        # P0-1: Algebraically PSD Gram witness R := G G^T >= 0 (exact finite dyadic binary64 matrix G)!
+        # Untrusted eigensolver proposes G ~ A11^{1/4}; once G is fixed, R := G G^T >= 0 holds IDENTICALLY.
+        ev, v_mat = np.linalg.eigh(a11_f64)
+        ev_pos = np.maximum(ev, 0.0)
+        g_mat = (v_mat * (ev_pos ** 0.25)[None, :]) @ v_mat.T
+        g_mat = 0.5 * (g_mat + g_mat.T)
+        check_f64_finite_bounded(g_mat, max_abs=1e25, label="G_gram")
 
-        # Untrusted witness subspaces Y0, Y1 from float64 SVD of exact-Krawtchouk A0, A1
-        lg_c_n = [math.lgamma(n + 1) - math.lgamma(i + 1) - math.lgamma(n - i + 1) for i in range(dim)]
-        K_f = np.array([[float(v) for v in row] for row in K_int], dtype=np.float64)
-        idx = np.arange(dim, dtype=float)
-        log_row = r * log2 + 0.5 * (k - r - idx) * log1p + 0.5 * (r + idx) * logp + 0.5 * np.array(lg_c_n)
-        log_col0 = 0.5 * np.array([math.log(w_int[r + c]) - log_Z - lg_c_n[c] for c in range(dim)])
-        log_col1 = 0.5 * np.array([math.log(w_int[k - r - c]) - log_Z - lg_c_n[c] for c in range(dim)])
-        s_r = float(np.max(log_row))
-        s_c = float(max(np.max(log_col0), np.max(log_col1)))
-        A0_f = (
-            (np.exp(np.maximum(log_row - s_r, -300.0))[:, None] * K_f)
-            * np.exp(np.maximum(log_col0 - s_c, -300.0))[None, :]
-        )
-        A1_f = (
-            (np.exp(np.maximum(log_row - s_r, -300.0))[:, None] * K_f)
-            * np.exp(np.maximum(log_col1 - s_c, -300.0))[None, :]
-        )
+        # Computed float64 approximation R_hat = fl(G G^T) and R2_hat = fl(R_hat @ R_hat)
+        r_hat = g_mat @ g_mat.T
+        check_f64_finite_bounded(r_hat, max_abs=1e50, label="R_hat")
+        r2_hat = r_hat @ r_hat
+        check_f64_finite_bounded(r2_hat, max_abs=1e50, label="R2_hat")
+        res_hat = a11_f64 - r2_hat
+        check_f64_finite_bounded(res_hat, max_abs=1e50, label="res_hat")
 
-        _, sv0, Vt0 = np.linalg.svd(A0_f, full_matrices=False)
-        _, sv1, Vt1 = np.linalg.svd(A1_f, full_matrices=False)
-        m0 = min(m_rank, dim, int(np.sum(sv0 > sv_tol * sv0[0])))
-        m1 = min(m_rank, dim, int(np.sum(sv1 > sv_tol * sv1[0])))
-        _require(m0 > 0 and m1 > 0, f"Empty witness subspace at r={r}")
+        # P0-3: Rigorous Higham Theorems 3.1 & 3.4 Frobenius norms (ZERO 1.01/1.05 multipliers!)
+        g_frob_iv = frob_norm_iv(g_mat, u_iv, eta_min_iv)
+        r_hat_frob_iv = frob_norm_iv(r_hat, u_iv, eta_min_iv)
+        a11_frob_iv = frob_norm_iv(a11_f64, u_iv, eta_min_iv)
+        r2_hat_frob_iv = frob_norm_iv(r2_hat, u_iv, eta_min_iv)
+        res_hat_frob_iv = frob_norm_iv(res_hat, u_iv, eta_min_iv)
 
-        Y0_f = (1.0 - 1e-12) * Vt0[:m0].T
-        Y1_f = (1.0 - 1e-12) * Vt1[:m1].T
-        Y0_iv = [[mp.iv.mpf(float(Y0_f[i, j])) for j in range(m0)] for i in range(dim)]
-        Y1_iv = [[mp.iv.mpf(float(Y1_f[i, j])) for j in range(m1)] for i in range(dim)]
+        uf_mm = mp.iv.mpf(D_OUT * D_OUT) * eta_min_iv
+        # ||R - R_hat||_F <= gamma_D * ||G||_F^2 + D^2 * eta_min
+        eps_r_iv = g_d * (g_frob_iv ** 2) + uf_mm
+        # ||R||_F <= ||R_hat||_F + eps_r
+        r_frob_iv = r_hat_frob_iv + eps_r_iv
 
-        # Rigorously certify Y_a^T Y_a < I_m (hence Y_a Y_a^T <= I_d)
-        Y0G = _sym_gram_iv(Y0_iv, dim, m0)
-        G0 = [[(mp.iv.mpf(1) if a == b else mp.iv.mpf(0)) - Y0G[a][b] for b in range(m0)] for a in range(m0)]
-        Y1G = _sym_gram_iv(Y1_iv, dim, m1)
-        G1 = [[(mp.iv.mpf(1) if a == b else mp.iv.mpf(0)) - Y1G[a][b] for b in range(m1)] for a in range(m1)]
-        _require(iv_cholesky_pd(G0), f"Contraction check I - Y0^T Y0 > 0 failed at r={r}")
-        _require(iv_cholesky_pd(G1), f"Contraction check I - Y1^T Y1 > 0 failed at r={r}")
+        # ||R^2 - R2_hat||_F <= ||R^2 - R_hat^2||_F + ||R_hat^2 - R2_hat||_F
+        #                    <= eps_r*(||R||_F + ||R_hat||_F) + gamma_D*||R_hat||_F^2 + D^2*eta_min
+        eps_r2_iv = eps_r_iv * (r_frob_iv + r_hat_frob_iv) + g_d * (r_hat_frob_iv ** 2) + uf_mm
 
-        c_n_int = [math.comb(n, i) for i in range(dim)]
-        sqrt_cn = [mp.iv.sqrt(mp.iv.mpf(c_n_int[i])) for i in range(dim)]
-        pow2_r = mp.iv.mpf(1 << r)
-        row_iv = [
-            pow2_r * (q_iv ** (mp.iv.mpf(k - r - i) / 2)) * (p_iv ** (mp.iv.mpf(r + i) / 2)) * sqrt_cn[i]
-            for i in range(dim)
-        ]
-        col0_iv = [mp.iv.sqrt(mp.iv.mpf(w_int[r + c])) * inv_sqrt_Z / sqrt_cn[c] for c in range(dim)]
-        col1_iv = [mp.iv.sqrt(mp.iv.mpf(w_int[k - r - c])) * inv_sqrt_Z / sqrt_cn[c] for c in range(dim)]
+        # ||A11 - R^2||_F <= ||res_hat||_F + u*(||a11_f64||_F + ||r2_hat||_F) + D*eta_min + eps_a + eps_r2
+        eps_sq_iv = (res_hat_frob_iv
+                     + u_iv * (a11_frob_iv + r2_hat_frob_iv)
+                     + mp.iv.mpf(D_OUT) * eta_min_iv
+                     + eps_a_iv
+                     + eps_r2_iv)
 
-        # Certified exact-integer fixed-point product B_a = diag(row) * K_int * diag(col_a) * Y_a
-        shift_bits = dim + 130
+        # Powers-Stormer truncation error: ||sqrt(A_low) - sqrt(A11_pad)||_2 <= sqrt(2*sqrt(tr(A11)*tau) + tau)
+        tr_a_low_iv = tr_a11_iv + tau_j_iv
+        d1_tail = 2 * mp.iv.sqrt(tr_a11_iv * tau_j_iv) + tau_j_iv
+        eta_tail = mp.iv.sqrt(d1_tail)
 
-        def _certified_K_times_Z(col_iv, Y_iv, m_cols):
-            Z_iv_mat = [[col_iv[c] * Y_iv[c][a] for a in range(m_cols)] for c in range(dim)]
-            max_z = max(float(abs(_iv_mid_mpf(Z_iv_mat[c][a]))) for c in range(dim) for a in range(m_cols))
-            if max_z == 0.0:
-                raise RuntimeError("Degenerate zero witness matrix encountered in _certified_K_times_Z")
-            e_shift = shift_bits - int(math.floor(math.log2(max_z)))
-            sc = mp.iv.mpf(2) ** e_shift
-            inv_sc = mp.iv.mpf(2) ** (-e_shift)
-            B_out = [[None] * m_cols for _ in range(dim)]
-            for a in range(m_cols):
-                zm = [0] * dim
-                zr = [0] * dim
-                for c in range(dim):
-                    v = Z_iv_mat[c][a] * sc
-                    _check_finite_iv(v, f"Z_scaled({c},{a})")
-                    lo_i = int(mp.floor(v.a))
-                    hi_i = int(mp.ceil(v.b))
-                    mid_i = (lo_i + hi_i) >> 1
-                    rad_i = max(mid_i - lo_i, hi_i - mid_i)
-                    zm[c] = mid_i
-                    zr[c] = rad_i
-                for i in range(dim):
-                    m_sum = sum(map(mul, K_int[i], zm))
-                    r_sum = sum(map(mul, K_abs[i], zr))
-                    B_out[i][a] = row_iv[i] * mp.iv.mpf([m_sum - r_sum, m_sum + r_sum]) * inv_sc
-            return B_out
+        # Powers-Stormer square-root residual error: ||sqrt(A11) - R||_2 <= sqrt(sqrt(D_OUT) * ||A11 - R^2||_F)
+        eta_sq = mp.iv.sqrt(mp.iv.sqrt(D_OUT) * eps_sq_iv)
 
-        B0_iv = _certified_K_times_Z(col0_iv, Y0_iv, m0)
-        B1_iv = _certified_K_times_Z(col1_iv, Y1_iv, m1)
+        # Total affinity perturbation bound using ||sqrt(A_low) - R_pad||_2 <= eta_tail + eta_sq
+        norm_sum = mp.iv.sqrt(tr_a_low_iv) + r_frob_iv
+        ps_err_iv = eta_tail * norm_sum
+        sq_err_iv = eta_sq * norm_sum
 
-        H0_iv = _sym_gram_iv(B0_iv, dim, m0)
-        H1_iv = _sym_gram_iv(B1_iv, dim, m1)
-        K_iv = [
-            [sum(B0_iv[i][a] * B1_iv[i][b] for i in range(dim)) for b in range(m1)]
-            for a in range(m0)
-        ]
+        # Rigorous enclosure of Tr(R S R S) from R_hat via exact nonnegative parity sums:
+        #   F(R_hat) = <R_hat, S R_hat S>_F = sum_{even} R_hat^2 - sum_{odd} R_hat^2
+        #   |Tr(R S R S) - F(R_hat)| <= ||R - R_hat||_F * (||R||_F + ||R_hat||_F)
+        s_even_iv = sum_nonneg_squares_iv(r_hat[even_mask], u_iv, eta_min_iv)
+        s_odd_iv = sum_nonneg_squares_iv(r_hat[odd_mask], u_iv, eta_min_iv)
+        tr_r_hat_iv = s_even_iv - s_odd_iv
+        tr_diff_iv = eps_r_iv * (r_frob_iv + r_hat_frob_iv)
 
-        R0_iv = _witness_inv_sqrt_sym(H0_iv, "1e-12")
-        R1_iv = _witness_inv_sqrt_sym(H1_iv, "1e-12")
+        sec_lo = tr_r_hat_iv - tr_diff_iv - ps_err_iv - sq_err_iv
+        if iv_lo(sec_lo) > 0:
+            c_e_lo_acc = c_e_lo_acc + mp.iv.mpf(iv_lo(sec_lo))
+        total_ps_err = total_ps_err + iv_hi(ps_err_iv)
+        total_sq_err = total_sq_err + iv_hi(sq_err_iv + tr_diff_iv)
+        total_tau = total_tau + iv_hi(tau_j_iv)
 
-        # Rigorously certify R_a > 0 and I - R_a H_a R_a > 0
-        _require(iv_cholesky_pd(R0_iv), f"R0 > 0 check failed at r={r}")
-        _require(iv_cholesky_pd(R1_iv), f"R1 > 0 check failed at r={r}")
-
-        RH0 = [[sum(R0_iv[a][t] * H0_iv[t][b] for t in range(m0)) for b in range(m0)] for a in range(m0)]
-        M0 = [[None] * m0 for _ in range(m0)]
-        for a in range(m0):
-            for b in range(a, m0):
-                val = (mp.iv.mpf(1) if a == b else mp.iv.mpf(0)) - sum(RH0[a][t] * R0_iv[t][b] for t in range(m0))
-                M0[a][b] = M0[b][a] = val
-        RH1 = [[sum(R1_iv[a][t] * H1_iv[t][b] for t in range(m1)) for b in range(m1)] for a in range(m1)]
-        M1 = [[None] * m1 for _ in range(m1)]
-        for a in range(m1):
-            for b in range(a, m1):
-                val = (mp.iv.mpf(1) if a == b else mp.iv.mpf(0)) - sum(RH1[a][t] * R1_iv[t][b] for t in range(m1))
-                M1[a][b] = M1[b][a] = val
-        _require(iv_cholesky_pd(M0), f"I - R0 H0 R0 > 0 check failed at r={r}")
-        _require(iv_cholesky_pd(M1), f"I - R1 H1 R1 > 0 check failed at r={r}")
-
-        # Certified Lowner-Heinz lower bound Tr(S0 S1) = Tr(R0 K R1 K^T)
-        R0K = [[sum(R0_iv[a][t] * K_iv[t][b] for t in range(m0)) for b in range(m1)] for a in range(m0)]
-        KR1 = [[sum(K_iv[a][t] * R1_iv[t][b] for t in range(m1)) for b in range(m1)] for a in range(m0)]
-        tr_iv = sum(R0K[a][b] * KR1[a][b] for a in range(m0) for b in range(m1))
-        _check_finite_iv(tr_iv, f"tr_sector({r})")
-        _require(tr_iv.a >= 0, f"Negative sector trace lower bound at r={r}: {tr_iv}")
-        Q_lb = Q_lb + mp.iv.mpf(mult_int) * tr_iv
-
-    _check_finite_iv(Q_lb, "Q_lb")
-    return Q_lb
-
-
-def certify_lower_bound(p_num, p_den, k=260):
-    """
-    Certify p* >= p_num / p_den via k-bit ferromagnetic correlated noisy preprocessing,
-    one-way S = 0 syndrome post-selection, exact Schur-Weyl Krawtchouk reduction, and
-    145-digit mpmath.iv Lowner-Heinz Cholesky certification of Q_{1/2}(sigma_0, sigma_1) > B_k(p).
-    """
-    mp.mp.dps = 145
-    mp.iv.dps = 145
-    w_int = build_weight_profile(k, a2=1.85, c_damp=0.05, delta=0.08)
-    B_iv = compute_Bk_iv(k, p_num, p_den, w_int)
-
-    p_f = p_num / p_den
-    r_max = min(k // 2, int(p_f * k + 6.0 * math.sqrt(k * p_f * (1.0 - p_f)) + 7))
-    r_min = max(0, int(p_f * k - 6.0 * math.sqrt(k * p_f * (1.0 - p_f)) - 7))
-    Q_lb = certify_Q12_lower_bound(
-        k=k,
-        p_num=p_num,
-        p_den=p_den,
-        w_int=w_int,
-        r_min=r_min,
-        r_max=r_max,
-        m_rank=18,
-        sv_tol=1e-6,
-        dps=145,
-    )
-    gap = Q_lb.a - B_iv.b
-    _require(
-        mp.isfinite(gap) and gap > 0,
-        f"Lower bound certification failed at p={p_num}/{p_den}: Q_lb.a - B_iv.b = {gap}",
-    )
-    return gap
-
-
-def certify_upper_bound(u_num, u_den):
-    """
-    Certify p* <= u_num / u_den in 100% exact algebraic arithmetic over Q(sqrt(2), i):
-    constructs the 8x8 3-qubit Bell-twirled Y-equator phase-covariant 1->2 cloner state
-    rho_{ABB'} = (1/4) sum_{P in {I,X,Y,Z}} |v_P><v_P|, and proves via exact equality (==):
-      - exact normalization <psi_y | psi_y> = 1 (hence PSD with trace 1),
-      - exact B <-> B' swap symmetry of rho_{ABB'},
-      - exact Bell-diagonality of rho_AB = Tr_{B'}(rho_{ABB'}) with eigenvalues
-        ((3+2*sqrt(2))/8, 1/8, (3-2*sqrt(2))/8, 1/8),
-      - exact e_X = e_Z = (2 - sqrt(2))/4 < u_num / u_den (via exact integer squaring).
-    """
-    F = Fraction
-
-    class Q2I:
-        __slots__ = ("a", "b", "c", "d")
-
-        def __init__(self, a=0, b=0, c=0, d=0):
-            self.a = F(a)
-            self.b = F(b)
-            self.c = F(c)
-            self.d = F(d)
-
-        def __add__(self, o):
-            return Q2I(self.a + o.a, self.b + o.b, self.c + o.c, self.d + o.d)
-
-        def __sub__(self, o):
-            return Q2I(self.a - o.a, self.b - o.b, self.c - o.c, self.d - o.d)
-
-        def __neg__(self):
-            return Q2I(-self.a, -self.b, -self.c, -self.d)
-
-        def __mul__(self, o):
-            ra = self.a * o.a + 2 * self.b * o.b - (self.c * o.c + 2 * self.d * o.d)
-            rb = self.a * o.b + self.b * o.a - (self.c * o.d + self.d * o.c)
-            ia = self.a * o.c + 2 * self.b * o.d + (self.c * o.a + 2 * self.d * o.b)
-            ib = self.a * o.d + self.b * o.c + (self.c * o.b + self.d * o.a)
-            return Q2I(ra, rb, ia, ib)
-
-        def conj(self):
-            return Q2I(self.a, self.b, -self.c, -self.d)
-
-        def __eq__(self, o):
-            return self.a == o.a and self.b == o.b and self.c == o.c and self.d == o.d
-
-    ZERO = Q2I(0)
-    ONE = Q2I(1)
-    HALF = Q2I(F(1, 2))
-    QUARTER = Q2I(F(1, 4))
-    INV_S2 = Q2I(0, F(1, 2))
-    I_INV_S2 = Q2I(0, 0, 0, F(1, 2))
-
-    c0 = HALF
-    c1 = HALF * INV_S2
-    psi = [ZERO] * 8
-    psi[0] = c0
-    psi[1] = c1
-    psi[2] = c1
-    psi[5] = c1
-    psi[6] = c1
-    psi[7] = c0
-
-    Uy = [[INV_S2, INV_S2], [I_INV_S2, -I_INV_S2]]
-    Uy_c = [[x.conj() for x in row] for row in Uy]
-
-    psi_y = [ZERO] * 8
-    for i in range(2):
-        for j in range(2):
-            for k in range(2):
-                acc = ZERO
-                for a in range(2):
-                    for b in range(2):
-                        for c_ in range(2):
-                            val = psi[4 * a + 2 * b + c_]
-                            if val != ZERO:
-                                acc = acc + Uy_c[i][a] * Uy[j][b] * Uy[k][c_] * val
-                psi_y[4 * i + 2 * j + k] = acc
-
-    norm_sq = ZERO
-    for x in psi_y:
-        norm_sq = norm_sq + x * x.conj()
-    _require(norm_sq == ONE, "Upper-bound cloner state is not normalized")
-
-    I2 = [[ONE, ZERO], [ZERO, ONE]]
-    X = [[ZERO, ONE], [ONE, ZERO]]
-    Y = [[ZERO, Q2I(0, 0, -1, 0)], [Q2I(0, 0, 1, 0), ZERO]]
-    Z = [[ONE, ZERO], [ZERO, -ONE]]
-
-    rho3 = [[ZERO for _ in range(8)] for _ in range(8)]
-    for P in (I2, X, Y, Z):
-        Pc = [[x.conj() for x in row] for row in P]
-        v = [ZERO] * 8
-        for i in range(2):
-            for j in range(2):
-                for k in range(2):
-                    acc = ZERO
-                    for a in range(2):
-                        for b in range(2):
-                            for c_ in range(2):
-                                acc = acc + Pc[i][a] * P[j][b] * P[k][c_] * psi_y[4 * a + 2 * b + c_]
-                    v[4 * i + 2 * j + k] = acc
-        for r in range(8):
-            for c_ in range(8):
-                rho3[r][c_] = rho3[r][c_] + QUARTER * v[r] * v[c_].conj()
-
-    for a in range(2):
-        for b in range(2):
-            for c_ in range(2):
-                for d in range(2):
-                    for e in range(2):
-                        for f in range(2):
-                            _require(
-                                rho3[4 * a + 2 * b + c_][4 * d + 2 * e + f]
-                                == rho3[4 * a + 2 * c_ + b][4 * d + 2 * f + e],
-                                "B <-> B' symmetry check failed",
-                            )
-
-    rho_AB = [[ZERO for _ in range(4)] for _ in range(4)]
-    for a in range(2):
-        for b in range(2):
-            for d in range(2):
-                for e in range(2):
-                    rho_AB[2 * a + b][2 * d + e] = (
-                        rho3[4 * a + 2 * b + 0][4 * d + 2 * e + 0]
-                        + rho3[4 * a + 2 * b + 1][4 * d + 2 * e + 1]
-                    )
-
-    bell = [
-        [INV_S2, ZERO, ZERO, INV_S2],
-        [ZERO, INV_S2, INV_S2, ZERO],
-        [ZERO, INV_S2, -INV_S2, ZERO],
-        [INV_S2, ZERO, ZERO, -INV_S2],
-    ]
-    Bmat = [[ZERO for _ in range(4)] for _ in range(4)]
-    for r in range(4):
-        for c_ in range(4):
-            acc = ZERO
-            for i in range(4):
-                for j in range(4):
-                    acc = acc + bell[r][i] * rho_AB[i][j] * bell[c_][j]
-            Bmat[r][c_] = acc
-
-    for r in range(4):
-        for c_ in range(4):
-            if r != c_:
-                _require(Bmat[r][c_] == ZERO, f"Off-diagonal Bell entry nonzero at ({r},{c_})")
-
-    qI, qX, qY, qZ = [Bmat[r][r] for r in range(4)]
-    _require(qI == Q2I(F(3, 8), F(1, 4)), "qI mismatch")
-    _require(qX == Q2I(F(1, 8)), "qX mismatch")
-    _require(qY == Q2I(F(3, 8), F(-1, 4)), "qY mismatch")
-    _require(qZ == Q2I(F(1, 8)), "qZ mismatch")
-    _require(qI + qX + qY + qZ == ONE, "Bell eigenvalues do not sum to 1")
-    eX = qX + qY
-    eZ = qZ + qY
-    _require(eX == eZ and eX == Q2I(F(1, 2), F(-1, 4)), "Error rates mismatch")
-
-    lhs = 2 * u_den - 4 * u_num
-    _require(lhs <= 0 or lhs * lhs < 2 * u_den * u_den, f"Upper bound failed: u={u_num}/{u_den}")
-    return eX
+    return iv_lo(c_e_lo_acc), {
+        "n_sectors": n_sectors_used,
+        "j_lo": j_lo,
+        "j_hi": j_hi,
+        "ps_err": total_ps_err,
+        "sq_err": total_sq_err,
+        "tau": total_tau,
+    }
 
 
 def main():
-    p_num, p_den = 13303, 100000
-    u_num, u_den = 1464466094067263, 10**16
-    run_startup_self_tests()
-    certify_lower_bound(p_num, p_den, k=260)
-    certify_upper_bound(u_num, u_den)
-    print(json.dumps({"interval": [f"{p_num}/{p_den}", f"{u_num}/{u_den}"]}))
+    mp.mp.dps = 35
+    mp.iv.dps = 30
+
+    # Verify exact rational prior normalization and admissibility
+    require(len(W_NUMS) == len(T_NUMS), "Prior length mismatch")
+    w_fracs = [Fraction(w, PRIOR_DEN) for w in W_NUMS]
+    t_fracs = [Fraction(t, PRIOR_DEN) for t in T_NUMS]
+    require(sum(w_fracs) == Fraction(1, 1), "Prior weights do not sum to 1")
+    require(all(w > 0 for w in w_fracs), "Prior weights must be positive")
+    require(all(abs(t) < 1 for t in t_fracs), "Prior biases must satisfy |t_r| < 1")
+
+    p_frac = Fraction(P_NUM, P_DEN)
+    u_frac = Fraction(UPPER_NUM, UPPER_DEN)
+    p_iv = iv_from_frac(p_frac)
+    a_iv = 1 - 2 * p_iv
+    b_iv = 2 * mp.iv.sqrt(p_iv * (1 - p_iv))
+    w_iv = [iv_from_frac(fr) for fr in w_fracs]
+    t_iv = [iv_from_frac(fr) for fr in t_fracs]
+
+    # Verify Moroder-Curty-Lutkenhaus (2006) upper bound (2 - sqrt(2))/4 < u_frac
+    mcl_upper = (2 - mp.iv.sqrt(2)) / 4
+    require(iv_hi(mcl_upper) < iv_lo(iv_from_frac(u_frac)), "MCL upper bound check failed")
+
+    # Stage 1: Rigorous upper bound on Bob's affinity C_B
+    c_b_iv = verify_bob_affinity(M_BLOCK, a_iv, w_iv, t_iv)
+    c_b_hi = iv_hi(c_b_iv)
+    print(f"# Bob C_B <= {fmt_directed(c_b_hi, 'up', 12)} (width={mp.nstr(mp.mpf(c_b_iv.delta), 4)})", file=sys.stderr)
+
+    # Stage 2: Rigorous lower bound on Eve's affinity C_E
+    c_e_lo, diag = verify_eve_affinity_lower(M_BLOCK, a_iv, b_iv, w_iv, t_iv)
+    margin = c_e_lo - c_b_hi
+    print(f"# Eve C_E >= {fmt_directed(c_e_lo, 'down', 12)} (sectors={diag['n_sectors']} in [{diag['j_lo']}..{diag['j_hi']}], "
+          f"ps_err={mp.nstr(diag['ps_err'], 4)}, sq_err={mp.nstr(diag['sq_err'], 4)}, tau={mp.nstr(diag['tau'], 4)})",
+          file=sys.stderr)
+    print(f"# Certified affinity margin C_E_lo - C_B_hi >= {fmt_directed(margin, 'down', 10)}", file=sys.stderr)
+    require(c_e_lo > c_b_hi, f"Failed to certify C_E > C_B: margin = {margin}")
+
+    # Stage 3: Constructive finite even outer block length n certifying H(U|E^n) > H(U|B^n)
+    ce_iv = mp.iv.mpf(c_e_lo)
+    cb_iv = mp.iv.mpf(c_b_hi)
+    require(iv_lo(ce_iv) > iv_hi(cb_iv) and iv_hi(ce_iv) < 1 and iv_lo(cb_iv) > 0, "Invalid affinity range")
+
+    n_outer = 2
+    certified_n = None
+    for _ in range(40):
+        n_iv = mp.iv.mpf(n_outer)
+        log_ratio = (n_iv * mp.iv.log(ce_iv / cb_iv)
+                     + mp.iv.log(mp.iv.mpf(9) / (32 * mp.iv.e))
+                     - mp.iv.log(1 + 4 * mp.iv.sqrt(n_iv * (1 / ce_iv - 1)))
+                     - mp.iv.log(1 + mp.iv.log(2) - n_iv * mp.iv.log(cb_iv)))
+        if iv_lo(log_ratio) > 0:
+            certified_n = n_outer
+            break
+        n_outer *= 2
+    require(certified_n is not None, "Could not find finite outer block length n with H(U|E^n) > H(U|B^n)")
+    print(f"# Certified positive one-way key rate at p = {P_NUM}/{P_DEN} = {float(p_frac):.4f} "
+          f"(inner m={M_BLOCK}, outer n={certified_n})", file=sys.stderr)
+
+    lo_str = f"{P_NUM}/{P_DEN}"
+    hi_str = f"{UPPER_NUM}/{UPPER_DEN}"
+    print(json.dumps({"interval": [lo_str, hi_str]}))
 
 
 if __name__ == "__main__":

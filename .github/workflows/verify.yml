@@ -53,8 +53,8 @@ jobs:
 
           # 3. Validate all physics/*/claim.json files
           claims = sorted(glob.glob("physics/*/claim.json"))
-          if len(claims) != 15:
-              errors.append(f"Expected exactly 15 physics claim.json files, found {len(claims)}")
+          if len(claims) != 17:
+              errors.append(f"Expected exactly 17 physics claim.json files, found {len(claims)}")
           for cf in claims:
               try:
                   data = json.load(open(cf, "r", encoding="utf-8"))
