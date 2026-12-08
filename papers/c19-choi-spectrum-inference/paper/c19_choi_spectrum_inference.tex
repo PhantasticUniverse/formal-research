@@ -1,0 +1,455 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Sharp Dimensional Threshold for Inferring an Error Channel's Choi Spectrum from Scrambled Conditional States},
+  pdfauthor={Xavier Butler}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\normvec}{\operatorname{norm}}
+
+\title{\textbf{Sharp Dimensional Threshold for Inferring an Error Channel's Choi Spectrum from Scrambled Conditional States}}
+
+\author{Xavier Butler}
+\date{December 8, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In the mixed-state deep thermalization model of Yu and Kos (\texttt{arXiv:2610.31580v1}), a local quantum error channel with normalized Choi spectrum $\lambda = (\lambda_1,\dots,\lambda_r)$ acting during scrambling dynamics induces a universal limiting ensemble on a retained subsystem of dimension $D = d^{N_A}$: with $G$ a $D \times r$ matrix of i.i.d.\ standard circular complex Gaussian entries and $W = G\,\mathrm{diag}(\lambda)\,G^\dagger / D$, the normalized conditional state $X = W / \Tr(W)$ is sampled with Born weight $\Tr(W)$. We resolve the inverse problem of whether this exact Born-weighted population law $\mathcal{B}_D(\lambda)$ determines $\lambda$ and its Choi purity $\sum_{j=1}^r \lambda_j^2$, establishing a sharp dimensional threshold at $D = 3$:
+\begin{enumerate}[nosep]
+  \item For $D = 1$, $\mathcal{B}_1(\lambda) = \delta_1$ is independent of $\lambda$.
+  \item For every $D \ge 3$, $\lambda \mapsto \mathcal{B}_D(\lambda)$ is globally injective across all finite ranks $r \ge 1$ (even when $r$ is unknown). Three explicit expectations recover the Choi purity uniformly over all $D \ge 3$ and $r \ge 1$. For any known rank bound $R \ge 2$, exactly $N_{\min} = R - 1$ \emph{bounded} scalar expectations ($3$ for a single-qubit error channel) are both sufficient and necessary for universal reconstruction, and for $D \ge R + 1$ the complete homogeneous symmetric polynomials $h_2(\lambda),\dots,h_R(\lambda)$ admit explicit radical-free rational formulas.
+  \item For $D = 2$ (one retained qubit), $\mathcal{B}_2(\lambda)$ determines the exact Choi rank $r$ and an entire symmetrized Mellin exponential polynomial $G_\lambda$, which is fixed by $(R - 1)^2$ bounded expectations for $r \le R$ ($9$ for a single-qubit channel). The map $\lambda \mapsto \mathcal{B}_2(\lambda)$ is injective through rank $r \le 3$, but fails to be injective at every rank $r \ge 4$. Among all single-qubit channels ($r \le 4$), there is \emph{precisely one} ambiguous unordered pair---both realizable by Pauli channels, with strictly different Choi purities---generating identical Born-weighted qubit ensembles.
+  \item Non-injectivity at $D = 2$ persists under the tensor-product restriction of separated local single-qubit errors, already at joint rank $6$.
+\end{enumerate}
+For qubit circuits ($D = 2^{N_A}$), two retained qubits ($D = 4$) are therefore sufficient for exact Choi-spectrum recovery, whereas one retained qubit ($D = 2$) is insufficient in general. Key symbolic identities are verified by a standalone script (\texttt{verify\_c19.py}); selected algebraic identities, the rank-$4$ symmetrized Mellin collision, strict purity inequalities, and collision-polynomial root-existence results are formalized in Lean~4, while the probability-law equivalence, global identifiability, and complete classification arguments remain analytic.
+\end{abstract}
+
+\noindent\textbf{AI-assistance and provenance disclosure.} This work was directed and reviewed by the author with AI assistance (Google Antigravity / Gemini for initial proof discovery, symbolic/numerical verification, Lean~4 formalization, and manuscript drafting; OpenAI ChatGPT for independent adversarial refereeing, which identified the rank-$4$ $D=2$ collision, the $R - 1$ bounded fractional-grid reduction, the general-rank non-injectivity construction, and the rank-$6$ tensor-product obstruction). Historical priority note: Jinfu Gu submitted an earlier C19 contribution (30 November 2026; listed as \emph{Claimed solved} on 1 December 2026 in commit \href{https://github.com/jpbruneton/open_quantum_problems/commit/9245c4e}{\texttt{9245c4e}}, and withdrawn 3--4 December 2026---recorded on the maintainer's audit page as ``withdrawn by their author pending formal publication''; historical audit preserved at \href{https://github.com/jpbruneton/open_quantum_problems/blob/6bcfa69/docs/reviews/2026-11-30-external-issues-audit.md}{\texttt{open\_quantum\_problems@6bcfa69}} and issue \href{https://github.com/jpbruneton/open_quantum_problems/issues/51}{\texttt{\#51}}). That public record already documented: (a) the same rank-$4$ collision with Pauli realization and purities; (b) uniqueness of that colliding pair among all $r \le 4$ by exhaustive classification; (c) two collisions at rank~$5$; and (d) $D \ge 3$ identification from $R - 1$ fractional-grid ratios via the exponential-polynomial zero bound (including repeated eigenvalues and dilute separated joint channels). Following the catalogue's practice of not citing withdrawn work, we do not list the withdrawn draft as a formal bibliography reference, while crediting Gu's prior reporting of those results; those parts are re-derived here, and AI tools' exposure to the public 1--3 December record cannot be excluded. Relative to that public record, the new results established here are the universal three-expectation Choi purity formula (Theorem~\ref{thm:purity}), unknown-rank global injectivity (Theorem~\ref{thm:unknown-rank}), the Brouwer invariance-of-domain necessity half of $N_{\min} = R - 1$ (Theorem~\ref{thm:bounded-grid}(b)), the Descartes--Chebyshev and radical-free $h_k$ formulas (Proposition~\ref{prop:chebyshev} and Theorem~\ref{thm:algebraic}), the sharpened $(R - 1)^2$ bound at $D = 2$ (Proposition~\ref{prop:D2-finite}), the arbitrary-rank $r \ge 6$ deleted-node family (Theorem~\ref{thm:general-rank}), and the rank-$6$ tensor-product joint-error obstruction (Theorem~\ref{thm:tensor-prod}), together with the partial Lean~4 formalization. Independent human expert review remains pending.
+
+\section{Introduction and Main Theorem}
+
+Mixed-state deep thermalization studies the projected ensemble of mixed states on a retained subsystem $A$ of Hilbert-space dimension $D = d^{N_A}$ conditioned on projective measurements of its complement $B$ after chaotic evolution in the presence of noise. Yu and Kos~\cite{YuKos2026} showed that when a local error channel $\mathcal{E}$ acts once on a site of local dimension $d$ during scrambling dynamics, the late-time projected ensemble approaches a universal limiting distribution determined solely by the normalized Choi state $M = (\mathcal{I} \otimes \mathcal{E})(|\Phi^+\rangle\langle\Phi^+|)$ (where $|\Phi^+\rangle = d^{-1/2}\sum_{i=1}^d |i\rangle|i\rangle$ and $\Tr(M) = 1$), and suggested in Section~VII that this limiting ensemble could be used to infer the Choi spectrum of unknown errors.
+
+Let $\lambda = (\lambda_1, \dots, \lambda_r)$ denote the positive eigenvalues of $M$ counted with multiplicity, so $\lambda_j > 0$ and $\sum_{j=1}^r \lambda_j = 1$. Let $G \in \C^{D \times r}$ have i.i.d.\ standard circular complex Gaussian entries $G_{aj} \sim \mathcal{CN}(0, 1)$ (i.e., $\E[G_{aj}] = 0$ and $\E[|G_{aj}|^2] = 1$; this is equivalent to Yu and Kos's variance-$1/D$ convention in Appendix~B.3 of~\cite{YuKos2026} upon explicitly dividing $W$ by $D$). Set
+\begin{equation}\label{eq:wishart-model}
+  W = \frac{1}{D}\, G\,\mathrm{diag}(\lambda)\,G^\dagger,
+  \qquad
+  X = \frac{W}{\Tr(W)}.
+\end{equation}
+Since $\E[\Tr(W)] = \frac{1}{D}\sum_{a=1}^D \sum_{j=1}^r \lambda_j \E[|G_{aj}|^2] = \sum_{j=1}^r \lambda_j = 1$, the Born-weighted law $\mathcal{B}_D(\lambda)$ on the compact space of $D \times D$ density matrices is defined by
+\begin{equation}\label{eq:born-law}
+  \E_{\mathrm{Born}}[f(X)] := \E\!\left[\Tr(W)\, f\!\left(\frac{W}{\Tr(W)}\right)\right]
+\end{equation}
+for every bounded (or absolutely integrable) measurable function $f$. Crucially, only the normalized state $X$ is observed under the Born weight $\Tr(W)$; the raw intensity $\Tr(W)$ is not retained.
+
+Two spectra $\lambda, \lambda'$ are identified if they define the same multiset of positive eigenvalues. Let $\operatorname{Spec}_+$ denote the set of all finite positive normalized multisets $\lambda = (\lambda_1,\dots,\lambda_r)$, and $\operatorname{Spec}_{\le R} \subset \operatorname{Spec}_+$ those of rank $r \le R$.
+
+\begin{theorem}[Sharp Dimensional Threshold for Choi-Spectrum Identifiability]\label{thm:main}
+Let $\lambda \in \operatorname{Spec}_+$ be any finite positive normalized spectrum and let $\mathcal{B}_D(\lambda)$ denote the Born-weighted normalized Wishart law~\eqref{eq:born-law}.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textbf{Triviality at $D = 1$.} $\mathcal{B}_1(\lambda) = \delta_1$ is independent of $\lambda$.
+  \item \textbf{Complete identifiability and optimal measurement count at $D \ge 3$.} For every $D \ge 3$, the map $\lambda \mapsto \mathcal{B}_D(\lambda)$ is injective on $\operatorname{Spec}_+$ (including over unknown finite ranks). Uniformly over all $D \ge 3$ and all $r \ge 1$, three explicit expectations recover the exact Choi purity $\sum_{j=1}^r \lambda_j^2$ (Theorem~\ref{thm:purity}). For any known rank bound $R \ge 2$, exactly $N_{\min} = R - 1$ \emph{bounded} scalar expectations ($3$ for a single-qubit channel, $R = 4$) are necessary and sufficient to uniquely determine $\lambda$ (Theorem~\ref{thm:bounded-grid}), and for $D \ge R + 1$ the symmetric polynomials $h_2(\lambda),\dots,h_R(\lambda)$ admit explicit radical-free rational formulas (Theorem~\ref{thm:algebraic}).
+  \item \textbf{Observable invariants at $D = 2$.} For $D = 2$, $\mathcal{B}_2(\lambda)$ determines the exact Choi rank $r$ and the entire symmetrized Mellin exponential polynomial $G_\lambda(s) = H_\lambda(s) H_\lambda(1 - s)$, and conversely $G_\lambda$ uniquely determines the full matrix law $\mathcal{B}_2(\lambda)$ (Proposition~\ref{prop:D2-equiv}). On $\operatorname{Spec}_{\le R}$, $(R - 1)^2$ bounded expectations uniquely determine $G_\lambda$ (Proposition~\ref{prop:D2-finite}).
+  \item \textbf{Rank threshold at $D = 2$.} The map $\lambda \mapsto \mathcal{B}_2(\lambda)$ is injective on $\operatorname{Spec}_{\le 3}$, but fails to be injective at every rank $r \ge 4$ (Theorems~\ref{thm:r4-class} and~\ref{thm:general-rank}).
+  \item \textbf{Unique single-qubit collision at $D = 2$.} On $\operatorname{Spec}_{\le 4}$, there is \emph{precisely one} unordered pair of distinct spectra with $\mathcal{B}_2(\lambda_A) = \mathcal{B}_2(\lambda_B)$: letting $q_4 > 1$ be the unique real root greater than $1$ of $q^6 = q^2 + q + 1$ ($q_4 \approx 1.249851588864255$),
+  \[
+    \lambda_A = \normvec(1, q_4, q_4^2, q_4^4),
+    \qquad
+    \lambda_B = \normvec(1, q_4, q_4^3, q_4^4).
+  \]
+  Both are realized by single-qubit Pauli channels, yet their Choi purities differ strictly: $\Tr(M_A^2) \approx 0.280304000 > \Tr(M_B^2) \approx 0.279420375$.
+  \item \textbf{Joint-error obstruction at $D = 2$.} Non-injectivity at $D = 2$ persists when $\lambda$ is restricted to tensor products of two local single-qubit Choi spectra, already at joint rank $6$: letting $q_6 > 1$ be the unique real root greater than $1$ of $q^8 = q^2 + 1$ ($q_6 \approx 1.104872881650084$), the two Pauli-channel tensor products $\normvec(1,q_6,q_6^2) \otimes \normvec(1,q_6^4)$ and $\normvec(1,q_6^2,q_6^5) \otimes \normvec(1,q_6)$ induce identical Born-weighted qubit ensembles while having strictly different joint Choi purities (Theorem~\ref{thm:tensor-prod}).
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Scope and physical separation]
+Theorem~\ref{thm:main} addresses the exact population law $\mathcal{B}_D(\lambda)$ of the limiting model~\eqref{eq:wishart-model}--\eqref{eq:born-law}, as formulated in~\cite{YuKos2026}. Finite-sample conditioning, finite-time deviations from Haar/dual-unitary scrambling, finite error density, and convergence of generic local circuits to~\eqref{eq:wishart-model} are separate questions outside the scope of this paper. For qubit architectures ($D = 2^{N_A}$), the physical consequence of the mathematical threshold $D \ge 3$ is that $N_A = 2$ retained qubits ($D = 4$) suffice for universal recovery of any local or multi-site error spectrum, while $N_A = 1$ retained qubit ($D = 2$) does not.
+\end{remark}
+
+\section{Master Born-Weight Cancellation Identity}
+
+Write $\widetilde{W} := D W = G\,\mathrm{diag}(\lambda)\,G^\dagger$. Because the $D$ rows of $G$ are independent $\mathcal{CN}(0, I_r)$ vectors, the $D$ diagonal entries
+\[
+  U_a := \widetilde{W}_{aa} = \sum_{j=1}^r \lambda_j |G_{aj}|^2, \qquad a = 1,\dots,D,
+\]
+are i.i.d.\ copies of the hypoexponential random variable $U = \sum_{j=1}^r \lambda_j E_j$, where $E_1,\dots,E_r \stackrel{\text{i.i.d.}}{\sim} \operatorname{Exp}(1)$. Moreover, $\Tr(\widetilde{W}) = \sum_{a=1}^D U_a$, $\Tr(W) = \frac{1}{D}\sum_{a=1}^D U_a$, and $X_{aa} = U_a / \sum_{b=1}^D U_b$.
+
+\begin{lemma}[Density, Laplace transform, and Mellin transform of $U$]\label{lem:U-props}
+Let $\lambda_{\min} = \min_j \lambda_j$ and $\lambda_{\max} = \max_j \lambda_j$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item The probability density $f_U$ of $U$ on $(0,\infty)$ satisfies
+  \[
+    \frac{u^{r-1} e^{-u/\lambda_{\min}}}{(r-1)!\prod_{j=1}^r \lambda_j}
+    \le f_U(u) \le
+    \frac{u^{r-1} e^{-u/\lambda_{\max}}}{(r-1)!\prod_{j=1}^r \lambda_j}
+    \qquad (u > 0).
+  \]
+  \item The Laplace transform of $U$ is $\mathcal{L}_U(t) := \E[e^{-tU}] = \prod_{j=1}^r (1 + t\lambda_j)^{-1}$ for $\RePart(t) > -1/\lambda_{\max}$.
+  \item The Mellin transform $M_U(s) := \E[U^s]$ is absolutely convergent and holomorphic on $\{\RePart(s) > -r\}$, strictly positive on $(-r,\infty)$, satisfies $M_U(0) = M_U(1) = 1$, and at nonnegative integers $k \in \Z_{\ge 0}$ satisfies $M_U(k) = k!\, h_k(\lambda)$, where $h_k(\lambda)$ is the $k$-th complete homogeneous symmetric polynomial (in particular, $M_U(2) = 1 + \sum_{j=1}^r \lambda_j^2$).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Part (a) follows by $r$-fold convolution of the densities $\lambda_j^{-1} e^{-u_j/\lambda_j}\mathbf{1}_{u_j>0}$:
+\[
+  f_U(u) = \frac{1}{\prod_{j=1}^r \lambda_j} \int_{\substack{u_1,\dots,u_{r-1} > 0 \\ u_1+\dots+u_{r-1} < u}} \exp\!\left(-\sum_{j=1}^{r-1} \frac{u_j}{\lambda_j} - \frac{u - \sum_{j=1}^{r-1} u_j}{\lambda_r}\right) du_1 \cdots du_{r-1},
+\]
+bounding the exponent between $-u/\lambda_{\min}$ and $-u/\lambda_{\max}$ and using the $(r-1)$-dimensional coordinate simplex volume $u^{r-1}/(r-1)!$. Part (b) follows by independence of $E_j$. Part (c) follows from (a) for the domain of holomorphicity, and from expanding $\mathcal{L}_U(t) = \sum_{k=0}^\infty (-1)^k h_k(\lambda) t^k = \sum_{k=0}^\infty (-1)^k \frac{\E[U^k]}{k!} t^k$ near $t = 0$; finally $2 h_2(\lambda) = (\sum \lambda_j)^2 + \sum \lambda_j^2 = 1 + \sum \lambda_j^2$.
+\end{proof}
+
+\begin{proposition}[Master Cancellation Identity]\label{prop:master}
+For every $D \ge 2$, every $\lambda \in \operatorname{Spec}_+$ of rank $r$, and any $s_1,\dots,s_D \in \C$ satisfying $\RePart(s_a) > -r$ for all $a$ and $\sum_{a=1}^D s_a = 1$, the observable $\prod_{a=1}^D X_{aa}^{s_a}$ is Born-integrable and satisfies
+\begin{equation}\label{eq:master}
+  \E_{\mathrm{Born}}\!\left[\prod_{a=1}^D X_{aa}^{s_a}\right]
+  = \frac{1}{D} \prod_{a=1}^D M_U(s_a).
+\end{equation}
+In particular,~\eqref{eq:master} holds uniformly for all unknown ranks $r \ge 1$ whenever $\RePart(s_a) > -1$.
+\end{proposition}
+\begin{proof}
+Since $\sum_{a=1}^D s_a = 1$, the Born weight cancels the denominator identically:
+\[
+  \Tr(W)\prod_{a=1}^D X_{aa}^{s_a}
+  = \frac{\sum_{b=1}^D U_b}{D}\cdot \frac{\prod_{a=1}^D U_a^{s_a}}{\left(\sum_{b=1}^D U_b\right)^{\sum_a s_a}}
+  = \frac{1}{D}\prod_{a=1}^D U_a^{s_a}.
+\]
+Absolute integrability holds because $\E\bigl[\bigl|\frac{1}{D}\prod_a U_a^{s_a}\bigr|\bigr] = \frac{1}{D}\prod_a M_U(\RePart s_a) < \infty$ by Lemma~\ref{lem:U-props}(c), and taking expectations gives~\eqref{eq:master} by independence of $U_1,\dots,U_D$.
+\end{proof}
+
+For $D = 1$, $X = [1]$ deterministically and $\E[\Tr(W)] = 1$, so $\mathcal{B}_1(\lambda) = \delta_1$, proving Theorem~\ref{thm:main}(i).
+
+\section{Complete Identifiability for \texorpdfstring{$D \ge 3$}{D >= 3}}
+
+Throughout this section, assume $D \ge 3$. All expectations below use only the first $\min(D, k+1)$ diagonal entries of $X$, with all unused exponents set to $0$.
+
+\begin{theorem}[Universal Three-Expectation Choi Purity Formula]\label{thm:purity}
+For every $D \ge 3$ and every $\lambda \in \operatorname{Spec}_+$ (of arbitrary unknown rank $r \ge 1$), the three Born expectations
+\[
+  A := \E_{\mathrm{Born}}\!\left[\frac{X_{11}^2}{\sqrt{X_{22}X_{33}}}\right],
+  \qquad
+  B := \E_{\mathrm{Born}}\!\left[\sqrt{X_{11}X_{22}}\right],
+  \qquad
+  C := \E_{\mathrm{Born}}\!\left[X_{11}\sqrt{\frac{X_{22}}{X_{33}}}\right]
+\]
+are finite and strictly positive, and satisfy
+\begin{equation}\label{eq:purity}
+  \sum_{j=1}^r \lambda_j^2 = \frac{A B}{C^2} - 1.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Every exponent lies in $(-1, \infty)$ and sums to $1$ in each expectation. By Proposition~\ref{prop:master} and $M_U(1) = 1$,
+\[
+  D A = M_U(2)\, M_U(-1/2)^2,
+  \qquad
+  D B = M_U(1/2)^2,
+  \qquad
+  D C = M_U(1/2)\, M_U(-1/2).
+\]
+Since $M_U(\pm 1/2) > 0$, eliminating $D$ and $M_U(\pm 1/2)$ gives $AB/C^2 = M_U(2) = 1 + \sum_{j=1}^r \lambda_j^2$.
+\end{proof}
+
+\begin{remark}
+At the boundary rank $r = 1$, $M_U(s) = \Gamma(1+s)$, giving $A = 2\pi/D$, $B = \pi/(4D)$, $C = \pi/(2D)$, and $AB/C^2 - 1 = 1$. Note that while $A$ and $C$ are finite for all $r \ge 1$, at $r = 1$ their second moments diverge because $U^{-1/2}$ is not square-integrable near $0$ (equivalently $\E[U^{-1}] = \infty$); for finite-sample estimation, the bounded-observable method of Theorem~\ref{thm:bounded-grid} avoids negative exponents altogether.
+\end{remark}
+
+\begin{theorem}[Global Uniqueness Over Unknown Ranks]\label{thm:unknown-rank}
+For every $D \ge 3$, $\lambda \mapsto \mathcal{B}_D(\lambda)$ is injective on $\operatorname{Spec}_+$.
+\end{theorem}
+\begin{proof}
+Suppose $\mathcal{B}_D(\lambda) = \mathcal{B}_D(\lambda')$, with corresponding variables $U, U'$. For every $s \in (-\frac{1}{2}, \frac{1}{2})$, Proposition~\ref{prop:master} with exponents $(s, s, 1-2s)$ and $(2s, 0, 1-2s)$ gives
+\[
+  \frac{M_U(s)^2}{M_U(2s)}
+  = \frac{\E_{\mathrm{Born}}[X_{11}^s X_{22}^s X_{33}^{1-2s}]}{\E_{\mathrm{Born}}[X_{11}^{2s} X_{33}^{1-2s}]}
+  = \frac{M_{U'}(s)^2}{M_{U'}(2s)}.
+\]
+Since $M_U(0) = M_{U'}(0) = 1$ and both are holomorphic on $\{\RePart(s) > -1\}$, the function $L(s) := \log M_U(s) - \log M_{U'}(s)$ is holomorphic in a neighborhood of $0$ with $L(0) = 0$ and satisfies $2L(s) - L(2s) = 0$. Expanding $L(s) = \sum_{n=1}^\infty a_n s^n$ gives $(2 - 2^n) a_n = 0$ for all $n \ge 1$, hence $a_n = 0$ for all $n \ge 2$ and $L(s) = c s$ locally for some $c \in \R$. Thus $M_U(s) = e^{cs} M_{U'}(s)$ near $0$, and by the identity theorem throughout $\{\RePart(s) > -1\}$. Evaluating at $s = 1$ gives $1 = M_U(1) = e^c M_{U'}(1) = e^c$, so $c = 0$ and $M_U \equiv M_{U'}$. In particular $h_k(\lambda) = h_k(\lambda')$ for all $k \ge 1$, so $\mathcal{L}_U(t) = \mathcal{L}_{U'}(t)$ near $t = 0$. Taking reciprocals yields $\prod_j (1 + t\lambda_j) = \prod_j (1 + t\lambda'_j)$, whence $\lambda = \lambda'$ as multisets.
+\end{proof}
+
+We now turn to finite sets of expectations for a known rank bound $R \ge 2$. First we record the elementary exponential-polynomial zero bound (P\'olya--Szeg\H{o}~\cite[Part~V, Problem~77]{PolyaSzego}) and the entire exponential-polynomial representation of $M_U(s)$.
+
+\begin{lemma}[Exponential-Polynomial Zero Bound]\label{lem:exp-zeros}
+Let $f(s) = \sum_{i=1}^m P_i(s) e^{\beta_i s}$ be a real exponential polynomial with distinct real frequencies $\beta_1 < \dots < \beta_m$ and nonzero real polynomials $P_i \in \R[s]$ of degree $d_i$. Define its \emph{order} as $K := \sum_{i=1}^m (d_i + 1)$. Then $f$ has at most $K - 1$ real zeros (counted with multiplicity).
+\end{lemma}
+\begin{proof}
+We induct on $m$. For $m = 1$, $P_1(s)e^{\beta_1 s}$ has at most $d_1 = K - 1$ real zeros. For $m \ge 2$, $g(s) := e^{-\beta_1 s} f(s) = P_1(s) + \sum_{i=2}^m P_i(s) e^{(\beta_i - \beta_1) s}$ has the same real zeros as $f$. Differentiating $d_1 + 1$ times annihilates $P_1(s)$ and produces a nonzero real exponential polynomial $g^{(d_1+1)}$ with $m - 1$ distinct frequencies $\beta_i - \beta_1 > 0$ and unchanged polynomial degrees $d_i$ (since $\beta_i - \beta_1 \neq 0$), hence order $K - (d_1 + 1)$. By the induction hypothesis, $g^{(d_1+1)}$ has at most $K - d_1 - 2$ real zeros. By $d_1 + 1$ applications of Rolle's theorem, $g$ (and hence $f$) has at most $(K - d_1 - 2) + (d_1 + 1) = K - 1$ real zeros.
+\end{proof}
+
+\begin{lemma}[Entire Exponential-Polynomial Representation of $H_\lambda$]\label{lem:H-rep}
+Let $\lambda \in \operatorname{Spec}_+$ have rank $r$, distinct positive eigenvalues $\mu_1 > \dots > \mu_m > 0$, and multiplicities $n_1,\dots,n_m$ ($\sum_{a=1}^m n_a = r$). Define $H_\lambda(s) := M_U(s)/\Gamma(s+1)$ on $\{\RePart(s) > -1\}$. Then $H_\lambda$ extends to an entire function given by the contour integral
+\begin{equation}\label{eq:H-contour}
+  H_\lambda(s) = \frac{1}{2\pi i} \oint_\gamma \frac{z^{s + r - 1}}{\prod_{a=1}^m (z - \mu_a)^{n_a}}\, dz
+  = \sum_{a=1}^m P_a(s)\, \mu_a^s,
+\end{equation}
+where $\gamma$ is a positively oriented simple closed curve in $\C \setminus (-\infty, 0]$ enclosing $\{\mu_1,\dots,\mu_m\}$, the principal branch of $\log z$ is used, and each $P_a \in \R[s]$ has exact degree $n_a - 1$ with nonzero leading coefficient
+\begin{equation}\label{eq:Pa-lc}
+  \operatorname{lc}(P_a) = \frac{\mu_a^{r - n_a}}{(n_a - 1)! \prod_{b \neq a} (\mu_a - \mu_b)^{n_b}}.
+\end{equation}
+In particular, $H_\lambda$ is a real exponential polynomial of exact order $r$, strictly positive for all $s \in (-1,\infty)$, and satisfies
+\begin{equation}\label{eq:H-neg-int}
+  H_\lambda(-k) = 0 \quad (1 \le k \le r - 1),
+  \qquad
+  H_\lambda(-r) = \frac{(-1)^{r-1}}{\prod_{j=1}^r \lambda_j} \neq 0.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $s = k \in \Z_{\ge 0}$, $h_k(\lambda)$ equals minus the residue at $\infty$ of $z^{k + r - 1} / \prod_{j=1}^r (z - \lambda_j)$ under the standard residue convention, so the right-hand side of~\eqref{eq:H-contour} equals $h_k(\lambda) = M_U(k)/k! = H_\lambda(k)$. More generally, writing $\mathcal{L}_U(t) = \sum_{a=1}^m \sum_{\ell=1}^{n_a} c_{a,\ell}(1 + t\mu_a)^{-\ell}$ by partial fractions yields $f_U(u) = \sum_{a,\ell} \frac{c_{a,\ell}}{(\ell-1)!\mu_a^\ell} u^{\ell-1} e^{-u/\mu_a}$, whose Mellin transform is $\Gamma(s+1)\sum_{a,\ell} c_{a,\ell}\binom{s+\ell-1}{\ell-1}\mu_a^s$; this coincides with the residue expansion of~\eqref{eq:H-contour} on $\{\RePart(s) > -1\}$, establishing~\eqref{eq:H-contour}--\eqref{eq:Pa-lc}. At $s = -k$ ($1 \le k \le r-1$), the integrand $z^{r-1-k}/\prod_j (z - \lambda_j)$ is holomorphic at $0$ and $O(z^{-2})$ at $\infty$, so the sum of finite residues vanishes; at $s = -r$, the sum of residues at $\{\mu_a\}$ equals minus the residue at $z = 0$, which is $(-1)^{r-1}/\prod_j \lambda_j$.
+\end{proof}
+
+\begin{theorem}[Optimal Bounded Fractional-Grid Inversion at $D \ge 3$]\label{thm:bounded-grid}
+Let $D \ge 3$ and $R \ge 2$. \textup{(}Part~\textup{(a)} re-derives the $R - 1$ fractional-grid sufficiency reported in Gu's withdrawn 30 November 2026 submission; part~\textup{(b)} establishes its optimality.\textup{)}
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item \textbf{Sufficiency ($R - 1$ bounded expectations).} Every spectrum $\lambda \in \operatorname{Spec}_{\le R}$ is uniquely determined by the $\lfloor R/2 \rfloor + \lfloor (R-1)/2 \rfloor = R - 1$ \emph{bounded} Born expectations
+  \begin{align*}
+    &\E_{\mathrm{Born}}\!\left[X_{11}^{j/R} X_{22}^{(R-j)/R}\right] \quad \bigl(1 \le j \le \lfloor R/2 \rfloor\bigr), \\
+    &\E_{\mathrm{Born}}\!\left[X_{11}^{j/R} X_{22}^{1/R} X_{33}^{(R-1-j)/R}\right] \quad \bigl(1 \le j \le \lfloor (R-1)/2 \rfloor\bigr).
+  \end{align*}
+  In particular, for every single-qubit error channel ($R = 4$), the $3$ bounded expectations $A = \E_{\mathrm{Born}}[X_{11}^{1/4} X_{22}^{3/4}]$, $B = \E_{\mathrm{Born}}[\sqrt{X_{11} X_{22}}]$, and $C = \E_{\mathrm{Born}}[(X_{11} X_{22} X_{33}^2)^{1/4}]$ uniquely recover $M_U(1/2) = \sqrt{D B}$, $M_U(1/4) = \sqrt{D C / M_U(1/2)}$, and $M_U(3/4) = D A / M_U(1/4)$, and hence all four Choi eigenvalues (including repeated or zero eigenvalues).
+  \item \textbf{Necessity ($N_{\min} = R - 1$).} No fixed collection of fewer than $R - 1$ bounded measurable observables can uniquely determine every spectrum in $\operatorname{Spec}_{\le R}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\emph{Part (a).} Set $m_k := M_U(k/R)$ for $k = 0,\dots,R$, so $m_0 = m_R = 1$. Define $P_j := D\,\E_{\mathrm{Born}}[X_{11}^{j/R} X_{22}^{(R-j)/R}]$ ($1 \le j \le R$) and $Q_j := D\,\E_{\mathrm{Born}}[X_{11}^{j/R} X_{22}^{1/R} X_{33}^{(R-1-j)/R}]$ ($1 \le j \le R - 1$). By Proposition~\ref{prop:master}, $P_j = m_j m_{R-j}$ and $Q_j = m_j m_1 m_{R-1-j}$, so exchangeability yields $P_j = P_{R-j}$ and $Q_j = Q_{R-1-j}$ (with $P_R = 1$ and $Q_{R-1} = P_1$). Thus the $\lfloor R/2 \rfloor + \lfloor (R-1)/2 \rfloor = R - 1$ listed expectations determine all $P_j$ and $Q_j$, hence every ratio $T_j := Q_j / P_{j+1} = m_j m_1 / m_{j+1}$ for $1 \le j \le R - 1$. The product telescopes to $\prod_{j=1}^{R-1} T_j = m_1^R / m_R = m_1^R$, uniquely determining $m_1 > 0$ and recursively $m_{j+1} = m_j m_1 / T_j$ for $j = 1,\dots,R - 2$.
+
+Suppose $\lambda, \lambda' \in \operatorname{Spec}_{\le R}$ (of ranks $r, r' \le R$) yield the same values $m_k$, hence $H_\lambda(k/R) = H_{\lambda'}(k/R)$ at the $R + 1$ points $0, 1/R, \dots, 1$. By~\eqref{eq:H-neg-int}, $H_\lambda$ and $H_{\lambda'}$ also vanish simultaneously at the $\min(r, r') - 1$ negative integers $-1, \dots, -(\min(r,r') - 1)$. Thus $H_\lambda - H_{\lambda'}$ has at least $R + \min(r,r')$ distinct real zeros, whereas its order as a real exponential polynomial is at most $r + r' \le R + \min(r, r')$. By Lemma~\ref{lem:exp-zeros}, $H_\lambda \equiv H_{\lambda'}$, so $M_U \equiv M_{U'}$ and $\lambda = \lambda'$.
+
+\emph{Part (b).} Consider the open $(R-1)$-dimensional chamber $\Omega_R := \{\lambda_1 > \dots > \lambda_R > 0 : \sum_{j=1}^R \lambda_j = 1\}$. For any fixed bounded measurable observables $f_1,\dots,f_N$, the map $\Phi : \Omega_R \to \R^N$ given by $\Phi(\lambda) = (\E_{\mathrm{Born}}[f_1(X)],\dots,\E_{\mathrm{Born}}[f_N(X)])$ is continuous by dominated convergence (expressing the Born-weighted expectation in terms of the Gaussian matrix density of $G\mathrm{diag}(\lambda)^{1/2}$, which admits a local integrable envelope on $\Omega_R$). If $N < R - 1$ and $\Phi$ were injective, composing $\Phi$ with the canonical inclusion $\R^N \hookrightarrow \R^{R-1}$ would yield a continuous injective map from an open subset of $\R^{R-1}$ into a proper linear subspace of $\R^{R-1}$ with empty interior, contradicting Brouwer's invariance of domain theorem.
+\end{proof}
+
+We also record two complementary finite-expectation inversion mechanisms for $D \ge 3$: a negative-moment Chebyshev inversion (which works at any $D \ge 3$ and pairs directly with Theorem~\ref{thm:purity}) and an explicit radical-free symmetric-polynomial inversion for $D \ge R + 1$.
+
+\begin{proposition}[Descartes--Chebyshev Negative-Moment Inversion at $D \ge 3$]\label{prop:chebyshev}
+For any $D \ge 3$, $R \ge 2$, and distinct exponents $s_1 < \dots < s_{R-1}$ in $(-1, 0)$, the values $\{M_U(s_i)\}_{i=1}^{R-1}$ uniquely determine $\lambda \in \operatorname{Spec}_{\le R}$ (and when combined with $M_U(2)$ from Theorem~\ref{thm:purity}, any $R - 2$ exponents in $(-1, 0)$ suffice). Choosing dyadic exponents $s_j = -2^{-j}$, every $M_U(-2^{-j})$ is an explicit closed-form function of finitely many diagonal Born expectations of $(X_{11}, X_{22}, X_{33})$.
+\end{proposition}
+\begin{proof}
+For $s \in (-1, 0)$, Tonelli's theorem gives $M_U(s) = \frac{1}{\Gamma(-s)} \int_0^\infty t^{-s-1} \mathcal{L}_U(t)\,dt$. For distinct $\lambda, \lambda' \in \operatorname{Spec}_{\le R}$, the difference
+\[
+  g(t) := \mathcal{L}_U(t) - \mathcal{L}_{U'}(t)
+  = \frac{t^2 \sum_{j=2}^R (e'_j - e_j) t^{j-2}}{\prod_j (1 + t\lambda_j)\prod_j (1 + t\lambda'_j)}
+\]
+has positive denominator and, by Descartes' rule of signs, at most $R - 2$ sign changes on $(0,\infty)$ (at most $R - 3$ if $e_2 = e'_2$ is fixed by $M_U(2)$). Suppose $g$ has $m \le R - 2$ sign changes at $0 < t_1 < \dots < t_m < \infty$. Because $\{t^{-s_i-1}\}_{i=1}^{m+1}$ forms an extended Chebyshev $T$-system on $(0,\infty)$~\cite{KarlinStudden1966}, there exists a nonzero linear combination $p(t) = \sum_{i=1}^{m+1} c_i t^{-s_i-1}$ vanishing simply at $t_1,\dots,t_m$ and nowhere else on $(0,\infty)$. Choosing the sign of $p$ so that $p(t)g(t) \ge 0$ everywhere and $> 0$ on a nonempty interval yields $0 = \sum_{i=1}^{m+1} c_i \Gamma(-s_i)(M_U(s_i) - M_{U'}(s_i)) = \int_0^\infty p(t)g(t)\,dt > 0$, a contradiction. For dyadic $s_j = -2^{-j}$, $M_U(1/2) = \sqrt{D B}$, $M_U(2^{-j}) = \sqrt{M_U(2^{-(j-1)})\, \E_{\mathrm{Born}}[X_{11}^{2^{-j}} X_{22}^{2^{-j}} X_{33}^{1 - 2^{1-j}}] / \E_{\mathrm{Born}}[X_{11}^{2^{1-j}} X_{33}^{1 - 2^{1-j}}]}$, and $M_U(-2^{-j}) = D\,\E_{\mathrm{Born}}[X_{11} X_{22}^{2^{-j}} X_{33}^{-2^{-j}}] / M_U(2^{-j})$.
+\end{proof}
+
+\begin{theorem}[Algebraic Symmetric-Polynomial Inversion for $D \ge R + 1$]\label{thm:algebraic}
+For every integer $2 \le k \le D - 1$, put $\alpha_k := 1 - 1/k \in (0, 1)$. Then for every $\lambda \in \operatorname{Spec}_+$ (of arbitrary unknown rank $r \ge 1$),
+\begin{equation}\label{eq:hk-exact}
+  h_k(\lambda) = \frac{1}{k!} \cdot
+  \frac{\E_{\mathrm{Born}}\!\left[X_{11}^k \prod_{a=2}^{k+1} X_{aa}^{-\alpha_k}\right]
+        \cdot \left(\E_{\mathrm{Born}}\!\left[X_{11}^{\alpha_k} X_{22}^{1/k}\right]\right)^k}
+       {\left(\E_{\mathrm{Born}}\!\left[X_{11} X_{22}^{-\alpha_k} X_{33}^{\alpha_k}\right]\right)^k
+        \cdot \E_{\mathrm{Born}}\!\left[\prod_{a=1}^k X_{aa}^{1/k}\right]}.
+\end{equation}
+In particular, when $D \ge R + 1$, the elementary symmetric polynomials $e_1(\lambda),\dots,e_R(\lambda)$ are recovered rationally (without radicals) via the recurrence $\sum_{i=0}^k (-1)^i e_i h_{k-i} = 0$, and $\lambda$ is the multiset of positive roots of $\sum_{j=0}^R (-1)^j e_j(\lambda) z^{R-j} = 0$.
+\end{theorem}
+\begin{proof}
+Denote the four expectations in~\eqref{eq:hk-exact} by $A_k, B_k, C_k, E_k$. Since $k \le D - 1$, each expectation uses at most $k + 1 \le D$ diagonal entries, all exponents exceed $-1$, and their sums equal $1$. Proposition~\ref{prop:master} and $M_U(1) = 1$ give $DA_k = M_U(k) M_U(-\alpha_k)^k$, $DB_k = M_U(\alpha_k) M_U(1/k)$, $DC_k = M_U(-\alpha_k) M_U(\alpha_k)$, and $DE_k = M_U(1/k)^k$. Therefore
+\[
+  \frac{A_k B_k^k}{C_k^k E_k}
+  = \frac{D^{k+1} A_k B_k^k}{D^{k+1} C_k^k E_k}
+  = \frac{M_U(k) M_U(-\alpha_k)^k M_U(\alpha_k)^k M_U(1/k)^k}{M_U(-\alpha_k)^k M_U(\alpha_k)^k M_U(1/k)^k}
+  = M_U(k) = k!\, h_k(\lambda). \qedhere
+\]
+\end{proof}
+
+\section{The One-Qubit Case (\texorpdfstring{$D = 2$}{D = 2}): Invariants and Exact Equivalence}
+
+When $D = 2$, $X_{22} = 1 - X_{11}$. Proposition~\ref{prop:master} yields, for $-1 < \RePart(s) < 2$,
+\begin{equation}\label{eq:D2-F}
+  F_\lambda(s) := 2\,\E_{\mathrm{Born}}\!\left[X_{11}^s (1 - X_{11})^{1 - s}\right]
+  = M_U(s)\, M_U(1 - s)
+  = \Gamma(s + 1)\Gamma(2 - s)\, G_\lambda(s),
+\end{equation}
+where
+\begin{equation}\label{eq:G-def}
+  G_\lambda(s) := H_\lambda(s)\, H_\lambda(1 - s)
+  = \sum_{a,b=1}^m P_a(s)\, P_b(1 - s)\, \mu_b \left(\frac{\mu_a}{\mu_b}\right)^s
+\end{equation}
+is an entire real exponential polynomial of order at most $r^2$, satisfying $G_\lambda(1 - s) = G_\lambda(s)$ and $G_\lambda(0) = G_\lambda(1) = 1$.
+
+\begin{proposition}[Equivalence of $G_\lambda$ and the Full Matrix Law at $D = 2$]\label{prop:D2-equiv}
+For any two spectra $\lambda, \lambda' \in \operatorname{Spec}_+$, we have $\mathcal{B}_2(\lambda) = \mathcal{B}_2(\lambda')$ if and only if $G_\lambda \equiv G_{\lambda'}$. Moreover, $\mathcal{B}_2(\lambda)$ always determines the exact Choi rank via
+\begin{equation}\label{eq:rank-recovery}
+  r = \min\{k \in \Z_{\ge 2} : G_\lambda(k) \neq 0\} - 1.
+\end{equation}
+\end{proposition}
+\begin{proof}
+The forward implication is immediate from~\eqref{eq:D2-F} and analytic continuation of $G_\lambda$. Conversely, suppose $G_\lambda \equiv G_{\lambda'}$, so $F_\lambda(s) = F_{\lambda'}(s)$ on $-1 < \RePart(s) < 2$. Writing $Z := X_{11} \in (0,1)$ and evaluating at $s = \frac{1}{2} + it$ ($t \in \R$) gives
+\[
+  F_\lambda\!\left(\tfrac{1}{2} + it\right)
+  = 2\,\E_{\mathrm{Born}}\!\left[\sqrt{Z(1 - Z)}\, e^{it\log(Z/(1-Z))}\right].
+\]
+This is the Fourier transform of a finite positive Borel measure on $\R$ in the logit coordinate $\log(Z/(1-Z))$. By uniqueness of Fourier transforms and strict positivity of $\sqrt{Z(1-Z)}$ on $(0,1)$, the Born-weighted laws of $Z$ coincide. Next, write $X = \frac{1}{2}(I + \mathbf{v}\cdot\boldsymbol{\sigma})$ with Bloch radius $\rho = \|\mathbf{v}\| \in [0, 1]$. Because $U G \stackrel{d}{=} G$ for every $U \in U(2)$, the Born-weighted law of $X$ is unitarily invariant, so conditional on $\rho$, the Bloch direction $\mathbf{v}/\rho$ is uniform on $S^2$, and hence $2Z - 1 = \rho \cos\theta$ with $\cos\theta \sim \mathrm{Unif}[-1,1]$ independent of $\rho$. Therefore
+\[
+  \E_{\mathrm{Born}}[(2Z - 1)^{2n}] = \frac{\E_{\mathrm{Born}}[\rho^{2n}]}{2n + 1} \qquad (n \ge 0).
+\]
+By the Hausdorff moment theorem on $[0, 1]$, the Born-weighted laws of $\rho$ coincide, and unitary invariance implies $\mathcal{B}_2(\lambda) = \mathcal{B}_2(\lambda')$. Finally,~\eqref{eq:rank-recovery} follows directly from~\eqref{eq:H-neg-int} and $H_\lambda(k) > 0$ for $k \ge 1$, since $G_\lambda(k) = H_\lambda(k) H_\lambda(1 - k)$ vanishes for $2 \le k \le r$ and is nonzero at $k = r + 1$.
+\end{proof}
+
+\begin{proposition}[Finite Bounded Determination of $G_\lambda$ at $D = 2$]\label{prop:D2-finite}
+For any $R \ge 2$ and any $(R - 1)^2$ distinct points $0 < s_1 < \dots < s_{(R - 1)^2} < \frac{1}{2}$, the $(R - 1)^2$ bounded expectations $\E_{\mathrm{Born}}[X_{11}^{s_k}(1 - X_{11})^{1 - s_k}]$ uniquely determine $G_\lambda$ on $\operatorname{Spec}_{\le R}$ ($9$ bounded expectations for $R = 4$). For $R = 2$, the single bounded expectation $\E_{\mathrm{Born}}[\sqrt{X_{11}(1 - X_{11})}] = \frac{1}{2}M_U(1/2)^2$ uniquely determines $\lambda \in \operatorname{Spec}_{\le 2}$.
+\end{proposition}
+\begin{proof}
+For any $\lambda$ of rank $r$ with multiplicities $n_a$ and $n_* = \max_a n_a$, the constant-base term of $G_\lambda$ has polynomial degree $2(n_* - 1)$ (contributing $2n_* - 1$ to the order), while each pair $a \neq b$ contributes at most $n_a + n_b - 1 \le n_a n_b$. Hence
+\[
+  \operatorname{ord}(G_\lambda)
+  \le (2n_* - 1) + \sum_{a \neq b} (n_a + n_b - 1)
+  \le (2n_* - 1) + r^2 - \sum_a n_a^2
+  \le r^2 - r + 1,
+\]
+using $\sum_a n_a(n_a - 1) \ge n_*(n_* - 1) \ge 2(n_* - 1)$ (trivially for $n_* = 1$, and since $n_* \ge 2$ otherwise). Thus for $\lambda, \lambda' \in \operatorname{Spec}_{\le R}$ of ranks $r, r' \le R$ with $m := \min(r, r')$ and $M := \max(r, r') \le R$, the shared constant base $1^s$ merges, so $G_\lambda - G_{\lambda'}$ has order at most $(r^2 - r + 1) + (r'^2 - r' + 1) - 1 = M^2 - M + m^2 - m + 1$. Since $M^2 - M \le R^2 - R$, the bound $M^2 - M + m^2 - m + 1 \le 2(R - 1)^2 + 2m$ reduces to $m^2 - 3m + 1 \le (R - 1)(R - 2)$, which holds for every $1 \le m \le R$ (as $m \mapsto m^2 - 3m + 1$ is convex with value $-1 \le 0$ at $m = 1$ and $R^2 - 3R + 1 < (R - 1)(R - 2)$ at $m = R$). Meanwhile, by~\eqref{eq:H-neg-int}, normalization, and symmetry $G(1-s) = G(s)$, $G_\lambda$ and $G_{\lambda'}$ agree at the $2m$ integers $1 - m, \dots, m$ plus the $2(R - 1)^2$ distinct non-integer points $\{s_k, 1 - s_k\}_{k=1}^{(R - 1)^2}$, giving $2(R - 1)^2 + 2m$ distinct real zeros. Lemma~\ref{lem:exp-zeros} forces $G_\lambda \equiv G_{\lambda'}$. For $R = 2$, $M_U(1/2) = \frac{1}{2\sqrt{\pi}} \int_0^\infty t^{-3/2}\bigl(1 - (1 + t + e_2 t^2)^{-1}\bigr)\,dt$ is strictly increasing in $e_2 = \lambda_1\lambda_2 \in [0, 1/4]$.
+\end{proof}
+
+\section{Exact Rank-4 Collision and Classification Through Rank 4}
+
+We now construct the exact rank-$4$ collision at $D = 2$ and prove that it is the unique ambiguous pair among all spectra of rank at most $4$.
+
+\begin{lemma}[Deleted Geometric-Grid Identity]\label{lem:grid-delete}
+Fix an integer $r \ge 4$ and $q > 1$. For $k \in \{1,\dots,r-1\}$, let $\lambda^{(k)} \in \operatorname{Spec}_+$ be the normalized rank-$r$ spectrum obtained by deleting $q^k$ from the geometric grid $\{1, q, q^2, \dots, q^r\}$, and set $T := \sum_{i=0}^r q^i$ and $L := q^r$. Then the coefficient of the largest exponential base $L^s = q^{rs}$ in $G_{\lambda^{(k)}}(s)$ is
+\begin{equation}\label{eq:grid-lead}
+  \operatorname{coeff}_{q^r}\!\bigl(G_{\lambda^{(k)}}\bigr) = K_r(q)\,\frac{(q^k - 1)(L - q^k)}{T - q^k},
+\end{equation}
+where $K_r(q) \neq 0$ is independent of $k$. Consequently, for $1 \le k < \ell \le r - 1$, the spectra $\lambda^{(k)}$ and $\lambda^{(\ell)}$ have equal leading coefficients at $q^r$ if and only if
+\begin{equation}\label{eq:grid-eq}
+  f_{r,k,\ell}(q) := (L + 1 - q^k - q^\ell) T + q^{k + \ell} - L = 0.
+\end{equation}
+Whenever~\eqref{eq:grid-eq} holds, $G_{\lambda^{(k)}} \equiv G_{\lambda^{(\ell)}}$ and hence $\mathcal{B}_2(\lambda^{(k)}) = \mathcal{B}_2(\lambda^{(\ell)})$.
+\end{lemma}
+\begin{proof}
+For unnormalized nodes $x_1 < \dots < x_r$ with sum $S = \sum_i x_i$, the residue formula~\eqref{eq:Pa-lc} gives $c_i = x_i^{r-1}/\prod_{j \neq i}(x_i - x_j)$, and the coefficient of $(x_r/x_1)^s$ in $G_\lambda(s)$ is $c_r c_1 x_1 / S$. Deleting $x = q^k$ from $\{1, q, \dots, q^r\}$ removes the factors $(L - q^k)$ from the denominator of $c_r$ and $(1 - q^k)$ from the denominator of $c_1$, while replacing the sum $T$ by $S = T - q^k$. Thus~\eqref{eq:grid-lead} holds with $K_r(q) := (-1)^{r-1} L^{r-1} / \bigl[\prod_{j=0}^{r-1}(L - q^j)\prod_{j=1}^r(q^j - 1)\bigr] \neq 0$ (the sign $(-1)^{r-1}$ coming from the $r - 1$ negative factors $1 - q^j$ in the denominator of $c_1$). Cross-multiplying $(q^k - 1)(L - q^k)(T - q^\ell) = (q^\ell - 1)(L - q^\ell)(T - q^k)$ and dividing by $q^\ell - q^k \neq 0$ yields~\eqref{eq:grid-eq}.
+
+Suppose~\eqref{eq:grid-eq} holds. Both $G_{\lambda^{(k)}}$ and $G_{\lambda^{(\ell)}}$ are supported on the $2r + 1$ exponential bases $\{q^{-r}, q^{-(r-1)}, \dots, q^r\}$. Equality at $q^r$ and the symmetry $G(1 - s) = G(s)$ eliminate both extreme bases $q^{\pm r}$ from $G_{\lambda^{(k)}} - G_{\lambda^{(\ell)}}$, leaving a real exponential polynomial of order at most $2r - 1$. Yet by~\eqref{eq:H-neg-int} and normalization, $G_{\lambda^{(k)}}$ and $G_{\lambda^{(\ell)}}$ agree at the $2r$ distinct integers $-(r-1), \dots, -1, 0, 1, 2, \dots, r$. By Lemma~\ref{lem:exp-zeros}, $G_{\lambda^{(k)}} \equiv G_{\lambda^{(\ell)}}$, and Proposition~\ref{prop:D2-equiv} gives $\mathcal{B}_2(\lambda^{(k)}) = \mathcal{B}_2(\lambda^{(\ell)})$.
+\end{proof}
+
+\begin{theorem}[Exact Rank-4 Collision and Complete Classification Through Rank 4]\label{thm:r4-class}
+At $D = 2$, the map $\lambda \mapsto \mathcal{B}_2(\lambda)$ is injective on $\operatorname{Spec}_{\le 3}$. On $\operatorname{Spec}_{\le 4}$, there is precisely one unordered pair of distinct spectra with $\mathcal{B}_2(\lambda_A) = \mathcal{B}_2(\lambda_B)$, namely
+\[
+  \lambda_A = \normvec(1, q_4, q_4^2, q_4^4),
+  \qquad
+  \lambda_B = \normvec(1, q_4, q_4^3, q_4^4),
+\]
+where $q_4 > 1$ is the unique real root greater than $1$ of $q^6 = q^2 + q + 1$ (minimal polynomial $q^5 - q^4 + q^3 - q^2 - 1 = 0$, $q_4 \approx 1.249851588864255$). Both $\lambda_A$ and $\lambda_B$ are realized by single-qubit Pauli channels $\mathcal{N}_p(\rho) = \sum_{i=0}^3 p_i \sigma_i \rho \sigma_i$, and their Choi purities satisfy $\Tr(M_A^2) > \Tr(M_B^2)$ strictly. \textup{(}Both the colliding pair and its uniqueness on $\operatorname{Spec}_{\le 4}$ were previously reported in Gu's withdrawn 30 November 2026 submission; we provide a self-contained signed-support proof below.\textup{)}
+\end{theorem}
+\begin{proof}
+\emph{Step 1: Existence and purity separation of the rank-$4$ collision.}
+For $r = 4$ and $(k, \ell) = (2, 3)$,~\eqref{eq:grid-eq} factors as
+\[
+  f_{4,2,3}(q) = (q - 1)(q + 1)^2(q^5 - q^4 + q^3 - q^2 - 1),
+\]
+and $(q+1)(q^5 - q^4 + q^3 - q^2 - 1) = q^6 - q^2 - q - 1$. By Descartes' rule of signs, $q^6 - q^2 - q - 1$ has a unique positive root $q_4$, and since it equals $-2 < 0$ at $q = 1$, $q_4 > 1$. Lemma~\ref{lem:grid-delete} yields $\mathcal{B}_2(\lambda_A) = \mathcal{B}_2(\lambda_B)$. Direct rational simplification gives
+\[
+  \Tr(M_A^2) - \Tr(M_B^2)
+  = \frac{2q^2(q-1)^2(q^7 - q^2 - q - 1)(q^4 + q^3 + q^2 + q + 1)}
+         {(q+1)^4(q^2 - q + 1)^2(q^4 + q^2 + q + 1)^2}\Big|_{q = q_4}.
+\]
+At $q_4$, $q_4^7 - q_4^2 - q_4 - 1 = (q_4 - 1)(q_4^2 + q_4 + 1) > 0$, so $\Tr(M_A^2) > \Tr(M_B^2)$. Every $4$-component probability vector $p$ is the normalized Choi spectrum of the Pauli channel $\mathcal{N}_p(\rho) = \sum_{i=0}^3 p_i \sigma_i \rho \sigma_i$.
+
+\emph{Step 2: Distinguishing the 11 multiplicity partitions of $r \le 4$.}
+By Proposition~\ref{prop:D2-equiv}, $G_\lambda$ recovers the total rank $r$. Let $n_{\min}, n_{\max}$ be the multiplicities of the smallest and largest distinct eigenvalues of $\lambda$, and $n_* = \max_a n_a$. In~\eqref{eq:G-def}:
+\begin{itemize}[nosep]
+  \item The constant-base ($1^s$) polynomial coefficient $\sum_a P_a(s) P_a(1-s)\mu_a$ has exact degree $2(n_* - 1)$, because the leading terms of $P_a(s) P_a(1-s)\mu_a$ for every $a$ with $n_a = n_*$ have the same sign $(-1)^{n_*-1} \operatorname{lc}(P_a)^2 \mu_a$ and cannot cancel.
+  \item The largest-base ($(\mu_1/\mu_m)^s$) polynomial coefficient $Q_{\max}(s) = P_1(s) P_m(1-s) \mu_m$ has exact degree $n_{\min} + n_{\max} - 2$.
+\end{itemize}
+Together, $(r, n_*, n_{\min} + n_{\max})$ separate all multiplicity partitions of $r \le 4$ except orientation pairs of unequal multiplicities: $(2,1)$ vs.\ $(1,2)$ at $r = 3$, $(3,1)$ vs.\ $(1,3)$ at $r = 4$ (note $n_* = 2$ already separates $(2,2)$ from $n_* = 3$ in $(3,1)$ and $(1,3)$), and $(2,1,1)$ vs.\ $(1,1,2)$ at $r = 4$.
+
+\emph{Step 3: Reflection invariant and partitions with $m \le 3$ distinct nodes.}
+Scale the distinct nodes so that $\min_a x_a = 1$ and $\max_a x_a = L$, with $P := \prod_a x_a^{n_a}$ and $S := \sum_a n_a x_a$. Under reciprocal reflection $x_a \mapsto L/x_a$ (sum $S' := \sum_a n_a L/x_a$), the leading residue formula~\eqref{eq:Pa-lc} shows that $|\operatorname{lc}(Q_{\max})|$ scales by
+\begin{equation}\label{eq:refl-factor}
+  \frac{|\operatorname{lc}(Q_{\max}(\tilde{\lambda}))|}{|\operatorname{lc}(Q_{\max}(\lambda))|}
+  = \frac{P^2}{L^r}\cdot \frac{S}{S'}.
+\end{equation}
+Direct symbolic computation (verified in \texttt{verify\_c19.py}) resolves every case with $m \le 3$:
+\begin{itemize}[nosep]
+  \item $m = 1$: partitions $(1),(2),(3),(4)$ are singletons.
+  \item $m = 2$, $r = 2$: $(1,1)$ is fixed by $L = \mu_1/\mu_2$.
+  \item $m = 2$, $r = 3$: $(2,1)$ vs.\ $(1,2)$ at ratio $L > 1$ have linear $Q_{\max}(s)$ whose unique roots differ identically by $4 \neq 0$.
+  \item $m = 2$, $r = 4$: for $(3,1), (2,2), (1,3)$ at ratio $L > 1$, the sums of roots of quadratic $Q_{\max}(s)$ are $\frac{5 - 3L}{L-1}$, $\frac{3L + 1}{L-1}$, and $\frac{7L - 5}{L-1}$, respectively. Thus $(3,1)$ is separated from both $(2,2)$ (difference $\frac{6L-4}{L-1} > 2$) and $(1,3)$ (difference $10$). For $(2,2)$ vs.\ $(1,3)$, the root sums coincide only at $L = 3/2$, where $\operatorname{lc}(Q_{\max}^{(1,3)}) / \operatorname{lc}(Q_{\max}^{(2,2)}) = \frac{L(L+1)}{L+3}\big|_{L=3/2} = \frac{5}{6} \neq 1$.
+  \item $m = 3$, $r = 3$: for $(1,1,1)$ with nodes $(1, b, ab)$ ($a,b > 1$), the bases $\{a, b, ab\}$ determine $(a,b)$ up to reversal $(b,a)$, and~\eqref{eq:refl-factor} differs from $1$ by a sign-definite multiple of $a - b$.
+  \item $m = 3$, $r = 4$: $(1,2,1)$ has $\deg Q_{\max} = 0$ and its reflection ratio~\eqref{eq:refl-factor} differs from $1$ by a sign-definite multiple of $a - b$ (when $a = b$, the two coincident adjacent bases $a = b$ both carry linear polynomials whose leading terms have the same sign and cannot cancel). Both $(2,1,1)$ and $(1,1,2)$ have $\deg Q_{\max} = 1$ (when $a = b$, the two coincident adjacent bases carry polynomials of degrees $1$ and $0$, which cannot cancel): reversing ratios shifts the root of $(2,1,1)$ by $\frac{1}{b-1} - \frac{1}{a-1}$, which is nonzero unless $a = b$ (in which case reversing the ratios leaves the spectrum unchanged; likewise for $(1,1,2)$), comparing $(2,1,1)$ to $(1,1,2)$ with reversed ratios shifts the root identically by $5$, and comparing them with identical ratios gives $|\operatorname{lc}(Q_{\max}^{(1,1,2)})/\operatorname{lc}(Q_{\max}^{(2,1,1)})| = ab\frac{2ab+b+1}{ab+b+2} > 1$.
+\end{itemize}
+
+\emph{Step 4: Four simple nodes $(1,1,1,1)$ via signed exponential support.}
+Let the consecutive logarithmic gaps of $\mu_1 > \mu_2 > \mu_3 > \mu_4 > 0$ be $u, v, w > 0$ with $L_0 = u + v + w$, and assume $u \le w$ by symmetry of the shape analysis. Before any coinciding bases are combined, the six positive logarithmic differences in $G_\lambda$ carry fixed signs determined by~\eqref{eq:Pa-lc}: the adjacent gaps $u, v, w$ and the extreme gap $L_0$ have negative coefficients, while the two-step gaps $u + v$ and $v + w$ have positive coefficients.
+
+The second-largest positive logarithmic difference is $B := v + w$ (or $B = u + v = v + w$ if $u = w$), whose coefficient is strictly positive because $v + w > \max(u, v, w)$. Hence $L_0$ and $B$ are always observable and determine the smaller outer gap $u = L_0 - B$. If $u < w$ and $w \neq u + v$, the second positive two-step gap $u + v$ does not coincide with any negative gap, so its location is also uniquely visible, fixing $(u, v, w)$ up to reflection $(w, v, u)$. Moreover, such a generic shape cannot match a symmetric ($u = w$) or exceptional ($w = u + v$) shape: a generic shape has exactly two distinct positive-coefficient frequencies $\{u + v, v + w\}$, whereas a symmetric shape has only one ($u + v = v + w$) and an exceptional shape has at most $\{v + w\}$ plus possibly $w = u + v$, which if positive would match the generic positive-coefficient pair $\{u + v, v + w\}$ only when $w = u + v$, contradicting the generic assumption. The only configurations where two distinct shapes can match are therefore the symmetric configuration $u = w$ (coinciding positive gaps) and the exceptional configuration $w = u + v$ (where the positive gap $u + v$ coincides with the negative gap $w$ and can cancel or flip sign; indeed, for $(1,q,q^2,q^4)$ the $q^2$-coefficient vanishes at the root $q > 1$ of $q^{11} = q^2 + q + 1$). To compare them explicitly for a common extreme gap $L_0$ and common smaller outer gap $u$, set $t := (L_0 - 2u)/2 > 0$. The two candidate shapes are $(u, 2t, u)$ and $(u, t, u + t)$. In $(u, 2t, u)$, the negative interior support is contained in $\{u, 2t\}$. In $(u, t, u + t)$, the coefficient at $t$ is strictly negative because neither two-step gap ($u + t$ or $u + 2t$) equals $t$. Equality therefore requires $t \in \{u, 2t\}$; since $t > 0$, this forces $t = u$ and $L_0 = 4u$, leaving only the three geometric-grid shapes $(u, u, 2u)$, $(2u, u, u)$, and $(u, 2u, u)$, namely $\normvec(1,q,q^2,q^4)$, $\normvec(1,q^2,q^3,q^4)$, and $\normvec(1,q,q^3,q^4)$.
+
+Nontrivial reflections of the same shape are ruled out by~\eqref{eq:refl-factor}: for $(1, c, bc, abc)$ versus $(1, a, ab, abc)$, the difference $|\operatorname{lc}(\tilde{\lambda})|/|\operatorname{lc}(\lambda)| - 1$ factors as $-(a - c)$ times a strictly positive rational function of $(a,b,c)$. Comparing the remaining grid deletions via~\eqref{eq:grid-eq}, $(k,\ell) = (2,3)$ yields the unique root $q_4 > 1$ of $q^6 = q^2 + q + 1$, whereas $(k,\ell) = (1,2)$ yields the factor $q^5 + q^3 - q^2 + q - 1 = q^5 + (q^2 + 1)(q - 1) > 0$, which has no root $q > 1$.
+\end{proof}
+
+\section{Arbitrary-Rank and Tensor-Product Obstructions at \texorpdfstring{$D = 2$}{D = 2}}
+
+\begin{theorem}[Non-Injectivity at Every Rank $r \ge 4$]\label{thm:general-rank}
+For every integer $r \ge 4$, there exist two distinct normalized spectra $\lambda_A, \lambda_B \in \operatorname{Spec}_+$, each consisting of $r$ distinct positive eigenvalues, such that $\mathcal{B}_2(\lambda_A) = \mathcal{B}_2(\lambda_B)$.
+\end{theorem}
+\begin{proof}
+In Lemma~\ref{lem:grid-delete}, choose $(k, \ell) = (r - 2, r - 1)$ and consider
+\[
+  f_r(q) := f_{r, r-2, r-1}(q) = (q^r + 1 - q^{r-2} - q^{r-1})\sum_{i=0}^r q^i + q^{2r - 3} - q^r.
+\]
+Direct evaluation gives $f_r(1) = (1 + 1 - 1 - 1)(r + 1) + 1 - 1 = 0$, and differentiating at $q = 1$ gives
+\[
+  f_r'(1) = (r - (r - 2) - (r - 1))(r + 1) + (2r - 3) - r = (3 - r)(r + 1) + r - 3 = r(3 - r) < 0
+\]
+for every $r \ge 4$. Since the leading term of $f_r(q)$ as $q \to \infty$ is $q^{2r}$, we have $f_r(q) < 0$ for $q$ slightly above $1$ and $f_r(q) \to +\infty$ as $q \to \infty$. By the intermediate value theorem, there exists $q_* > 1$ with $f_r(q_*) = 0$. Lemma~\ref{lem:grid-delete} yields $\mathcal{B}_2(\lambda^{(r-2)}) = \mathcal{B}_2(\lambda^{(r-1)})$, and the two spectra are distinct because they omit different interior nodes from $\{1, q_*, \dots, q_*^r\}$.
+\end{proof}
+
+\begin{theorem}[Indistinguishable Separated Local Qubit Errors at Joint Rank 6]\label{thm:tensor-prod}
+Let $q_6 > 1$ be the unique real root greater than $1$ of $q^8 = q^2 + 1$ ($q_6 \approx 1.104872881650084$), and define the two tensor-product Choi spectra
+\[
+  \lambda_A := \normvec(1, q_6, q_6^2) \otimes \normvec(1, q_6^4),
+  \qquad
+  \lambda_B := \normvec(1, q_6^2, q_6^5) \otimes \normvec(1, q_6).
+\]
+Each factor is realizable by a nonunitary single-qubit Pauli channel (padded with zeros to length $4$), so $\lambda_A$ and $\lambda_B$ are joint Choi spectra of two separated local single-qubit errors. Nevertheless, $\mathcal{B}_2(\lambda_A) = \mathcal{B}_2(\lambda_B)$, while their joint Choi purities differ strictly: $\Tr(M_A^2) \approx 0.174270541 < \Tr(M_B^2) \approx 0.174319237$.
+\end{theorem}
+\begin{proof}
+The exponent sets of $\lambda_A$ and $\lambda_B$ are $\{0,1,2\} + \{0,4\} = \{0,1,2,4,5,6\}$ and $\{0,2,5\} + \{0,1\} = \{0,1,2,3,5,6\}$, which are precisely the geometric-grid deletions $k = 3$ and $\ell = 4$ at $r = 6$. Equation~\eqref{eq:grid-eq} factors as
+\[
+  f_{6,3,4}(q) = (q - 1)(q + 1)(q^2 + q + 1)(q^8 - q^2 - 1),
+\]
+which vanishes at $q_6 > 1$, so Lemma~\ref{lem:grid-delete} gives $\mathcal{B}_2(\lambda_A) = \mathcal{B}_2(\lambda_B)$. Exact rational simplification of $\Tr(M_B^2) - \Tr(M_A^2)$ contains the factor $q_6^9 - q_6^2 - 1 = (q_6 - 1)(q_6^2 + 1) > 0$ with all remaining factors strictly positive (verified symbolically in \texttt{verify\_c19.py}), proving $\Tr(M_B^2) > \Tr(M_A^2)$.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{YuKos2026}
+X.-H. Yu and P. Kos, \emph{Mixed State Deep Thermalization under Generic Quantum Errors}, preprint, \texttt{arXiv:2610.31580v1} (22 October 2026).
+
+\bibitem{PolyaSzego}
+G. P\'olya and G. Szeg\H{o}, \emph{Problems and Theorems in Analysis II}, Springer-Verlag, Berlin, 1976 (Part~V, Problem~77).
+
+\bibitem{KarlinStudden1966}
+S. Karlin and W. J. Studden, \emph{Tchebycheff Systems: With Applications in Analysis and Statistics}, Interscience Publishers, New York, 1966.
+\end{thebibliography}
+
+\end{document}

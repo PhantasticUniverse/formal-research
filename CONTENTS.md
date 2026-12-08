@@ -1,12 +1,13 @@
 # Contents
 
-Complete index of the 30 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
+Complete index of the 31 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
 
 ## 1. Machine-Checked Papers (`papers/`)
 
 | Directory | Title | Proof System | Toolchain |
 | :--- | :--- | :--- | :--- |
 | [`papers/broadcast-cardinality/`](papers/broadcast-cardinality/) | *The Geometry of Auxiliary-Variable Complexity in Broadcast Information Theory* (v2.0 + typeset PDF preprint; simultaneous common-observable subspace bounds, sharp channel-rank & noisy BSC sharpness, factor-2 surrogate sharpness, Marton inner-bound sum-rate TV continuity & non-additivity) | Lean 4 + Mathlib (`12,754` lines, 35 theorems, zero `sorry`, standard axioms only, `leanchecker` clean) | `leanprover/lean4:v4.33.1` |
+| [`papers/c19-choi-spectrum-inference/`](papers/c19-choi-spectrum-inference/) | *Sharp Dimensional Threshold for Inferring an Error Channel's Choi Spectrum from Scrambled Conditional States* (Open Quantum Problem C19; 12-page PDF preprint; $D \ge 3$ universal identifiability & purity formula, sharp $N_{\min} = R - 1$ bounded-expectation theorem with Brouwer optimality, $D = 2$ rank threshold $r \le 3$ & arbitrary-rank $r \ge 4$ obstruction, rank-6 tensor-product joint-error obstruction) | Analytic proof + exact SymPy verifier (`verify_c19.py`) + partial Lean 4 + Mathlib (`601` lines, 12 theorems, zero `sorry`, standard axioms only, `leanchecker` clean) | `leanprover/lean4:v4.33.1` |
 
 ## 2. Reusable Lean 4 Libraries (`libraries/`)
 
