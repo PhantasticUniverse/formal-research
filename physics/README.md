@@ -6,7 +6,7 @@ Every directory below contains a **self-contained, deterministic, computer-assis
 
 ---
 
-## Certified Results (18 Audited Entries: 17 Python/Interval + 1 Pure Lean 4)
+## Certified Results (19 Audited Entries: 18 Python/Interval + 1 Pure Lean 4)
 
 | Problem | Certified Bound / Theorem | Prior Published Benchmark | Certification Method |
 | :--- | :--- | :--- | :--- |
@@ -28,12 +28,13 @@ Every directory below contains a **self-contained, deterministic, computer-assis
 | [**Pyrochlore Spin-1/2 Heisenberg Antiferromagnet**](ground-state-energy-spin-half-pyrochlore-heisenberg-antiferromagnet/) | $-0.539443 \le e_0 \le -0.478618$ | Published numerical UB $-0.489472$ (Schäfer et al., PRL 131, 096702, 2023); published 18-site LB $-0.549832$ (Kránitz & Penc, Z. Naturforsch. A 81, 2026); prior benchmark $-0.541548$ | 18-site crown $D_{3d}$ space-group-canceling dual-operator / noncommutative-SOS self-guarding exact `int64` Ozaki Cholesky LB (cracking $-0.540$, independently verified on all 12/12 blocks) + 768-site periodic MPS UB |
 | [**Square-Lattice Hard-Core Model — Uniqueness Threshold**](square-lattice-hard-core-uniqueness-threshold/) | $2.71 \le \lambda_u(\mathbb{Z}^2) \le 5.3506$ | $\lambda_u(\mathbb{Z}^2) \ge 2.538$ (Sinclair–Srivastava–Štefankovič–Yin 2017; $+0.172$, closing $13.7\%$ of gap to $\lambda_c \approx 3.7962$); UB $5.3506$ (Blanca et al. 2019) | 100% transcendental-free pure-integer verifier (zero `mpmath`): relative-ordering Weitz SAW super-trees $M_L^{\mathrm{rel}}$ ($L \le 14$, bisimulation $B_L$ up to 4,525 states) + continuous-activity Vera–Vigoda–Yang log-space max-plus contraction |
 | [**Triangular Spin-1/2 Heisenberg Antiferromagnet**](ground-state-energy-spin-half-triangular-heisenberg-antiferromagnet/) | $-0.579761 \le e_0 \le -0.490285$ | LB $-0.641350$ (cluster baseline; prior 12-site $-0.593674$; cracks $-0.580$) | 16-site $D_3$ space-group-canceling dual-operator / noncommutative-SOS exact integer Ozaki Cholesky LB (independently verified with integer-only Gram checker) + exact integer MPS UB |
+| [**Two-Electron Atom — Critical Nuclear Charge**](two-electron-atom-critical-nuclear-charge/) | $\frac{1}{2} \le Z_c \le \frac{45551413}{50000000}$ ($0.5 \le Z_c \le 0.91102826$) | Numerical estimate $0.911028224077\ldots$ (Estienne et al. 2014; within $3.6 \times 10^{-8}$, $\approx 2{,}000\times$ closer than $0.9111$); LB $1/2$ (Lieb 1984) | Compact, 100% exact-rational (`fractions.Fraction`) Rayleigh–Ritz binding certificate: 5-shell $N = 299$ symmetric Hylleraas basis, closed-form exact rational bipolar integrals, zero floating-point trust |
 
 ---
 
 ## How Each Directory Is Structured
 
-Every numerical-certificate folder `physics/<slug>/` (17 entries) is completely self-contained and contains three core files (`README.md`, `run.py`, `claim.json`), while [`pythagorean-three-body-problem-escape-proof/`](pythagorean-three-body-problem-escape-proof/) also includes a companion Lean 4 project (`lean/`) and [`monostable-homogeneous-simplex-dimension-nine/`](monostable-homogeneous-simplex-dimension-nine/) is a pure Lean 4 machine-checked proof (`README.md` + `lean/`):
+Every numerical-certificate folder `physics/<slug>/` (18 entries) is completely self-contained and contains three core files (`README.md`, `run.py`, `claim.json`), while [`pythagorean-three-body-problem-escape-proof/`](pythagorean-three-body-problem-escape-proof/) also includes a companion Lean 4 project (`lean/`) and [`monostable-homogeneous-simplex-dimension-nine/`](monostable-homogeneous-simplex-dimension-nine/) is a pure Lean 4 machine-checked proof (`README.md` + `lean/`):
 
 - **`README.md`** — Full mathematical proof sketch, theorem statements, certificate construction, runtime/memory profile, and primary-source literature references.
 - **`run.py`** — Standalone, zero-network Python verifier that computes and certifies the bound from scratch (using only the Python 3 standard library, `numpy`, and where needed `mpmath`) and prints the certified interval as JSON to `stdout`.
@@ -52,7 +53,7 @@ cd physics/oriented-bond-percolation-threshold-square-lattice
 python3 -I run.py
 ```
 
-To verify **all 17 Python-certified results** against their `claim.json` files (matching GitHub Actions CI):
+To verify **all 18 Python-certified results** against their `claim.json` files (matching GitHub Actions CI):
 
 ```bash
 python3 - <<'EOF'
