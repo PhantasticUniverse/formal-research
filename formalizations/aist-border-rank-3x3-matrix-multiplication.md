@@ -1,9 +1,9 @@
 # Machine-Checked Proof of Border Rank Bounds for $3 \times 3$ Matrix Multiplication (`aist-border-rank-3x3-matrix-multiplication`)
 
-**Target problem:** `aist-border-rank-3x3-matrix-multiplication` (Difficulty 88/100)  
+**Target problem:** `aist-border-rank-3x3-matrix-multiplication` (Difficulty 88/100; formalizes the known bounds $17 \le \underline{R}(M_{\langle 3,3,3 \rangle}) \le 20$ and **does not determine the exact border rank**)  
 **Main theorem:** `HasBorderRankLE 20 ∧ ¬ HasBorderRankLE 16` for the $3 \times 3$ matrix multiplication tensor $M_{\langle 3,3,3 \rangle} \in \mathbb{C}^9 \otimes \mathbb{C}^9 \otimes \mathbb{C}^9$  
-**Verification status:** 100% kernel-verified in Lean 4.33.1 + Mathlib (`tools/oma.sh check` `ACCEPTED`), 0 errors, 0 warnings, 0 `sorry`, 0 `native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]`, single-file source size `460.74 KiB` (`8,398` lines, `< 512 KiB` limit), isolated compile `6.95 min` (`-j 4`, `7.83 GiB` peak RSS)  
-**Submission:** PR `#219833` (`https://github.com/lefttosolve2/open-math-agents/pull/219833`), live receipt `seqs=[58568]`. **Status:** upstream PR `#219833` was **not merged**; an independent formalization of the same theorem by `@jbasdekis7` (OMA `#217860`, opened Dec. 7 09:04 AEST, merged Dec. 7 19:47 AEST) was merged first. This writeup documents an alternative (unmerged) proof architecture.
+**Verification status:** Locally checked in Lean 4.33.1 + Mathlib (`tools/oma.sh check` `ACCEPTED`), 0 errors, 0 warnings, 0 `sorry`, 0 `native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]`, single-file source size `460.74 KiB` (`8,398` lines, `< 512 KiB` limit), isolated local compile `6.95 min` (`-j 4`, `7.83 GiB` peak RSS)  
+**Submission:** PR `#219833` (`https://github.com/lefttosolve2/open-math-agents/pull/219833`, head `acda83e2e8`), live receipt `seqs=[58568]`. **Status:** upstream PR `#219833` is **open and not merged**; an independent formalization of the same theorem by `@jbasdekis7` (OMA `#217860`, opened Dec. 7 09:04 AEST, merged Dec. 7 19:47 AEST) was merged first. This writeup documents an alternative (unmerged) proof architecture.
 
 ---
 
@@ -64,17 +64,17 @@ Consequently, every tensor $T \in \mathrm{tens}_{110}(E_i) \cap \mathrm{tens}_{1
 
 ## 3. Verification Summary
 
-| Module | Role | Size |
+| Namespace | Role | Size |
 |---|---|---:|
-| `br3_upper20` | Smirnov (2013) lifted $\mathbb{Z}[\varepsilon]$ APA $\implies \underline{R}(M_3) \le 20$ | 20 KiB |
-| `br3_apolarity` | Stiefel compactness + polynomial $B_3^3$ Borel fixed-point reduction | 167 KiB |
-| `br3_rank_modp` | $\mathrm{rank}_{\mathbb{Z}/1009\mathbb{Z}} \le \mathrm{rank}_{\mathbb{C}}$ + fast unrolled `inv1009` | 23 KiB |
-| `br3_borel_enum` | Completeness of all 132 Borel-fixed 7-dim profiles | 29 KiB |
-| `br3_basis` | Canonical integer bases `spanPF`, `spanParam`, `surv8` | 5 KiB |
-| `br3_borel_bridge` | Cyclic symmetry, $81=9+72$ weight decomposition, 132-profile classification | 107 KiB |
-| `br3_elim_111` | Graph min-propagation elimination of all 512 $(111)$ survivor triples | 33 KiB |
-| `br3_elim_210` | Block-diagonal $\mathbb{Z}/1009\mathbb{Z}$ + dual-vector elimination of `pf115` & `param17` | 75 KiB |
-| **Total** | **End-to-end single-file proof (`OMA.solution`)** | **460.74 KiB** |
+| `OMA.BR3Upper20` | Smirnov (2013) lifted $\mathbb{Z}[\varepsilon]$ APA $\implies \underline{R}(M_3) \le 20$ | 20 KiB |
+| `OMA.BR3Apolarity` | Stiefel compactness + polynomial $B_3^3$ Borel fixed-point reduction | 167 KiB |
+| `OMA.BR3RankModP` | $\mathrm{rank}_{\mathbb{Z}/1009\mathbb{Z}} \le \mathrm{rank}_{\mathbb{C}}$ + fast unrolled `inv1009` | 23 KiB |
+| `OMA.BR3BorelEnum` | Completeness of all 132 Borel-fixed 7-dim profiles | 29 KiB |
+| `OMA.BR3Basis` | Canonical integer bases `spanPF`, `spanParam`, `surv8` | 5 KiB |
+| `OMA.BR3BorelBridge` | Cyclic symmetry, $81=9+72$ weight decomposition, 132-profile classification | 107 KiB |
+| `OMA.BR3Elim111` | Graph min-propagation elimination of all 512 $(111)$ survivor triples | 33 KiB |
+| `OMA.BR3Elim210` | Block-diagonal $\mathbb{Z}/1009\mathbb{Z}$ + dual-vector elimination of `pf115` & `param17` | 75 KiB |
+| **Total (`OMA.BR3Final` / `OMA.solution`)** | **End-to-end single-file proof** | **460.74 KiB** |
 
 - **Official check:** `tools/oma.sh check aist-border-rank-3x3-matrix-multiplication` → `ACCEPTED: kernel accepted; axioms within propext, Classical.choice, Quot.sound` (`tools/lint.py` `"ok": true, "errors": []`, `6.95 min` on `-j 4`, `7.83 GiB` peak RSS).
 - **Zero shortcuts:** No `sorry`, no `admit`, no `native_decide`, no custom axioms.

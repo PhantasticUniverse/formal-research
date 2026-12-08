@@ -2,7 +2,7 @@
 
 ## Summary
 
-We present a complete, self-contained, machine-verified Lean 4 formalization of `wpc-k-server-conjecture.R1.H1`, the finite determinantal representation theorem for $k$-server work functions (Theorem 2.4 of Coester–Koutsoupias–Zbysiński in the upstream reduction of the $k$-Server Conjecture).
+We present a complete, self-contained, machine-verified Lean 4 formalization of `wpc-k-server-conjecture.R1.H1`, the finite determinantal representation theorem for $k$-server work functions (a tagged strengthening of Theorem 2.4 of Coester–Koutsoupias–Zbysiński in the upstream reduction of the $k$-Server Conjecture).
 
 *Context & Attribution:* This is the first *merged* proof of the `R1.H1` node (`PR #220592`, merged Dec. 8, 2026). The full deterministic $k$-server conjecture was formalized earlier (`lefttosolve2/open-math-agents#135450`, merged Dec. 2, 2026, using simultaneous rational specialization), and an earlier unmerged proof of this same `R1.H1` node is pending in batch PR `#187184` (Dec. 4, 2026). Our fresh-indeterminate construction follows Coester–Koutsoupias–Zbysiński's Lemma 2.1 (`arXiv:2609.15979`); it differs from `#135450`'s simultaneous-specialization route.
 

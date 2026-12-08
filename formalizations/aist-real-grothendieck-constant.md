@@ -1,7 +1,7 @@
 # Formal Analytic Reduction of the Real Grothendieck Constant Bounds (`aist-real-grothendieck-constant`)
 
-**Target problem:** `aist-real-grothendieck-constant` (Difficulty 92/100)  
-**Deliverable:** Verified Lean 4 reduction (`reductions/aist-real-grothendieck-constant.R2.lean`, PR #219372)  
+**Target problem:** `aist-real-grothendieck-constant` (Difficulty 92/100; **reduction only — does not prove `main`**, isolating finite certificates `H1` and `H2`)  
+**Deliverable:** Verified Lean 4 reduction (`reductions/aist-real-grothendieck-constant.R2.lean`, `2,043` lines, PR `#219372`: `https://github.com/lefttosolve2/open-math-agents/pull/219372`, head `71babdb68e`, merged Dec. 7, 2026)  
 **Verification status:** 0 errors, 0 warnings, 0 `sorry`, standard axioms `[propext, Classical.choice, Quot.sound]` (`127.2 KiB`, `13.2 s` build time, `tools/lint.py` `"ok": true`)
 
 ---
@@ -18,7 +18,7 @@ Historically, Grothendieck (1953) proved $K_G^{\mathbb{R}} < \infty$, Krivine (1
 
 ## 2. Reduction Architecture (`H1 → H2 → main`)
 
-Rather than leaving the entire functional-analytic and Gaussian-measure machinery entangled with large-scale numerical quadrature, our reduction cleanly factors the proof of `main` into **two self-contained quantitative hypotheses (`H1` and `H2`)** and proves the complete analytic bridge `H1 → H2 → main` in Lean 4 + Mathlib:
+Rather than leaving the entire functional-analytic and Gaussian-measure machinery entangled with large-scale numerical quadrature (and improving on the earlier reduction `R1` by `@IvanWest33` by shaping `H1`/`H2` directly after the source papers' certificates), our reduction `R2` factors `main` into **two self-contained quantitative hypotheses (`H1` and `H2`)** and formalizes the standard rounding and discretization transfers (Peng Prop. 3.1; HJM Thm. 4.1's discretization step) `H1 → H2 → main` in Lean 4 + Mathlib:
 
 ### 2.1 Upper-Bound Transfer (`H1 → K_G^{\mathbb{R}} < 44496791 / 25000000`)
 
@@ -36,14 +36,14 @@ Rather than leaving the entire functional-analytic and Gaussian-measure machiner
   $$\left|\sum_{m=0}^M q_m \sum_{|\alpha| = m} \widehat{f}(\alpha)\, \widehat{g}(\alpha)\right| \le v_*,$$
   where $\widehat{f}(\alpha) = \int_{\mathbb{R}^n} f(x) \prod_{r=1}^n \frac{H_{\alpha_r}(x_r)}{\sqrt{\alpha_r!}}\, d\gamma_n(x)$ are the normalized probabilists' Hermite coefficients. In Heilman–Jones–Malavolta (`arXiv:2610.10477`), this dimension-independent bound is resolved via Proposition B.2's reduction to a 44-dimensional optimization problem followed by finite numerical certification, making Proposition B.2 the natural next formalization target for discharging `H2`.
 - **Formalized analytic bridge:**
-  1. **1D and $n$-dimensional Hermite completeness & Mehler formula:** Formalized from scratch in Lean 4 using `Polynomial.hermite` and `ProbabilityTheory.gaussianReal 0 1`, proving $L^2(\gamma_n)$ orthonormality, completeness of multivariate Hermite polynomials, and the multi-correlation Mehler kernel expansion for arbitrary $n \ge 1$.
+  1. **1D and $n$-dimensional Hermite orthogonality & Bessel inequality:** Formalized in Lean 4 using `Polynomial.hermite` and `ProbabilityTheory.gaussianReal 0 1`, proving $L^2(\gamma_1)$ orthogonality (`integral_hermiteR_mul`, l.830), the multivariate Bessel inequality (`bessel_hermite_aux`, l.1176), isometric embedding (`exists_isometric_embed`, l.56), tensor-power inner products (l.114), and the unit-vector SDP estimate (`sdp_unitVec_ge_aux`, l.1319) for arbitrary $n \ge 1$.
   2. **Gaussian-to-discrete matrix transfer:** Discretizing the Gaussian projection game on $\mathbb{R}^n$ via finite-support approximations of the Hermite eigenfunctions, proving that any matrix $A$ witnessing the dual bound $v_*$ forces $K_G^{\mathbb{R}} \ge 1/v_* \ge 1.773$.
 
 ## 3. Why a Reduction (Computational Feasibility Audit)
 
 A quantitative audit of the numerical certification step in Peng (`arXiv:2610.24417`) and Heilman–Jones–Malavolta (`arXiv:2610.10477`) clarifies why pure-kernel `decide` in a single-file Lean 4 proof (without `native_decide`, under a 30-minute CI budget) is not directly suited to the raw quadrature step:
 - A naive 5-dimensional grid with 640 subdivisions per axis has $640^5 \approx 1.07 \times 10^{14}$ cells, completely intractable inside a proof kernel.
-- Peng's actual Fourier certificate (`arXiv:2610.24417`) avoids a naive 5D grid by separating the power series into a finite coefficient head $A = c_1 - \sum_{n=3}^{403} |c_n| > 0.88263349$ and an analytic tail bound $B = \sum_{n > 403} |c_n| < 0.0001$, yielding $\Gamma = A - B > 0.88253349$ and $\frac{\pi}{2\Gamma} < 1.7798716362 < 1.77987164$ with a razor-thin margin of $3.86 \times 10^{-9}$.
+- Peng's actual Fourier certificate (`arXiv:2610.24417`) avoids a naive 5D grid by separating the power series into a finite odd-index coefficient head $A = c_1 - \sum_{n=3,\text{ odd}}^{403} |c_n| > 0.88263349$ ($c_{2k} = 0$ by odd symmetry) and an analytic tail bound $B = \sum_{n > 403,\text{ odd}} |c_n| < 0.0001$, yielding $\Gamma = A - B > 0.88253349$ and $\frac{\pi}{2\Gamma} < 1.7798716362 < 1.77987164$ with a razor-thin margin of $3.86 \times 10^{-9}$.
 - Discharging `H1` at this $10^{-9}$ precision is therefore best attacked via an externally generated rational interval certificate verified inside Lean, while discharging `H2` pairs a formalization of Proposition B.2 of `arXiv:2610.10477` (reducing all dimensions $n \ge 1$ to a fixed 44-dimensional problem) with finite interval certification.
 
 Isolating the measure-theoretic, functional-analytic, and Hermite/Mehler reduction in `aist-real-grothendieck-constant.R2.lean` formalizes the analytic transfer, leaving the two finite certificates `H1` and `H2` as open formal targets.

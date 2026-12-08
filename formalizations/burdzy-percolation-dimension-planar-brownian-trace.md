@@ -1,8 +1,8 @@
 # Formal Proof of Universal Measurability of the Rational-Time Small-Arc Event (`burdzy-percolation-dimension-planar-brownian-trace.R1.H1`)
 
 **Date:** 2026-12-07
-**Target:** `burdzy-percolation-dimension-planar-brownian-trace.R1.H1` (difficulty `85/100`)
-**PR:** `#220439`
+**Target:** `burdzy-percolation-dimension-planar-brownian-trace.R1.H1` (difficulty `85/100`; **measurability sub-lemma only — does not resolve Burdzy's Problem 3, as `R1.H2` remains open**)
+**PR:** `#220439` (merged Dec. 8, 2026 AEST / Dec. 7 UTC)
 **Status:** Verified single-file Lean 4 proof (`43.22 KiB`, `794 lines`, `6.00 s`, `0` errors, `0` warnings, `0` `sorry`, `tools/lint.py` `"ok": true`, axioms `[propext, Classical.choice, Quot.sound]`)
 
 ---
@@ -17,7 +17,7 @@ is $\mu$-null-measurable (`NullMeasurableSet`).
 
 ## 2. Proof Architecture
 
-We work in the product Polish space $X = (\mathrm{RationalTimes} \to \mathbb{R}^2) \times C([0, 1], \mathbb{R}^2)$, prove that the relation cutting out valid Jordan arcs of dimension $\le d$ is Borel (`MeasurableSet`) in $X$, project onto the first coordinate to obtain an analytic set (`AnalyticSet`), and establish Choquet–Suslin universal measurability (`ArcBorel.analyticSet_nullMeasurableSet`).
+We work in the product Polish space $X = (\mathrm{RationalTimes} \to \mathbb{R}^2) \times C([0, 1], \mathbb{R}^2)$, prove that the relation cutting out valid Jordan arcs of dimension $\le d$ is Borel (`MeasurableSet`) in $X$, project onto the first coordinate to obtain an analytic set (`AnalyticSet`), and establish Lusin–Choquet universal measurability (`ArcBorel.analyticSet_nullMeasurableSet`).
 
 ### 2.1 Borel Complexity of Hausdorff Dimension (`DimHBorel`)
 
@@ -31,7 +31,7 @@ For any $d \in [0, \infty]$ (`measurableSet_dimH_le`), we show that $\{\gamma \i
 
 1. **Injectivity (`measurableSet_injective`):** On compact $[0, 1]$, a continuous map $\gamma$ is injective if and only if for every $m \in \mathbb{N}$ there exists $k \in \mathbb{N}$ such that $\mathrm{dist}(\gamma(q_1), \gamma(q_2)) \ge (k + 1)^{-1}$ for all rational $q_1, q_2 \in [0, 1]$ with $|q_1 - q_2| \ge (m + 1)^{-1}$ (in fact, injectivity is a $G_\delta$ condition in $C([0, 1], \mathbb{R}^2)$, since $\{\gamma : \inf_{|s-t|\ge (m+1)^{-1}} \mathrm{dist}(\gamma(s), \gamma(t)) > 0\}$ is open for each $m$; the formal proof writes this explicitly as a countable intersection of countable unions of closed sets, which directly establishes Borel measurability).
 2. **Closure containment (`measurableSet_range_subset_closure`):** By density of $\mathbb{Q} \cap [0, 1]$ and continuity of $\gamma$, $\mathrm{range}(\gamma) \subseteq \overline{\mathrm{range}(w)}$ holds if and only if for every $q \in \mathbb{Q} \cap [0, 1]$ and $m \in \mathbb{N}$ there exists $t \in \mathrm{RationalTimes}$ with $\mathrm{dist}(\gamma(q), w(t)) < (m + 1)^{-1}$, a $G_\delta$ (hence Borel) subset of $X$.
-3. **Suslin–Choquet universal measurability (`nullMeasurableSet_arcEvent_of_dimH_measurable`):** Projecting the Borel intersection $B \subseteq X$ along the continuous map $\mathrm{Prod.fst}$ shows `arcEvent d` is an analytic set (`AnalyticSet`; Souslin, 1917). Formalizing Choquet's capacity / inner-regularity argument for analytic images of $\mathbb{N}^{\mathbb{N}}$ (Choquet, 1954; Kechris, 1995) yields `NullMeasurableSet (arcEvent d) μ` for every probability measure $\mu$. *(Prior Lean formalizations: Lean proofs that analytic sets are universally null-measurable already exist outside Mathlib in `LeanPool` (D. Gupta, May 2026) and `TauCeti`/`Econlib` (D. Lyng, Aug. 2026); ours is an independent single-file re-derivation required by the benchmark's single-file rule.)*
+3. **Lusin–Choquet universal measurability (`nullMeasurableSet_arcEvent_of_dimH_measurable`):** Projecting the Borel intersection $B \subseteq X$ along the continuous map $\mathrm{Prod.fst}$ shows `arcEvent d` is an analytic set (`AnalyticSet`; Souslin, 1917). Formalizing the Lusin–Choquet capacity / inner-regularity argument for analytic images of $\mathbb{N}^{\mathbb{N}}$ (Lusin, 1917; Choquet, 1954; Kechris, 1995) yields `NullMeasurableSet (arcEvent d) μ` for every probability measure $\mu$. *(Prior Lean formalizations: Lean proofs that analytic sets are universally null-measurable already exist outside Mathlib in `LeanPool` (D. Gupta, May 2026) and `TauCeti`/`Econlib` (D. Lyng, Aug. 2026); ours is an independent single-file re-derivation required by the benchmark's single-file rule.)*
 
 ---
 
@@ -50,6 +50,7 @@ For any $d \in [0, \infty]$ (`measurableSet_dimH_le`), we show that $\{\gamma \i
 - **Burdzy, K. (1990).** *Percolation dimension of fractals.* Journal of Mathematical Analysis and Applications, 145, 282–288; and *My favorite open problems*, Problem 3, `https://sites.math.washington.edu/~burdzy/open_mathjax.php`.
 - **Choquet, G. (1954).** *Theory of capacities.* Annales de l'Institut Fourier, Tome 5, 131–295.
 - **Kechris, A. S. (1995).** *Classical Descriptive Set Theory.* Graduate Texts in Mathematics, Vol. 156, Springer-Verlag, New York.
+- **Lusin, N. (1917).** *Sur la classification de M. Baire.* Comptes Rendus Hebdomadaires des Séances de l'Académie des Sciences (Paris), 164, 91–94.
 - **Souslin, M. (1917).** *Sur une définition des ensembles mesurables B sans nombres transfinis.* Comptes Rendus Hebdomadaires des Séances de l'Académie des Sciences (Paris), 164, 88–91.
 
 ---

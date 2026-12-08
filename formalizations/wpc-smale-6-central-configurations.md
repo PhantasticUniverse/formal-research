@@ -1,9 +1,9 @@
 # A Semialgebraic Interval-Projection Lemma in a Reduction of Smale's 6th Problem (`wpc-smale-6-central-configurations.R2.H1.R1.H2`)
 
 **Date:** 2026-12-07
-**Target:** `wpc-smale-6-central-configurations.R2.H1.R1.H2` (reduction step; difficulty `88/100`; **does not establish finiteness of central configurations for any $n$**)
-**PR:** `#220359`
-**Status:** Verified single-file Lean 4 proof (`165.47 KiB`, `11.33 s`, `5.88 GB` peak RSS, `0` errors, `0` warnings, `0` `sorry`, `tools/lint.py` `"ok": true`, axioms `[propext, Classical.choice, Quot.sound]`)
+**Target:** `wpc-smale-6-central-configurations.R2.H1.R1.H2` (reduction step; difficulty `88/100`; **does not establish finiteness of central configurations for any $n$** — the open finiteness content sits in sibling `R2.H2`, and `H2` itself is a direct corollary of Tarski–Seidenberg in which mass positivity and edge distinctness are unused)
+**PR:** `#220359` (merged Dec. 8, 2026 AEST)
+**Status:** Verified single-file Lean 4 proof (`165.47 KiB`, `3,085` lines, `11.33 s`, `5.88 GB` peak RSS, `0` errors, `0` warnings, `0` `sorry`, `tools/lint.py` `"ok": true`, axioms `[propext, Classical.choice, Quot.sound]`)
 
 ---
 
