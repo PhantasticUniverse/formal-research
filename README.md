@@ -4,7 +4,7 @@ An open, independently operated archive of machine-checked mathematics in **Lean
 
 ## Epistemic & Verification Standards
 
-- **CI-verified in this repository vs. upstream-hosted formalizations:** GitHub Actions CI (`.github/workflows/verify.yml`) directly compiles, runs `leanchecker` on, and axiom-audits `papers/broadcast-cardinality/` (all 35 source theorems), `libraries/tarski-seidenberg/` (all 15 principal audited theorems), `libraries/congruent-number/` (8 pinned public declarations — 7 theorems + 1 definition; `leanchecker` verified on all 5 submodules), `libraries/stepanov-elliptic/` (all 9 pinned public theorems; `leanchecker` verified on all 7 modules), `physics/pythagorean-three-body-problem-escape-proof/lean/` (all 20 pinned public theorems of the complete infinite-time escape, global ODE continuation, asymptotic velocity, and non-collision bootstrap; `leanchecker` verified per module across all 6 modules), and `physics/monostable-homogeneous-simplex-dimension-nine/lean/` (both `main` and `exists_two_stable_facets`, certifying all 719 unlabeled rooted trees via exact-integer Bareiss SPD; `leanchecker` verified on both modules), and executes `python3 -I run.py` against `claim.json` for all 14 Python-verified entries under `physics/`. Technical reports under `formalizations/` document Lean 4 proofs and reductions hosted in upstream pull requests (`lefttosolve2/open-math-agents`) and are **not** compiled by this repository's CI; each report links directly to its exact upstream PR, commit hash, and verification status.
+- **CI-verified in this repository vs. upstream-hosted formalizations:** GitHub Actions CI (`.github/workflows/verify.yml`) directly compiles, runs `leanchecker` on, and axiom-audits `papers/broadcast-cardinality/` (all 35 source theorems), `libraries/tarski-seidenberg/` (all 15 principal audited theorems), `libraries/congruent-number/` (8 pinned public declarations — 7 theorems + 1 definition; `leanchecker` verified on all 5 submodules), `libraries/stepanov-elliptic/` (all 9 pinned public theorems; `leanchecker` verified on all 7 modules), `physics/pythagorean-three-body-problem-escape-proof/lean/` (all 20 pinned public theorems of the complete infinite-time escape, global ODE continuation, asymptotic velocity, and non-collision bootstrap; `leanchecker` verified per module across all 6 modules), and `physics/monostable-homogeneous-simplex-dimension-nine/lean/` (both `main` and `exists_two_stable_facets`, certifying all 719 unlabeled rooted trees via exact-integer Bareiss SPD; `leanchecker` verified on both modules), and executes `python3 -I run.py` against `claim.json` for all 15 Python-verified entries under `physics/` (including the certified full-target solve `width = 6.870e-9 < 1e-8` for `deep-water-stokes-wave-limiting-steepness/`). Technical reports under `formalizations/` document Lean 4 proofs and reductions hosted in upstream pull requests (`lefttosolve2/open-math-agents`) and are **not** compiled by this repository's CI; each report links directly to its exact upstream PR, commit hash, and verification status.
 - **Kernel correctness vs. statement fidelity:** A green Lean 4 build with standard axioms (`[propext, Classical.choice, Quot.sound]`) certifies logical validity of the formalized theorem statement, which is distinct from verifying that the formal statement faithfully captures the intended mathematical problem. Both are audited separately.
 - **Priority, credit, and revision history:** Manuscripts and technical notes are shared as open research data with full Git revision history. Claims of priority and credit are deferred to the mathematical community and to formal peer review.
 
@@ -23,6 +23,7 @@ formal-research/
 │   ├── classical-henon-map-attracting-periodic-orbit/
 │   ├── couette-2d-global-stability-reynolds/
 │   ├── cubic-lattice-saw-connective-constant/
+│   ├── deep-water-stokes-wave-limiting-steepness/  # Certified full-target solve (width 6.870e-9 < 1e-8)
 │   ├── ground-state-energy-spin-half-pyrochlore-heisenberg-antiferromagnet/
 │   ├── ground-state-energy-spin-half-triangular-heisenberg-antiferromagnet/
 │   ├── growth-constant-polyhexes-triangular-lattice-site-animals/
@@ -42,7 +43,7 @@ formal-research/
 │   ├── burdzy-percolation-dimension-planar-brownian-trace.md
 │   ├── wpc-k-server-conjecture.md
 │   └── wpc-smale-6-central-configurations.md
-├── CONTENTS.md                   # Complete annotated index of all 25 audited items
+├── CONTENTS.md                   # Complete annotated index of all 26 audited items
 └── .github/workflows/verify.yml  # CI: hygiene, Lean 4 build & axiom audit, physics verification
 ```
 
@@ -69,13 +70,14 @@ Each directory under `physics/<slug>/` contains:
 - `run.py`: Standalone hardened Python verifier emitting the certified interval as JSON to `stdout`.
 - `claim.json`: Certified rational/decimal interval matching `run.py`.
 
-To verify all fourteen certified physics verifiers (Python 3 with `numpy` and `mpmath`):
+To verify all fifteen certified physics verifiers (Python 3 with `numpy` and `mpmath`):
 
 ```bash
 (cd physics/bb84-one-way-error-threshold && python3 -I run.py)
 (cd physics/classical-henon-map-attracting-periodic-orbit && python3 -I run.py)
 (cd physics/couette-2d-global-stability-reynolds && python3 -I run.py)
 (cd physics/cubic-lattice-saw-connective-constant && python3 -I run.py)
+(cd physics/deep-water-stokes-wave-limiting-steepness && python3 -I run.py)
 (cd physics/ground-state-energy-spin-half-pyrochlore-heisenberg-antiferromagnet && python3 -I run.py)
 (cd physics/ground-state-energy-spin-half-triangular-heisenberg-antiferromagnet && python3 -I run.py)
 (cd physics/growth-constant-polyhexes-triangular-lattice-site-animals && python3 -I run.py)

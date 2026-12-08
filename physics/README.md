@@ -6,10 +6,11 @@ Every directory below contains a **self-contained, deterministic, computer-assis
 
 ---
 
-## Certified Results (15 Audited Entries: 14 Python/Interval + 1 Pure Lean 4)
+## Certified Results (16 Audited Entries: 15 Python/Interval + 1 Pure Lean 4)
 
 | Problem | Certified Bound / Theorem | Prior Published Benchmark | Certification Method |
 | :--- | :--- | :--- | :--- |
+| [**Deep-Water Extreme Stokes Wave — Limiting Steepness**](deep-water-stokes-wave-limiting-steepness/) | $0.14106348055 \le H/\lambda \le 0.14106348742$ (**width $6.870 \times 10^{-9} < 10^{-8}$, full-target solve**) | Numerical benchmark $0.14106348398\ldots$ (Williams 1981; Maklakov 2002; Lukomsky et al. 2002); Amick–Fraenkel–Toland (1982); Kobayashi (2010) uniqueness | Exact preimage eigenbasis for Nekrasov's singular integral equation, certified $L^\infty$ Banach contraction ($L_{\mathrm{ball}} \le 0.94850 < 1$, $r = 5.6242 \times 10^{-9}$), outward-rounded `mpmath.iv` steepness enclosure |
 | [**Monostable Homogeneous 9-Simplex (Lean 4)**](monostable-homogeneous-simplex-dimension-nine/) | No monostable homogeneous $9$-simplex exists (`main`); every nondegenerate $9$-simplex has $\ge 2$ stable facets (`exists_two_stable_facets`) | Dawson (1985), Dawson–Finbow (2001, $d \le 8$); Papp–Regős–Domokos–Bozóki (2023, `arXiv:2302.04252`, Corollary 6) | End-to-end Lean 4.33.1 proof (`lean/`): dual barycentric gradients, rooted-tree reduction to all $719 = \mathrm{A000081}(10)$ unlabeled trees, exact-integer fraction-free Bareiss SPD certificates (`decide`), `leanchecker` clean |
 | [**Meissel–Burrau Pythagorean Three-Body Problem**](pythagorean-three-body-problem-escape-proof/) | $\chi = 1$ (`["1", "1"]` pass/fail flag; $|R(t)| \to \infty$, $0.001974 < |r(t)| \le 1.4951$) | Szebehely & Peters (1967, numerical); Jeomseon (2026, Zenodo `10.5281/zenodo.23317643`, CAP with Yoshida criterion) | Independent confirmation: 8D Jacobi reduction, 15,700 validated order-28 Taylor + Lohner QR steps to $T \approx 61.46$ (reference-run box radius $\le 5.47 \times 10^{-12}$) + self-contained 256-bit analytic tidal-torque bootstrap & post-$T$ binary separation floor on $[T, \infty)$ |
 | [**2D Plane Couette Flow — Global Stability**](couette-2d-global-stability-reynolds/) | $Re_G \ge 210$ | $Re_G \ge 177.2$ (Joseph 1966) | 8-mode exact `mpmath.iv` Gram–Schmidt basis, resolved–tail coupling, pure `mpmath.iv` Cholesky PD certificate |
@@ -30,7 +31,7 @@ Every directory below contains a **self-contained, deterministic, computer-assis
 
 ## How Each Directory Is Structured
 
-Every numerical-certificate folder `physics/<slug>/` (14 entries) is completely self-contained and contains three core files (`README.md`, `run.py`, `claim.json`), while [`pythagorean-three-body-problem-escape-proof/`](pythagorean-three-body-problem-escape-proof/) also includes a companion Lean 4 project (`lean/`) and [`monostable-homogeneous-simplex-dimension-nine/`](monostable-homogeneous-simplex-dimension-nine/) is a pure Lean 4 machine-checked proof (`README.md` + `lean/`):
+Every numerical-certificate folder `physics/<slug>/` (15 entries) is completely self-contained and contains three core files (`README.md`, `run.py`, `claim.json`), while [`pythagorean-three-body-problem-escape-proof/`](pythagorean-three-body-problem-escape-proof/) also includes a companion Lean 4 project (`lean/`) and [`monostable-homogeneous-simplex-dimension-nine/`](monostable-homogeneous-simplex-dimension-nine/) is a pure Lean 4 machine-checked proof (`README.md` + `lean/`):
 
 - **`README.md`** — Full mathematical proof sketch, theorem statements, certificate construction, runtime/memory profile, and primary-source literature references.
 - **`run.py`** — Standalone, zero-network Python verifier that computes and certifies the bound from scratch (using only the Python 3 standard library, `numpy`, and where needed `mpmath`) and prints the certified interval as JSON to `stdout`.
@@ -49,7 +50,7 @@ cd physics/oriented-bond-percolation-threshold-square-lattice
 python3 -I run.py
 ```
 
-To verify **all 14 results** against their `claim.json` files (matching GitHub Actions CI):
+To verify **all 15 Python-certified results** against their `claim.json` files (matching GitHub Actions CI):
 
 ```bash
 python3 - <<'EOF'

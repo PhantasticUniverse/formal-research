@@ -1,6 +1,6 @@
 # Contents
 
-Complete index of the 25 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
+Complete index of the 26 externally reviewed and audited research items in `PhantasticUniverse/formal-research`.
 
 ## 1. Machine-Checked Papers (`papers/`)
 
@@ -22,6 +22,7 @@ Each directory contains `README.md`, standalone hardened verifier `run.py`, and 
 
 | Slug | Certified Interval | Summary |
 | :--- | :--- | :--- |
+| [`deep-water-stokes-wave-limiting-steepness`](physics/deep-water-stokes-wave-limiting-steepness/) | `["0.14106348055", "0.14106348742"]` | **Certified full-target solve (`width = 6.870e-9 < 1e-8`)** for the limiting steepness $H/\lambda$ of the unique extreme $120^\circ$-corner deep-water Stokes wave via exact preimage eigenbasis for Nekrasov's singular integral equation, certified $L^\infty$ Banach contraction ($L_{\mathrm{ball}} \le 0.94850 < 1$, $r = 5.6242 \times 10^{-9}$, $c_f \ge 0.20272$), and outward-rounded `mpmath.iv` steepness integration |
 | [`monostable-homogeneous-simplex-dimension-nine`](physics/monostable-homogeneous-simplex-dimension-nine/) | Lean 4 theorem (`main` & `exists_two_stable_facets`) | **End-to-end Lean 4.33.1 machine-checked proof** that no monostable homogeneous $9$-simplex exists in $\mathbb{R}^9$ and every nondegenerate $9$-simplex has at least two distinct stable facets (crediting Papp–Regős–Domokos–Bozóki 2023, `arXiv:2302.04252`, Corollary 6, for priority on nonexistence), via dual barycentric gradients, rooted-tree canonicalization into all $719 = \mathrm{A000081}(10)$ unlabeled rooted trees, and exact-integer Bareiss SPD certificates (`lean/`, `2,651` lines, `decide`, zero `sorry`, standard axioms only, `leanchecker` clean on both modules) |
 | [`pythagorean-three-body-problem-escape-proof`](physics/pythagorean-three-body-problem-escape-proof/) | `["1", "1"]` (Boolean pass/fail flag) | **Independent computer-assisted confirmation + Lean 4 mechanized infinite-time bootstrap** of permanent escape ($m_1=3$), permanent binary confinement ($0.001974 < |r(t)| \le 1.4951 < 1.6$), and global non-collision ($t \ge 0$, without regularization) for the Meissel–Burrau Pythagorean three-body problem, complementing Jeomseon (2026, Zenodo `10.5281/zenodo.23317643`) via 15,700 validated order-28 Taylor + Lohner QR steps to $T \approx 61.46$ and a 2,463-line Lean 4.33.1 kernel-verified complete mechanization of Theorem 3 (`lean/`, 6 modules including Picard–Lindelöf global ODE continuation & asymptotic velocity convergence, 20 pinned theorems, `leanchecker` clean on all 6 modules) |
 | [`cubic-lattice-saw-connective-constant`](physics/cubic-lattice-saw-connective-constant/) | `[46307/10000, 59233/12500]` | Certified enclosure for the 3D simple-cubic self-avoiding walk connective constant (hardened `run.py`, zero `mp.mpf` float-rounded bounds) |
