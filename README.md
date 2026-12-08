@@ -13,7 +13,9 @@ An open, independently operated archive of machine-checked mathematics in **Lean
 ```text
 formal-research/
 ├── papers/
-│   └── broadcast-cardinality/    # Standalone Lean 4.33.1 / Mathlib Lake project + manuscript (v2.0, 35 theorems)
+│   ├── broadcast-cardinality/    # Standalone Lean 4.33.1 / Mathlib Lake project + manuscript (v2.0, 35 theorems)
+│   ├── c19-choi-spectrum-inference/
+│   └── a56-eight-copy-ccz/        # Manuscript, exact verifier, and partial Lean certificate
 ├── libraries/
 │   ├── congruent-number/         # Standalone Lean 4.33.1 congruent-number descent & j=1728 local-polynomial library
 │   ├── stepanov-elliptic/        # Standalone Lean 4.33.1 Stepanov 1969 polynomial-method point-counting library (13√ℓ)
@@ -47,7 +49,7 @@ formal-research/
 │   ├── burdzy-percolation-dimension-planar-brownian-trace.md
 │   ├── wpc-k-server-conjecture.md
 │   └── wpc-smale-6-central-configurations.md
-├── CONTENTS.md                   # Complete annotated index of all 30 audited items
+├── CONTENTS.md                   # Complete annotated index of all 32 audited items
 └── .github/workflows/verify.yml  # CI: hygiene, Lean 4 build & axiom audit, physics verification
 ```
 

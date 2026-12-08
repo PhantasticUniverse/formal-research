@@ -1,0 +1,11 @@
+name = "a56_eight_copy_ccz"
+version = "0.1.0"
+defaultTargets = ["A56Certificate"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "A56Certificate"

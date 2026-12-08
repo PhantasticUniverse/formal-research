@@ -1,0 +1,525 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Optimal Eight-Copy Universal Concentration into a CCZ State},
+  pdfauthor={Xavier Butler}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\DeclareMathOperator{\Sym}{Sym}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\CCZ}{\mathrm{CCZ}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{\textbf{Optimal Eight-Copy Universal Concentration into a CCZ State}}
+
+\author{Xavier Butler}
+\date{December 9, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We determine the optimal probability of exact CCZ concentration from
+eight copies of an unknown pure qubit \(\psi\) with Bloch vector
+\((x,y,z)\). Write \(m_3(\psi)=(1-x^6-y^6-z^6)/2\).
+\begin{enumerate}[nosep]
+  \item Catalyst-free adaptive stabilizer protocols have pointwise optimum
+  \(m_3(\psi)\). The upper bound reduces successful branches to five
+  logical Pauli measurements and bounds their effects in the positive
+  semidefinite order. Zhang's protocol attains the bound.
+  \item The completely stabilizer-preserving instrument relaxation has
+  pointwise optimum \(7m_3(\psi)/6\).
+\end{enumerate}
+The accompanying verifier regenerates the measurement graph in exact
+integer arithmetic. Lean~4 checks the root matrix inequalities and the
+abstract tree induction. The physical reduction and graph completeness
+are proved in the manuscript.
+\end{abstract}
+
+\noindent\textbf{AI-assistance and provenance disclosure.}
+Xavier Butler directed this work with AI assistance. OpenAI Codex
+(GPT-6 family) developed the matching upper bound and the CSP result,
+implemented and ran the exact verification, formalized the algebraic
+certificate in Lean~4, and drafted and revised the manuscript.
+The literature review consulted the public A56 catalogue record and
+its \href{https://github.com/jpbruneton/open_quantum_problems/issues/50}
+{issue history}, which records an earlier withdrawn upper-bound claim.
+A follow-up computational audit identified the axis-permutation parity
+error and replayed the corrected enumeration. The attaining protocol is
+due to Yuxuan Zhang.
+
+\section{Introduction and Main Theorem}
+
+An allowed protocol is fixed before the input is chosen. It uses stabilizer
+ancillas, Clifford unitaries, Pauli measurements, classical feedforward and
+discarding. When a branch succeeds, its corrected output is exactly
+\[
+  \ket{\CCZ}=2^{-3/2}\sum_{t\in\mathbb F_2^3}(-1)^{t_1t_2t_3}\ket t.
+\]
+Write \(p_8^*(\psi)\) for the pointwise supremum over these universally
+correct protocols.
+
+\begin{theorem}[Optimal Eight-Copy CCZ Concentration]\label{thm:main}
+For every pure qubit with Bloch vector \((x,y,z)\),
+\[
+  p_8^*(\psi)=\frac{1-x^6-y^6-z^6}{2}.
+\]
+More strongly, if \(M\) is the subspace of \(\Sym^8(\mathbb C^2)\) orthogonal
+to all six one-qubit stabilizer tensor powers and \(E\) is the success
+effect of any allowed universal protocol, then
+\(\Pi_M E\Pi_M\preceq (6/7)\Pi_M\).
+\end{theorem}
+
+Rizzo and Leone bound the success probability by the weight in \(M\), which
+is \((7/6)m_3\) \cite[Proposition 4]{rizzo}. Zhang gives the attaining
+protocol used here \cite[Definition 1 and Theorem 1]{zhang}. The catalogue
+records the resulting gap in A56 \cite{a56}. The computation below
+generates the measurement graph from the Pauli rules and certifies an
+operator inequality on all of \(M\).
+
+\section{The Three-Dimensional Input Space}
+
+Set \(S=\Sym^8(\mathbb C^2)\). Let \(u_w\) be the unnormalized sum
+of computational strings of weight \(w\) on eight qubits. For
+\(\psi=a\ket0+b\ket1\), write
+\[
+ f(a,b)=ab(a^4-b^4),\qquad
+ \psi^{\otimes8}=\sum_{w=0}^8 a^{8-w}b^w u_w.
+\]
+The map \(v\mapsto\langle v,\psi^{\otimes8}\rangle\) identifies \(S\),
+antilinearly, with the homogeneous binary forms of degree eight. The six
+stabilizer points \((1,0),(0,1),(1,\pm1),(1,\pm i)\) are distinct
+projective zeros of \(f\). Forms vanishing on them are exactly the
+multiples of \(f\). Thus \(\dim M=3\). An orthogonal integer basis
+with common squared norm \(896\) is
+\begin{align*}
+ B_0&=4(u_2-u_6),\\
+ B_1&=7u_1-u_3-u_5+7u_7,\\
+ B_2&=7u_1+u_3-u_5-7u_7 .
+\end{align*}
+The corresponding forms are
+\(56 f\,(2ab,\,a^2-b^2,\,a^2+b^2)\). For normalized \(a,b\),
+the last factor has total squared norm two. Consequently
+\begin{equation}\label{eq:magic}
+ \|\Pi_M\psi^{\otimes8}\|^2=7|f(a,b)|^2=\frac76 m_3(\psi).
+\end{equation}
+For the second equality, use \(x+iy=2\bar a b\) and
+\(z=|a|^2-|b|^2\) to obtain
+\[
+ 4|f|^2=(1-x^2)(1-y^2)(1-z^2).
+\]
+For \(A=x^2,B=y^2,C=z^2\), the identity
+\((A+B+C)^3-A^3-B^3-C^3=3(A+B)(B+C)(C+A)\) gives \eqref{eq:magic}.
+
+\section{Reduction to Five Pauli Cuts}\label{sec:physical}
+
+\begin{lemma}
+For an upper bound on success, it suffices to use trees of commuting
+logical Pauli cuts on the original eight qubits. A successful leaf has a
+signed stabilizer group \(G\) of rank five. Its projection \(\Pi_G\)
+annihilates the six stabilizer tensor powers, and \(\Pi_G S\) is a line
+Clifford-equivalent in the code to the CCZ line.
+\end{lemma}
+
+\begin{proof}
+Refine every discard by measuring the discarded wires in the computational
+basis and retaining the results. Summing the refined branches recovers the
+protocol. A pure output on a coarse successful branch implies each refined
+output is on the same line whenever it occurs. Stabilizer ancillas can also
+be refined to pure stabilizer preparations.
+
+Track the accumulated Kraus operator as a scalar times an isometry of an
+input stabilizer code onto a physical stabilizer code, preceded by projection
+onto that input code. The isometry identifies the logical Pauli groups.
+Initially the input code is the entire eight-qubit space. Clifford gates
+conjugate the physical code. Appending a pure stabilizer state adds fixed
+physical stabilizers. Removing a measured computational-basis qubit deletes a
+fixed output wire.
+
+Consider a physical Pauli measurement of \(Q\). If it anticommutes with a
+signed stabilizer \(A\) of the current physical code, each outcome is a fair
+coin, independent of the encoded vector. On the code its normalized action
+is the Clifford \((I\pm QA)/\sqrt2\). This follows from
+\(A\ket v=\ket v\) and from \(QA\) being an anti-Hermitian Pauli.
+A Pauli that commutes with the stabilizers either has a deterministic
+eigenvalue or acts as a nonidentity logical Pauli. In the latter case the
+isometry pulls it back to an input Pauli commuting with the accumulated
+input stabilizers. Each outcome adjoins one signed generator to the input
+group. These updates prove the claimed form inductively.
+Averaging over fair coins and stabilizer preparations preserves any uniform
+upper bound, so we may fix their outcomes. If unbounded runs are allowed,
+the bound passes to the limit of their finite-time success probabilities.
+
+A nonzero successful branch ends with an isometric encoding into three
+output qubits. Its logical rank is at most three. If it is smaller than
+three, the output stabilizer code has a nonidentity Pauli stabilizer.
+The state \(\ket{\CCZ}\) has no such stabilizer, as shown below.
+Thus the logical rank is three and there have been five independent cuts.
+The eight-copy pure powers span \(S\). Exactness and injectivity of the
+final isometry imply that \(\Pi_G S\) is a line. A refined successful
+Kraus operator applied to a stabilizer tensor power yields a stabilizer
+vector or zero. Exactness forces zero on each of those inputs. Hence
+\(\Pi_G\) vanishes there as well.
+\end{proof}
+
+We use a necessary condition for the line at a leaf. For a three-qubit
+CCZ state, among the 63 nonidentity Pauli expectations, 28
+have modulus \(1/2\) and 35 vanish. To see this, write
+\(q(t)=t_1t_2t_3\) over \(\mathbb F_2\).
+For a Pauli with bit-flip mask \(u\), its expectations, up to phase, are
+the normalized Walsh transform of \((-1)^{q(t)+q(t+u)}\).
+For \(u=0\) this is supported only on the identity. For \(u\ne0\),
+the quadratic difference has polar matrix
+\[
+ \begin{pmatrix}0&u_3&u_2\\u_3&0&u_1\\u_2&u_1&0\end{pmatrix}
+\]
+of rank two. In the square of a Walsh coefficient, changing variables to
+the difference of the two inputs leaves only the two elements of the
+polar kernel. The square is zero or \(1/4\), and Parseval gives four
+nonzero entries for each of the seven nonzero masks. This also proves
+the lack of a Pauli stabilizer. Clifford conjugation preserves this
+multiset on the logical Paulis.
+
+\section{Exact Enumeration and the Operator Bound}
+
+\subsection{Generating the Possible Terminal Codes}
+
+Let \(G\) be an abelian signed Pauli subgroup omitting \(-I\).
+The projector onto its simultaneous \(+1\) eigenspace is
+\(\Pi_G=|G|^{-1}\sum_{g\in G}g\).
+If it annihilates both \(P\)-eigenstate tensor powers, for some
+\(P\in\{X,Y,Z\}\), it contains \(-P^A\) for a nonempty even mask
+\(A\). Indeed, the only terms with nonzero expectation on those powers
+are the homogeneous \(P\)-type Paulis. Their signed expectations form a
+character on the homogeneous subgroup. The character sum vanishes
+exactly when the character is nontrivial. A negative even term is a
+witness for both states. In its absence the two required negative
+expectations come from two odd masks with opposite Pauli signs. Their
+product is the required negative even term.
+
+Every live terminal code therefore contains a witness triple
+\(-X^A,-Y^B,-Z^C\), with all masks nonempty and even. They commute
+exactly when each pair of masks has even intersection. If the masks
+are not all equal, the three unsigned vectors are independent. If they
+are equal, the three signs are compatible only for weights two and six.
+The weight-two pair of cuts projects two identical inputs onto their
+antisymmetric singlet, so it vanishes on \(S\). Weight six gives one
+rank-two seed up to permutations. A triple with two equal weight-six
+masks already contains such a seed and can be omitted.
+
+For rank-three seeds, enumerate nondecreasing length-eight strings of
+three-bit column labels. This represents every triple up to permutations
+of the input wires. Take the least string under the six permutations of
+the axes. Each axis permutation lifts to a single-qubit Clifford. The
+masks have even weight, so the lift preserves the witness signs.
+For each seed of rank \(r\), enumerate the rank-\((5-r)\) isotropic
+subspaces of its unsigned symplectic quotient \(G^\perp/G\).
+This quotient has dimension \(16-2r\). Use reduced row-echelon form,
+with the highest set bit as the pivot and with pivots in increasing
+order. The pivot order forces each earlier row to vanish at later
+pivots. The recursion explicitly zeros all earlier pivots in each new
+row. Thus every subspace has a unique representative per seed.
+Admit a row only when it commutes with every previous row. Assign both
+signs independently to each adjoined generator.
+
+After testing the extensions, restore the global Clifford images of
+the retained codes. To lift a permutation of the Pauli axes, reverse
+the sign of the image of \(X\) exactly when the inversion count is odd.
+The remaining proper signed lifts follow by Pauli conjugation. The
+verifier recovers the three signed axes from the implementation and
+checks determinant \(+1\) for all six permutations.
+
+The two tests at rank five use the integer basis \(B\) of \(M\).
+The positive Gram matrix \(B^\dagger \Pi_G B\) must have rank one.
+The seed witnesses guarantee that the image of \(S\) is the image of
+\(M\). On a nonzero projected basis column \(w=\Pi_G B_j\),
+compute its logical Pauli expectations as
+\[
+ \frac{\langle w,Qw\rangle}{\langle w,w\rangle}
+  =\frac{\sum_{g\in G}\langle B_j,gQ B_j\rangle}
+         {\sum_{g\in G}\langle B_j,g B_j\rangle},
+ \qquad Q\in G^\perp.
+\]
+The scan uses unsigned Pauli representatives of the centralizer and
+counts logical Paulis modulo the stabilizer. It tests the multiset just
+derived for CCZ. Necessity suffices here, so the bound allows every
+terminal code passing these tests.
+
+In the verifier, the Hermitian Pauli with masks \(x,z\) is
+\(i^{|x\wedge z|}X^xZ^z\), with an additional sign bit. For commuting
+representatives, the sign of their product comes from half the
+phase exponent
+\[
+ |x\wedge z|+|x'\wedge z'|-|(x\oplus x')\wedge(z\oplus z')|
+       +2(z\cdot x') \pmod{4}.
+\]
+Here the dot product is in \(\mathbb F_2\). The new masks are
+\(x\oplus x'\) and \(z\oplus z'\).
+
+To quotient the graph by wire permutations, the code first compares
+composition profiles of all signed Paulis. An exact match requires a
+basis of the other group with the same signed profiles on every binary
+combination and the same multiset of local pairs of binary columns.
+Matching the local column pairs witnesses a wire permutation of the
+bases. Conversely, any wire permutation gives such a basis.
+Input permutations act as the identity on \(S\). The upper bound
+applies individually to each allowed protocol.
+
+\subsection{Bounding All Measurement Trees}
+
+For a signed code \(G\) define its scaled, compressed projector effect
+\[
+ A_G=32 B^\dagger\Pi_G B.
+\]
+Every retained terminal effect is a Gaussian-integer matrix, since
+\(|G|=32\) at rank five. A dead node, meaning one with no retained
+descendant, has effect zero. For every live node form combinations of
+its two outcome effects for each possible next cut, adding the two
+matrices. The computation generates those cuts from the live children.
+For a live rank-\((r+1)\) group \(H\), each index-two subgroup is a
+possible parent \(G\). Flip precisely the signs on \(H\setminus G\)
+to obtain the sibling group. A missing sibling contributes zero.
+This lists every action with a live outcome. The groups are identified
+up to wire permutations after each step.
+
+Retain only the undominated sums in the Loewner order.
+At each intermediate live node, rejecting is covered by every retained
+positive semidefinite effect. If two child effects are bounded by the
+retained effects \(L\) and \(R\), their sum is bounded by \(L+R\).
+Deleting a matrix dominated by another preserves coverage.
+Induction up from the terminals proves that every adaptive protocol
+has its compressed effect bounded by one of the root candidates,
+or by a convex combination when fair coins are used.
+
+The certificate checks dominance with integer principal minors.
+The stored matrix entries are the three real diagonals followed by
+the real and imaginary parts of entries \((0,1),(0,2),(1,2)\).
+At the root it tests every sum against \(24576 I_3\).
+The terminal enumeration performed \(426{,}427{,}320\) signed extension
+tests, including repetitions before quotienting.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Rank & Live codes & Actions & Retained effects \\
+\midrule
+5 & 3,120 & --- & 3,120 \\
+4 & 75,366 & 85,782 & 75,366 \\
+3 & 249,840 & 1,026,413 & 252,372 \\
+2 & 61,458 & 1,473,754 & 71,406 \\
+1 & 328 & 99,143 & 808 \\
+0 & 1 & 164 & 1,292 comparisons \\
+\bottomrule
+\end{tabular}
+\end{center}
+All comparisons pass and give 193 distinct positive semidefinite
+deficits. Of these, 37 are diagonal and 156 have one nonzero conjugate
+pair off the diagonal. Every deficit has nonnegative diagonal entries
+and is diagonally dominant. For the one-pair case with entry \(z\)
+and diagonal entries \(d_i,d_j\), the exact check is
+\(\min(d_i,d_j)^2\ge |z|^2\). It implies \(d_i d_j\ge |z|^2\), so
+the two-by-two block is positive semidefinite, as is the isolated
+diagonal entry. The greatest common divisor of the archived entries is 2048,
+and seven deficits are singular.
+
+The entry of any scaled candidate effect has magnitude at most
+\(32\|B_i\|\|B_j\|=28{,}672\), because a tree effect is bounded by the
+identity before compression. Differences of entries are bounded by
+57,344. The absolute sum of the expanded determinant terms is at most
+\(15(57{,}344)^3<2^{52}\). The code uses signed 64-bit intermediates
+for the minors. Each Pauli Gram entry sums at most 256 integer terms
+of magnitude at most 49, and projected Gram entries and partial sums
+contain at most 32 of these Pauli entries.
+
+In the orthonormal basis \(B/\sqrt{896}\), the root matrix
+bound becomes
+\[
+ E|_M\preceq \frac{24576}{32\cdot896}I_3=\frac67 I_3.
+\]
+All successful effects vanish on the six stabilizer powers.
+Equation~\eqref{eq:magic} gives \(p(\psi)\le m_3(\psi)\).
+
+\section{Attaining the Bound}
+
+For completeness, here is Zhang's fixed measurement tree and its
+decoders \cite{zhang}. Number the qubits \(0\) through \(7\).
+First measure \(X^{\otimes8}\) and \(Z^{\otimes8}\), in that order.
+Reject \((+,+)\). Label \((-,+)\), \((+,-)\), and \((-,-)\) by
+\(P=Z,X,Y\), respectively. Set \(E_1=\{0,1,2,3\}\) and
+\(E_2=\{0,3,4,5\}\). In sector \(P\) measure \(P^{E_1}\).
+On minus, measure \(P_0P_1\) and accept either result as \(A_1,A_2\)
+in plus, minus order. On plus, measure \(P^{E_2}\) and accept its
+minus result as \(B\). These paths use commuting Pauli measurements.
+
+In sector \(Z\), the diagonal conditions select even strings with
+the prescribed mask parities. These conditions are invariant under
+complementation. Projection onto the \(-1\) eigenspace of
+\(X^{\otimes8}\) sends a selected string \(s\) to
+\((\ket s-\ket{\bar s})/2\).
+Weights zero and eight are rejected by the parity conditions, and
+weight four cancels in complementary pairs.
+The weight-two pairs accepted by \(A_1,A_2,B\), respectively, are
+\[
+ \{2,3\}\times\{4,5,6,7\},\quad
+ \{0,1\}\times\{4,5,6,7\},\quad
+ (\{0,3\}\times\{1,2\})\cup(\{4,5\}\times\{6,7\}).
+\]
+Here a product of sets denotes unordered pairs.
+For each leaf \(L\), let \(\chi_L\) be the sum of the eight differences
+\(\ket s-\ket{\bar s}\) from its weight-two pairs. Its squared norm is
+16. The projected vector on that leaf is \(ab f(a,b)\chi_L/2\).
+
+Write \(C_{i,j}\) for CNOT with control \(i\) and target \(j\).
+Products in the lists below are applied left to right. Define
+\[
+ G_{a,b,c,d}=[C_{a,d},C_{b,d},C_{c,d},X_d,C_{c,a},C_{c,b},H_c].
+\]
+The decoders in sector \(Z\) are
+\begin{align*}
+ D_{A_1}={}&[C_{0,1},C_{0,4},C_{0,5},C_{0,6},C_{0,7},
+             H_0,X_0,C_{2,3},H_2,X_3,G_{4,5,6,7}],\\
+ D_{A_2}={}&[C_{2,3},C_{2,4},C_{2,5},C_{2,6},C_{2,7},
+             H_2,X_2,C_{0,1},H_0,X_1,G_{4,5,6,7}],\\
+ D_B={}&[C_{0,3},C_{1,2},C_{4,5},C_{6,7},C_{3,2},C_{5,7},C_{3,5},X_5,\\
+        &\hspace{1em} H_0,H_1,H_4,H_6,C_{4,3},C_{6,3},G_{0,1,4,6}].
+\end{align*}
+To verify them, let \(W\) denote the sum of weight-one basis states
+on the indicated wires. The first five CNOTs of \(D_{A_1}\) factor
+out \(\ket{-}_0\ket0_1\), leaving \(W_{2,3}W_{4,5,6,7}\) up to a
+scalar. The subsequent gates up to \(G_{4,5,6,7}\) reset wires 0
+through 3, leaving \(W_{4,5,6,7}\).
+Exchanging pairs \((0,1)\) and \((2,3)\) verifies \(D_{A_2}\).
+The first four CNOTs of \(D_B\) turn each \(W_{i,j}\) into
+\((\ket0+\ket1)_i\ket1_j\), and turn \(\ket{11}_{i,j}\) into
+\(\ket{10}_{i,j}\). The next four gates reset wires 2, 5 and 7.
+The Hadamards interchange the two-qubit vectors
+\(\ket{00}-\ket{11}\) and \(\ket{01}+\ket{10}\), and turn
+\((\ket0+\ket1)^{\otimes2}\) into \(2\ket{00}\).
+The two CNOTs into wire 3 then reset it and leave \(W_{0,1,4,6}\).
+Finally, \(G_{a,b,c,d}\) maps \(W_{a,b,c,d}\) first to a sum of
+\(\ket{u,v,uv}\ket0_d\) and then to \(2\ket{\CCZ}\ket0_d\).
+The output triples are \((4,5,6)\), \((4,5,6)\), and \((0,1,4)\).
+The verifier checks these identities by integer gate simulation.
+
+Conjugate the \(Z\)-sector paths by \(H^{\otimes8}\) for \(X\)
+and by \(R^{\otimes8}\), \(R=(I-iX)/\sqrt2\), for \(Y\).
+Conjugation by \(H\) swaps \(X\) and \(Z\). The other conjugation
+fixes \(X\) and sends \(Z\) to \(-Y\), and the masks have even weight.
+At the root \(Y^{\otimes8}=X^{\otimes8}Z^{\otimes8}\).
+These conjugations give the stated paths. Their inverses precede the
+same three decoders.
+
+The vector \((u_2-u_6)/\sqrt{56}\) is in the \(Z\) sector and in
+\(M\). Its two Clifford images lie in the other sectors and in
+\(M\). The three lines span \(M\), as the sectors are orthogonal and
+\(\dim M=3\). In each sector each successful leaf captures \(2/7\) of
+its sector line, since its squared projection on the unit vector is
+\(16/56\). The sum accepts \(6/7\) of \eqref{eq:magic}. This proves
+attainability and completes Theorem~\ref{thm:main}.
+
+\section{Exact Optimum of the CSP Relaxation}
+
+\begin{theorem}[Optimal CSP Concentration Probability]
+Under the same exact-output and universality constraints, the completely
+stabilizer-preserving (CSP) instrument optimum is \((7/6)m_3(\psi)\).
+\end{theorem}
+\begin{proof}
+A CSP success map meeting the output condition has zero success on
+stabilizer tensor powers. Its positive success effect thus annihilates
+their span. Trace nonincrease and \eqref{eq:magic} give the upper bound.
+
+Take Zhang's success map and average it over input wire permutations,
+then multiply it by \(7/6\).
+Complete stabilizer preservation means that the image of every
+stabilizer input, including inputs extended by an arbitrary reference,
+is an unnormalized stabilizer mixture. Positive scalings and sums
+preserve that property. To show trace nonincrease, consider the effect
+on the full input space in sector \(Z\).
+On the complement-pair state \((\ket s-\ket{\bar s})/\sqrt2\)
+with even \(|s|\), the averaged unscaled effect is diagonal.
+Its eigenvalue is the fraction of weight-\(|s|\) strings for which
+at least one of \(E_1,E_2\) has odd intersection.
+The counts are
+\[
+ \begin{array}{c|rrrrr}
+ |s| &0&2&4&6&8\\ \hline
+ \text{accepted strings}&0&24&48&24&0\\
+ \text{total strings}&1&28&70&28&1 .
+ \end{array}
+\]
+The maximum fraction is \(6/7\). The other two sectors are conjugate
+by the same transversal Cliffords. The \((+,+)\) sector contributes
+zero. Thus the rescaled effect is bounded by the identity everywhere.
+
+The complement of this success effect has a CSP completion. In each
+nontrivial sector its spectral decomposition uses stabilizer
+complement-pair states, rotated by the sector Clifford.
+The \((+,+)\) projector is a stabilizer-code projector.
+Each nonnegative term of the complement can serve as a failure
+effect with fixed output \(\ket{000}\). For the projector, use a
+stabilizer basis of the code. These failure maps are CSP, and the summed
+instrument is trace preserving. On tensor powers, permutation averaging
+preserves Zhang's probability. Rescaling gives \((7/6)m_3\).
+\end{proof}
+
+The relaxation attains the Rizzo--Leone upper bound. The matching
+adaptive bound uses the branching constraint. A partial-transpose
+positivity constraint across the Choi input--output split would exclude
+allowed stabilizer instruments. For example, the Choi state of the
+identity channel is a maximally entangled stabilizer state.
+
+\section*{Reproduction and Proof Scope}
+
+Run \code{python3 -u -O -I verify\_a56.py} with Python 3.10 or later and
+a C++20 compiler. The verifier generates the complete graph and matrix
+certificate from scratch and compares its 193 distinct root deficits
+with the archived table and the embedded Lean table. It also checks
+diagonal dominance independently of the C++ principal-minor test.
+The computation uses integer arithmetic on operator effects, covering every
+input direction. The Pauli rules generate all the data used in the search.
+
+This revision corrects a parity error in the earlier implementation
+of the axis lifts. That implementation took the parity of the bit
+pattern of the inversion count. The corrected replay reproduces every
+reported graph count and every root deficit entry. The orientation
+test rejects the earlier formula.
+
+The Lean file was checked with Lean and Mathlib v4.33.1.
+It proves soundness of the principal-minor test by completing the
+square, verifies all root deficits in the kernel, and proves the binary-tree
+induction for summing and pruning effects. Its root bound assumes a
+certified envelope and membership of the root deficit in the embedded
+table. The physical reduction and completeness of graph generation are
+justified by the written proof. The C++ verifier replays the graph.
+
+\begin{thebibliography}{9}
+\bibitem{rizzo}
+Jacopo Rizzo and Lorenzo Leone.
+\emph{Universal magic state concentration}.
+\href{https://arxiv.org/abs/2608.13376v2}{arXiv:2608.13376v2}, 30 September 2026.
+\bibitem{zhang}
+Yuxuan Zhang.
+\emph{Eight-copy universal CCZ concentration beyond the two-thirds candidate optimum}.
+\href{https://yuxuanzhang1995.github.io/agentic-research/eight-copy-ccz-concentration/}
+{Manuscript v1.0}, 28 September 2026.
+\bibitem{a56}
+Open Quantum Problems.
+\href{https://openquantumproblems.com/p/A56}{A56, Optimal eight-copy universal concentration into a CCZ state}.
+\end{thebibliography}
+\end{document}

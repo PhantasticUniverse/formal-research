@@ -1,0 +1,16 @@
+Zhang's three decoders and the full-space CSP effect passed.
+Homogeneous probability identities passed.
+Clifford restoration: six proper axis lifts verified.
+terminals: 426427320 signed tests, 3120 permutation classes
+rank 4: 75366 nodes, 85782 actions
+rank 3: 249840 nodes, 1026413 actions
+rank 2: 61458 nodes, 1473754 actions
+rank 1: 328 nodes, 99143 actions
+rank 0: 1 nodes, 164 actions
+rank 4: 75366 retained effects, maximum 1 per node
+rank 3: 252372 retained effects, maximum 3 per node
+rank 2: 71406 retained effects, maximum 5 per node
+rank 1: 808 retained effects, maximum 5 per node
+root: 1292 comparisons, 193 distinct deficits
+Root deficits: 37 diagonal, 156 with one off-diagonal pair, 7 singular, GCD 2048.
+All 193 root deficits match the archive and Lean and pass exact diagonal dominance.

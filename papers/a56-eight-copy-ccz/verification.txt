@@ -1,0 +1,31 @@
+A56 referee revision, 9 December 2026
+
+Replay
+  python3 -u -O -I verify_a56.py
+  CXX=g++-16 python3 -u -O -I verify_a56.py
+
+The complete wrapper transcripts under Apple Clang 21.0.0 and GCC
+16.2.0 were identical. The corrected C++ enumeration also produced
+the same output under the undefined-behavior sanitizer.
+
+Comparison with the previous implementation
+
+After removing the added orientation-test banner, the corrected C++
+stdout matched the previous stdout byte for byte. This includes all
+measurement graph and retained-effect counts and the 193 root deficits.
+
+Orientation regression
+
+Restoring the old expression, parity(inversions), in the corrected
+source made the binary exit with status 1 before the enumeration.
+It reported "Clifford lift reverses orientation." The corrected
+binary checked all six axis permutations and completed the replay.
+
+Lean
+
+The unchanged algebraic certificate rebuilt under Lean and Mathlib
+v4.33.1. The kernel verifies positivity of the embedded root deficits
+and the abstract tree-order argument. The manuscript gives the
+physical reduction and enumeration completeness argument. The C++
+replay regenerates the graph, and the Python verifier checks the
+archived root table against both the C++ output and the Lean table.
