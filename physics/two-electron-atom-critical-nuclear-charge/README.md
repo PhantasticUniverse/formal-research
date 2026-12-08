@@ -1,9 +1,9 @@
-# Certified Upper Bound $Z_c \le 45551413/50000000 = 0.91102826$ for the Two-Electron Atom Critical Nuclear Charge
+# Certified Two-Sided Enclosure $29/50 \le Z_c \le 45551413/50000000$ ($0.58 \le Z_c \le 0.91102826$) for the Two-Electron Atom Critical Nuclear Charge
 
 **Certified Enclosure:**
-$$\frac{1}{2} \le Z_c \le \frac{45551413}{50000000} \qquad \bigl(0.5 \le Z_c \le 0.91102826\bigr).$$
+$$\frac{29}{50} \le Z_c \le \frac{45551413}{50000000} \qquad \bigl(0.58 \le Z_c \le 0.91102826\bigr).$$
 
-This upper bound sits $3.6 \times 10^{-8}$ above the high-precision numerical value $Z_c \approx 0.911028224077\ldots$ (Estienne, Busuttil, Moini & Drake, *Phys. Rev. Lett.* **112**, 173001 (2014); Erratum *Phys. Rev. Lett.* **113**, 039902 (2014))—approximately $2{,}000\times$ closer (`1,998×`) to the published numerical estimate than the $0.9111$ benchmark. Its contribution is an independently executable exact rational (`fractions.Fraction`) variational binding certificate (floating-point arithmetic is used only to propose candidate coefficients; the final proof is verified exclusively in exact rational arithmetic), rather than a new numerical estimate. The lower endpoint $1/2$ is Lieb's rigorous bound $N < 2Z + 1$ (Lieb 1984).
+The upper bound sits $3.6 \times 10^{-8}$ above the high-precision numerical value $Z_c \approx 0.911028224077\ldots$ (Estienne, Busuttil, Moini & Drake, *Phys. Rev. Lett.* **112**, 173001 (2014); Erratum *Phys. Rev. Lett.* **113**, 039902 (2014))—approximately $2{,}000\times$ closer (`1,998×`) to the published numerical estimate than the $0.9111$ benchmark—via an independently executable exact rational (`fractions.Fraction`) variational binding certificate (floating-point arithmetic is used only to propose candidate coefficients; the final proof is verified exclusively in exact rational arithmetic). The lower bound $Z_c \ge 29/50 = 0.58$ improves on Lieb's $1/2$ (Lieb 1984) via an elementary $W = r_1 + r_2$ integration-by-parts identity with completed radial squares and an angular ground-state test function (with all algebraic margins checked in exact rational arithmetic by `run.py`; literature priority for $0.58$ has not been exhaustively surveyed).
 
 ---
 
@@ -14,9 +14,21 @@ $$H_Z = -\frac{1}{2}\Delta_1 - \frac{1}{2}\Delta_2 - \frac{Z}{|r_1|} - \frac{Z}{
 be the nonrelativistic two-electron atomic Hamiltonian (infinite nuclear mass, atomic units) acting on $L^2(\mathbb{R}^6)$, with essential spectrum $[-Z^2/2, \infty)$ by the HVZ theorem, and define
 $$Z_c = \inf\bigl\{Z > 0 : \inf \sigma(H_Z) < -Z^2/2\bigr\}.$$
 
-**Theorem.** *At $Z = 45551413/50000000 = 0.91102826$, there exists an explicit symmetric trial function $\psi \in H^1(\mathbb{R}^6)$ with $\|\psi\|_2^2 > 0$ such that*
+**Theorem (Upper Bound).** *At $Z = 45551413/50000000 = 0.91102826$, there exists an explicit symmetric trial function $\psi \in H^1(\mathbb{R}^6)$ with $\|\psi\|_2^2 > 0$ such that*
 $$Q_Z(\psi) := \frac{1}{2}\|\nabla_1 \psi\|_2^2 + \frac{1}{2}\|\nabla_2 \psi\|_2^2 - Z \left\langle \psi, \left(\frac{1}{|r_1|} + \frac{1}{|r_2|}\right) \psi \right\rangle + \left\langle \psi, \frac{1}{|r_1 - r_2|} \psi \right\rangle < -\frac{Z^2}{2}\|\psi\|_2^2.$$
 *By the Rayleigh–Ritz variational principle, $\inf \sigma(H_Z) < -Z^2/2$, and therefore $Z_c \le 45551413/50000000$.*
+
+**Theorem (Lower Bound, $Z_c \ge 29/50 = 0.58$).** *At $Z = 29/50$, $H_Z$ has no eigenvalue $E < -Z^2/2$, and by Coulomb scaling the scaled ground-state energy $E(Z)/Z^2$ is nonincreasing in $Z$ against the fixed threshold $-1/2$; hence $Z_c \ge 29/50$.*
+
+*Proof.* Set $r_i = |x_i|$, $n_i = x_i / r_i$, $W = r_1 + r_2$, and $d = |x_1 - x_2|$. Suppose for contradiction that $H_Z \psi = E \psi$ with $E < -Z^2/2$ and $\psi \not\equiv 0$. By below-threshold exponential decay, testing the weak eigenfunction identity first against $\min(\sqrt{1+W}, T)\psi$ yields a uniform $H^1$ bound controlling $\int W|\nabla \psi|^2$, after which testing against $\min(W, T)\psi$ and passing to $T \to \infty$ gives $\mathrm{Re}\langle W\psi, (H_Z + Z^2/2)\psi\rangle = (E + Z^2/2)\int W|\psi|^2 < 0$. Integrating by parts using $\nabla_i W = n_i$ and $\nabla_i \cdot n_i = 2/r_i$ in $\mathbb{R}^3$ yields the exact identity
+$$\left(E + \frac{Z^2}{2}\right)\int W|\psi|^2 = \frac{1}{2}\sum_{i=1}^2 \int \left[r_i\left|\nabla_i\psi + \frac{n_i}{r_i}\psi\right|^2 + r_j\left|\nabla_i\psi + Z n_i\psi\right|^2\right] + \int \left(\frac{W}{d} - 2Z\right)|\psi|^2 \qquad (j \ne i).$$
+Write $x = Z\min(r_1, r_2)$, $y = Z\max(r_1, r_2)$, $s = xy/(x+y)$, and $v = xy/(x+y)^2 \in [0, 1/4]$. Completing the radial squares via $A|u + a|^2 + B|u + b|^2 \ge \frac{AB}{A+B}|a - b|^2$ retains the pointwise radial penalty
+$$P = \frac{Z}{2}\frac{xy}{x+y}\left[\left(1 - \frac{1}{x}\right)^2 + \left(1 - \frac{1}{y}\right)^2\right] = Z\left(s - 1 + \frac{1 - 2v}{2s}\right) \ge Z\left(\sqrt{2 - 4v} - 1\right).$$
+For the angular part at fixed radii $(r_1, r_2)$, set $\kappa_i = W/(2r_i^2)$, $k = \kappa_1 + \kappa_2$, and $t = n_1 \cdot n_2 \in [-1, 1]$. Since $d = W\sqrt{1 - 2v(1+t)}$, convexity of $(1-u)^{-1/2}$ gives $W/d - 1 \ge v(1+t)$. Applying $-\sum_i \kappa_i \Delta_{S^2,i} + v(1+t)$ to the strictly positive test function $g = \exp(-vt/(2k))$ on $S^2 \times S^2$ and dividing by $g$ (using $\Delta_i t = -2t$ and $|\nabla_i t|^2 = 1 - t^2$) yields $v - \frac{v^2}{4k}(1-t^2) \ge v - \frac{v^2}{4k}$, so the angular kinetic energy plus $W/d - 1$ is bounded below by $v - v^2/(4k)$. We now verify $P + (\text{angular} + W/d - 1) > 2Z - 1 = 4/25$ in two exhaustive cases:
+1. **$\max(r_i) \le 23/2$:** Since $m \mapsto \frac{m+M}{2}(m^{-2} + M^{-2})$ is strictly decreasing on $(0, M]$, $k \ge 2/\max(r_i) \ge 4/23$. At $Z = 29/50$, $Z^2(2 - 4v) - (Z + (1-4v)/5)^2 = \frac{161 - 244v - 1600v^2}{2500}$ is concave and nonnegative at $v = 0$ and $v = 1/4$, so $P \ge (1-4v)/5$. Adding $v - 23v^2/16$ gives $\frac{1}{5} + \frac{v}{5} - \frac{23}{16}v^2 \ge \frac{41}{256} > \frac{4}{25}$ on $[0, 1/4]$ (margin $1/6400$).
+2. **$\max(r_i) > 23/2$:** Here $y > a := \frac{29}{50}\cdot\frac{23}{2} = \frac{667}{100} > 1$. Dropping the nonnegative angular and $W/d - 1$ terms, $(1-1/y)^2 \ge B := (1-1/a)^2$ and $xy/(x+y) \ge x/(1 + x/a)$ give $P/Z \ge \frac{(1+B)x - 2 + 1/x}{2(1 + x/a)}$. With $q = 8/29$ ($Zq = 4/25$), AM–GM yields $P/Z \ge q$ since $(1 + B - 2q/a) - (1+q)^2 = \frac{5377}{444889} > 0$.
+
+Thus the right-hand side is strictly positive, contradicting $(E + Z^2/2)\int W|\psi|^2 < 0$. $\square$
 
 ---
 
@@ -54,11 +66,11 @@ with the symmetric expression for $\nabla_2 u \cdot \nabla_2 v$. Every term redu
 ## 3. Reproducibility
 
 ```bash
-python3 -O -I run.py
+python3 -I run.py
 ```
 - **Dependencies:** Python 3, `numpy`, `mpmath`.
 - **Runtime:** $\approx 50\text{–}60\ \mathrm{s}$ on a single core; peak RSS $\approx 170\ \mathrm{MiB}$.
-- **Output:** Final stdout line is `{"interval": ["1/2", "45551413/50000000"]}`.
+- **Output:** Final stdout line is `{"interval": ["29/50", "45551413/50000000"]}`.
 - **Fail-closed checks:** Every invariant raises `RuntimeError` if violated (including independent exact checks on the $1s^2$ orbital and the $r_{12}$-correlated gradient formula).
 
 ---

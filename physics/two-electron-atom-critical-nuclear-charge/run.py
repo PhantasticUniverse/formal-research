@@ -1,21 +1,25 @@
 #!/usr/bin/env python3
-"""Certified upper bound for the two-electron atom critical nuclear charge Z_c.
+"""Certified two-sided enclosure for the two-electron atom critical nuclear charge Z_c.
 
-Proves Z_c <= 45551413/50000000 = 0.91102826 (matching the numerical value
-0.911028224077... to within 3.6e-8, over 2,000x tighter than the 0.9111 threshold)
-via an explicit symmetric multi-scale Hylleraas trial wavefunction psi in H^1(R^6).
+Certifies:
+    29/50 <= Z_c <= 45551413/50000000   (0.58 <= Z_c <= 0.91102826).
 
-All matrix elements of the overlap S, kinetic quadratic form T = (1/2)||grad psi||^2,
-electron-nucleus attraction V_en, and electron-electron repulsion V_ee are evaluated
-in 100% exact rational arithmetic (fractions.Fraction) via closed-form bipolar
-integrals. A 40-digit mpmath shifted inverse iteration proposes a candidate
-coefficient vector c (untrusted), which is quantized to exact rationals and verified
-exclusively in exact fractions.Fraction arithmetic:
-    c^T S c > 0   and   c^T (T - Z V_en + V_ee) c + (Z^2 / 2) (c^T S c) < 0.
-Combined with Lieb's rigorous lower bound Z_c >= 1/2, this certifies the interval
-[1/2, 45551413/50000000].
+Upper bound (Z_c <= 45551413/50000000 = 0.91102826, within 3.6e-8 of Estienne et al. 2014):
+  Explicit symmetric 5-shell Hylleraas trial wavefunction psi in H^1(R^6) (N = 299).
+  All matrix elements of S, T = (1/2)||grad psi||^2, V_en, and V_ee are evaluated in
+  100% exact rational arithmetic (fractions.Fraction) via closed-form bipolar integrals.
+  A 40-digit mpmath shifted inverse iteration proposes a candidate coefficient vector c
+  (untrusted), which is quantized to exact rationals and verified exclusively in exact
+  fractions.Fraction arithmetic:
+      c^T S c > 0   and   c^T (T - Z V_en + V_ee) c + (Z^2 / 2) (c^T S c) < 0.
 
-Zero assert statements: every invariant fails closed with RuntimeError under `python3 -O -I`.
+Lower bound (Z_c >= 29/50 = 0.58):
+  Elementary W = r1 + r2 integration-by-parts identity with completed radial squares
+  and angular ground-state test g = exp(-v t / (2k)) on S^2 x S^2, splitting at
+  max(r1, r2) <= 23/2 vs. > 23/2; all rational polynomial and AM-GM margins are
+  verified fail-closed in exact fractions.Fraction arithmetic by verify_lower_bound_exact().
+
+Zero assert statements: every invariant fails closed with RuntimeError.
 """
 
 import json
@@ -26,7 +30,7 @@ import sys
 import mpmath
 import numpy as np
 
-LOWER_BOUND = Fraction(1, 2)
+LOWER_BOUND = Fraction(29, 50)           # 0.58
 TARGET_Z = Fraction(45551413, 50000000)  # 0.91102826
 
 MAX_N = 50
@@ -293,9 +297,61 @@ def verify_binding_exact(S_ex, T_ex, Ven_ex, Vee_ex, c_exact, Z_exact):
     return norm_ex, energy_num, excess
 
 
+def verify_lower_bound_exact(Z_lb):
+    """Exact rational verification of all algebraic margins in the W = r1 + r2 lower bound Z_c >= 29/50.
+
+    For Z = 29/50, 2Z - 1 = 4/25 > 0. Let R_cut = 23/2:
+      Case 1 (max(r_i) <= R_cut): k >= 2/R_cut = 4/23.
+        - Radial penalty: Z*(sqrt(2 - 4v) - 1) >= (1 - 4v)/5 on v in [0, 1/4],
+          equivalent (since Z + (1 - 4v)/5 >= Z > 0) to the concave quadratic
+          Q1(v) = Z^2 (2 - 4v) - (Z + (1 - 4v)/5)^2 >= 0 at endpoints v = 0 and v = 1/4.
+        - Radial + angular bound: f(v) = (1 - 4v)/5 + v - v^2 / (4 k_min)
+          = 1/5 + v/5 - (R_cut / 8) v^2 is concave on [0, 1/4], so its minimum is
+          min(f(0), f(1/4)) > 2Z - 1.
+      Case 2 (max(r_i) > R_cut): y = Z * max(r_i) > a = Z * R_cut = 667/100 > 1.
+        - With B = (1 - 1/a)^2 and q = (2Z - 1)/Z = 8/29,
+          P/Z >= ((1 + B)x - 2 + 1/x) / (2(1 + x/a)) >= q by AM-GM iff
+          margin2 = (1 + B - 2q/a) - (1 + q)^2 >= 0 (strictly positive).
+    """
+    if not (isinstance(Z_lb, Fraction) and Fraction(1, 2) < Z_lb < 1):
+        raise RuntimeError(f"Invalid lower-bound charge Z_lb={Z_lb}")
+    rhs = 2 * Z_lb - 1
+    R_cut = Fraction(23, 2)
+    k_min = Fraction(2) / R_cut  # 4/23
+
+    # Case 1a: Q1(v) = Z^2(2 - 4v) - (Z + (1 - 4v)/5)^2 is concave (coeff of v^2 is -16/25 < 0)
+    for v_ep in (Fraction(0), Fraction(1, 4)):
+        lhs_lin = Z_lb + (1 - 4 * v_ep) / 5
+        if not (lhs_lin > 0):
+            raise RuntimeError(f"Case 1a linear RHS non-positive at v={v_ep}: {lhs_lin}")
+        q1_val = Z_lb * Z_lb * (2 - 4 * v_ep) - lhs_lin * lhs_lin
+        if not (q1_val >= 0):
+            raise RuntimeError(f"Case 1a radial bound failed at v={v_ep}: Q1={q1_val}")
+
+    # Case 1b: f(v) = 1/5 + v/5 - v^2/(4*k_min) is concave (coeff of v^2 is -1/(4*k_min) < 0)
+    for v_ep in (Fraction(0), Fraction(1, 4)):
+        f_val = Fraction(1, 5) + v_ep / 5 - (v_ep * v_ep) / (4 * k_min)
+        if not (f_val > rhs):
+            raise RuntimeError(f"Case 1b combined bound failed at v={v_ep}: f={f_val} <= {rhs}")
+
+    # Case 2: y >= a = Z_lb * R_cut > 1, B = (1 - 1/a)^2, q = (2Z - 1)/Z
+    a = Z_lb * R_cut
+    if not (a > 1):
+        raise RuntimeError(f"Case 2 threshold a={a} <= 1")
+    B = (1 - Fraction(1) / a) ** 2
+    q = rhs / Z_lb
+    coeff_x = 1 + B - 2 * q / a
+    margin2 = coeff_x - (1 + q) ** 2
+    if not (coeff_x > 0 and margin2 > 0):
+        raise RuntimeError(f"Case 2 AM-GM margin failed: coeff_x={coeff_x}, margin2={margin2}")
+    return margin2
+
+
 def main():
     if not (LOWER_BOUND < TARGET_Z):
         raise RuntimeError("Certified interval is empty or inverted")
+
+    lb_margin = verify_lower_bound_exact(LOWER_BOUND)
 
     cache = {}
     verify_integral_identities(cache)
@@ -305,7 +361,12 @@ def main():
     norm_ex, energy_num, excess = verify_binding_exact(S_ex, T_ex, Ven_ex, Vee_ex, c_exact, TARGET_Z)
 
     print(
-        f"Exact rational proof at Z = {TARGET_Z} ({float(TARGET_Z):.8f}), N = {len(basis)}: "
+        f"Exact rational lower bound Z_c >= {LOWER_BOUND} ({float(LOWER_BOUND):.4f}): "
+        f"Case 1 min = 41/256 > 4/25, Case 2 AM-GM margin = {lb_margin} > 0 [CERTIFIED]",
+        file=sys.stderr,
+    )
+    print(
+        f"Exact rational upper bound at Z = {TARGET_Z} ({float(TARGET_Z):.8f}), N = {len(basis)}: "
         f"E - (-Z^2/2) = {float(excess / norm_ex):+.6e} < 0 [CERTIFIED]",
         file=sys.stderr,
     )
