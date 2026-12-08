@@ -98,7 +98,7 @@ $$s_{\mathrm{ext}} \in [0.14106348055,\; 0.14106348742].$$
 To reproduce:
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 python3 -O -I run.py
+PYTHONDONTWRITEBYTECODE=1 python3 -I run.py
 ```
 
 - **Dependencies:** Python 3 standard library + `mpmath==1.3.0` (zero `numpy`, zero `scipy`, zero `assert` statements).

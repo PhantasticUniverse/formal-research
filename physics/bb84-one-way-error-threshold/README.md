@@ -81,10 +81,10 @@ Define the Bhattacharyya / Petz affinities $C_B = \sum_{k=0}^m \sqrt{B_+(k) B_-(
 ## Reproduction
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 python3 -O -I run.py
+PYTHONDONTWRITEBYTECODE=1 python3 -I run.py
 ```
 
-- **Dependencies:** Python 3.12 standard library + `numpy==2.5.2` + `mpmath==1.3.0` (zero `scipy`, zero `assert` statements).
+- **Dependencies:** Python 3.12 standard library + `numpy` (`2.5.2` in the reference run; CI pins `numpy==2.2.6`) + `mpmath==1.3.0` (zero `scipy`, zero `assert` statements).
 - **Runtime & resources:** `104.56 s` on 1 CPU core, `50.7 MiB` peak RSS (`53,149,696` bytes).
 
 ---
