@@ -127,6 +127,6 @@ Both exact conservation invariants $-\frac{769}{60} \in E(X(T_{\mathrm{exact}}))
 - N. S. Nedialkov, K. R. Jackson, and G. F. Corliss, *Validated solutions of initial value problems for ordinary differential equations*, Applied Mathematics and Computation **105**(1) (1999), 21–68, DOI: `10.1016/S0096-3003(98)10083-8`.
 - J. S. Griffith and R. D. North, *Escape or retention in the three-body problem*, Celestial Mechanics **8** (1974), 473–479 (submitted 1973).
 - T. Boekholt and S. Portegies Zwart, *On the reliability of N-body simulations*, Computational Astrophysics and Cosmology **2** (2015), 2.
-- T. Kapela, M. Mrozek, D. Wilczak, and P. Zgliczyński, *CAPD::DynSys: A flexible C++ library for rigorous numerical analysis of dynamical systems*, Communications in Nonlinear Science and Numerical Simulation **101** (2021), 105578, DOI: `10.1016/j.cnsns.2020.105578`.
+- T. Kapela, M. Mrozek, D. Wilczak, and P. Zgliczyński, *CAPD::DynSys: a flexible C++ toolbox for rigorous numerical analysis of dynamical systems*, Communications in Nonlinear Science and Numerical Simulation **101** (2021), 105578, DOI: `10.1016/j.cnsns.2020.105578`.
 
 *AI-assistance disclosure: Developed and verified with AI coding assistance; all numerical enclosures, rational-constant bounds, conservation invariants, and bootstrap inequalities are independently verified by `run.py`.*
