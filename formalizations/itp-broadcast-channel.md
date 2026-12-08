@@ -1,11 +1,11 @@
 # Disproving the Optimality of Marton's Inner Bound in Lean 4 (`itp-broadcast-channel`)
 
 **Problem ID:** `itp-broadcast-channel`  
-**Result:** Complete, single-file, kernel-verified Lean 4 **disproof** (`OMA.disproof : ¬ (type_of% @OMA.S_itp_broadcast_channel.main)`)  
-**Submission:** PR `#219171` (`https://github.com/lefttosolve2/open-math-agents/pull/219171`, commit `583e067cca`; **PASSED upstream GitHub Actions `check`, `conclusion: SUCCESS`**), `511.3 KiB` (`523,526` bytes, `7,379` lines, `< 512 KiB` cap), `tools/lint.py` `"ok": true`  
-**Axioms:** `[propext, Classical.choice, Quot.sound]` — zero `sorry`, zero `admit`, zero `native_decide`, zero extra axioms.
+**Result:** Complete, unconditional, single-file, kernel-verified Lean 4 **disproof** (`OMA.disproof : ¬ (type_of% @OMA.S_itp_broadcast_channel.main)`)  
+**Submission:** PR `#219171` (`https://github.com/lefttosolve2/open-math-agents/pull/219171`, PR head commit `583e067cca`, merge commit `a199c4cf`; **PASSED upstream GitHub Actions `check`, `conclusion: SUCCESS`**), `511.3 KiB` (`523,526` bytes, `7,379` lines, `< 512 KiB` cap), `tools/lint.py` `"ok": true`  
+**Axioms:** `[propext, Classical.choice, Quot.sound]` — zero `sorry`, zero `admit`, zero `native_decide`, zero extra axioms (verified via clean-room `leanchecker` and axiom walker against upstream commit `a199c4cf`).
 
-> **Core Formalization Contribution:** In their 2026 preprint (`arXiv:2608.19869`), Huang, Liu, and Liu state their one-letter upper bound on the ternary base channel as a numerical evaluation without a formal proof procedure. Our Part C2 closes that gap with a **pure-kernel machine-checked certificate** (`o5`) proving $G_T(q) \le -1.0647120$ on the reduced domain ($|U| + |V| \le 4$, deterministic $X = f(U, V)$) via a 4th-order Taylor/Sylvester local concavity box and a 13,012-leaf rational branch-and-bound certificate verified strictly inside the Lean 4 kernel; combining `o5` with Part C1's zero-second-derivative cardinality reduction (`qx`) extends the upper bound globally across all finite auxiliary alphabets.
+> **Core Formalization Contribution & Attribution:** The mathematical counterexample is due to Huang, Liu, and Liu (`arXiv:2608.19869`). Independently, Gökhan Mergen ([`agentic-information-theory`](https://github.com/gokhanmergen/agentic-information-theory/tree/main/paper/hll-independent-verification), certificate committed Nov. 27–28, 2026, manuscript dated Dec. 3, 2026) certified a tighter numerical one-letter bound via exact-integer/Arb ball arithmetic and kernel-checked the HLL 2-letter witness, lifting bound, and conditional disproof in Lean 4 by Dec. 4, 2026, leaving the one-letter bound open inside Lean; prior Lean formalizations of Marton achievability also appeared (Nov. 28 and Dec. 1, 2026, including OMA PR `#118392`). Our Part C2 provides a **pure-kernel machine-checked certificate** (`o5`) proving $G_T(q) \le -1.0647120$ on the reduced domain ($|U| + |V| \le 4$, deterministic $X = f(U, V)$) via a 4th-order Taylor/Sylvester local concavity box and a 13,012-leaf rational branch-and-bound certificate verified strictly inside the Lean 4 kernel; combining `o5` with Part C1's zero-second-derivative cardinality reduction (`qx`) yields an unconditional, end-to-end kernel-verified disproof.
 
 ---
 
@@ -113,11 +113,12 @@ A notable outcome of this formalization is that the **coupled-KL finite-displace
 ## 5. References and Attribution
 
 - **K. Marton (1979):** *A coding theorem for the discrete memoryless broadcast channel*, IEEE Transactions on Information Theory, **25**(3), 306–311.
-- **A. El Gamal and Y.-H. Kim (2011):** *Network Information Theory*, Cambridge University Press (Proposition 8.1, Marton's inner bound with common auxiliary).
+- **A. El Gamal and Y.-H. Kim (2011):** *Network Information Theory*, Cambridge University Press (Chapter 8, Marton's inner bound with common auxiliary).
 - **A. Gohari and V. Anantharam (2012):** *Evaluation of Marton's Inner Bound for the General Broadcast Channel*, IEEE Transactions on Information Theory, **58**(2), 608–619, DOI: `10.1109/TIT.2011.2169537` (second-derivative perturbation framework for Marton's inner bound).
 - **V. Anantharam, A. Gohari, and C. Nair (2019):** *On the Evaluation of Marton's Inner Bound for Two-Receiver Broadcast Channels*, IEEE Transactions on Information Theory, **65**(3), 1361–1371, DOI: `10.1109/TIT.2018.2880241` (cardinality and determinism reduction $|U| + |V| \le |\mathcal{X}| + 1$).
 - **A. Gohari, Y. Liu, and C. Nair (2025):** *A Conjecture Regarding the Optimizers of Marton's Inner Bound for the Two-Receiver Broadcast Channel*, IEEE International Symposium on Information Theory (ISIT), pp. 1–6, DOI: `10.1109/ISIT63088.2025.11195215`.
 - **M. Huang, Y. Liu, and Y. Liu (Mian Huang, Yanxiao Liu, and Yi Liu, 2026):** *Sub-optimality of Marton's Inner Bound for the Two-Receiver Broadcast Channel*, `arXiv:2608.19869` (ternary base channel, Theorem 4 constraint-removal / enlarged unconstrained channel construction, and $2$-letter non-tensorizability witness).
+- **G. Mergen (2026):** *An Independent Certificate for the One-Letter Bound in the Huang–Liu–Liu Counterexample to Marton's Inner Bound*, Manuscript, Dec. 3, 2026 (exact-integer/Arb ball-arithmetic certificate first committed Nov. 27–28, 2026, and partial Lean 4 formalization in [`agentic-information-theory`](https://github.com/gokhanmergen/agentic-information-theory/tree/main/paper/hll-independent-verification)).
 - **Problem Formalization Source:** `information-theory-problems` (`InfoTheory.Problems.BroadcastChannel`, adapted into `OMA.S_itp_broadcast_channel`).
 
 *Disclosure:* This formalization and technical write-up were developed with AI assistance (autonomous mathematical strategy, Lean 4 formalization, and certificate optimization agents), with every mathematical step machine-checked end-to-end by the Lean 4.33.1 kernel.
