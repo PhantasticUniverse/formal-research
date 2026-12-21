@@ -1,0 +1,327 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs}
+\usepackage{xcolor,hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={A correction and a divisibility theorem for Sun's Legendre determinants},
+  pdfauthor={Xavier Butler}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\DeclareMathOperator{\adj}{adj}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+
+\title{\textbf{A correction and a divisibility theorem\\for Sun's Legendre determinants}}
+\author{Xavier Butler}
+\date{December 10, 2026; Lean~4 formalization completed December 21, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Sun's conjecture for a truncated Legendre-symbol determinant has a missing
+term when the prime is \(3\bmod 4\). The determinant at \(p=7\) can equal
+\(-8\) where the conjectured expression vanishes. A Fourier decomposition
+gives the corrected polynomial for every prime in this case. It also
+evaluates the determinant after any principal deletion away from index zero.
+The odd Fourier block proves Sun's separate divisibility conjecture and
+gives an explicit coefficient. This coefficient is \(8\) at \(p=41\).
+\end{abstract}
+
+\noindent\textbf{AI assistance.}
+Xavier Butler directed the investigation. On December~10, 2026, OpenAI
+Codex developed the proofs, wrote and ran the exact integer replay, checked
+the \(p=7\) counterexample in \texttt{SunTruncationCounterexample.lean},
+and drafted the initial manuscript. On December~21, 2026, Google
+Antigravity (Gemini) formalized all general results---including
+Theorem~\ref{thm:correction}, Proposition~\ref{prop:complement},
+Theorem~\ref{thm:divisibility}, the unconditional evaluation of \(\det D\),
+and \(x_{41}=8\)---in \texttt{SunLegendreDeterminants.lean} (2,410~lines,
+Lean~\texttt{v4.33.1}, zero \texttt{sorry}, standard axioms only) and added
+Section~\ref{sec:lean}.
+
+\section{The truncated determinant}
+
+Let \(p>3\) be prime, set \(m=(p-1)/2\), and write \(\chi\) for the Legendre
+symbol modulo \(p\), extended by \(\chi(0)=0\). On \(I=\{1,\ldots,m\}\)
+let \(u_j=1\), \(v_j=\chi(j)\), and \(S=u^\top v\). Define
+\[
+ B_{jk}=\chi(j+k)+\chi(j-k)\qquad(j,k\in I).
+\]
+On \(\{0\}\cup I\), define
+\[
+ M(x,y,z,w)_{jk}
+ =x+\chi(j+k)+\chi(j-k)+y\chi(j)+z\chi(k)+w\chi(jk).
+\]
+For \(R\subseteq I\), let \(M_{\widehat R}\) denote deletion of the rows
+and columns indexed by \(R\). A hat on a single index denotes deletion
+of that index alone.
+
+Sun's Conjecture 3.9 predicts a formula for \(\det M_{\widehat m}\)
+\cite[(3.24)--(3.25)]{Sun}. Chen and Sun proved the \(p\equiv1\bmod4\)
+case and evaluated \(\det B\) in both parities \cite[Theorem 1.1, \S1, and
+\S3]{CS}. The odd-parity case of the printed formula has a boundary
+term that can be recovered from the inverse of \(B\).
+
+\begin{theorem}\label{thm:correction}
+Suppose \(p\equiv3\bmod4\). For \(r\in I\) put
+\[
+ b_r=\chi(2r),\qquad a_r=\frac{(Bv)_r-Sb_r}{2}.
+\]
+Then \(a_r\in\Z\), and
+\begin{equation}\label{eq:one}
+ \det M_{\widehat r}
+ =\frac{\det B}{p}
+   \left[p b_r x+2a_r\bigl(wx-(y+2)z\bigr)\right].
+\end{equation}
+In particular, let \(h=h(\Q(\sqrt{-p}))\) and \(m_p=((Bv)_m+S)/2\).
+The corrected form of Sun's equation (3.25) is
+\begin{equation}\label{eq:sun}
+ \det M_{\widehat m}
+ =(-1)^{(h+1)/2}p^{(p-7)/4}
+ \left[p x-2m_p\bigl(wx-(y+2)z\bigr)\right].
+\end{equation}
+\end{theorem}
+
+The printed expression has \(wx\) in place of \(wx-(y+2)z\).
+At \(p=7\), \(m_7=2\) and \(h=1\). With \(x=y=w=0\) and \(z=1\),
+direct evaluation gives
+\[
+ \det M_{\widehat 3}
+ =\det\begin{pmatrix}0&1&1\\2&2&-1\\2&1&2\end{pmatrix}=-8.
+\]
+The right-hand side in the preprint vanishes at \(x=0\) for every proposed
+value of \(m_7\). The accompanying Lean~4 modules verify both this
+counterexample and all general identities below using Mathlib's definition
+of the Legendre symbol (Section~\ref{sec:lean}).
+
+\subsection{Fourier blocks and the border}
+
+Let \(C_{ab}=\chi(a-b)\) on \(\mathbb C^{\F_p}\). The unitary Fourier
+transform gives eigenvalue \(0\) at frequency \(0\) and eigenvalues
+\(\tau\chi(t)\) at \(t\neq0\), with \(|\tau|=\sqrt p\) by the quadratic
+Gauss sum. In particular \(C^\top C=CC^\top=pI-J\), where \(J\) is the
+all-ones matrix. Reflection \(a\mapsto-a\) commutes or anticommutes with
+\(C\) according to the sign of \(\chi(-1)\).
+
+Take the even basis \(e_0,(e_j+e_{-j})/\sqrt2\) and odd basis
+\((e_j-e_{-j})/\sqrt2\), for \(j\in I\). In odd parity, the block mapping
+the even space to the odd space is \(L=[\,\sqrt2v\mid B\,]\). If
+\(c=(1,\sqrt2u)^\top\), then \(LL^\top=pI\) and \(L^\top L=pI-cc^\top\).
+These relations imply
+\begin{equation}\label{eq:odd-inverse}
+ Bu=-v,\qquad B^\top v=-u,\qquad BB^\top=pI-2vv^\top,\qquad
+ T:=B^{-1}=\frac{B^\top-2uv^\top}{p}.
+\end{equation}
+Indeed, \(Lc=0\) gives the first identity, and the off-diagonal block
+of \(L^\top L\) gives the second. The third identity then verifies the
+formula for \(T\) by multiplication.
+
+Set \(\epsilon=\chi(-1)\) and \(a=1+\epsilon\). Subtract row zero from
+each other row of \(M\), then subtract column zero from each other column.
+The operations restrict to any \(M_{\widehat R}\). The resulting block
+matrix on the full index set is
+\[
+ \begin{pmatrix}x&(z+a)v^\top\\ (y+2)v&H(w)\end{pmatrix},
+ \qquad H(w)=B-2vu^\top-a uv^\top+wvv^\top.
+\]
+For \(R\subseteq I\), write \(H_R^{\mathrm{ret}}(w)=H(w)_{I\setminus R,I\setminus R}\)
+and \(F_R(w)=\det H_R^{\mathrm{ret}}(w)\). Border expansion gives
+\begin{equation}\label{eq:border}
+ \det M_{\widehat R}=xF_R(w)-(y+2)(z+a)F_R'(w).
+\end{equation}
+The derivative is the contraction of the adjugate of the retained
+matrix against the retained \(v\). This follows from the rank-one
+update \(wvv^\top\) and holds at singular specializations as a polynomial
+identity. The determinant of an empty matrix is \(1\).
+
+\begin{proof}[Proof of Theorem \ref{thm:correction}]
+Here \(a=0\). Define \(q^\top=(2u^\top-wv^\top)T\) and \(d=p-wS\).
+Equation \eqref{eq:odd-inverse} gives
+\[
+ H(w)=B[I+u(2u^\top-wv^\top)],\qquad
+ \det H(w)=d\det B,\qquad
+ H(w)^{-1}=T-uq^\top/d.
+\]
+The inverse is taken over the rational function field in \(w\).
+The single deleted minor is a diagonal cofactor. Since
+\(u^\top T=-v^\top\), its value is
+\[
+ F_{\{r\}}(w)
+ =\det B\,(dT_{rr}-q_r)
+ =\det B\left[\chi(2r)+\frac w p\bigl((Bv)_r-S\chi(2r)\bigr)\right].
+\]
+Each off-diagonal entry of \(B\) is even. Therefore
+\((Bv)_r\equiv b_r\bmod2\). Also \(S\equiv m\equiv1\bmod2\), which
+makes \(a_r\) integral. Equation \eqref{eq:border} proves \eqref{eq:one}.
+At \(r=m\), \(b_m=\chi(-1)=-1\). Inserting the value
+\(\det B=(-1)^{(h-1)/2}p^{(p-3)/4}\) gives \eqref{eq:sun}.
+\end{proof}
+
+\subsection{Several deleted indices}
+
+The same border formula yields a complementary determinant on the
+deleted indices. For a matrix \(A\), write \(A_R=A_{R,R}\). For columns
+write \(u_R=(u_r)_{r\in R}\), and use the analogous convention for a row.
+
+\begin{proposition}\label{prop:complement}
+For any nonempty \(R\subseteq I\), \(F_R\) is given by
+\[
+\begin{aligned}
+ F_R(w)&=\det B\bigl[(p-wS)\det T_R-q_R^\top\adj(T_R)u_R\bigr]
+   &&(p\equiv3\bmod4),\\
+ F_R(w)&=p^{2-|R|}\det B
+   \left[\det B_R-\frac w p u_R^\top\adj(B_R)u_R\right]
+   &&(p\equiv1\bmod4).
+\end{aligned}
+\]
+In the first formula \(T\) and \(q^\top\) are as in the proof of
+Theorem~\ref{thm:correction}. These expressions and \eqref{eq:border}
+give \(\det M_{\widehat R}\) even when the complementary minor is singular.
+\end{proposition}
+
+\begin{proof}
+Jacobi's complementary principal-minor identity gives
+\(F_R=\det H\,\det((H^{-1})_R)\). In odd parity the rank-one determinant
+formula applied to \(T_R-u_Rq_R^\top/d\) gives the first expression.
+
+For even parity the even block of \(C\) is
+\(\left(\begin{smallmatrix}0&\sqrt2v^\top\\\sqrt2v&B\end{smallmatrix}\right)\).
+It squares to \(pI-cc^\top\). In this case \(Bu=-v\), \(Bv=-u\), and
+\(B^{-1}=(B-2uv^\top-2vu^\top)/p\). Since \(u^\top v=0\), the action of
+\(B^{-1}H\) on \(\langle u,v\rangle\) is triangular with both diagonal
+entries \(p\), and it is the identity on the orthogonal complement.
+Thus \(\det H=p^2\det B\). Multiplication gives
+\(H^{-1}=B/p-wuu^\top/p^2\). Applying the rank-one determinant formula
+again proves the second expression.
+\end{proof}
+
+At \(R=\{r\}\) in even parity, this yields
+\[
+ \det M_{\widehat r}
+ =\det B\bigl[(p\chi(2r)-w)x+(y+2)(z+2)\bigr].
+\]
+The value \(r=m\) recovers the even-parity result of Chen and Sun.
+
+\section{Sun's Conjecture 3.7(ii)}
+
+\begin{theorem}\label{thm:divisibility}
+For \(p\equiv1\bmod4\), let \(D_{jk}=\chi(j+k)-\chi(j-k)\) for
+\(j,k\in I\). In Sun's equation (3.20), the coefficient is
+\[
+ x_p=-\frac{(-1)^{(p-1)/4}}4\,v^\top Dv\ \in\Z .
+\]
+In particular \(x_{41}=8\).
+\end{theorem}
+
+\begin{proof}
+The restriction of \(C\) to the odd space in even parity is \(-D\).
+It follows that \(D^2=pI\). One frequency from each nonzero pair
+\(t,-t\) indexes its eigenvalues, half of each sign. Thus
+\(\det D=(-p)^{(p-1)/4}\), as in \cite[Theorem 1.1(i)]{CS}.
+
+Apply the row and column subtractions at zero to Sun's matrix in
+(3.20). Its resulting blocks are \(0,zv^\top,yv,D\). The determinant
+is \(-yz\det D\,v^\top Dv/p\). The diagonal contribution to \(v^\top Dv\)
+is \(\chi(2)\sum_{j=1}^m\chi(j)=0\), since \(\chi\) is even.
+Off the diagonal \(D_{jk}\) is even and \(D_{kj}=D_{jk}\). Pairing those
+entries gives divisibility by \(4\), proving the formula. At \(p=41\),
+the contraction is \(-32\).
+\end{proof}
+
+Sun's Remark 3.5 lists \(x_{41}=6\). Direct calculation at \(y=z=1\)
+gives determinant \(32\cdot41^9\), in agreement with the theorem.
+
+\section{Formal Verification in Lean 4}\label{sec:lean}
+
+Every general theorem and concrete evaluation in this manuscript is
+machine-checked in Lean~4 (\texttt{v4.33.1}, Mathlib \texttt{v4.33.1}).
+The main module \texttt{SunLegendreDeterminants.lean} spans 2,410~lines
+and 37~public theorems. It extends the original 19-line finite certificate
+in \texttt{SunTruncationCounterexample.lean}. Both modules compile with
+zero \texttt{sorry}, zero \texttt{admit}, zero custom axioms, and zero
+\texttt{native\_decide}. Every declaration depends strictly on the three
+standard Lean axioms: \texttt{propext}, \texttt{Classical.choice}, and
+\texttt{Quot.sound}.
+
+The formalization derives all Fourier block identities directly from
+elementary Jacobsthal sums over \(\F_p\). It proves Jacobi's complementary
+principal-minor identity and the rank-one determinant lemma without
+invertibility hypotheses. For \(p\equiv1\bmod4\), it proves
+\(\det D = (-p)^{(p-1)/4}\) unconditionally via the real spectral
+idempotents \((rI \pm D)/(2r)\) with \(r=\sqrt{p}\). In
+Theorem~\ref{thm:correction}, equation~\eqref{eq:one} and the
+\(\det B\)-form of \eqref{eq:sun} are unconditional. The class-number form
+\eqref{eq:sun} takes the Chen--Sun evaluation
+\(\det B = (-1)^{(h-1)/2}p^{(p-3)/4}\) \cite[Theorem~1.1]{CS} as an
+explicit hypothesis, alongside the unconditional magnitude identity
+\((\det B)^2 = p^{(p-3)/2}\). Table~\ref{tab:lean-map} maps each
+manuscript result to its verified Lean~4 declarations.
+
+\begin{table}[htbp]
+\centering
+\caption{Manuscript results and verified declarations in
+\texttt{SunLegendreDeterminants.lean}.}
+\label{tab:lean-map}
+\vspace{4pt}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.39\textwidth} >{\raggedright\arraybackslash}p{0.57\textwidth} @{}}
+\toprule
+\textbf{Manuscript result} & \textbf{Verified Lean~4 declaration(s)} \\
+\midrule
+Fourier block identities \eqref{eq:odd-inverse} &
+\texttt{matB\_mulVec\_u}, \texttt{matB\_transpose\_mulVec\_v},
+\texttt{matB\_mul\_transpose\_odd}, \texttt{matB\_mul\_odd\_inverse} \\
+Magnitude \((\det B)^2 = p^{(p-3)/2}\) &
+\texttt{matB\_det\_sq\_odd} \\
+Border expansion \eqref{eq:border} &
+\texttt{polyF\_eq\_linear}, \texttt{det\_matM\_del\_border} \\
+Theorem~\ref{thm:correction}, \(a_r\in\Z\) and \eqref{eq:one} &
+\texttt{two\_dvd\_coeffA\_num}, \texttt{theorem\_correction\_eq1} \\
+Theorem~\ref{thm:correction}, Eq.~\eqref{eq:sun} (\(r=m\)) &
+\texttt{theorem\_correction\_eq2\_via\_detB},
+\texttt{theorem\_correction\_eq2} \\
+Proposition~\ref{prop:complement} (both parities) &
+\texttt{prop\_complement\_odd}, \texttt{prop\_complement\_even},
+\texttt{det\_matM\_single\_even} \\
+Unconditional \(\det D = (-p)^{(p-1)/4}\) &
+\texttt{matD\_mul\_self\_even}, \texttt{det\_matD\_even} \\
+Theorem~\ref{thm:divisibility} (Conjecture~3.7(ii)) &
+\texttt{four\_dvd\_vDv\_even}, \texttt{theorem\_divisibility} \\
+Counterexample at \(p=7\) &
+\texttt{coeffMp\_at\_seven}, \texttt{det\_matB\_at\_seven},
+\texttt{det\_matM\_del\_at\_seven} \\
+Evaluation \(x_{41}=8\) at \(p=41\) &
+\texttt{vDv\_at\_41}, \texttt{coeffX\_at\_41},
+\texttt{det\_matSun320\_at\_41} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{Sun}
+Zhi-Wei Sun.
+\newblock Problems and results on determinants involving Legendre symbols.
+\newblock Preprint, \href{https://arxiv.org/abs/2405.03626v8}{arXiv:2405.03626v8},
+2024.
+
+\bibitem{CS}
+Deyi Chen and Zhi-Wei Sun.
+\newblock On determinants involving
+\(\left(\frac{j+k}{p}\right)\pm\left(\frac{j-k}{p}\right)\).
+\newblock Preprint, \href{https://arxiv.org/abs/2409.08213v4}{arXiv:2409.08213v4},
+2025.
+\end{thebibliography}
+\end{document}
