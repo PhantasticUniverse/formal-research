@@ -1,0 +1,699 @@
+\documentclass[11pt]{amsart}
+\usepackage[letterpaper,margin=1.05in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,enumitem}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks,pdfencoding=auto,unicode]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbf{R}}
+\newcommand{\C}{\mathbf{C}}
+\newcommand{\Q}{\mathbf{Q}}
+\newcommand{\Z}{\mathbf{Z}}
+\newcommand{\F}{\mathbf{F}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\Sha}{\mathrm{III}}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\vol}{vol}
+
+\title[Quartic and Sextic Twisted BSD Coefficients and Phases]{Individual Leading Coefficients and Arithmetic Phases for Quartic and Sextic Dirichlet Twists of Elliptic Curves and Modular Abelian Varieties}
+\author{Xavier Butler \emph{(with AI research assistance)}}
+\date{December 28, 2026}
+
+\begin{document}
+
+\begin{abstract}
+In \emph{Artin twists and the equivariant Birch and Swinnerton-Dyer conjecture}
+(December~25, 2026), individual leading-coefficient rationality and arithmetic
+phase formulas are proved for \emph{cubic} Dirichlet twists ($\ord\chi = 3$,
+$\chi$ even, $\Q(\chi) = \Q(\zeta_3)$), while the general phase problem and the
+remaining conjugate-pair imaginary-quadratic cases—\emph{quartic} ($\ord\chi = 4$,
+$\Q(\chi) = \Q(i)$) and \emph{sextic} ($\ord\chi = 6$, $\Q(\chi) = \Q(\zeta_3)$),
+of \emph{both} even and odd parities—are left unproved.
+
+We resolve both cases completely for arbitrary analytic rank $d \ge 0$ and
+arbitrary parity $\chi(-1) \in \{+1, -1\}$. First, we prove a universal
+complex-period factorization $\Omega_{A,\C} = \Omega_A^+ |\Omega_A^-|$ for every
+abelian variety $A/\R$ of any dimension $g \ge 1$, canceling the component count
+$c_\infty(A) = 2^t$ against the homology index $[H_1 : H_1^+\oplus H_1^-] = 2^{g-t}$.
+Second, for \emph{quartic} twists of any elliptic curve $E/\Q$ with
+$\gcd(a, N_E) = 1$, we construct the Gaussian Hermitian regulator $D$ on
+$M_2 = \ker(1+\gamma^2)$ over $\Z[i]$ and prove that the parity conjecture
+$(-1)^{r_K} = \chi(N_E)^2$ forces $\chi(-N_E) 2^{r_K} \in (\Q(i)^\times)^2$,
+while every Kodaira fiber type satisfies $c_{p^4}(E) = c_{p^2}(E)$, yielding
+$X_\chi(E) \in \Q(i)^\times$ and $\arg X_\chi(E) \in \tfrac{\pi}{4}\Z$.
+Third, for \emph{sextic} twists of any principally polarized abelian variety
+$A/\Q$ of arbitrary dimension $g \ge 1$ with $\gcd(a, N_A) = 1$, we evaluate
+the $\Phi_6$-quotient via the Eisenstein lattice $M_\chi = \ker(1-\gamma+\gamma^2)$
+over $\Z[\zeta_6]$ and prove $X_\chi(A) \in \Q(\zeta_3)^\times$ and
+$\arg X_\chi(A) \in \tfrac{\pi}{6}\Z$.
+Fourth, using Birch--Stevens modular symbols for both parities and
+Friedberg--Hoffstein quadratic-twist transfer with quadratic reciprocity, we
+remove the coprimality restriction $\gcd(a, N) = 1$ for every elliptic curve
+$E/\Q$ (quartic and sextic) and every modular abelian variety $A \sim A_f$
+of trivial nebentypus (sextic). Together with the cubic case, this completes the
+individual leading-coefficient rationality and phase quantization theorem for
+all primitive Dirichlet characters of Dirichlet unit rank zero ($m \in \{3, 4, 6\}$).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $A/\Q$ be a principally polarized abelian variety of dimension $g$ and
+conductor $N_A$, and let $\chi$ be a primitive Dirichlet character of order
+$m \ge 3$ and conductor $a$. In~\cite{SACVII}, the Birch and Swinnerton-Dyer
+formula for abelian varieties over number fields~\cite{SACVI} is used to
+determine the order of vanishing $d = \ord_{s=1} L(A, \chi, s)$ and the product
+of leading coefficients over the Galois orbit of $\chi$. When $\varphi(m) = 2$—that
+is, precisely when $\Q(\chi)$ is an imaginary quadratic field and its unit group
+$\OO_{\Q(\chi)}^\times$ is finite, occurring for $m \in \{3, 4, 6\}$—the orbit
+consists of the single conjugate pair $\{\chi, \bar\chi\}$, so the functional
+equation determines $(L_\chi^*)^2$ from $L_\chi^* L_{\bar\chi}^*$ and the root
+number $\epsilon(A, \chi)$.
+
+In~\cite[\emph{Cubic twists and the Eisenstein point lattice}]{SACVII}, the
+authors carry out the individual leading-coefficient rationality theorem in the
+\emph{cubic} case ($m = 3$, where $\chi$ is necessarily even and $F/\Q$ is
+totally real of degree~$3$), leaving the \emph{quartic} ($m = 4$) and
+\emph{sextic} ($m = 6$) cases—where $\chi$ can be either even or odd, $F/\Q$
+has nontrivial intermediate subfields, and the $2$-primary Tamagawa and
+parity-square obstructions enter nontrivially—unproved. In this paper we
+establish the complete quartic and sextic theory for arbitrary rank $d \ge 0$,
+both parities $\chi(-1) \in \{+1, -1\}$, and arbitrary conductors $a$.
+
+\medskip
+\noindent\textbf{Status of upstream inputs.}
+Our proofs use the Birch and Swinnerton-Dyer leading-coefficient formula over
+number fields~\cite{SACVI} and the component-order and orbit-product theorems
+of~\cite{SACVII} as black-box inputs. As~\cite{SACVI,SACVII} are recent
+unrefereed preprints (December~25, 2026) without independent formalization as
+of this writing, Theorems~\ref{thm:quartic-coprime}--\ref{thm:noncoprime} should
+be read as unconditional deductions from~\cite{SACVI,SACVII} together with
+standard theorems~\cite{APforms,BettsD,Modularity,DeligneConstants,FH,PS,SuzukiPair}.
+
+\subsection{Canonical periods and normalized leading coefficients}
+
+For an abelian variety $A/\Q$ of dimension $g$ with minimal Néron top
+differential $\omega_A$, set $\Omega_A^+ := \int_{A(\R)} |\omega_A| > 0$
+(integrated over all real components) and
+$\Omega_{A,\C} := \int_{A(\C)} |\omega_A|_\C > 0$ using $2\,dx\,dy$ per complex
+coordinate as in~\cite[Equation~(1.4)]{SACVII}. Choosing any $\Z$-basis
+$(\gamma_1^-, \dots, \gamma_g^-)$ of $H_1(A(\C), \Z)^-$ and an integral basis
+of $H^0(\mathcal{A}, \Omega^1)$ with wedge $\omega_A$, define the canonical
+imaginary period
+\[
+  \Omega_A^- := i^g \left|\det\Bigl(\int_{\gamma_k^-} \omega_j\Bigr)\right|
+  \in i^g \R_{>0},
+\]
+so that $\overline{\Omega_A^-} = (-1)^g \Omega_A^-$ and
+$(\Omega_A^{\chi(-1)})^2 = \chi(-1)^g |\Omega_A^{\chi(-1)}|^2$ for any
+Dirichlet character $\chi$ (with $\Omega_A^{\chi(-1)} = \Omega_A^+$ if
+$\chi(-1)=1$ and $\Omega_A^-$ if $\chi(-1)=-1$).
+
+Let $G_\chi := \sum_{j \bmod a} \chi(j) e^{2\pi i j/a}$ be the Gauss sum,
+write $L_\chi^* := L^{(d)}(A, \chi, 1)/d!$ where
+$d = \ord_{s=1} L(A, \chi, s)$, and for any number field $K$ set
+\[
+  S_K(A) := \frac{\#\Sha(A/K)}{t_K(A)\,t_K(A^\vee)} \prod_{v \nmid \infty} c_v(A),
+  \qquad t_K(A) := \#A(K)_{\mathrm{tors}}.
+\]
+Let $F/\Q$ be the cyclic field of degree $m \in \{4, 6\}$ cut out by $\chi$,
+with generator $\gamma \in \Gal(F/\Q)$, and put $M := A(F)/A(F)_{\mathrm{tors}}$,
+equipped with the Poincaré height pairing $h_F$ of~\cite[Equation~(2.1)]{SACVII}
+via the principal polarization.
+
+\begin{definition}[Gaussian and $\Phi_6$-Eisenstein regulators]\label{def:regulators}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Quartic case ($m=4$).} Let $K = F^{\gamma^2}$ be the real quadratic
+  subfield (cut out by $\eta = \chi^2$, of rank $r_K = \rank A(K)$) and put
+  $M_K := \operatorname{im}(A(K)\to M)$ and $M_2 := \ker(1+\gamma^2 : M\to M)$.
+  Then $M_2$ is a torsion-free module of rank $d$ over the Euclidean domain
+  $\Z[i]$ (with $i$ acting as $\gamma$), orthogonal to $M_K$ with finite index
+  $I := [M : M_K + M_2]$. Define the \emph{Gaussian regulator}
+  $D_\chi := \det\bigl(H(e_j, e_k)\bigr) > 0$ in any $\Z[i]$-basis $(e_j)$ of
+  $M_2$, where $H(x,y) := h_F(x,y) - i\,h_F(\gamma x, y)$.
+  \item \emph{Sextic case ($m=6$).} Let $F_2 = F^{\gamma^2}$ (quadratic, cut out
+  by $\eta = \chi^3$, rank $r_0 + r_\eta$) and $F_3 = F^{\gamma^3}$ (cubic, cut
+  out by $\psi = \chi^4$, rank $r_0 + 2 r_\psi$). Put
+  $M_{\mathrm{tr}=0} := \ker(1+\gamma^2+\gamma^4 : M\to M)$,
+  $M_\psi := M_{\mathrm{tr}=0}^{\gamma^3}$, and
+  $M_\chi := \ker(1-\gamma+\gamma^2 : M\to M)$.
+  Then $M_\chi$ is a torsion-free module of rank $d$ over the Euclidean domain
+  $\Z[\zeta_6] = \Z[\zeta_3]$ (with $\zeta_6$ acting as $\gamma$), and the
+  indices $I_{F/F_2} := [M : M_{F_2} + M_{\mathrm{tr}=0}]$,
+  $I_2 := [M_{\mathrm{tr}=0} : M_\psi + M_\chi]$, and
+  $I_{F_3/\Q} := [M_{F_3} : M_0 + M_\psi]$ are finite. Setting
+  $J := (2\gamma - 1)/\sqrt{3}$ on $M_\chi\otimes\R$ (so $J^2 = -1$ and $J$ is
+  skew-adjoint), define the \emph{$\Phi_6$-Eisenstein regulator}
+  $D_\chi := \det\bigl(H(e_j, e_k)\bigr) > 0$ in any $\Z[\zeta_6]$-basis of
+  $M_\chi$, where $H(x,y) := h_F(x,y) - i\,h_F(Jx, y)$.
+\end{enumerate}
+In both cases define the \emph{normalized leading coefficient}
+\[
+  X_\chi(A) := \left(\frac{a}{G_\chi}\right)^g
+               \frac{L_\chi^*}{\Omega_A^{\chi(-1)}\,D_\chi}.
+\]
+\end{definition}
+
+\subsection{Main theorems}
+
+\begin{theorem}[Quartic twists of elliptic curves: coprime conductors]\label{thm:quartic-coprime}
+Let $E/\Q$ be an elliptic curve of conductor $N_E$ and root number $w(E)$, and
+let $\chi$ be a primitive quartic Dirichlet character of conductor $a$ (even or
+odd) with $\gcd(a, N_E) = 1$. Then
+\begin{equation}\label{eq:quartic-square}
+  X_\chi(E)^2 = (-1)^d\,w(E)\,\chi(-N_E)\,2^{r_K}\,\frac{S_F(E)}{I^2 S_K(E)},
+  \qquad
+  X_\chi(E) \in \Q(i)^\times,
+  \qquad
+  X_{\bar\chi}(E) = \overline{X_\chi(E)}.
+\end{equation}
+Moreover, $\arg X_\chi(E) \in \tfrac{\pi}{4}\Z$ is determined modulo~$\pi$ by
+$(-1)^d w(E)\chi(-N_E)(-i)^{r_K \bmod 2} \in \mu_4$.
+\end{theorem}
+
+\begin{theorem}[Sextic twists of abelian varieties: coprime conductors]\label{thm:sextic-coprime}
+Let $A/\Q$ be a principally polarized abelian variety of dimension $g$ and
+conductor $N_A$, and let $\chi$ be a primitive sextic Dirichlet character of
+conductor $a$ (even or odd) with $\gcd(a, N_A) = 1$. Assume the usual
+functional equations with local epsilon factors for $A$, $A^{(\chi^3)}$, and
+$A\otimes\chi$ (automatic for all modular $A_f$ and all elliptic curves). Then
+\begin{equation}\label{eq:sextic-square}
+\begin{gathered}
+  X_\chi(A)^2 = (-3)^{r_\eta + d}\,\chi(N_A)^4\,
+                \frac{S_F(A)\,S_\Q(A)}{\bigl(2^{d - r_\psi} I_{F/F_2} I_2 / I_{F_3/\Q}\bigr)^2\,
+                                       S_{F_2}(A)\,S_{F_3}(A)}, \\
+  X_\chi(A) \in \Q(\zeta_3)^\times,
+  \qquad
+  X_{\bar\chi}(A) = \overline{X_\chi(A)}.
+\end{gathered}
+\end{equation}
+Moreover, $\arg X_\chi(A) \in \tfrac{\pi}{6}\Z$ is determined modulo~$\pi$ by
+$(-3)^{(r_\eta+d)\bmod 2}\chi(N_A)^4$.
+\end{theorem}
+
+\begin{theorem}[Arbitrary conductors for elliptic curves and modular abelian varieties]\label{thm:noncoprime}
+Let $A/\Q$ be a principally polarized abelian variety $\Q$-isogenous to $A_f$
+for a weight-two newform $f$ of trivial nebentypus (in particular, any elliptic
+curve $E/\Q$ by~\cite{Modularity}).
+\begin{enumerate}[label=(\roman*)]
+  \item For every elliptic curve $E/\Q$ and \emph{every} primitive quartic
+  Dirichlet character $\chi$ (even or odd, allowing $\gcd(a, N_E) > 1$),
+  $X_\chi(E) \in \Q(i)^\times$ and $X_{\bar\chi}(E) = \overline{X_\chi(E)}$.
+  \item For every such modular $A \sim A_f$ and \emph{every} primitive sextic
+  Dirichlet character $\chi$ (even or odd, allowing $\gcd(a, N_A) > 1$),
+  $X_\chi(A) \in \Q(\zeta_3)^\times$ and $X_{\bar\chi}(A) = \overline{X_\chi(A)}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Complete imaginary-quadratic classification and arithmetic phase law]\label{cor:classification}
+Let $E/\Q$ be any elliptic curve and let $\chi$ be any primitive Dirichlet
+character whose value field $\Q(\chi)$ has Dirichlet unit rank zero, i.e.\
+$m = \ord(\chi) \in \{3, 4, 6\}$. For every parity $\chi(-1)\in\{+1,-1\}$,
+every conductor $a$, and every analytic rank $d \ge 0$, the normalized leading
+coefficient satisfies $X_\chi(E) \in \Q(\chi)^\times$ and
+$X_{\bar\chi}(E) = \overline{X_\chi(E)}$. When $\gcd(a, N_E) = 1$, the
+leading-term phase $\theta_\chi = \arg L^*(E, \chi, 1) \in \R/\pi\Z$ is given
+arithmetically by
+\[
+  e^{2i\theta_\chi} = (-1)^d\,w(E)\,\chi(N_E)\,\frac{G_\chi^2}{a},
+\]
+with quantized normalized phase $\arg X_\chi(E) \in \tfrac{\pi}{4}\Z$ for $m=4$
+and $\arg X_\chi(E) \in \tfrac{\pi}{6}\Z$ for $m \in \{3, 6\}$.
+\end{corollary}
+
+\section{Universal complex-period factorization and Kodaira stability}\label{sec:prelim}
+
+\begin{lemma}[Universal complex-period factorization]\label{lem:complex-period}
+For every abelian variety $A/\R$ of dimension $g \ge 1$,
+\[
+  \Omega_{A,\C} = \Omega_A^+ \cdot |\Omega_A^-|.
+\]
+\end{lemma}
+
+\begin{proof}
+The integral Betti homology $\Lambda = H_1(A(\C), \Z)$ is a free $\Z$-module of
+rank~$2g$ with complex conjugation involution $\sigma_\infty$ having $\pm 1$
+eigenspaces $\Lambda^\pm$ each of rank~$g$. By the integral classification of
+$\Z[\sigma_\infty]$-lattices, $\Lambda \cong (\Z_+\oplus\Z_-)^t \oplus \Z[\sigma_\infty]^{g-t}$
+for a unique integer $0 \le t \le g$. Here $H^1(\Gal(\C/\R), \Lambda) \cong (\Z/2\Z)^t$,
+so $A(\R)$ has $c_\infty(A) = 2^t$ connected components, whereas the sublattice
+$\Lambda^+\oplus\Lambda^-$ has index $[\Lambda : \Lambda^+\oplus\Lambda^-] = 2^{g-t}$
+in $\Lambda$ (each $\Z[\sigma_\infty]$-summand contributes index~$2$).
+Writing $V_+ := \vol(\Lambda^+)$ and $V_- := |\Omega_A^-| = \vol(\Lambda^-)$ for
+the covolumes with respect to $\omega_A$ on $H^0(A(\R),\Omega^1)$ and
+$i H^0(A(\R),\Omega^1)$, we have $\Omega_A^+ = c_\infty(A)\,V_+ = 2^t V_+$ and
+$\vol_{\R^{2g}}(\C^g/\Lambda) = V_+ V_- / [\Lambda : \Lambda^+\oplus\Lambda^-] = 2^{t-g} V_+ V_-$.
+Because $|\omega_A|_\C$ uses $2\,dx\,dy$ per complex coordinate,
+\[
+  \Omega_{A,\C} = 2^g \vol_{\R^{2g}}(\C^g/\Lambda)
+                = 2^g \cdot 2^{t-g} V_+ V_-
+                = (2^t V_+)\,V_-
+                = \Omega_A^+ \cdot |\Omega_A^-|. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Quartic Kodaira stability]\label{lem:kodaira-stability}
+Let $E/\Q_p$ be any elliptic curve over a $p$-adic field ($p$ arbitrary,
+including $p = 2, 3$), and let $c_{p^f}(E)$ denote the Tamagawa number of $E$
+over the unramified extension $\Q_{p^f}/\Q_p$. Then
+\[
+  c_{p^4}(E) = c_{p^2}(E).
+\]
+Consequently, for any cyclic quartic extension $F/\Q$ with quadratic subfield
+$K$ and any prime $p$ unramified in $F$, the Tamagawa ratio
+$\bigl(\prod_{w\mid p} c_w(E/F)\bigr) / \bigl(\prod_{v\mid p} c_v(E/K)\bigr)$
+is a rational square.
+\end{lemma}
+
+\begin{proof}
+Let $\Phi$ be the geometric Néron component group of $E/\overline{\F}_p$ with
+Frobenius action $\sigma \in \operatorname{Aut}(\Phi)$, so
+$c_{p^f}(E) = \#\Phi^{\sigma^f}$. We check every Kodaira fiber type:
+\begin{itemize}
+  \item For $I_0$, $II$, $II^*$ ($\#\Phi = 1$) and $III$, $III^*$
+  ($\Phi\cong\Z/2\Z$), $\sigma$ acts trivially, so $c_{p^4} = c_{p^2}$.
+  \item For $I_n$ ($n\ge 1$), $IV$, $IV^*$, and $I_n^*$ ($n\ge 1$), the image
+  of $\sigma$ in $\operatorname{Aut}(\Phi)$ has order dividing~$2$ (on $I_n$ and
+  $IV, IV^*$ by negation; on $I_n^*$ by swapping the two far multiplicity-$1$
+  components of the $D_{n+4}$ dual graph), so $\sigma^2 = 1$ and hence
+  $c_{p^4} = c_{p^2} = \#\Phi$.
+  \item For $I_0^*$, $\Phi \cong \Z/2\Z \times \Z/2\Z$ and
+  $\operatorname{Aut}(\Phi) \cong S_3$. For every $\sigma \in S_3$, $\sigma^2$
+  has order $1$ or $3$, so $\langle \sigma^4 \rangle = \langle \sigma^2 \rangle$
+  and $\Phi^{\sigma^4} = \Phi^{\sigma^2}$, giving $c_{p^4} = c_{p^2} \in \{1, 4\}$.
+\end{itemize}
+For the second claim, let $p$ be unramified in $F/\Q$. If $p$ splits completely
+in $F$, the ratio is $c_p^4 / c_p^2 = c_p^2$; if $p$ splits in $K$ and is inert
+in $F/K$, it is $c_{p^2}^2 / c_p^2 = (c_{p^2}/c_p)^2$; if $p$ is inert in $F$,
+it is $c_{p^4}/c_{p^2} = 1$. All three are rational squares.
+\end{proof}
+
+\section{Proofs of Theorems~\texorpdfstring{\ref{thm:quartic-coprime}}{1.2} and~\texorpdfstring{\ref{thm:sextic-coprime}}{1.3}}\label{sec:coprime-proofs}
+
+\subsection{Regulator quotients}
+
+\begin{lemma}[Gaussian and $\Phi_6$-Eisenstein regulator formulas]\label{lem:reg-formulas}
+With the notation of Definition~\ref{def:regulators}:
+\begin{enumerate}[label=(\roman*)]
+  \item In the quartic case ($m=4$),
+  \[
+    \frac{R_F(A)}{R_K(A)} = \frac{2^{r_K}\,D_\chi^2}{I^2}.
+  \]
+  \item In the sextic case ($m=6$),
+  \[
+    \frac{R_F(A)\,R_\Q(A)}{R_{F_2}(A)\,R_{F_3}(A)}
+    = 3^{r_\eta + d}\,D_\chi^2\,
+      \left(\frac{2^{r_\psi - d}\,I_{F_3/\Q}}{I_{F/F_2}\,I_2}\right)^2.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Since $1+\gamma^2 = \Tr_{F/K}$ is adjoint to inclusion $M_K \hookrightarrow M$,
+$M_2$ is orthogonal to $M_K$, and $2M \subset M_K + M_2$ since
+$2x = (x+\gamma^2 x) + (x-\gamma^2 x)$. By~\cite[Equation~(2.1)]{SACVII},
+$h_F|_{M_K} = [F:K]\,h_K = 2 h_K$, contributing $2^{r_K} R_K(A)$ on $M_K$.
+On $M_2$, write $H(e_j, e_k) = A_{jk} + i B_{jk}$ in a $\Z[i]$-basis
+$(e_1, \dots, e_d)$. Since $\gamma$ is an isometry with $\gamma^2 = -1$,
+$h_F(\gamma e_j, e_k) = -B_{jk}$, $h_F(e_j, \gamma e_k) = B_{jk}$, and
+$h_F(\gamma e_j, \gamma e_k) = A_{jk}$. Hence the real Gram matrix of $h_F$ on
+$(e_1, \dots, e_d, \gamma e_1, \dots, \gamma e_d)$ is the block matrix
+$\bigl(\begin{smallmatrix}A&B\\-B&A\end{smallmatrix}\bigr)$, whose determinant
+equals $|\det(A+iB)|^2 = D_\chi^2$. Dividing by $I^2 = [M : M_K + M_2]^2$ yields~(i).
+
+(ii) Over the cubic extension $F/F_2$, $M_{F_2}$ (rank $r_0+r_\eta$) and
+$M_{\mathrm{tr}=0}$ are orthogonal with $h_F|_{M_{F_2}} = 3 h_{F_2}$, giving
+$R_F(A)/R_{F_2}(A) = 3^{r_0+r_\eta}\det(h_F|_{M_{\mathrm{tr}=0}}) / I_{F/F_2}^2$.
+Inside $M_{\mathrm{tr}=0}$, the involution $\gamma^3$ splits $M_\psi$ (rank
+$2 r_\psi$, eigenvalue $+1$) and $M_\chi$ (rank $2d$, eigenvalue $-1$)
+orthogonally with index $I_2$, so
+$\det(h_F|_{M_{\mathrm{tr}=0}}) = \det(h_F|_{M_\psi})\,\det(h_F|_{M_\chi}) / I_2^2$.
+Since $h_F|_{M_\psi} = 2 h_{F_3}|_{M_\psi}$ on a lattice of rank $2 r_\psi$,
+$\det(h_F|_{M_\psi}) = 2^{2 r_\psi}\det(h_{F_3}|_{M_\psi})$. Meanwhile, on
+$M_\chi$ with $\Z[\zeta_6]$-basis $(e_1, \dots, e_d)$, passing from the
+orthonormal real basis $(1, i)$ to $(1, \zeta_6)$ multiplies the real Gram
+determinant by $(\sqrt{3}/2)^{2d} = (3/4)^d$, giving
+$\det(h_F|_{M_\chi}) = (3/4)^d D_\chi^2$. Finally,
+$R_{F_3}(A)/R_\Q(A) = 3^{r_0}\det(h_{F_3}|_{M_\psi}) / I_{F_3/\Q}^2$.
+Dividing the two ratios cancels $\det(h_{F_3}|_{M_\psi})$ and $3^{r_0}$ and
+gives~(ii).
+\end{proof}
+
+\subsection{Archimedean periods and root numbers for both parities}
+
+For any primitive character $\chi$ of conductor $a$ coprime to $N_A$, the
+conductor--discriminant formula gives $|D_F|/|D_K| = a^2$ when $m = 4$ (as
+$|D_F| = a_0 a^2$ and $|D_K| = a_0$ for $a_0 = \operatorname{cond}(\chi^2)$)
+and $|D_F|\,|D_\Q| / (|D_{F_2}|\,|D_{F_3}|) = a^2$ when $m = 6$ (as
+$|D_F| = a_2 a_3^2 a^2$, $|D_{F_2}| = a_2$, $|D_{F_3}| = a_3^2$). Since
+$\gcd(a, N_A) = 1$, minimal differentials of $A/\Q$ stay minimal everywhere in
+$F$, so Lemma~\ref{lem:complex-period} yields, for \emph{both} parities
+$\chi(-1) \in \{+1, -1\}$:
+\begin{equation}\label{eq:period-quotients}
+  \frac{\Omega_F(A)}{\Omega_K(A)}
+  = \frac{|\Omega_A^{\chi(-1)}|^2}{a^g} \quad (m=4),
+  \qquad
+  \frac{\Omega_F(A)\,\Omega_\Q(A)}{\Omega_{F_2}(A)\,\Omega_{F_3}(A)}
+  = \frac{|\Omega_A^{\chi(-1)}|^2}{a^g} \quad (m=6).
+\end{equation}
+Indeed, for even $\chi$ all fields are totally real with net real-place
+exponent $4-2 = 2$ ($m=4$) or $6+1-2-3 = 2$ ($m=6$), giving $(\Omega_A^+)^2/a^g$;
+for odd $\chi$ the net $(r_1, r_2)$-exponent is $(0-2, 2-0) = (-2, 2)$ ($m=4$,
+since $K$ is always real quadratic as $\chi^2(-1)=1$) or
+$(0+1-0-3, 3+0-1-0) = (-2, 2)$ ($m=6$, where $F$ and $F_2$ are totally
+imaginary while $F_3$ and $\Q$ are totally real), giving
+$(\Omega_A^+)^{-2}\Omega_{A,\C}^2 / a^g = |\Omega_A^-|^2/a^g$.
+
+Next, for any $\chi$ (even or odd) with $\gcd(a, N_A) = 1$, Deligne's
+local epsilon-factor formulas~\cite[(3.4.3.2), (5.5.1), (5.5.3),
+(8.12.1)--(8.12.4)]{DeligneConstants} give
+\begin{equation}\label{eq:global-root}
+  \epsilon(A, \chi) = \epsilon(A)\,\chi(N_A)\,\left(\frac{G_\chi}{\sqrt{a}}\right)^{2g}.
+\end{equation}
+Here infinity contributes no factor since tensoring the real Weil parameter of
+$A$ by $\operatorname{sgn}$ preserves it; unramified places $p \mid N_A$
+contribute $\chi(p)^{\ord_p N_A}$; and ramified places $p \mid a$ contribute the
+$2g$-th power of the finite local root number of $\chi_p$, whose product is
+$\bigl(\epsilon(\chi)/\epsilon_\infty(\chi)\bigr)^{2g} = (G_\chi/\sqrt{a})^{2g}$
+for both even and odd $\chi$ (when $\chi$ is odd, $\epsilon(\chi) = G_\chi/(i\sqrt{a})$
+and $\epsilon_\infty(\chi) = i^{-1}$, so the $i$ cancels before squaring).
+
+\begin{proof}[Proof of Theorem~\ref{thm:quartic-coprime}]
+By~\cite[Equation~(1.4) and Equation~(3.1)]{SACVII},
+$L_\chi^* L_{\bar\chi}^* = \mathcal{B}(E/F)/\mathcal{B}(E/K)$ and
+$(L_\chi^*)^2 = (-1)^d \epsilon(E, \chi) L_\chi^* L_{\bar\chi}^*$.
+Dividing by $\bigl(\frac{G_\chi}{a}\Omega_E^{\chi(-1)} D_\chi\bigr)^2$,
+using $(\Omega_E^{\chi(-1)})^2 = \chi(-1)|\Omega_E^{\chi(-1)}|^2$,
+Lemma~\ref{lem:reg-formulas}(i), \eqref{eq:period-quotients}, and
+\eqref{eq:global-root} (with $g=1$) gives the exact square formula
+\eqref{eq:quartic-square}:
+\[
+  X_\chi(E)^2 = (-1)^d\,w(E)\,\chi(-N_E)\,2^{r_K}\,\frac{S_F(E)}{I^2 S_K(E)}.
+\]
+Now inspect every factor on the right-hand side inside $\Q(i)^\times$:
+\begin{enumerate}[label=(\arabic*)]
+  \item For an elliptic curve $E$, $\#\Sha(E/F)$ and $\#\Sha(E/K)$ are finite
+  squares by the alternating Cassels--Tate pairing, and $t_F(E)^2/t_K(E)^2$ is
+  a square. By Lemma~\ref{lem:kodaira-stability}, the Tamagawa ratio at every
+  prime $p \mid N_E$ (unramified in $F$) is a rational square. Hence
+  $S_F(E)/(I^2 S_K(E)) \in (\Q^\times)^2 \subset (\Q(i)^\times)^2$.
+  \item By BSD parity for $E/\Q$ and $E^{(\eta)}/\Q$ ($\eta = \chi^2$, even
+  and coprime to $N_E$),
+  \[
+    (-1)^{r_K} = w(E)\,w(E^{(\eta)})
+               = w(E)\cdot \bigl(w(E)\,\eta(N_E)\bigr)
+               = \eta(N_E) = \chi(N_E)^2.
+  \]
+  Since $-1 = i^2 \in (\Q(i)^\times)^2$ and $2 = -i(1+i)^2$: if
+  $\chi(N_E) \in \{\pm 1\}$, then $r_K$ is even, so
+  $\chi(-N_E)\,2^{r_K} \in \pm (\Q^\times)^2 \subset (\Q(i)^\times)^2$; if
+  $\chi(N_E) \in \{\pm i\}$, then $r_K$ is odd, so
+  $\chi(-N_E)\,2^{r_K} \in (\pm i)(-i)\cdot(\Q(i)^\times)^2 = \pm (\Q(i)^\times)^2 \subset (\Q(i)^\times)^2$.
+  Multiplying by $(-1)^d w(E) \in \{\pm 1\} \subset (\Q(i)^\times)^2$ proves
+  $X_\chi(E)^2 \in (\Q(i)^\times)^2$.
+\end{enumerate}
+Hence $X_\chi(E) \in \Q(i)^\times$. Since $X_\chi(E)^2$ lies in
+$\Q^\times \cdot \mu_4$, its square root lies in $\Q^\times \cdot \{1, i, 1+i, 1-i\}$,
+giving $\arg X_\chi(E) \in \tfrac{\pi}{4}\Z$. Conjugacy
+$X_{\bar\chi}(E) = \overline{X_\chi(E)}$ follows from the Taylor coefficients,
+$\overline{G_\chi} = \chi(-1)G_{\bar\chi}$, and
+$\overline{\Omega_E^{\chi(-1)}} = \chi(-1)\Omega_E^{\chi(-1)}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sextic-coprime}]
+Here $L_\chi^* L_{\bar\chi}^* = \frac{\mathcal{B}(A/F)\mathcal{B}(A/\Q)}{\mathcal{B}(A/F_2)\mathcal{B}(A/F_3)}$
+and $(L_\chi^*)^2 = (-1)^d \epsilon(A, \chi) L_\chi^* L_{\bar\chi}^*$.
+Dividing by $\bigl((G_\chi/a)^g \Omega_A^{\chi(-1)} D_\chi\bigr)^2$ and
+substituting $(\Omega_A^{\chi(-1)})^2 = \chi(-1)^g |\Omega_A^{\chi(-1)}|^2$,
+Lemma~\ref{lem:reg-formulas}(ii), \eqref{eq:period-quotients}, and
+\eqref{eq:global-root} yields
+\[
+  X_\chi(A)^2 = (-1)^d\,\epsilon(A)\,\chi(-1)^g\,\chi(N_A)\,3^{r_\eta + d}\,
+                \frac{S_F(A)\,S_\Q(A)}{\bigl(2^{d - r_\psi} I_{F/F_2} I_2 / I_{F_3/\Q}\bigr)^2\,
+                                       S_{F_2}(A)\,S_{F_3}(A)}.
+\]
+Since $\eta = \chi^3$ has $\eta(-1) = \chi(-1)$ and
+$\gcd(\operatorname{cond}(\eta), N_A) = 1$, \eqref{eq:global-root} for $\eta$
+gives
+\[
+  (-1)^{r_\eta} = \epsilon(A^{(\eta)})
+  = \epsilon(A)\,\eta(N_A)\,\eta(-1)^g
+  = \epsilon(A)\,\chi(N_A)^3\,\chi(-1)^g
+\]
+(using $G_\eta^2/\operatorname{cond}(\eta) = \eta(-1)$). Substituting
+$\epsilon(A)\,\chi(-1)^g = (-1)^{r_\eta}\,\chi(N_A)^3$ cancels both
+$\epsilon(A)$ and $\chi(-1)^g$ and gives \eqref{eq:sextic-square}:
+\[
+  (-1)^d\,\epsilon(A)\,\chi(-1)^g\,\chi(N_A)\,3^{r_\eta + d}
+  = (-3)^{r_\eta + d}\,\chi(N_A)^4.
+\]
+Now check the remaining factors:
+\begin{enumerate}[label=(\arabic*)]
+  \item Since $[F : F_2] = [F_3 : \Q] = 3$ is odd, the two ratios
+  $\#\Sha(A/F)/\#\Sha(A/F_2)$ and $\#\Sha(A/F_3)/\#\Sha(A/\Q)$ are rational
+  squares: odd-primary parts are squares by Cassels--Tate duality~\cite{PS},
+  while the $2$-primary quotients carry a $\Z_2[\zeta_3]$-action whose
+  composition factors all have order~$4$
+  (see~\cite[Section~3.3]{SACVII} and~\cite{MorganParity,CesParity}).
+  \item At every prime $p \mid N_A$ (unramified in $F$), put
+  $f := \ord(\chi(p)) \in \{1,2,3,6\}$. The local Tamagawa ratio in
+  $S_F S_\Q / (S_{F_2} S_{F_3})$ is $c_p^6 c_p / (c_p^2 c_p^3) = c_p^2$
+  ($f=1$), $c_{p^2}^3 c_p / (c_{p^2} c_p^3) = (c_{p^2}/c_p)^2$ ($f=2$),
+  $c_{p^3}^2 c_p / (c_p^2 c_{p^3}) = c_{p^3}/c_p$ ($f=3$), or
+  $c_{p^6} c_p / (c_{p^2} c_{p^3}) = (c_{p^6}/c_{p^2})(c_p/c_{p^3})$ ($f=6$).
+  By~\cite[Lemma~3.5]{SACVII} (after Betts--Dokchitser~\cite{BettsD} and
+  Suzuki~\cite{SuzukiPair}), unramified odd-degree base change multiplies
+  Tamagawa numbers by a rational square, so every case is a rational square.
+  \item Inside $\Q(\zeta_3)^\times$, both $-3 = (1 + 2\zeta_3)^2$ and the cube
+  root of unity $\chi(N_A)^4 = (\chi(N_A)^2)^2$ are squares.
+\end{enumerate}
+Hence $X_\chi(A)^2 \in (\Q(\zeta_3)^\times)^2$, so $X_\chi(A) \in \Q(\zeta_3)^\times$,
+$\arg X_\chi(A) \in \tfrac{\pi}{6}\Z$, and $X_{\bar\chi}(A) = \overline{X_\chi(A)}$.
+\end{proof}
+
+\section{Arbitrary conductors: proof of Theorem~\texorpdfstring{\ref{thm:noncoprime}}{1.4} and Corollary~\texorpdfstring{\ref{cor:classification}}{1.5}}\label{sec:noncoprime}
+
+\begin{proof}[Proof of Theorem~\ref{thm:noncoprime}]
+Let $L = \Q(\chi)$ ($L = \Q(i)$ for $m=4$ and $L = \Q(\zeta_3)$ for $m=6$),
+and let $E_f$ be the totally real Hecke field of $f$ (degree $g = [E_f : \Q]$;
+$g=1$ in part~(i)).
+
+\emph{Step 1: The rank-zero case ($L(A, \chi, 1) \ne 0$).}
+Using $J_0(N) \to A_f \to A$ over $\Q$ (sending $\infty \mapsto 0$), by
+Manin--Drinfeld~\cite[Theorem~2.1.3]{Cremona} each cusp $j/a$ maps to a torsion
+point of order dividing some $b \ge 1$, defining rational loops
+$\gamma_{j/a} \in H_1(A(\C), \Q)$ satisfying
+$\sigma_\infty(\gamma_{j/a}) = \gamma_{-j/a}$. Form the twisted modular symbol
+\[
+  w_\chi := \sum_{j \bmod a} \bar\chi(j)\,\gamma_{j/a} \in H_1(A(\C), L).
+\]
+Then $\sigma_\infty(w_\chi) = \sum_j \bar\chi(j)\,\gamma_{-j/a} = \chi(-1)\,w_\chi$,
+so $w_\chi \in H_1(A(\C), L)^{\chi(-1)}$ for \emph{both} parities
+$\chi(-1) \in \{+1, -1\}$. For each embedding $\sigma : E_f \hookrightarrow \R$,
+the Birch--Stevens Mellin transform~\cite[Proposition~3.2]{KrizNordentoft} with
+$\sum_{j\bmod a}\bar\chi(j) e^{2\pi i nj/a} = G_{\bar\chi}\chi(n) = \chi(-1)\frac{a}{G_\chi}\chi(n)$
+evaluates
+\[
+  \int_{w_\chi} 2\pi i\,f^\sigma(z)\,dz
+  = \chi(-1)\,\frac{a}{G_\chi}\,L_{(a)}(f^\sigma, \chi, 1).
+\]
+Since $L(A, \chi, 1) \ne 0$ and the omitted local factors at $p \mid \gcd(a, N)$
+are regular and nonzero at $s = 1$, we have $w_\chi \ne 0$. Because $E_f$ is
+totally real and $L$ is imaginary quadratic, $E_f \otimes_\Q L$ is a field of
+degree $g$ over $L$, so $w_\chi$ generates the $g$-dimensional $L$-space
+$H_1(A(\C), L)^{\chi(-1)}$ over $E_f \otimes_\Q L$. Forming the period matrix
+$P$ on $(e_j w_\chi)$ for a $\Q$-basis $(e_j)$ of $E_f$, comparing with a
+$\Z$-basis of $H_1(A(\C),\Z)^{\chi(-1)}$ gives
+$\det(P) \in \Omega_A^{\chi(-1)} L^\times$, while the eigenbasis change $C$
+satisfies $\det(C)/\det(\sigma e_j) \in \Q^\times$ by the $q$-expansion
+principle. Thus $(a/G_\chi)^g L_{(a)}(A, \chi, 1) / \Omega_A^{\chi(-1)} \in L^\times$.
+Restoring the local Euler factors at $p \mid \gcd(a, N)$ multiplies by an
+element of $L^\times$ (by~\cite[Lemma~3.2 and Proposition~3.3]{SACVII} with the
+$L$-rational character idempotent), proving $X_\chi(A) \in L^\times$ whenever
+$L(A, \chi, 1) \ne 0$.
+
+\emph{Step 2: Quadratic-twist transfer for arbitrary rank $d \ge 0$.}
+Since $\ord(\chi) \in \{4, 6\}$, $\chi^2 \ne 1$, so the unitary cuspidal
+representation attached to $f \otimes \chi$ has nontrivial central character
+$\chi^2$ and is non-self-dual. By Friedberg--Hoffstein~\cite{FH} in the form
+of Anandavardhanan--Prasad~\cite[Theorem~10.6]{APforms}, there exists a
+primitive quadratic character $\tau$ of fundamental discriminant $D_\tau > 0$,
+locally trivial at $\infty$ and at every prime dividing $2 a N_A$ (so
+$D_\tau \equiv 1 \pmod 8$, $\gcd(D_\tau, 2 a N_A) = 1$, and $\tau(q) = +1$ for
+every $q \mid 2 a N_A$), such that $L(f \otimes \tau, \chi, 1) \ne 0$.
+Let $B := A^{(\tau)}$ be the quadratic twist of $A$ by $\tau$; then
+$B \sim A_{f\otimes\tau}$ has trivial nebentypus, Hecke field $E_f$, and
+$L(B, \chi, 1) \ne 0$, so $X_\chi(B) \in L^\times$ by Step~1.
+
+Compare $X_\chi(A)^2 / X_\chi(B)^2$ via the orbit-product and functional-equation
+identity $(L_\chi^*)^2 = (-1)^d \epsilon(\,\cdot\,, \chi) L_\chi^* L_{\bar\chi}^*$:
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Periods:} Because $D_\tau > 0$ is odd and coprime to $2 a N_A$,
+  the real isomorphism $A \xrightarrow{\sim} B$ scales minimal differentials by
+  $D_\tau^{-1/2}$ at $\infty$ (hence $\Omega_B^\pm = D_\tau^{-1/2}\Omega_A^\pm$
+  and $\Omega_{B,\C} = D_\tau^{-g}\Omega_{A,\C}$), while $A \cong B$ locally
+  over $\Q_p$ for every $p \mid a$. All powers of $D_\tau$ cancel in the
+  archimedean ratios~\eqref{eq:period-quotients} (whose net exponent equals
+  $2g$, matching $|\Omega^{\chi(-1)}|^2$), and all ramified differential-lattice
+  corrections at $v \mid a$ cancel identically between $A$ and $B$.
+  \item \emph{Tamagawa and $\Sha$ ratios:} At every prime $p \mid a$, $A \cong B$
+  over $\Q_p$, so all ramified Tamagawa factors cancel identically between $A$
+  and $B$. At every $p \nmid a$, the unramified Tamagawa ratios and all $\Sha$
+  ratios are rational squares for both $A$ and $B$ (by
+  Lemma~\ref{lem:kodaira-stability} for $g=1$, $m=4$; and by~\cite[Lemma~3.5]{SACVII}
+  and odd-degree $\Z_2[\zeta_3]$-descent for all $g \ge 1$, $m=6$).
+  \item \emph{Root numbers and rank parities:} At $\infty$ and every $p \mid 2 a N_A$,
+  $A \cong B$ locally, so all local epsilon ratios equal~$1$. At each
+  $p \mid D_\tau$, $A$ has good reduction while $B = A^{(\tau)}$ has conductor
+  exponent $2g$, and $\chi$ is unramified at $p$; hence
+  $\epsilon_p(B,\chi)/\epsilon_p(B) = \chi(p)^{2g}$ and
+  $\epsilon(B,\chi)/\epsilon(A,\chi) = (\epsilon(B)/\epsilon(A))\,\chi(D_\tau)^{2g}$.
+  Because $\tau$ is locally trivial at $\infty$ and at all $p \mid 2 a N_A$, we
+  have $\epsilon(B)/\epsilon(A) = \tau(-1)^g \tau(N_A) = +1$, and similarly
+  $\epsilon(B^{(\eta)})/\epsilon(A^{(\eta)}) = +1$ (since $\eta$ is unramified
+  at $p \mid D_\tau$ and $\eta(p)^{2g} = 1$). Therefore
+  $r_K(A) \equiv r_K(B) \pmod 2$ (for $m=4$) and
+  $r_\eta(A) \equiv r_\eta(B) \pmod 2$ (for $m=6$).
+  \begin{itemize}
+    \item For $m=4$ ($g=1$): $\chi^2 = \eta$ has conductor $a_0 \mid a$. Because
+    $D_\tau > 0$, $D_\tau \equiv 1 \pmod 8$, and $\tau(q) = +1$ for all
+    $q \mid a_0$, quadratic reciprocity gives $\chi(D_\tau)^2 = \eta(D_\tau) = +1$.
+    Hence $(X_\chi(A)/X_\chi(B))^2 \in (-1)^{d(A)}(\Q^\times)^2 \subset (\Q(i)^\times)^2$.
+    \item For $m=6$ (any $g \ge 1$): $\chi(D_\tau)^{2g} \in \mu_3 \subset (\Q(\zeta_3)^\times)^2$
+    automatically, while $3^{r_\eta(A)-r_\eta(B)} \in (\Q^\times)^2$ and
+    $(-3)^{d(A)} \in (\Q(\zeta_3)^\times)^2$. Hence
+    $(X_\chi(A)/X_\chi(B))^2 \in (\Q(\zeta_3)^\times)^2$.
+  \end{itemize}
+\end{enumerate}
+Since $X_\chi(B) \in L^\times$, we conclude $X_\chi(A) \in L^\times$ in both
+cases, with $X_{\bar\chi}(A) = \overline{X_\chi(A)}$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:classification}]
+The cubic case is~\cite[Corollary~3.7]{SACVII}, and the quartic and sextic
+cases are Theorems~\ref{thm:quartic-coprime}--\ref{thm:noncoprime}. When
+$\gcd(a, N_E) = 1$, $e^{2i\theta_\chi} = L_\chi^*/\overline{L_\chi^*} = (-1)^d \epsilon(E,\chi)$
+combines with~\eqref{eq:global-root} to give the stated phase formula.
+\end{proof}
+
+\begin{remark}[Obstruction at $m = 4$ for $g \ge 2$ and at $\varphi(m) \ge 4$]
+For quartic twists ($m = 4$) of a principally polarized abelian variety $A/\Q$
+of dimension $g \ge 2$, the proof of Theorem~\ref{thm:quartic-coprime} goes
+through identically whenever the $2$-primary ratio
+$\bigl(\#\Sha(A/F)/\#\Sha(A/K)\bigr)\prod_{p \text{ inert}} c_{p^4}(A)/c_{p^2}(A)$
+is a rational square (in particular, whenever $A$ has zero $2$-primary
+Poonen--Stoll deficiency~\cite{PS} over $K$ and $F$ and $c_{p^4}(A)/c_{p^2}(A)$
+is a square). By contrast, for $\varphi(m) \ge 4$ (beginning at $m = 5$), the
+real unit group $\OO_{\Q(\zeta_m)^+}^\times$ has positive rank, obstructing
+orbit-product determination of individual leading coefficients (as illustrated
+by~\cite[Example~3]{DEW} and~\cite[Section~3.2]{SACVII}).
+\end{remark}
+
+\section{Formal and computational verification}\label{sec:verification}
+
+The proofs above are accompanied by two independent verification artifacts:
+\begin{itemize}
+  \item \texttt{lean/QuarticSexticBSD.lean} (standalone Lean~4.37.1, zero
+  \texttt{sorry}, zero external dependencies): machine-checks the Gaussian
+  parity-square cancellation over $\Z[i]$ for all $z \in \mu_4$ and signs, the
+  Eisenstein square cancellation $(-3)^e z^4 \in (\Z[\zeta_3])^2$ for all
+  $z \in \mu_6$, the Kodaira Type~$I_0^*$ quartic stability
+  $c_{p^4} = c_{p^2}$ across all $\sigma \in S_3$, and the archimedean
+  period-exponent identities for both parities.
+  \item \texttt{verify\_quartic\_sextic.py}: executes four verification suites:
+  (1)~Gaussian and $\Phi_6$-Eisenstein regulator identities across $50$ random
+  height lattices; (2)~exact numerical evaluation to $12+$ digits on $11a1$
+  (rank~$0$, $\Delta < 0$: $X_{\chi_5} = i$, $X_{\chi_{17}} = 10 - 10i$,
+  $X_{\chi_7} = 1 + \zeta_6$) and $37a1$ (rank~$1$, $\Delta > 0$:
+  $X_{\chi_{17}} = 1 - i$, $X_{\chi_7} = 2\zeta_6$, $X_{\chi_{13}} = 1 - \zeta_6$,
+  plus the genuine rank-$1$ odd quartic derivative $L'(37a1, \chi_5, 1)$
+  confirming $\operatorname{Im}/\operatorname{Re} = -1$ to $10^{-13}$,
+  i.e.\ $\arg X_{\chi_5} = 3\pi/4$); (3)~non-coprime conductor verification on
+  $15a1 \otimes \chi_5$ ($\gcd = 5$, yielding $X_{\chi_5} = -1 + i$) and
+  $14a1 \otimes \chi_7$ ($\gcd = 7$, yielding $X_{\chi_7} = \zeta_6$);
+  and (4)~exhaustive Kodaira stability and Tamagawa square-ratio checks across
+  all $12$ fiber-action types.
+\end{itemize}
+
+\medskip
+\noindent\textbf{AI-assistance disclosure.}
+This manuscript, its Lean~4 formalization, and its Python verification suite
+were developed with AI research assistance (Antigravity); all proofs,
+citations, and numerical computations were audited against the primary sources.
+
+\begin{thebibliography}{12}
+\bibitem{APforms} U.~K.~Anandavardhanan and D.~Prasad,
+\emph{A local-global question in automorphic forms},
+Compos.\ Math.\ \textbf{149} (2013), 959--995.
+
+\bibitem{BettsD} L.~A.~Betts and V.~Dokchitser,
+\emph{Variation of Tamagawa numbers of semistable abelian varieties in field extensions},
+with an appendix by V.~Dokchitser and A.~Morgan,
+Math.\ Proc.\ Cambridge Philos.\ Soc.\ \textbf{166} (2019), 487--521.
+
+\bibitem{Modularity} C.~Breuil, B.~Conrad, F.~Diamond and R.~Taylor,
+\emph{On the modularity of elliptic curves over $\Q$: wild $3$-adic exercises},
+J.\ Amer.\ Math.\ Soc.\ \textbf{14} (2001), 843--939.
+
+\bibitem{CesParity} K.~\v{C}esnavi\v{c}ius,
+\emph{The $\ell$-parity conjecture over the constant quadratic extension},
+Math.\ Proc.\ Cambridge Philos.\ Soc.\ \textbf{165} (2018), 385--409.
+
+\bibitem{Cremona} J.~E.~Cremona,
+\emph{Algorithms for Modular Elliptic Curves},
+2nd ed., Cambridge University Press, Cambridge, 1997.
+
+\bibitem{DeligneConstants} P.~Deligne,
+\emph{Les constantes des \'equations fonctionnelles des fonctions $L$},
+in \emph{Modular Functions of One Variable~II}, Lecture Notes in Math.\ \textbf{349},
+Springer, Berlin, 1973, 501--597.
+
+\bibitem{DEW} V.~Dokchitser, R.~Evans and H.~Wiersema,
+\emph{On a BSD-type formula for $L$-values of Artin twists of elliptic curves},
+J.\ Reine Angew.\ Math.\ \textbf{773} (2021), 199--230.
+
+\bibitem{FH} S.~Friedberg and J.~Hoffstein,
+\emph{Nonvanishing theorems for automorphic $L$-functions on $\mathrm{GL}(2)$},
+Ann.\ of Math.\ (2) \textbf{142} (1995), 385--423.
+
+\bibitem{KrizNordentoft} D.~Kriz and A.~C.~Nordentoft,
+\emph{Horizontal $p$-adic $L$-functions},
+to appear in Math.\ Ann., arXiv:2310.20678v3.
+
+\bibitem{MorganParity} A.~Morgan,
+\emph{$2$-Selmer parity for hyperelliptic curves in quadratic extensions},
+Proc.\ Lond.\ Math.\ Soc.\ (3) \textbf{127} (2023), 1507--1576.
+
+\bibitem{PS} B.~Poonen and M.~Stoll,
+\emph{The Cassels--Tate pairing on polarized abelian varieties},
+Ann.\ of Math.\ (2) \textbf{150} (1999), 1109--1149.
+
+\bibitem{SuzukiPair} T.~Suzuki,
+\emph{Grothendieck's pairing on N\'eron component groups: Galois descent from the semistable case},
+Kyoto J.\ Math.\ \textbf{60} (2020), 593--716.
+
+\bibitem{SACVI} OpenAI,
+\emph{The Birch and Swinnerton-Dyer conjecture for abelian varieties over number fields},
+preprint, December~25, 2026.
+
+\bibitem{SACVII} OpenAI,
+\emph{Artin twists and the equivariant Birch and Swinnerton-Dyer conjecture},
+preprint, December~25, 2026.
+\end{thebibliography}
+
+\end{document}

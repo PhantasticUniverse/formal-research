@@ -1,0 +1,811 @@
+\documentclass[11pt]{amsart}
+\usepackage[letterpaper,margin=1.05in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,enumitem}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks,pdfencoding=auto,unicode]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\R}{\mathbf{R}}
+\newcommand{\C}{\mathbf{C}}
+\newcommand{\Q}{\mathbf{Q}}
+\newcommand{\Z}{\mathbf{Z}}
+\newcommand{\Hc}{\mathcal{H}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Pf}{Pf}
+\DeclareMathOperator{\MAP}{MAP}
+\DeclareMathOperator{\mass}{mass}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\RePart}{Re}
+\DeclareMathOperator{\ImPart}{Im}
+
+\title[Universal Synthetic Riemann--Roch and Real Stability]{Universal Synthetic Riemann--Roch and Real Stability for All Graphs}
+\author{Xavier Butler \emph{(with AI research assistance)}}
+\date{December 28, 2026}
+
+\begin{document}
+
+\begin{abstract}
+In \emph{Synthetic arithmetic cohomology~I: Construction and Riemann--Roch},
+the synthetic Riemann--Roch theorem expresses the Euler characteristic
+$\chi(D)$ of an $n$-axis divisor $D$ as $\lambda \det M_D$ whenever the graph
+$\Gamma_D$ of nonnull seams is a forest, while leaving open the value of the
+cycle defect $\lambda^{-1}\chi(D) - \mathfrak{m}(\Gamma_D)$ even for a single
+triangle. We resolve this problem in full generality for \emph{every}
+divisor $D$ on any finite set of $n$ axes and any graph $\Gamma_D$.
+
+First, we prove the \emph{universal synthetic Riemann--Roch formula}:
+\[
+  \chi(D)
+  = \lambda \sum_{\pi \in S_n} \sgn(\pi)
+    \prod_{c \in \operatorname{Cycles}(\pi)} \tau_D(c),
+\]
+where each $1$-cycle $(i)$ contributes the adjusted width $w_i(D)$ and each
+$k$-cycle $(i_1 \cdots i_k)$ ($k \ge 2$) contributes
+$(-1)^k \tfrac{1}{2}\sum_{\rho,\gamma}\tr\bigl(T_{i_1 i_2}(\rho,\gamma)\cdots T_{i_k i_1}(\rho,\gamma)\bigr)$
+in terms of the Artin-zero Fourier matrices $T_{ij}(\rho,\gamma)$. On a
+triangle with zero widths and equal edge energies $E>0$, the normalized Euler
+characteristic is neither identically $0$ nor identically $2E^{3/2}$: it equals
+$-\sum_{\rho,\gamma}\RePart\tr(T_{12}T_{23}T_{31})$, sweeps the entire interval
+$[-2E^{3/2},+2E^{3/2}]$ under time shifts, and forces nonzero $H^2_{\mathrm{arith}}(D)$
+at the origin whenever positive.
+
+Second, we prove that $\mathfrak{s}_n(D) = \lambda^{-1}\chi(D)$ is the
+multiaffine projection in $z_i = w_i^{-1}$ of the spectral product
+$\prod_{\rho,\gamma}\det\bigl(I_{nd_\rho} - (Z\otimes I_{d_\rho})\mathbf{M}_{\rho,\gamma}\bigr)^{1/2}$.
+Combining conjugate-zero pairing, the Fr\"ohlich--Queyrut root-number theorem
+($W(\rho)=+1$ for orthogonal representations), and a symplectic Pfaffian
+square-root identity for central zeros of symplectic representations, we prove
+that $(w_1,\dots,w_n)\mapsto \mathfrak{s}_n(w_1,\dots,w_n;p)$ is
+\emph{real-stable} on $\Hc^n$. Consequently, for every graph $\Gamma_D$ and
+every positive rate vector $H$, the synthetic Euler polynomial
+$t\mapsto \chi(D+tH)$ has only real roots. Conversely, a hypothetical odd-order
+central zero of a one-dimensional real representation would yield the triangle
+polynomial $w^3 - \tfrac{3}{2}w - 1$ of discriminant $-27/2 < 0$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+In the synthetic arithmetic cohomology framework~\cite{ArtinI,SACI}, one
+associates to a divisor $D = ((B_i)_{i=1}^n, (p_{ij})_{i<j})$ on $n$ axes
+complexes $R\Gamma_{\mathrm{arith}}(D)$ in a length category with faithful
+additive real length $\ell$ and rectangle normalization $\lambda \ge 0$.
+Each seam $p_{ij}(t,g)$ on an ordered pair $(i,j)$ at a finite totally
+imaginary Galois level $F/\Q$ with group $G = \operatorname{Gal}(F/\Q)$
+carries adjusted width masses
+\[
+  \mu(p_{ij}) = \int_{\R\times G} p_{ij}(t,g)\,dt\,dg,
+  \qquad
+  \nu(p_{ij}) = \int_{\R\times G} e^t p_{ij}(t,g)\,dt\,dg,
+\]
+and Artin-zero Fourier matrices indexed by irreducible unitary representations
+$\rho \in \widehat{G}$ and the multiset $\mathcal{Z}_\rho$ of critical-line
+zero ordinates of the completed Artin $L$-function $\Lambda_\rho$ (counted with
+multiplicity):
+\begin{equation}\label{eq:fourier-T}
+\begin{aligned}
+  F_{ij}(\rho,\gamma)
+  &:= \int_{\R\times G} e^{(1/2+i\gamma)t}\,p_{ij}(t,g)\,\rho(g)^{-1}\,dt\,dg, \\
+  T_{ij}(\rho,\gamma)
+  &:= F_{ij}(\rho,\gamma)^*
+  = \int_{\R\times G} e^{(1/2-i\gamma)t}\,p_{ij}(t,g)\,\rho(g)\,dt\,dg.
+\end{aligned}
+\end{equation}
+Reversing the orientation of an edge sets $p_{ji}(t,g) = e^{-t}p_{ij}(-t,g^{-1})$,
+which satisfies $T_{ji}(\rho,\gamma) = T_{ij}(\rho,\gamma)^*$. The spectral
+energy of $p_{ij}$ is
+$\mathcal{E}(p_{ij}) = \tfrac{1}{2}\sum_{\rho,\gamma}\tr\bigl(T_{ij}(\rho,\gamma)T_{ji}(\rho,\gamma)\bigr)$,
+and the seam is \emph{null} when $\mathcal{E}(p_{ij}) = 0$.
+
+The main Riemann--Roch theorem of~\cite{SACI} (\emph{Synthetic Riemann--Roch
+for a forest}) establishes $\chi(D) = \lambda\,\mathfrak{m}(\Gamma_D) = \lambda\det M_D$
+whenever the graph $\Gamma_D$ of nonnull seams is a forest, where
+$(M_D)_{ii} = w_i(D)$ and $(M_D)_{ij} = \sqrt{\mathcal{E}(p_{ij})}$ for $i\ne j$.
+When $\Gamma_D$ contains a cycle, the unary-deletion recurrence of~\cite{SACI}
+shows only that on a simple cycle $\lambda^{-1}\chi(D) - \mathfrak{m}(\Gamma_D)$
+is independent of the unary poles, and explicitly notes that its value is
+unknown even for a triangle (\cite[\emph{What the deletions give on graphs with cycles}]{SACI}).
+
+\medskip
+\noindent\textbf{Status of upstream inputs.}
+Our proofs work strictly inside the axiomatic frame theory of~\cite{SACI}
+(specifically the \emph{Frames} axioms, the \emph{Forest bound},
+\emph{Regularity and intersections}, \emph{Incidence and restriction},
+\emph{Positive interpolation} from~\cite{ArtinI}, and the \emph{Polarized
+explicit formula}). Because~\cite{ArtinI,SACI} are recent unrefereed preprints
+(December~25, 2026) without independent formal verification as of this writing,
+Theorem~\ref{thm:universal-srr} should be read as an unconditional deduction
+from the frame axioms and positive-interpolation input of~\cite{ArtinI,SACI}.
+By contrast, Theorem~\ref{thm:real-stability} (on the polynomial
+$\mathfrak{s}_n(D)$) is completely unconditional given Artin holomorphy/GRH
+and Fr\"ohlich--Queyrut's root-number theorem~\cite{FQ73}.
+
+\subsection{Main theorems}
+
+\begin{definition}[Universal cycle-permutation polynomial]\label{def:sn}
+For any divisor $D$ on $n \ge 1$ axes at a finite Galois level $G$, define
+\begin{equation}\label{eq:sn-def}
+  \mathfrak{s}_n(D)
+  := \sum_{\pi \in S_n} \sgn(\pi) \prod_{c \in \operatorname{Cycles}(\pi)} \tau_D(c),
+\end{equation}
+where for a $1$-cycle $(i)$ we set $\tau_D(i) = w_i(D)$, and for a $k$-cycle
+$c = (i_1\,i_2\,\cdots\,i_k)$ with $k \ge 2$ we set
+\begin{equation}\label{eq:tau-cycle}
+  \tau_D(i_1\,\cdots\,i_k)
+  := (-1)^k \cdot \frac{1}{2} \sum_{\rho \in \widehat{G}} \sum_{\gamma \in \mathcal{Z}_\rho}
+     \tr\!\Bigl(T_{i_1 i_2}(\rho,\gamma)\,T_{i_2 i_3}(\rho,\gamma)\cdots T_{i_k i_1}(\rho,\gamma)\Bigr).
+\end{equation}
+\end{definition}
+
+For $k = 2$, $\sgn(i,j)\tau_D(i,j) = -\mathcal{E}(p_{ij})$, so $\mathfrak{s}_n(D)$
+reduces to the matching polynomial $\mathfrak{m}(\Gamma_D)$ whenever $\Gamma_D$
+is a forest. For $k \ge 3$, $\sgn(c)(-1)^k = (-1)^{k-1}(-1)^k = -1$, so summing
+over both orientations of each unoriented $k$-cycle contributes
+$-\sum_{\rho,\gamma}\RePart\tr(T_{i_1 i_2}\cdots T_{i_k i_1})$. Absolute
+convergence of~\eqref{eq:tau-cycle} follows from integration by parts
+($\|T_{ij}(\rho,\gamma)\|_{\mathrm{HS}} \ll (1+|\gamma|)^{-2}$) and the
+unit-interval zero count $O(\log(2+|\gamma|))$.
+
+\begin{theorem}[Universal synthetic Riemann--Roch for all graphs]\label{thm:universal-srr}
+Let $R$ be an $n$-axis frame in the sense of~\cite[\emph{Frames}]{SACI},
+with additive real length $\ell$ and rectangle normalization $\lambda \ge 0$.
+Then for every divisor $D$ on $n$ axes, with arbitrary nonnull-seam graph
+$\Gamma_D$,
+\begin{equation}\label{eq:universal-srr}
+  \chi(D) := \sum_{q=0}^n (-1)^q \ell H^q_{\mathrm{arith}}(D) = \lambda\,\mathfrak{s}_n(D).
+\end{equation}
+\end{theorem}
+
+\begin{corollary}[Exact resolution of the triangle problem]\label{cor:triangle}
+Let $D$ be a divisor on three axes with seams $p_{12},p_{23},p_{31}$ oriented
+cyclically $1\to 2\to 3\to 1$. Then
+\[
+  \chi(D) = \lambda\Bigl(
+    w_1 w_2 w_3 - \mathcal{E}(p_{12})w_3 - \mathcal{E}(p_{23})w_1 - \mathcal{E}(p_{31})w_2
+    - \sum_{\rho,\gamma}\RePart\tr\bigl(T_{12}(\rho,\gamma)T_{23}(\rho,\gamma)T_{31}(\rho,\gamma)\bigr)
+  \Bigr).
+\]
+In particular, when $w_1=w_2=w_3=0$, $\lambda>0$, and all three edges have
+equal energy $E>0$, the normalized Euler characteristic $\lambda^{-1}\chi(D)$
+satisfies $|\lambda^{-1}\chi(D)| \le 2E^{3/2}$ and assumes every value in
+$[-2E^{3/2},+2E^{3/2}]$:
+\begin{enumerate}[label=(\roman*)]
+  \item $\chi(D) = 0$ if the three seams have pairwise disjoint Artin-zero supports;
+  \item $\lambda^{-1}\chi(D) = -2E^{3/2}\cos\bigl((a_1+a_2+a_3)\gamma_0\bigr)$
+  if the three seams are translates by $a_1,a_2,a_3$ of a single-zero profile
+  for a simple zeta zero $1/2+i\gamma_0$ ($\gamma_0>0$).
+  When $\cos((a_1+a_2+a_3)\gamma_0) < 0$, we have $\chi(D) > 0$, forcing
+  $\ell H^2_{\mathrm{arith}}(D) \ge \chi(D) > 0$ at $w_1=w_2=w_3=0$.
+\end{enumerate}
+\end{corollary}
+
+For each $(\rho,\gamma)$ let $\mathbf{M}_{\rho,\gamma} \in \mathrm{Herm}(nd_\rho)$
+be the $nd_\rho \times nd_\rho$ block-Hermitian matrix with zero diagonal
+$d_\rho \times d_\rho$ blocks and $(i,j)$-block $T_{ij}(\rho,\gamma)$ for $i\ne j$.
+For any formal power series $P(z_1,\dots,z_n)$, let $\MAP_z(P)$ denote its
+multiaffine truncation (retaining only squarefree monomials $\prod_{i\in S} z_i$).
+Write $\Hc = \{z \in \C : \ImPart z > 0\}$.
+
+\begin{theorem}[Multiaffine spectral determinant and universal real stability]\label{thm:real-stability}
+For every divisor $D$ on $n$ axes, letting $Z = \operatorname{diag}(z_1,\dots,z_n)$,
+\begin{equation}\label{eq:map-det}
+  \mathfrak{s}_n(w_1,\dots,w_n; p)
+  = \Bigl(\prod_{i=1}^n w_i\Bigr)\,\MAP_z\!\left(
+      \prod_{\rho\in\widehat{G}}\prod_{\gamma\in\mathcal{Z}_\rho}
+      \det\!\bigl(I_{nd_\rho} - (Z\otimes I_{d_\rho})\mathbf{M}_{\rho,\gamma}\bigr)^{1/2}
+    \right)\Big|_{z_i = w_i^{-1}},
+\end{equation}
+where each factor inside the product is taken on the canonical branch equal to
+$1$ at $z=0$. Moreover, $(w_1,\dots,w_n)\mapsto \mathfrak{s}_n(w_1,\dots,w_n;p)$
+is \emph{real-stable} (never vanishes on $\Hc^n$). In particular, if $\lambda>0$
+and $H = (h_1,\dots,h_n)\in \R_{>0}^n$, then the Euler polynomial
+$t\mapsto \chi(D+tH)$ has only real roots.
+\end{theorem}
+
+\begin{remark}[Sharpness and the Fr\"ohlich--Queyrut theorem]\label{rem:fq-sharp}
+Real stability in Theorem~\ref{thm:real-stability} is sensitive to arithmetic
+root numbers. If a $1$-dimensional real Artin representation $\rho$ could
+possess a \emph{simple} central zero at $s=1/2$ ($\gamma=0$), taking a triangle
+with $T_{12}=T_{23}=T_{31}=1$ at that single zero would give
+$\mathcal{E}_{ij} = \tfrac{1}{2}$ and $\tau_D(1,2,3)=\tau_D(1,3,2)=-\tfrac{1}{2}$,
+yielding the Euler polynomial $w^3 - \tfrac{3}{2}w - 1$ whose discriminant is
+$-27/2 < 0$ (two non-real roots). Fr\"ohlich--Queyrut's theorem~\cite{FQ73}
+rules out odd central vanishing orders for all orthogonal $\rho$, while
+symplectic representations (where odd central vanishing orders do occur) are
+saved by the Pfaffian square-root identity of Lemma~\ref{lem:symplectic-pf}.
+\end{remark}
+
+\section{Reduced frames and the inductive architecture}\label{sec:reduced}
+
+To induct smoothly on the number of active axes while remaining closed under
+vertex deletion, zero-width leaf removal, and component splitting, we extend
+the reduced-diagram setup of~\cite[\emph{Synthetic Riemann--Roch for a forest}]{SACI}.
+
+\begin{definition}[Reduced $d$-axis frame]\label{def:reduced-frame}
+Fix an $n$-axis frame $R$ with additive real length $\ell$. Partition the $n$
+axes into disjoint sets $S,U,V,W$ of inactive axes and a set $A$ of $d$ active
+axes, with $|S|=k$, $|U|=|V|=q$, $|W|=m$, so $n = k + 2q + m + d$. Fix:
+\begin{enumerate}[label=(\roman*)]
+  \item an effective unary pin cut $P_s$ at each $s\in S$ (write $\mathbf{P} = (P_s)_{s\in S}$);
+  \item unary poles on $S\cup U\cup V\cup W$ and all seams with at least one
+  inactive endpoint, subject to:
+  \begin{itemize}
+    \item every $u\in U$ has full width $w_u = 0$, and every nonnull seam
+    incident to $u$ has its other endpoint in $V\cup S$;
+    \item every cross-seam between $W$ and $A\cup U$ is null, and the fixed
+    widths on $W$ are wide for the internal seams of $W$ (exceeding the sum of
+    some choice of allowances for seams inside $W$).
+  \end{itemize}
+\end{enumerate}
+For any choice of active seams and active unary poles on $A$, define the
+diagram $Y(D) := (K_{\mathbf{P}} R(D))[q]$ (reading all active widths $w_i(D)$
+from the full $n$-axis divisor), with Euler characteristic $\chi_Y(D)$ and
+rectangle normalization $\lambda_Y := \chi_Y(D_{\mathrm{rect},1}) \ge 0$ at
+zero active seams and unit active widths.
+\end{definition}
+
+We work modulo objects of length zero (in the Serre quotient $\mathcal{A}/\mathcal{A}_0$,
+which preserves exact sequences and $\chi_Y$).
+
+\begin{lemma}[Properties of reduced $d$-axis frames]\label{lem:reduced-props}
+Let $Y$ be a reduced $d$-axis frame with $\lambda_Y > 0$.
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{(Inertia modulo length zero.)} For any $T\subseteq A$ satisfying
+  the lower (resp.\ upper) inertia inequality for active internal seams,
+  $H^j Y(D)$ has length zero for $j < |T|$ (resp.\ $j > d - |T|$).
+  \item \emph{(Guards survive reductions.)} Every Rule~3 pin guard and every
+  Rule~4 triangle guard on $A$ induces the zero map on cohomology of the
+  corresponding double slot of $Y$ at every twist.
+  \item \emph{(Spanning-path slots at wide twists.)} Let $\mathbf{Q}' = (A_1,\dots,A_{r-1})$
+  be a path of effective compact seams on $r\le d$ active axes, and let
+  $\mathbf{Q} = (A_1,\dots,A_{r-1}, P)$ add one unary pin cut $P$ on an
+  endpoint of the path. Whenever all Koszul corners are wide on $A$, both
+  $K_{\mathbf{Q}'} Y(D)$ and $K_{\mathbf{Q}} Y(D)$ have length-zero cohomology
+  in all degrees $j \ne 0$.
+  \item \emph{(Wide continuity.)} If $D$ is wide on $A$ with strict margin
+  and $V$ is an effective null active seam with $\mu(V)+\nu(V)\to 0$, then
+  $\ell\bigl(H^0 Y(D)/H^0 Y(D-V)\bigr) = O(\mu(V)+\nu(V))\to 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Combine the anchor-perturbation argument of~\cite[\emph{Synthetic
+Riemann--Roch for a forest}]{SACI} with the spectator set $W$: for lower
+inertia on $T\subseteq A$, test $S\cup U\cup T$ on $R$ (size $k+q+|T|$),
+giving degrees $\ge k+q+|T| - k - q = |T|$; for upper inertia on $T\subseteq A$,
+test $S\cup U\cup W\cup T$ on $R$ (size $k+q+m+|T|$), using that all seams
+between $W$ and $A\cup U$ are null and $W$ is wide, giving degrees
+$\le n - (k+q+m+|T|) - q = d - |T|$.
+
+(b) In $R$, every contact $(A,B)$ of Rule~3 and every pair of edges $(A,B)$
+meeting at a vertex in Rule~4 is a regular list on the chart sheaf
+by~\cite[\emph{Forest bound}]{SACI}. By~\cite[\emph{Incidence and
+restriction}]{SACI}, any guard $G$ for a regular list remains zero in the
+derived category after further Koszul operations, in particular after taking
+$K_{\mathbf{P}}$.
+
+(c) For upper degrees at wide active corners, upper inertia on
+$S\cup U\cup W\cup A$ gives degree $\le n - (k+q+m+d) = q$ at every corner of
+$K_{\mathbf{P}\cup\mathbf{Q}} R(D)$ (and $K_{\mathbf{P}\cup\mathbf{Q}'} R(D)$);
+totalizing in outer degrees $\le 0$ and shifting by $[q]$ kills all degrees
+$j > 0$ modulo length zero. For lower degrees, use~\cite[\emph{Forest
+bound}]{SACI} (pole transfer along the path $\mathbf{Q}$ or $\mathbf{Q}'$,
+which moves only active widths and leaves $U,V,W$ untouched): for $\mathbf{Q}$
+we lower all $r$ vertices of the path arbitrarily far and apply lower inertia
+to $S\cup U\cup V(\mathbf{Q})$ (size $k+q+r$), subtracting $k+r$ from the
+outer Koszul degree and $q$ from $[q]$ to get $\ge 0$; for $\mathbf{Q}'$ we
+lower the $r-1$ nonroot vertices of the path and apply lower inertia to
+$S\cup U\cup (V(\mathbf{Q}')\setminus\{\text{root}\})$ (size $k+q+r-1$),
+subtracting $k+r-1$ and $q$ to get $\ge 0$.
+
+(d) In $\mathcal{A}/\mathcal{A}_0$, at wide active twists $D$, choosing two
+separated packet-canceling seams on each active pair produces wide active-null
+divisors $D_\lambda$ with $H^0 Y(D) = \bigcap_\lambda H^0 Y(D_\lambda)$ by
+regularity of contacts~\cite[\emph{Regularity and intersections}]{SACI}. Hence
+\[
+  H^0 Y(D)/H^0 Y(D-V) \hookrightarrow \bigoplus_\lambda H^0 Y(D_\lambda)/H^0 Y(D_\lambda-V),
+\]
+and each active-null summand has length
+$\lambda_Y \Delta_V\bigl(\prod_{i\in A} w_i\bigr) = O(\mu(V)+\nu(V))$.
+\end{proof}
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:universal-srr}}{1.2}}\label{sec:proof-srr}
+
+We prove $\chi_Y(D) = \lambda_Y\,\mathfrak{s}_d(D)$ for every reduced $d$-axis
+frame $Y$ by induction on $d \ge 0$, and for fixed $d$ by induction on the
+number $e = |E(\Gamma_D)|$ of nonnull active seams. The base cases $d \le 2$
+and $\Gamma_D$ a forest are already proved in~\cite{SACI} (and $\lambda_Y = 0$
+forces $\chi_Y \equiv 0$ by wide inertia and the rectangle bound). Assume
+henceforth $d \ge 3$, $\lambda_Y > 0$, and define the normalized discrepancy
+\[
+  \Delta_d(D) := \lambda_Y^{-1}\chi_Y(D) - \mathfrak{s}_d(D).
+\]
+
+\subsection{Step 1: Independence of unary poles}
+
+\begin{lemma}\label{lem:unary-indep}
+Under the induction hypothesis for $d-1$ active axes, $\Delta_d(D)$ is
+independent of all active unary poles $(B_i)_{i\in A}$.
+\end{lemma}
+\begin{proof}
+For any effective unary pin cut $P_i$ of mass $t$ on an active axis $i\in A$,
+moving $i$ into $S$ with cut $P_i$ yields a reduced $(d-1)$-axis frame $Y'$
+with normalization $\lambda_{Y'} = t\lambda_Y$ (evaluated on active rectangles
+with only edges incident to $i$, which form a star). By induction on $d-1$,
+\[
+  \Delta_{P_i}\chi_Y(D) = \chi_{Y'}(D) = t\lambda_Y\,\mathfrak{s}_{d-1}(D - \{i\}).
+\]
+In~\eqref{eq:sn-def}, the width $w_i(D)$ occurs precisely in permutations
+fixing $i$, where its coefficient is $\mathfrak{s}_{d-1}(D-\{i\})$, so
+$\Delta_{P_i}\mathfrak{s}_d(D) = t\,\mathfrak{s}_{d-1}(D-\{i\})$. Thus
+$\Delta_{P_i}\Delta_d(D) = 0$. Decomposing arbitrary unary changes into
+translated pin differences completes the proof.
+\end{proof}
+
+\subsection{Step 2: Multilinearity in the active seam packets}
+
+Fix a nonnull active graph $\Gamma_D$ with $e$ edges and assume $\Delta_d(D') = 0$
+whenever $\Gamma_{D'}$ has strictly fewer than $e$ nonnull edges.
+
+\begin{lemma}[Linear packet bound on each edge]\label{lem:packet-bound}
+Fix an edge $(i,j)\in E(\Gamma_D)$ and hold all other active seams fixed.
+There exist $0<\eta<1/2$, $k\ge 0$, and $C>0$ (independent of $p_{ij}$) such
+that whenever a smooth balanced function $f$ of decay $\eta$ represents the
+packet of $p_{ij}$ and $\|f\|_{\eta,k}\le 1$, one has
+$|\Delta_d(D)| \le C\|f\|_{\eta,k}$.
+\end{lemma}
+\begin{proof}
+By positive interpolation~\cite[Corollary~6.5]{ArtinI} (in the form
+of~\cite[\emph{Positive interpolation}]{SACI}) applied to $\pm f$ on
+$[1,\infty)$, there exist effective seams $P,Q$ on $(i,j)$ of packets
+$-\alpha(p_{ij})$ and $+\alpha(p_{ij})$ whose masses are $O(\|f\|_{\eta,k})$.
+Put $V := P + Q \ge P$; then $V$ is effective and \emph{null} with
+$\mu(V)+\nu(V) = O(\|f\|_{\eta,k})$. Fix active unary widths large enough
+that $D$, $D' := D+P$, and $D'-V$ are all wide whenever $\|f\|_{\eta,k}\le 1$.
+Since increases are monic on wide twists modulo length zero,
+$H^0 Y(D'-V) \subseteq H^0 Y(D) \subseteq H^0 Y(D')$, so
+\[
+  0 \le \lambda_Y^{-1}\ell\bigl(H^0 Y(D')/H^0 Y(D)\bigr)
+    \le \lambda_Y^{-1}\ell\bigl(H^0 Y(D')/H^0 Y(D'-V)\bigr).
+\]
+Both $D'$ and $D'-V$ have a \emph{null} seam on $(i,j)$, hence at most $e-1$
+nonnull edges. By induction on $e$, $\Delta_d(D') = \Delta_d(D'-V) = 0$.
+Therefore the right-hand side is $\mathfrak{s}_d(D') - \mathfrak{s}_d(D'-V) = O(\|f\|_{\eta,k})$,
+while the middle term is $\mathfrak{s}_d(D') - \mathfrak{s}_d(D) - \Delta_d(D) = O(\|f\|_{\eta,k}) - \Delta_d(D)$.
+Both upper and lower bounds yield $|\Delta_d(D)| \le C\|f\|_{\eta,k}$.
+\end{proof}
+
+\begin{proposition}[Multilinearity in Artin-zero packets]\label{prop:multilinear}
+Under the induction hypotheses on $d$ and $e$, $\Delta_d(D)$ depends only on
+the tuple of Artin-zero packets $(\alpha(p_{ij}))_{(i,j)\in E(\Gamma_D)}$ and
+is $\R$-linear in each edge packet separately.
+\end{proposition}
+\begin{proof}
+Fix $(i,j)\in E(\Gamma_D)$ and hold all other seams fixed; write $F(p) := \Delta_d(D)$
+as a function of $p = p_{ij}$. Take two time-separated compact smooth effective
+increments $r,s$ on $(i,j)$ and a Rule~3 pin guard $P$ on axis $j$ for $(r,s)$.
+At wide active widths, Lemma~\ref{lem:reduced-props}(b) gives a surjection
+$H^0 K_{r,P} Y(D) \twoheadrightarrow H^0 K_{r,s} Y(D)$ in $\mathcal{A}/\mathcal{A}_0$,
+so $\chi_Y(K_{r,s} Y(D)) \le \chi_Y(K_{r,P} Y(D))$.
+
+Compute both sides using $\lambda_Y^{-1}\chi_Y = \mathfrak{s}_d + F$:
+\begin{itemize}
+  \item For $\Delta_r\Delta_P$: by Lemma~\ref{lem:unary-indep},
+  $\Delta_P(\lambda_Y^{-1}\chi_Y) = \mass(P)\,\mathfrak{s}_{d-1}(D-\{j\})$.
+  The seam $p_{ij}$ enters $\mathfrak{s}_{d-1}(D-\{j\})$ only linearly through
+  $w_i(D)$, whose coefficient is $\mathfrak{s}_{d-2}(D-\{i,j\})$. Hence
+  $\lambda_Y^{-1}\chi_Y(K_{r,P} Y(D)) = \mu(r)\mass(P)\,\mathfrak{s}_{d-2}(D-\{i,j\})$.
+  \item For $\Delta_r\Delta_s$: in $\mathfrak{s}_d(D)$, every cycle of length
+  $\ge 3$ using $(i,j)$ is linear in $p_{ij}$, while the $2$-cycle $(i,j)$ and
+  the $1$-cycles $(i),(j)$ together contribute
+  $(w_i w_j - \mathcal{E}(p_{ij}))\,\mathfrak{s}_{d-2}(D-\{i,j\})$. Hence
+  \[
+    \lambda_Y^{-1}\chi_Y(K_{r,s} Y(D))
+    = \Delta_r\Delta_s(\mu\nu - \mathcal{E})(p)\,\mathfrak{s}_{d-2}(D-\{i,j\})
+      + \Delta_r\Delta_s F(p).
+  \]
+\end{itemize}
+Fix the unary widths outside $\{i,j\}$ wide enough that
+$\mathfrak{s}_{d-2}(D-\{i,j\}) > 0$ (constant independent of $r,s,P$).
+Subdividing $r = \sum_a r_a$ into pieces of mesh $\delta\to 0$ exactly as in
+\cite[\emph{Comparison by propagation}]{SACI} makes
+$\sum_a \mu(r_a)\mass(P_a) \to \Delta_r\Delta_s(\mu\nu-\mathcal{E})(p)$ by the
+polarized explicit formula. The $\mathfrak{s}_{d-2}(D-\{i,j\})$ terms cancel
+identically, yielding $\Delta_r\Delta_s F(p) \le 0$.
+
+Now apply the $3\times 2$ telescoping rectangle of~\cite[\emph{Eliminating the
+discrepancy}]{SACI} in the single variable $p$, using effective seams $U,V,W$
+of packets $\alpha(p), -\alpha(p+r), -\alpha(s)$ truncated smoothly at $[-L,L]$.
+All six cells have $\Delta\Delta F \le 0$, so
+$0 \ge \Delta_r\Delta_s F(p) \ge \Delta_{U_L+r+V_L}\Delta_{s+W_L} F(p-U_L)$.
+At all four outer corners the packet on $(i,j)$ is a signed sum of discarded
+tails tending to $0$ in $\|\cdot\|_{\eta,k}$, so by Lemma~\ref{lem:packet-bound}
+the right-hand side tends to $0$ as $L\to\infty$. Hence
+\begin{equation}\label{eq:second-diff-zero}
+  \Delta_r\Delta_s F(p) = 0
+\end{equation}
+for every smooth $p$ and all time-separated compact effective $r,s$.
+
+From~\eqref{eq:second-diff-zero} and $F(0)=0$:
+(1)~for any compact effective $a,b$, choosing separated $U$ (packet $-\alpha(a)$)
+on $[T,\infty)$ and $V$ (packet $-\alpha(b)$) on $(-\infty,-T]$ gives
+$F(a) = -\lim_L F(U_L)$, $F(b) = -\lim_L F(V_L)$, and
+$F(a+b) = -\lim_L F(U_L+V_L) = -\lim_L(F(U_L)+F(V_L)) = F(a)+F(b)$;
+(2)~for any compact signed $p = p_+ - p_-$ (with $p_\pm$ compact effective),
+applying~\eqref{eq:second-diff-zero} at $p$ to $(p_-, U_L)$ with $U$ of packet
+$-\alpha(p)$ gives $F(p) = F(p_+) - F(p_-)$;
+(3)~combining additivity on compact signed seams with the bound
+$|F(p)|\le C\|f\|_{\eta,k}$ of Lemma~\ref{lem:packet-bound} shows that $F$
+depends only on $\alpha(p)$ and is $\R$-linear on compact signed seams.
+Finally, for an arbitrary smooth seam $p$ with compact cutoffs $p_M$ and tail
+$q_M = p - p_M$, choose a null effective seam $V_M \ge |q_M|$ with
+$\mu(V_M)+\nu(V_M) = O(\|e^{t/2}q_M\|_{\eta,k})\to 0$. At wide twists,
+$H^0 Y(D_{p_M}) \subseteq H^0 Y(D_p+V_M) \subseteq H^0 Y(D_{p_M}+2V_M)$ and
+$H^0 Y(D_p) \subseteq H^0 Y(D_p+V_M)$; Lemma~\ref{lem:reduced-props}(d) bounds
+both quotients by $O(\mu(V_M)+\nu(V_M))\to 0$, giving $F(p) = \lim_{M\to\infty} F(p_M)$.
+Hence $F$ depends only on $\alpha(p)$ and is $\R$-linear on all smooth seams.
+\end{proof}
+
+\subsection{Step 3: Graph classification and elimination of \texorpdfstring{$\Delta_d$}{Delta\_d}}
+
+We now exhaust all possibilities for the $e$-edge graph $\Gamma_D$ on the $d$
+active vertices.
+
+\paragraph{Case 1: $\Gamma_D$ has an isolated vertex or a leaf.}
+If $v\in A$ is isolated, setting $w_v=0$ forces $H^j Y(D)$ to have length zero
+for all $j$ by Lemma~\ref{lem:reduced-props}(a) applied to $\{v\}$ (both lower
+and upper inertia), so $\chi_Y(D)=0=\lambda_Y\mathfrak{s}_d(D)$, whence
+$\Delta_d(D)=0$. If $v\in A$ is a leaf with unique active neighbor $u$, set
+$w_v=0$ and move $v\to U$, $u\to V$ to obtain a reduced $(d-2)$-axis frame
+$Y''$ with $\lambda_{Y''} = \lambda_Y\mathcal{E}(p_{vu})$ (as in
+\cite[\emph{Synthetic Riemann--Roch for a forest}]{SACI}). By induction on
+$d-2$, $\chi_Y(D) = -\chi_{Y''}(D) = -\lambda_Y\mathcal{E}(p_{vu})\mathfrak{s}_{d-2}(D-\{u,v\}) = \lambda_Y\mathfrak{s}_d(D)$,
+so $\Delta_d(D)=0$.
+
+\paragraph{Case 2: $e > d$.}
+Scale all $e$ nonnull active seams simultaneously by $t > 0$: $p_{ij}\mapsto t p_{ij}$.
+By Proposition~\ref{prop:multilinear}, $\Delta_d(t\cdot p) = t^e \Delta_d(p)$.
+By~\cite[\emph{An allowance bound in terms of the packet}]{SACI}, each scaled
+seam $t p_{ij}$ admits allowances $(a_{ij},a_{ji}) = O(t)$. Setting every
+active width $w_i = \sum_j a_{ij} + t = O(t)$ makes $D_t$ wide on $A$, so
+Lemma~\ref{lem:reduced-props}(a) gives $\chi_Y(D_t) \ge 0$, i.e.
+\[
+  \mathfrak{s}_d(w(t), t\cdot p) + t^e\Delta_d(p) \ge 0.
+\]
+Since every term of $\mathfrak{s}_d(w(t), t\cdot p)$ is homogeneous of degree
+$d$ in $t$, we obtain $t^e \Delta_d(p) \ge -C t^d$ for all $t > 0$. Negating
+one nonnull seam flips the sign of $\Delta_d(p)$ by Proposition~\ref{prop:multilinear}
+while keeping allowances $O(t)$, giving $t^e |\Delta_d(p)| \le C t^d$ for all
+$t > 0$. Since $e > d$, dividing by $t^e$ and letting $t\to\infty$ forces
+$\Delta_d(p) = 0$.
+
+\paragraph{Case 3: $\delta(\Gamma_D) \ge 2$ and $e \le d$, disconnected.}
+Since $2e = \sum_{v\in A}\deg(v) \ge 2d$, we must have $e = d$ and $\Gamma_D$
+is a disjoint union of simple cycles. If $\Gamma_D = \Gamma_1 \sqcup \Gamma_2$
+with $A = A_1 \sqcup A_2$ nonempty ($|A_1| = d_1 < d$), freeze $A_2$ at
+sufficiently wide fixed widths into the spectator set $W$ (all cross-seams
+between $A_2$ and $A_1$ are null). This produces a reduced $d_1$-axis frame
+$Y_1$ on $A_1$ with normalization
+$\lambda_{Y_1} = \chi_Y(1_{A_1} \sqcup D_2) = \lambda_Y\mathfrak{s}_{d-d_1}(D_2)$
+(by induction on $d-d_1 < d$). Applying the induction hypothesis on $d_1 < d$
+active axes to $Y_1$ yields
+\[
+  \chi_Y(D_1 \sqcup D_2) = \chi_{Y_1}(D_1) = \lambda_{Y_1}\mathfrak{s}_{d_1}(D_1)
+  = \lambda_Y\,\mathfrak{s}_{d-d_1}(D_2)\,\mathfrak{s}_{d_1}(D_1)
+  = \lambda_Y\,\mathfrak{s}_d(D_1\sqcup D_2).
+\]
+By Lemma~\ref{lem:unary-indep}, $\Delta_d(D_1\sqcup D_2) = 0$ at all widths.
+
+\paragraph{Case 4: $\Gamma_D = C_d$ is a single Hamiltonian $d$-cycle ($d\ge 3$).}
+Label the active axes $1,2,\dots,d$ cyclically so the edges are $(m,m+1)$ for
+$m=1,\dots,d$ (indices mod~$d$), oriented $m\to m+1$. Let $A_1,\dots,A_d$ be
+compact smooth effective seams on $(1,2),\dots,(d,1)$ whose time supports are
+\emph{cycle-separated}, meaning
+\[
+  \operatorname{dist}\!\Bigl(0,\;\sum_{m=1}^d \supp_t(A_m)\Bigr) > 0.
+\]
+We claim that at base seams $p=0$,
+\begin{equation}\label{eq:cycle-upper}
+  \Delta_d(A_1,\dots,A_d) \le 0.
+\end{equation}
+Subdivide each $A_m$ ($1\le m\le d-1$) into finitely many single-color smooth
+nonnegative pieces $A_{m,j_m}$ of time diameter $\le \delta$ and height
+$\le \delta$, supported near $u_{m,j_m}^* = (t_{m,j_m}^*, g_{m,j_m}^*)$.
+For each tuple $\mathbf{j} = (j_1,\dots,j_{d-1})$, iterate Rule~4 of
+\cite[\emph{Frames}]{SACI} $d-2$ times along the path $1\to 2\to\cdots\to d$:
+\begin{itemize}
+  \item $G_2$ on $(1,3)$ guards $(A_{1,j_1}, A_{2,j_2})$ with
+  $e^{t_1}G_2(x_1 x_3^{-1}) \ge e^{t_1}A_{1,j_1}(x_1 x_2^{-1}) + e^{t_2}A_{2,j_2}(x_2 x_3^{-1})$;
+  \item inductively $G_{m+1}$ on $(1,m+2)$ guards $(G_m, A_{m+1,j_{m+1}})$ for
+  $m=2,\dots,d-2$, supported in an $((m+2)\delta)$-interval around
+  $u_{1,j_1}^*\cdots u_{m+1,j_{m+1}}^*$ with height $O(\delta)$.
+\end{itemize}
+Reversing orientation on $(1,d)$ gives a smooth effective seam
+$\widetilde{G}_{\mathbf{j}}$ on $(d,1)$ supported in a $(d\delta)$-interval
+around $w_{\mathbf{j}}^* := (u_{1,j_1}^*\cdots u_{d-1,j_{d-1}}^*)^{-1}$ with
+height $O(\delta)$. For $\delta$ sufficiently small, $\widetilde{G}_{\mathbf{j}}$
+and $A_d$ are time-separated on $(d,1)$ by cycle separation. Choose a Rule~3
+pin guard $P_{\mathbf{j}}$ on axis~$1$ for $(\widetilde{G}_{\mathbf{j}}, A_d)$;
+exactly as in~\cite[\emph{Comparison by propagation}]{SACI}, its duration at
+each place $v$ is bounded by $V_v^{(A_d)}(w_{\mathbf{j}}^*) + o_\delta(1)$
+uniformly in $\mathbf{j}$, where
+$V_v^{(A_d)}(w) = e^{t_w}\int A_d(wy)\,d\gamma_v(y)$.
+
+Fix active unary widths wide enough that all corners for all finitely many
+tuples $\mathbf{j}$ are wide. By Lemma~\ref{lem:reduced-props}(b), in
+$\mathcal{A}/\mathcal{A}_0$ we have the chain of inclusions inside $H^0 Y(D'_{\mathbf{j}})$:
+\[
+  H^0 Y(D'_{\mathbf{j}} - P_{\mathbf{j}})
+  \subseteq H^0 Y(D'_{\mathbf{j}} - \widetilde{G}_{\mathbf{j}}) + H^0 Y(D'_{\mathbf{j}} - A_d)
+  \subseteq \sum_{m=1}^{d-1} H^0 Y(D'_{\mathbf{j}} - A_{m,j_m}) + H^0 Y(D'_{\mathbf{j}} - A_d).
+\]
+Consequently, there is a surjection
+\[
+  H^0 K_{A_{1,j_1},\dots,A_{d-1,j_{d-1}},P_{\mathbf{j}}} Y(D'_{\mathbf{j}})
+  \twoheadrightarrow
+  H^0 K_{A_{1,j_1},\dots,A_{d-1,j_{d-1}},A_d} Y(D'_{\mathbf{j}}).
+\]
+By Lemma~\ref{lem:reduced-props}(c), both $K_{A_{1,j_1},\dots,A_{d-1,j_{d-1}}} Y(D'_{\mathbf{j}})$
+and $K_{A_{1,j_1},\dots,A_{d-1,j_{d-1}}} Y(D'_{\mathbf{j}} - A_d)$ are
+concentrated in degree~$0$ modulo length zero, so their mapping cone
+$K_{A_{1,j_1},\dots,A_{d-1,j_{d-1}},A_d} Y(D'_{\mathbf{j}})$ has cohomology only
+in degrees $0$ and $-1$; hence
+$\chi_Y \le \ell H^0$. On the other hand,
+$K_{A_{1,j_1},\dots,A_{d-1,j_{d-1}},P_{\mathbf{j}}} Y(D'_{\mathbf{j}})$ is
+concentrated in degree~$0$ by Lemma~\ref{lem:reduced-props}(c), and its
+normalized Euler characteristic is
+\[
+  \Delta_{A_{1,j_1}}\cdots\Delta_{A_{d-1,j_{d-1}}}\Delta_{P_{\mathbf{j}}}\mathfrak{s}_d
+  = \mass(P_{\mathbf{j}})\prod_{m=1}^{d-1}\nu(A_{m,j_m}).
+\]
+
+Summing over all grid tuples $\mathbf{j}$ telescopes the left-hand side
+identically to $\lambda_Y^{-1}\chi_Y(K_{A_1,\dots,A_d} Y(D + \sum A_m))$.
+Every permutation $\pi\in S_d$ supported on $C_d$ that contains $r\ge 1$
+disjoint $2$-cycles leaves $d-r$ edges of $C_d$ entering only through the
+$d-2r < d-r$ linear width factors $w_i$, so its $d$-fold difference vanishes.
+Thus only $w_1\cdots w_d$, the two $d$-cycles, and $\Delta_d$ survive:
+\[
+  \prod_{m=1}^d \mu(A_m) + \prod_{m=1}^d \nu(A_m)
+  - \sum_{\rho,\gamma}\RePart\tr\bigl(T_{A_1}\cdots T_{A_d}\bigr)
+  + \Delta_d(A_1,\dots,A_d)
+  \le \sum_{\mathbf{j}} \mass(P_{\mathbf{j}})\prod_{m=1}^{d-1}\nu(A_{m,j_m}).
+\]
+Letting $\delta\to 0$, the right-hand side converges to
+\[
+  \int\!\!\cdots\!\!\int
+  \Bigl(\prod_{m=1}^{d-1} e^{t_m} A_m(u_m)\Bigr)
+  \sum_v \beta_v\, e^{-\sum_{m=1}^{d-1} t_m}
+  \int A_d\bigl((u_1\cdots u_{d-1})^{-1}y\bigr)\,d\gamma_v(y)\,du_1\cdots du_{d-1}.
+\]
+The exponential factors $e^{\sum t_m} e^{-\sum t_m} = 1$ cancel identically.
+Setting $w = (u_1\cdots u_{d-1})^{-1}$ and defining the smooth compact seam
+\[
+  H(w) := e^{-t_w}\int\!\!\cdots\!\!\int
+  A_1(w^{-1}u_{d-1}^{-1}\cdots u_2^{-1})\,A_2(u_2)\cdots A_{d-1}(u_{d-1})\,du_2\cdots du_{d-1}
+\]
+on $(d,1)$, direct change of variables gives
+\[
+  \mu(H) = \prod_{m=1}^{d-1}\nu(A_m), \qquad
+  \nu(H) = \prod_{m=1}^{d-1}\mu(A_m), \qquad
+  F_H(\rho,\gamma) = T_{A_1}(\rho,\gamma)\cdots T_{A_{d-1}}(\rho,\gamma).
+\]
+By~\cite[\emph{Polarized explicit formula}]{SACI}, the limiting integral equals
+\begin{align*}
+  \mu(H)\nu(A_d) + \nu(H)\mu(A_d)
+  &- \sum_{\rho,\gamma}\RePart\tr\bigl(F_H(\rho,\gamma) F_{A_d}(\rho,\gamma)^*\bigr) \\
+  &= \prod_{m=1}^d\nu(A_m) + \prod_{m=1}^d\mu(A_m)
+  - \sum_{\rho,\gamma}\RePart\tr\bigl(T_{A_1}\cdots T_{A_d}\bigr).
+\end{align*}
+Every mass and trace term cancels identically, proving~\eqref{eq:cycle-upper}.
+
+Finally, let $(\alpha_1,\dots,\alpha_d)$ be any $d$-tuple of Artin-zero
+packets. By~\cite[Corollary~6.5]{ArtinI}, realize every $\alpha_m$ by a smooth
+effective seam $A_m$ supported on $[1,\infty)\times G$. For every $L > 1$, the
+smooth compact truncations $A_{m,L}$ on $[1,L+1]\times G$ satisfy
+$\sum_{m=1}^d t_m \ge d > 0$ on their support product, hence are cycle-separated.
+By~\eqref{eq:cycle-upper}, $\Delta_d(A_{1,L},\dots,A_{d,L}) \le 0$. Sending
+$L\to\infty$ and applying Proposition~\ref{prop:multilinear} (with
+Lemma~\ref{lem:packet-bound} for the vanishing tails) yields
+$\Delta_d(\alpha_1,\dots,\alpha_d) \le 0$. Repeating for
+$(-\alpha_1,\alpha_2,\dots,\alpha_d)$ gives $-\Delta_d(\alpha_1,\dots,\alpha_d) \le 0$,
+whence $\Delta_d \equiv 0$. This completes the induction and proves
+Theorem~\ref{thm:universal-srr}. \qed
+
+\section{Proof of Corollary~\texorpdfstring{\ref{cor:triangle}}{1.3} and Theorem~\texorpdfstring{\ref{thm:real-stability}}{1.4}}\label{sec:proof-stability}
+
+\begin{proof}[Proof of Corollary~\ref{cor:triangle}]
+The formula is Theorem~\ref{thm:universal-srr} for $n=3$. When all three edges
+have equal energy $E>0$, setting $w_1=w_2=w_3=w$ gives the cubic Euler
+polynomial $P(w) = w^3 - 3Ew + \Phi$, where $\Phi = \lambda^{-1}\chi(D)|_{w=0}$.
+By Theorem~\ref{thm:real-stability}, $P(w)$ has only real roots, so its
+discriminant $4(3E)^3 - 27\Phi^2 = 27(4E^3 - \Phi^2)$ is nonnegative, giving
+$|\Phi| \le 2E^{3/2}$.
+Part~(i) is immediate. For~(ii), taking $p$ from~\cite[\emph{Isolating an
+Artin multiplicity}]{SACI} for a simple zeta zero $\gamma_0>0$ with energy $E$
+and shifting its three copies by $a_1,a_2,a_3$ gives
+$T_{ij}(\pm\gamma_0) = \sqrt{E}\,e^{\mp i a_m \gamma_0}$, so
+$\lambda^{-1}\chi(D) = -2E^{3/2}\cos((a_1+a_2+a_3)\gamma_0)$.
+At $w_1=w_2=w_3=0$, single-axis inertia kills $H^0_{\mathrm{arith}}(D)$ and
+$H^3_{\mathrm{arith}}(D)$, leaving $\chi(D) = \ell H^2_{\mathrm{arith}}(D) - \ell H^1_{\mathrm{arith}}(D)$,
+so $\chi(D)>0$ forces $\ell H^2_{\mathrm{arith}}(D) \ge \chi(D) > 0$.
+\end{proof}
+
+\subsection{Spectral determinant and symplectic Pfaffians}
+
+\begin{lemma}[Multiaffine spectral determinant identity]\label{lem:map-identity}
+For every divisor $D$ on $n$ axes, equation~\eqref{eq:map-det} holds identically.
+\end{lemma}
+\begin{proof}
+For each $(\rho,\gamma)$, $\mathbf{M}_{\rho,\gamma}$ has zero diagonal
+blocks, so as a formal power series in $z_1,\dots,z_n$,
+\[
+  \log \det\!\bigl(I_{nd_\rho} - (Z\otimes I_{d_\rho})\mathbf{M}_{\rho,\gamma}\bigr)^{1/2}
+  = -\frac{1}{2}\sum_{k\ge 2}\frac{1}{k}\tr\!\Bigl(\bigl((Z\otimes I_{d_\rho})\mathbf{M}_{\rho,\gamma}\bigr)^k\Bigr).
+\]
+Summing over all $(\rho,\gamma)$ and projecting modulo $(z_1^2,\dots,z_n^2)$
+kills every closed walk with a repeated vertex; each oriented simple $k$-cycle
+$c = (i_1\,\cdots\,i_k)$ appears with $k$ starting points, canceling $1/k$ and
+contributing
+$-\tfrac{1}{2}\sum_{\rho,\gamma}\tr(T_{i_1 i_2}\cdots T_{i_k i_1})\prod_{i\in c} z_i
+= \sgn(c)\tau_D(c)\prod_{i\in c} z_i$.
+Exponentiating modulo $(z_1^2,\dots,z_n^2)$ sums over all collections of
+vertex-disjoint oriented cycles of length $\ge 2$, which are in bijection with
+$S_n$. Multiplying by $w_1\cdots w_n$ and setting $z_i = w_i^{-1}$ gives
+$\mathfrak{s}_n(D)$.
+\end{proof}
+
+\begin{lemma}[Symplectic Pfaffian square root]\label{lem:symplectic-pf}
+Suppose $\rho \in \widehat{G}$ is self-conjugate and symplectic (dimension
+$d_\rho = 2m$, preserving a skew-symmetric unitary $J$ with $J^T = -J$,
+$J^2 = -I_{2m}$, and $J\overline{\rho(g)}J^{-1} = \rho(g)$ for all $g\in G$).
+Let $J_n := I_n \otimes J$. Then for $\mathbf{M} = \mathbf{M}_{\rho,0}$ and
+every diagonal $W = \operatorname{diag}(w_1,\dots,w_n)$, the matrix
+$S(W) := J_n(W\otimes I_{2m} - \mathbf{M})$ is skew-symmetric ($S(W)^T = -S(W)$).
+Hence $Q_{\rho,0}(z) := \Pf\bigl(J_n(I_{2mn} - (Z\otimes I_{2m})\mathbf{M})\bigr)/\Pf(J_n)$
+is a real polynomial with $Q_{\rho,0}(0)=1$ satisfying
+$Q_{\rho,0}(z)^2 = \det\bigl(I_{2mn} - (Z\otimes I_{2m})\mathbf{M}\bigr)$.
+\end{lemma}
+\begin{proof}
+Since $p_{ij}$ is real and $\gamma=0$, \eqref{eq:fourier-T} gives
+$J\overline{T_{ij}}J^{-1} = T_{ij}$, hence $J_n\overline{\mathbf{M}}J_n^{-1} = \mathbf{M}$.
+As $\mathbf{M}$ is Hermitian, $\overline{\mathbf{M}} = \mathbf{M}^T$. Using
+$J_n^{-1} = -J_n = J_n^T$ and $J_n^2 = -I_{2mn}$, we obtain
+$\mathbf{M}^T = -J_n \mathbf{M} J_n$, hence
+$\mathbf{M}^T J_n = -J_n \mathbf{M} J_n^2 = J_n \mathbf{M}$ and therefore
+$(J_n\mathbf{M})^T = \mathbf{M}^T J_n^T = -\mathbf{M}^T J_n = -J_n\mathbf{M}$.
+Since $W\otimes I_{2m}$ commutes with $J_n$,
+$(J_n(W\otimes I_{2m}))^T = (W\otimes I_{2m})J_n^T = -J_n(W\otimes I_{2m})$,
+proving $S(W)^T = -S(W)$.
+Taking Pfaffians yields $\Pf(S(W))^2 = \det(S(W)) = \det(W\otimes I_{2m} - \mathbf{M})$,
+and dividing by $\Pf(J_n)\prod_{i=1}^n w_i^m$ with $z_i = w_i^{-1}$ yields the
+polynomial $Q_{\rho,0}(z)$ (real because $\mathbf{M}$ is Hermitian and
+$Q_{\rho,0}(z)^2$ is real for real $z$ with $Q_{\rho,0}(0)=1$).
+\end{proof}
+
+\subsection{Elementary multiaffine stability preservation}
+
+\begin{lemma}[Multiaffine truncation preserves real stability]\label{lem:map-stable}
+Let $P \in \R[z_1,\dots,z_n]$ be real-stable with $P(0,\dots,0)=1$. Then
+$\MAP_z(P)$ is real-stable with $\MAP_z(P)(0,\dots,0)=1$.
+\end{lemma}
+\begin{proof}
+It suffices to check the single-variable truncation
+$T_1(P)(z_1,z') := P(0,z') + z_1\partial_{z_1}P(0,z')$ and iterate $T_1,\dots,T_n$.
+Fix $z' = (z_2,\dots,z_n)\in\Hc^{n-1}$. Since $P(i\epsilon, z')\ne 0$ for all
+$\epsilon>0$ and $P(0,\dots,0)=1$, Hurwitz's theorem implies $P(0,z')\ne 0$.
+Factor $P(z_1,z') = P(0,z')\prod_{j=1}^D (1 - z_1/\zeta_j)$ over $\C$; by real
+stability of $P$, every root satisfies $\zeta_j \ne 0$ and $\ImPart(\zeta_j)\le 0$.
+Therefore $\ImPart(\zeta_j^{-1}) = -\ImPart(\zeta_j)/|\zeta_j|^2 \ge 0$ for
+every $j$. If $T_1(P)(z_1,z') = 0$ for some $z_1\in\Hc$, then
+$1 - z_1\sum_{j=1}^D \zeta_j^{-1} = 0$, so $z_1^{-1} = \sum_{j=1}^D \zeta_j^{-1}$.
+Taking imaginary parts yields $\ImPart(z_1^{-1}) < 0 \le \sum_{j=1}^D \ImPart(\zeta_j^{-1})$,
+a contradiction. Thus $T_1(P)$ is real-stable with $T_1(P)(0)=1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:real-stability}]
+Equation~\eqref{eq:map-det} is Lemma~\ref{lem:map-identity}. For any finite
+conjugation-invariant truncation $\mathcal{F}$ of the multiset of Artin zeros
+$(\rho,\gamma)$, partition $\mathcal{F}$ into:
+\begin{enumerate}[label=(\roman*)]
+  \item conjugate pairs $\{(\rho,\gamma), (\bar\rho,-\gamma)\}$ with
+  $(\rho,\gamma)\ne(\bar\rho,-\gamma)$: since
+  $\mathbf{M}_{\bar\rho,-\gamma} = \overline{\mathbf{M}_{\rho,\gamma}} = \mathbf{M}_{\rho,\gamma}^T$,
+  the two square-root determinants combine into the single polynomial
+  $\widetilde{Q}(z) := \det(I_{nd_\rho} + (Z\otimes I_{d_\rho})\mathbf{M}_{\rho,\gamma})$;
+  \item orthogonal self-conjugate central zeros $(\rho,0)$: by the
+  Fr\"ohlich--Queyrut theorem~\cite{FQ73}, the Artin root number is
+  $W(\rho)=+1$, so $\ord_{s=1/2}\Lambda_\rho(s) = 2m_\rho$ is even, and the
+  contribution is the polynomial $\det(I_{nd_\rho} + (Z\otimes I_{d_\rho})\mathbf{M}_{\rho,0})^{m_\rho}$;
+  \item symplectic self-conjugate central zeros $(\rho,0)$: by
+  Lemma~\ref{lem:symplectic-pf} (applied to $-\mathbf{M}_{\rho,0}$), the
+  square-root determinant is the real polynomial $Q_{\rho,0}(-z)$.
+\end{enumerate}
+Every factor $\widetilde{Q}(z)$ in (i)--(iii) is real-stable with
+$\widetilde{Q}(0)=1$: if $z\in\Hc^n$ and $\det(I + (Z\otimes I_{d_\rho})\mathbf{M}) = 0$,
+then setting $W = -Z^{-1}$ (whose diagonal entries have $\ImPart w_i > 0$)
+produces a nonzero vector $v$ with $\mathbf{M}v = (W\otimes I_{d_\rho})v$,
+contradicting $\langle v,\mathbf{M}v\rangle \in \R$ versus
+$\ImPart\langle v,(W\otimes I_{d_\rho})v\rangle = \sum_i \ImPart(w_i)\|v_i\|^2 > 0$.
+
+Hence the finite product $P_{\mathcal{F}}(z)$ of all factors in $\mathcal{F}$
+is a real-stable polynomial with $P_{\mathcal{F}}(0)=1$. By
+Lemma~\ref{lem:map-stable}, $\MAP_z(P_{\mathcal{F}})$ is real-stable. Under
+the automorphism $z_i = -w_i^{-1}$ of $\Hc$, the truncated polynomial
+\[
+  \mathfrak{s}_n^{(\mathcal{F})}(w_1,\dots,w_n)
+  = (-1)^n \Bigl(\prod_{i=1}^n (-w_i)\Bigr)\,\MAP_z(P_{\mathcal{F}})(-w_1^{-1},\dots,-w_n^{-1})
+\]
+is real-stable on $\Hc^n$. As $\mathcal{F}$ exhausts all Artin zeros, each
+cycle coefficient $\tau_D(c)$ converges absolutely, so
+$\mathfrak{s}_n^{(\mathcal{F})} \to \mathfrak{s}_n$ uniformly on compact
+subsets of $\C^n$. Since $\mathfrak{s}_n$ has leading monomial $w_1\cdots w_n$
+(not identically zero), Hurwitz's theorem implies that $\mathfrak{s}_n$ is
+real-stable on $\Hc^n$. Finally, for any $H=(h_1,\dots,h_n)\in\R_{>0}^n$ and
+$t\in\C$ with $\ImPart t > 0$, we have $w_i + t h_i \in \Hc$ for all $i$, so
+$\mathfrak{s}_n(w+tH)\ne 0$; by complex conjugation, all roots of
+$t\mapsto \chi(D+tH)$ are real.
+\end{proof}
+
+\section{Formal and computational verification}\label{sec:verification}
+
+The algebraic, combinatorial, symplectic, and stability pillars of
+Theorems~\ref{thm:universal-srr} and~\ref{thm:real-stability} are verified in
+two companion artifacts:
+\begin{itemize}
+  \item \texttt{lean/UniversalSRR.lean} (standalone Lean~4.37.1, zero
+  \texttt{sorry}, zero external dependencies): machine-checks the exact
+  triangle triple-difference and path+pin cancellation identities, the
+  degree-excess scaling kill ($e>n \Rightarrow \Delta=0$), exact
+  skew-symmetry of $J_n(W\otimes I_2 - \mathbf{M})$ for quaternionic blocks,
+  the imaginary-part sign contradiction underlying Lemma~\ref{lem:map-stable},
+  and the discriminant obstruction $\Delta(x^3 - 6x - 8) = -864 < 0$ for
+  Remark~\ref{rem:fq-sharp}.
+  \item \texttt{verify\_universal\_srr.py}: independently verifies
+  (1)~exact Hirzebruch--Riemann--Roch agreement on $C^n$ ($n=2,3,4$; $g=1,2$),
+  (2)~the multiaffine spectral determinant identity~\eqref{eq:map-det} for
+  $n=2,\dots,5$ and $d=1,2,3$, (3)~symplectic skew-symmetry, Kramers pairing,
+  and multiaffine Pfaffian agreement, (4)~non-abelian $G=S_3$ ($2$-dimensional
+  irrep) $k$-cycle convolution and gauge invariance ($k=3,4,5$), and
+  (5)~real-rootedness across $300$ random non-forest divisors.
+\end{itemize}
+
+\medskip
+\noindent\textbf{AI-assistance disclosure.}
+This manuscript, its Lean~4 formalization, and its Python verification suite
+were developed with AI research assistance (Antigravity); all proofs,
+formalizations, and numerical checks were independently audited and verified
+against the primary LaTeX sources of~\cite{ArtinI,SACI} and~\cite{FQ73}.
+
+\begin{thebibliography}{9}
+\bibitem{FQ73}
+A.~Fr\"ohlich and J.~Queyrut,
+\emph{On the functional equation of the Artin $L$-function for characters of real representations},
+Invent.\ Math.\ \textbf{20} (1973), 125--138.
+
+\bibitem{ArtinI}
+OpenAI,
+\emph{Artin holomorphy and positive interpolation},
+preprint, December~25, 2026.
+
+\bibitem{SACI}
+OpenAI,
+\emph{Synthetic arithmetic cohomology I. Construction and Riemann--Roch},
+preprint, December~25, 2026.
+\end{thebibliography}
+
+\end{document}

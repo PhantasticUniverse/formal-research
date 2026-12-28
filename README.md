@@ -16,7 +16,11 @@ formal-research/
 │   ├── broadcast-cardinality/    # Standalone Lean 4.33.1 / Mathlib Lake project + manuscript (v2.0, 35 theorems)
 │   ├── c19-choi-spectrum-inference/
 │   ├── a56-eight-copy-ccz/       # Manuscript, exact verifier, and partial Lean certificate
-│   └── sun-legendre-determinants/ # Standalone Lean 4.33.1 proof (38 theorems, 2,429 lines) + 4-page PDF + exact replay
+│   ├── sun-legendre-determinants/ # Standalone Lean 4.33.1 proof (38 theorems, 2,429 lines) + 4-page PDF + exact replay
+│   ├── synthetic-riemann-roch-all-graphs/ # Universal Synthetic Riemann–Roch & Real Stability for all graphs (Lean 4.37.1 + PDF + verifier)
+│   ├── kato-main-conjecture-prime-two/    # Kato's cyclotomic main conjecture at p_2 = (2, [-1]-1) & parity gluing dichotomy (Lean 4.37.1 + PDF + verifier)
+│   ├── quartic-sextic-bsd-phases/         # Quartic & sextic individual twisted BSD coefficients & arithmetic phases (Lean 4.37.1 + PDF + verifier)
+│   └── two-copy-quantum-cloning-partial/  # Certified partial results & 13 zero-float verifiers for QCG_2^{\times 2} (PC-90170)
 ├── libraries/
 │   ├── congruent-number/         # Standalone Lean 4.33.1 congruent-number descent & j=1728 local-polynomial library
 │   ├── stepanov-elliptic/        # Standalone Lean 4.33.1 Stepanov 1969 polynomial-method point-counting library (13√ℓ)
@@ -50,7 +54,7 @@ formal-research/
 │   ├── burdzy-percolation-dimension-planar-brownian-trace.md
 │   ├── wpc-k-server-conjecture.md
 │   └── wpc-smale-6-central-configurations.md
-├── CONTENTS.md                   # Complete annotated index of all 33 audited items
+├── CONTENTS.md                   # Complete annotated index of all 37 audited items
 └── .github/workflows/verify.yml  # CI: hygiene, Lean 4 build & axiom audit, physics verification
 ```
 

@@ -1,0 +1,546 @@
+\documentclass[11pt]{amsart}
+\usepackage[letterpaper,margin=1.05in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,enumitem}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks,pdfencoding=auto,unicode]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbf{R}}
+\newcommand{\C}{\mathbf{C}}
+\newcommand{\Q}{\mathbf{Q}}
+\newcommand{\Z}{\mathbf{Z}}
+\newcommand{\F}{\mathbf{F}}
+\newcommand{\p}{\mathfrak{p}}
+\newcommand{\m}{\mathfrak{m}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\TT}{\mathbb{T}}
+\newcommand{\bH}{\mathbf{H}}
+\DeclareMathOperator{\length}{length}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Pic}{Pic}
+\DeclareMathOperator{\Br}{Br}
+\DeclareMathOperator{\Cl}{Cl}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\fib}{fib}
+\DeclareMathOperator{\coker}{coker}
+
+\title[Kato's Main Conjecture at the Prime Two]{Kato's Cyclotomic Main Conjecture at the Vertical Prime Containing Two and the Parity Gluing Dichotomy}
+\author{Xavier Butler \emph{(with AI research assistance)}}
+\date{December 28, 2026}
+
+\begin{document}
+
+\begin{abstract}
+In \emph{Artin twists and the equivariant Birch and Swinnerton-Dyer conjecture}
+(December~25, 2026), Kato's cyclotomic main conjecture for elliptic curves
+$E/\Q$ is proved at every height-one prime of $\Lambda = \Z_p[[\Z_p^\times]]$
+not containing~$2$, while at $p=2$ integral determinant generators are obtained
+separately on each parity quotient of $\Lambda = R[c]/(c^2-1) \hookrightarrow R\times R$
+($R = \Z_2[[U]]$, $c = [-1]$), leaving open the gluing congruence across
+parities and the unique vertical height-one prime $\p_2 = (2, c-1)$.
+
+We analyze the full $\Lambda$-complex $C^+(\TT_\Lambda)$ at $\p_2$ and prove
+three results. First, for \emph{every} elliptic curve $E/\Q$ and every
+Galois-stable lattice $T \subset V_2 E(-1)$, $C^+(\TT_\Lambda)$ admits a
+perfect finite free $\Lambda$-model giving a canonical common integral
+trivialization $\mathcal{D}_\Lambda = \det^{-1}_\Lambda C^+(\TT_\Lambda)$,
+and an exact $2$-adic index cancellation ($2^2 = 2^1\cdot 2^1$ for $\Delta<0$,
+$2^2 = 2^2\cdot 2^0$ for $\Delta>0$) yields the unconditional Euler-characteristic
+index identity at $\p_2$:
+\[
+  \length_{\Lambda_{\p_2}}\!\Bigl(\frac{\bH^1(T)_{\p_2}}{\bH^1(T)_{\p_2}\cap Z(f,T)_{\p_2}}\Bigr)
+  - \length_{\Lambda_{\p_2}}\!\Bigl(\frac{Z(f,T)_{\p_2}}{\bH^1(T)_{\p_2}\cap Z(f,T)_{\p_2}}\Bigr)
+  = \length_{\Lambda_{\p_2}}\!\bigl(\bH^2(T)_{\p_2}\bigr).
+\]
+Second, whenever $T = T^+ \oplus T^-$ splits under complex conjugation
+(equivalently, $\Delta_E > 0$ for the corresponding curve $E$) and
+$\bH^2(T)_{\p_2} = 0$, the exact sequence
+$0\to \widetilde{B}\to B^2\to \widetilde{B}\to 0$ over $B = \Lambda_{\p_2}$
+forces $\bH^1(T)_{\p_2}$ to split directly across parities, proving Kato's
+cyclotomic main conjecture at \emph{every} height-one prime of $\Lambda$
+\emph{including} $\p_2$ without needing any mod-$2$ gluing congruence. By
+Ferrero--Washington's theorem, this holds unconditionally for every elliptic
+curve $E/\Q$ with $\Delta_E = \square$ (including all curves with full rational
+$2$-torsion or cyclic cubic $2$-division field) and every curve with
+$E(\Q)[2]\cong \Z/2\Z$ and $\Delta_E > 0$.
+Third, we establish the exact parity gluing dichotomy: for non-split lattices
+($\Delta_E < 0$) with $\bH^2(T)_{\p_2} = 0$, the mod-$2$ gluing congruence
+$f_+(U)\equiv f_-(U)\pmod{2R}$ in $\mathcal{D}_\Lambda$ is strictly equivalent
+to the containment $Z(f,T)_{\p_2}\subseteq \bH^1(T)_{\p_2}$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $E/\Q$ be an elliptic curve with associated newform $f$ and let $p=2$.
+Write $\Lambda = \Z_2[[\Z_2^\times]] = R[c]/(c^2-1)$, where $R = \Z_2[[U]]$
+with $U = [\gamma]-1$ for a topological generator $\gamma$ of $1+4\Z_2$ and
+$c = [-1]$ is the element of order two. For a Galois-stable lattice
+$T\subset V_2 E(-1)$, let
+\[
+  \bH^i(T) := \varprojlim_n H^i\bigl(\Z[\mu_{2^n}, 1/2],\, T\bigr)
+\]
+denote Kato's cyclotomic étale cohomology (using ordinary direct image from the
+generic point at finite precision) and let
+$Z(f,T) = \sum_{v\in T}\Lambda z_v^{(2)} \subset \bH^1(T)[1/2]$
+be Kato's zeta submodule~\cite[Theorem~12.5(1),(4)]{KatoZeta}.
+
+In~\cite[\emph{Cyclotomic main conjecture}]{SACVII}, the authors prove
+Kato's Conjecture~12.10~\cite{KatoZeta} for every elliptic curve $E/\Q$ at
+every height-one prime $\p$ of $\Lambda$ not containing~$2$, and further prove
+at $p=2$ that on each parity branch $\delta \in \{+,-\}$ (quotienting $\Lambda$
+by $c-\delta$ to $R_\delta \cong R$), the Kato determinant section
+$\mathfrak{z}_{2,\delta}$ generates the integral determinant line
+$\mathcal{D}_\delta = \det^{-1}_R C^+(\TT_\delta)$ over $R$. They observe
+that $\Lambda = R[c]/(c^2-1) \hookrightarrow R_+\times R_-$,
+$a+bc \mapsto (a+b, a-b)$, has image the pairs congruent modulo~$2R$, and
+leave open the corresponding gluing congruence in a common integral
+trivialization as well as Kato's conjecture at height-one primes containing~$2$.
+
+Notice first that $\Lambda / 2\Lambda \cong \F_2[[U]][c]/(c-1)^2$ has a
+\emph{unique} minimal prime: there is exactly one height-one prime of $\Lambda$
+containing~$2$, namely
+\[
+  \p_2 := (2, c-1) \subset \Lambda.
+\]
+Let $B := \Lambda_{\p_2} = \OO_K[c]/(c^2-1)$, where $\OO_K := R_{(2)} = \Z_2[[U]]_{(2)}$
+is a discrete valuation ring with uniformizer~$2$ and residue field
+$k := \OO_K/2\OO_K \cong \F_2((U))$. The normalization of $B$ is
+$\widetilde{B} := \OO_K^+ \times \OO_K^-$, with
+$B = \{(x_+,x_-)\in \OO_K^+\times \OO_K^- : x_+\equiv x_-\pmod{2\OO_K}\}$.
+Because $B/\p_2 B = \OO_K/2\OO_K = k$ has residue degree~$1$, every
+finite-length $B$-module $M$ satisfies $\length_B(M) = \length_{\OO_K}(M)$.
+
+\medskip
+\noindent\textbf{Status of upstream inputs.}
+Our proofs use the branch-generator theorem of~\cite[\emph{Cyclotomic main
+conjecture}]{SACVII} and the construction of $C^+(\TT)$
+in~\cite[\emph{The global determinant in a cyclotomic family}]{SACV} as
+black-box inputs. As~\cite{SACV,SACVII} are recent unrefereed preprints
+(December~25, 2026) without independent formalization as of this writing,
+Theorems~\ref{thm:index-identity}--\ref{thm:gluing-dichotomy} should be read
+as unconditional deductions from~\cite{SACV,SACVII}, Kato~\cite{KatoZeta}, and
+Ferrero--Washington~\cite{FW79}.
+
+\subsection{Main theorems}
+
+Every Galois-stable lattice $T\subset V_2 E(-1)$ is, up to scaling by a power
+of~$2$, of the form $T_2 E'(-1)$ for a $\Q$-isogenous elliptic curve $E'/\Q$.
+Under complex conjugation $\sigma_\infty \in \Gal(\C/\R)$, the integral
+Betti homology $H_1(E'(\C),\Z_2) \cong T(1)$ falls into one of two isomorphism
+types over $\Z_2[\sigma_\infty]$:
+\begin{itemize}
+  \item \emph{split} ($\Delta_{E'} > 0$, two real components of $E'(\R)$):
+  $T(1) = \Z_2 y_+ \oplus \Z_2 y_-$ with $\sigma_\infty(y_\pm) = \pm y_\pm$;
+  \item \emph{non-split} ($\Delta_{E'} < 0$, one real component of $E'(\R)$):
+  $T(1) = \Z_2[\sigma_\infty]\cdot \gamma_0$ is free of rank~$1$ over
+  $\Z_2[\sigma_\infty]$.
+\end{itemize}
+
+Let $S_f$ be a finite set of primes containing $2$ and the bad primes of $E$,
+let $S = S_f\cup\{\infty\}$, and set $\TT_\Lambda := T(1)\otimes_{\Z_2} \Lambda(\eta_\Lambda)$,
+where $\eta_\Lambda : G_{\Q,S} \to \Z_2^\times \hookrightarrow \Lambda^\times$
+is the universal $2$-adic cyclotomic character. Define
+\[
+  C^+(\TT_\Lambda) := \fib\!\Bigl(C^\bullet(G_{\Q,S},\TT_\Lambda) \longrightarrow C^\bullet(\Gal(\C/\R),\TT_\Lambda)\Bigr)
+\]
+using ordinary continuous cochains.
+
+\begin{theorem}[Perfect $\Lambda$-model and exact $2$-adic index identity at $\p_2$]\label{thm:index-identity}
+Let $E/\Q$ be any elliptic curve and $T\subset V_2 E(-1)$ any Galois-stable
+lattice.
+\begin{enumerate}[label=(\roman*)]
+  \item $C^+(\TT_\Lambda)$ is represented by a finite free $\Lambda$-complex
+  $[A_\Lambda^1 \xrightarrow{\partial_\Lambda} A_\Lambda^2]$ with
+  $\rank_\Lambda A_\Lambda^1 - \rank_\Lambda A_\Lambda^2 = 2$, commuting with
+  derived specialization along $\Lambda \to R_+$ and $\Lambda \to R_-$. Its
+  inverse determinant $\mathcal{D}_\Lambda := \det^{-1}_\Lambda C^+(\TT_\Lambda) \cong \Lambda$
+  provides a canonical common integral trivialization of $\mathcal{D}_+$ and $\mathcal{D}_-$.
+  \item At the unique vertical height-one prime $\p_2 = (2, c-1)$ of $\Lambda$,
+  \begin{equation}\label{eq:index-id}
+    \length_{\Lambda_{\p_2}}\!\Bigl(\frac{\bH^1(T)_{\p_2}}{\bH^1(T)_{\p_2}\cap Z(f,T)_{\p_2}}\Bigr)
+    - \length_{\Lambda_{\p_2}}\!\Bigl(\frac{Z(f,T)_{\p_2}}{\bH^1(T)_{\p_2}\cap Z(f,T)_{\p_2}}\Bigr)
+    = \length_{\Lambda_{\p_2}}\!\bigl(\bH^2(T)_{\p_2}\bigr).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Kato's main conjecture at all height-one primes for split-real lattices with $\mu_2=0$]\label{thm:split-kato}
+Suppose $T = T_2 E'(-1)$ is split under complex conjugation ($\Delta_{E'} > 0$)
+and $\bH^2(T)_{\p_2} = 0$. Then $\bH^1(T)_{\p_2} \cong \OO_K^+ \oplus \OO_K^-$
+splits canonically across parities and
+\[
+  Z(f,T)_{\p_2} = \bH^1(T)_{\p_2},
+  \qquad
+  \length_{\Lambda_{\p_2}}\!\bigl(\bH^1(T)_{\p_2}/Z(f,T)_{\p_2}\bigr)
+  = \length_{\Lambda_{\p_2}}\!\bigl(\bH^2(T)_{\p_2}\bigr) = 0.
+\]
+Consequently, Kato's cyclotomic main conjecture holds at \emph{every} height-one
+prime of $\Lambda = \Z_2[[\Z_2^\times]]$, including $\p_2 = (2, c-1)$, with no
+gluing congruence required.
+\end{theorem}
+
+\begin{corollary}[Unconditional infinite families at $p=2$]\label{cor:unconditional}
+For any elliptic curve $E/\Q$ such that $\Gal(\Q(E[2])/\Q)$ is abelian, one has
+$\bH^2(T_2 E(-1))_{\p_2} = 0$ unconditionally. In particular, Kato's cyclotomic
+main conjecture holds at \emph{every} height-one prime of $\Lambda = \Z_2[[\Z_2^\times]]$
+(including $\p_2$) for:
+\begin{enumerate}[label=(\roman*)]
+  \item every elliptic curve $E/\Q$ whose discriminant $\Delta_E$ is a rational
+  square ($\Gal(\Q(E[2])/\Q) \in \{\{1\}, A_3\}$, where $\Delta_E > 0$ holds
+  automatically), including $E_*: y^2 = x^3 - x$ ($32a1$), $15a1$, $24a1$, and $196a1$;
+  \item every elliptic curve $E/\Q$ with $E(\Q)[2]\cong \Z/2\Z$ and $\Delta_E > 0$
+  (for example $y^2 + xy + y = x^3 - x^2 - x$, of conductor~$17$ and discriminant $\Delta = 17 > 0$).
+\end{enumerate}
+\end{corollary}
+
+\begin{theorem}[Parity gluing dichotomy in $\mathcal{D}_\Lambda$]\label{thm:gluing-dichotomy}
+Let $(f_+, f_-) \in R^\times \times R^\times$ be the coordinates of the branch
+generators $(\mathfrak{z}_{2,+}, \mathfrak{z}_{2,-})$ in a common integral
+trivialization of $\mathcal{D}_\Lambda = \det^{-1}_\Lambda C^+(\TT_\Lambda)$
+from Theorem~\ref{thm:index-identity}(i). The ratio
+$\bar{u} := f_+(U)/f_-(U) \bmod 2R \in \F_2[[U]]^\times$ is independent of the
+choice of common integral trivialization. Assume $\bH^2(T)_{\p_2} = 0$.
+\begin{enumerate}[label=(\roman*)]
+  \item If $T$ is non-split ($\Delta_{E'} < 0$), then $\bH^1(T)_{\p_2} \cong B$
+  is an index-$2$ diagonal sublattice of $H^1_+ \oplus H^1_-$, and
+  \[
+    Z(f,T)_{\p_2} \subseteq \bH^1(T)_{\p_2}
+    \quad\Longleftrightarrow\quad
+    Z(f,T)_{\p_2} = \bH^1(T)_{\p_2}
+    \quad\Longleftrightarrow\quad
+    f_+(U) \equiv f_-(U) \pmod{2R}.
+  \]
+  \item If $T$ is split ($\Delta_{E'} > 0$), then $Z(f,T)_{\p_2} = \bH^1(T)_{\p_2}$
+  holds regardless of $\bar{u}$. Moreover, for any $2$-isogeny $E \to E'$ from
+  a split curve ($\Delta_E > 0$) to a non-split curve ($\Delta_{E'} < 0$), the
+  embedding $\bH^1(T_2 E(-1))_{\p_2} \hookrightarrow \bH^1(T_2 E'(-1))_{\p_2}$
+  has index~$2$, and $\bar{u}$ classifies the resulting index-$2$ superlattice
+  inside $\tfrac{1}{2}(H^1_+ \oplus H^1_-)$.
+\end{enumerate}
+\end{theorem}
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:index-identity}}{1.1}}\label{sec:proof-index}
+
+\subsection{Perfect \texorpdfstring{$\Lambda$}{Lambda}-model for \texorpdfstring{$C^+(\TT_\Lambda)$}{C+(T\_Lambda)}}
+The ring $\Lambda = R[c]/(c^2-1)$ is a complete local Noetherian ring with
+maximal ideal $\m_\Lambda = (2, U, c-1)$ and residue field $\Lambda/\m_\Lambda = \F_2$.
+Hence $\TT_\Lambda / \m_\Lambda \TT_\Lambda \cong E'[2]$ coincides identically
+with the residual representation in~\cite[\emph{Specialization of the integral line}]{SACV}.
+The exact proof of that lemma applies verbatim over the Artin quotients
+$\Lambda / \m_\Lambda^k$: Poitou--Tate duality shows that $C^+(E'[2])$ has
+finite cohomology concentrated in degrees~$1$ and~$2$ with Euler characteristic
+$-2$; splitting off degreewise free contractible subcomplexes compatibly across
+$\Lambda/\m_\Lambda^k$ and passing to the inverse limit yields a finite free
+$\Lambda$-complex $[A_\Lambda^1 \xrightarrow{\partial_\Lambda} A_\Lambda^2]$
+with $\rank_\Lambda A_\Lambda^1 - \rank_\Lambda A_\Lambda^2 = 2$. Because each
+term is free over $\Lambda$, derived base change along $\Lambda \to R_\delta$
+($c\mapsto \delta$) computes $C^+(\TT_\delta)$ and identifies
+$\mathcal{D}_\Lambda \otimes_\Lambda R_\delta \cong \mathcal{D}_\delta$.
+This proves part~(i).
+
+\subsection{Elimination of bad-prime inertia and real cohomology at \texorpdfstring{$\p_2$}{p2}}
+Set $m := \rank_\Lambda A_\Lambda^2$, so $\rank_\Lambda A_\Lambda^1 = m+2$.
+Since $\Lambda = R[G_\R]$ is free of rank~$1$ over $R[G_\R]$, the module
+$\TT_\Lambda = T(1)\otimes_{\Z_2} R[G_\R]$ is induced over $G_\R = \Gal(\C/\R)$.
+Hence $H^q(G_\R, \TT_\Lambda) = 0$ for all $q \ge 1$, while
+\[
+  H^0(G_\R, \TT_\Lambda) = \bigl\{v + \sigma_\infty(v)\,c : v \in T(1)\otimes_{\Z_2} R\bigr\}
+\]
+is free of rank~$2$ over $R$ (with $c$ acting as $\sigma_\infty$). The fiber
+triangle $C^+(\TT_\Lambda) \to C^\bullet(G_{\Q,S},\TT_\Lambda) \to C^\bullet(G_\R,\TT_\Lambda)$
+therefore yields, after localizing at $\p_2$, a short exact sequence and an isomorphism:
+\begin{equation}\label{eq:fiber-seq}
+\begin{gathered}
+  0 \longrightarrow H^0(G_\R, \TT_\Lambda)_{\p_2}
+    \xrightarrow{\ j\ } H^1 C^+(\TT_\Lambda)_{\p_2}
+    \longrightarrow H^1(G_{\Q,S}, \TT_\Lambda)_{\p_2} \longrightarrow 0, \\
+  H^2 C^+(\TT_\Lambda)_{\p_2} \xrightarrow{\ \sim\ } H^2(G_{\Q,S}, \TT_\Lambda)_{\p_2}.
+\end{gathered}
+\end{equation}
+
+Next, compare $R\Gamma(G_{\Q,S}, \TT_\Lambda)_{\p_2}$ with Kato's minimal
+complex $R\Gamma_{\mathrm{min}}(T)_{\p_2}$ (computing $\bH^i(T)_{\p_2}$ after
+the tower automorphism $\kappa^{-1}\eta_\Lambda^{-1}$, which sends $c\mapsto -c$
+and preserves $\p_2 = (2, c-1)$ because $-c-1 = -(c-1)-2 \in \p_2$). For each
+odd prime $q \in S_f\setminus\{2\}$, the cone of the ordinary-vs-derived direct
+image at $q$ is the shifted Frobenius complex on
+$H^1(I_q, T(1))\otimes_{\Z_2} \Lambda_{\p_2}(\eta_\Lambda)$ (as
+in~\cite[\emph{Proof of the cyclotomic main conjecture}]{SACVII}). Modulo $\p_2$,
+$\eta_\Lambda(q)$ reduces to a nonconstant power series in $\F_2[[U]]$, hence
+is transcendental over $\F_2$. Thus $\det(1-\operatorname{Frob}_q)$ is nonzero
+in $k = \F_2((U))$, hence a unit in the local ring $B = \Lambda_{\p_2}$. By
+Nakayama's lemma, the inertia cone vanishes identically at $\p_2$, and the
+omitted Euler factor $P(\eta_\Lambda)$ is a unit in $B$. Therefore
+$H^i(G_{\Q,S}, \TT_\Lambda)_{\p_2} \cong \bH^i(T)_{\p_2}$ for $i=1,2$.
+
+\subsection{The universal \texorpdfstring{$2$}{2}-adic index cancellation}
+We compute determinants over the discrete valuation ring $\OO_K = R_{(2)}$.
+In the embedding $B \hookrightarrow \widetilde{B} = \OO_K^+ \times \OO_K^-$,
+$a+bc \mapsto (a+b, a-b)$, the change-of-basis matrix $\bigl(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\bigr)$
+has determinant $-2$ ($v_2(-2) = 1$). Consequently, in the perfect complex
+$C^+(\TT_\Lambda)_{\p_2} \simeq [B^{m+2} \xrightarrow{\partial} B^m]$:
+\begin{align*}
+  \det\nolimits_{\OO_K}(B^{m+2}) &= 2^{m+2}\,\det\nolimits_{\OO_K}(\widetilde{B}^{m+2}), \\
+  \det\nolimits_{\OO_K}(B^{m})^{-1} &= 2^{-m}\,\det\nolimits_{\OO_K}(\widetilde{B}^{m})^{-1},
+\end{align*}
+and therefore, inside $\det^{-1}_{\OO_K}(C^+(\TT_+)_{\p_2}\otimes K) \otimes \det^{-1}_{\OO_K}(C^+(\TT_-)_{\p_2}\otimes K)$,
+\begin{equation}\label{eq:det-shift}
+  \det\nolimits^{-1}_{\OO_K} C^+(\TT_\Lambda)_{\p_2}
+  = 2^{(m+2)-m}\,
+    \Bigl(\det\nolimits^{-1}_{\OO_K} C^+(\TT_+)_{\p_2}
+          \otimes_{\OO_K} \det\nolimits^{-1}_{\OO_K} C^+(\TT_-)_{\p_2}\Bigr)
+  = 2^2\,\bigl(\mathcal{D}_{+,\p_2}\otimes_{\OO_K}\mathcal{D}_{-,\p_2}\bigr).
+\end{equation}
+
+Now compare the lattice
+$\mathcal{L}_{\mathrm{full}} := \det_{\OO_K} H^0(G_\R,\TT_\Lambda)_{\p_2} \otimes_{\OO_K} \det_{\OO_K} Z(f,T)_{\p_2}$
+with the split branch lattice
+$\mathcal{L}_{\mathrm{split}} := \OO_K\mathfrak{z}_{2,+} \otimes_{\OO_K} \OO_K\mathfrak{z}_{2,-}$
+of~\cite[\emph{Kato section}]{SACVII}:
+\begin{itemize}
+  \item \emph{Case 1: non-split ($\Delta_{E'} < 0$).} Choose a $\Z_2[\sigma_\infty]$-generator
+  $\gamma_0$ of $T(1)$ with $[\gamma_0, \sigma_\infty\gamma_0] = e$, so the
+  primitive eigen-generators are $y_+ = \gamma_0 + \sigma_\infty\gamma_0$ and
+  $y_- = \gamma_0 - \sigma_\infty\gamma_0$, while the half-integral Kato inputs
+  in~\cite[\emph{Kato section}]{SACVII} are $x_+ = -\tfrac{1}{2}y_-$ and
+  $x_- = \tfrac{1}{2}y_+$, satisfying $\gamma_0 = x_- - x_+$.
+  Under $H^0(G_\R,\TT_\Lambda)_{\p_2} \to \OO_K y_+ \oplus \OO_K y_-$, the
+  $\OO_K$-basis $\{\gamma_0 + (\sigma_\infty\gamma_0)c,\, \sigma_\infty\gamma_0 + \gamma_0 c\}$
+  maps to $\{(y_+, y_-),\, (y_+, -y_-)\}$, with matrix $\bigl(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\bigr)$
+  of $2$-adic valuation $a = 1$.
+  Under $Z(f,T)_{\p_2} = B\cdot z_{\gamma_0} \to \OO_K z_{x_+} \oplus \OO_K z_{x_-}$,
+  the $\OO_K$-basis $\{z_{\gamma_0}, c\cdot z_{\gamma_0}\}$ maps to
+  $\{(-z_{x_+}, z_{x_-}),\, (-z_{x_+}, -z_{x_-})\}$, with $2$-adic valuation
+  $k_Z = 1$. Hence $\mathcal{L}_{\mathrm{full}} = 2^{1+1}\,\mathcal{L}_{\mathrm{split}} = 2^2\,\mathcal{L}_{\mathrm{split}}$.
+  \item \emph{Case 2: split ($\Delta_{E'} > 0$).} Here $T(1) = \Z_2 y_+ \oplus \Z_2 y_-$
+  with $[y_+, y_-] = e$, and $x_+ = y_-$, $x_- = -y_+$ are both integral.
+  Under $H^0(G_\R,\TT_\Lambda)_{\p_2} \to \OO_K y_+ \oplus \OO_K y_-$, the
+  $\OO_K$-basis $\{y_+(1+c),\, y_-(1-c)\}$ maps to $\{(2y_+, 0),\, (0, 2y_-)\}$,
+  with matrix $\bigl(\begin{smallmatrix}2&0\\0&2\end{smallmatrix}\bigr)$ of
+  $2$-adic valuation $a = 2$.
+  Meanwhile, $Z(f,T)_{\p_2} = \OO_K z_{y_-} \oplus \OO_K z_{y_+} = \OO_K z_{x_+} \oplus \OO_K z_{x_-}$
+  has valuation $k_Z = 0$. Hence again
+  $\mathcal{L}_{\mathrm{full}} = 2^{2+0}\,\mathcal{L}_{\mathrm{split}} = 2^2\,\mathcal{L}_{\mathrm{split}}$.
+\end{itemize}
+
+By~\cite[\emph{Cyclotomic main conjecture}]{SACVII}, $\mathfrak{z}_{2,\delta}$
+generates $\mathcal{D}_{\delta,\p_2}$ over $\OO_K$ for both $\delta\in\{+,-\}$
+(and $P(\eta_\Lambda)\in B^\times$), so
+$\mathcal{L}_{\mathrm{split}} = \mathcal{D}_{+,\p_2}\otimes_{\OO_K}\mathcal{D}_{-,\p_2}$.
+Combining with~\eqref{eq:det-shift} gives the exact equality of $\OO_K$-lattices
+\[
+  \det\nolimits_{\OO_K} H^0(G_\R,\TT_\Lambda)_{\p_2} \otimes_{\OO_K} \det\nolimits_{\OO_K} Z(f,T)_{\p_2}
+  = \det\nolimits^{-1}_{\OO_K} C^+(\TT_\Lambda)_{\p_2}.
+\]
+On the other hand, by~\eqref{eq:fiber-seq} and $H^i(G_{\Q,S},\TT_\Lambda)_{\p_2} \cong \bH^i(T)_{\p_2}$
+over the discrete valuation ring $\OO_K$,
+\[
+  \det\nolimits^{-1}_{\OO_K} C^+(\TT_\Lambda)_{\p_2}
+  = \det\nolimits_{\OO_K} H^0(G_\R,\TT_\Lambda)_{\p_2}
+    \otimes_{\OO_K} \det\nolimits_{\OO_K} \bH^1(T)_{\p_2}
+    \otimes_{\OO_K} \det\nolimits_{\OO_K}\bigl(\bH^2(T)_{\p_2}\bigr)^{-1}.
+\]
+Canceling $\det_{\OO_K} H^0(G_\R,\TT_\Lambda)_{\p_2}$, taking $2$-adic
+valuations over $\OO_K$, and using $\length_B(M) = \length_{\OO_K}(M)$ yields
+\eqref{eq:index-id}. This proves Theorem~\ref{thm:index-identity}. \qed
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:split-kato}}{1.2}, Corollary~\texorpdfstring{\ref{cor:unconditional}}{1.3}, and Theorem~\texorpdfstring{\ref{thm:gluing-dichotomy}}{1.4}}\label{sec:proof-dichotomy}
+
+Consider the short exact sequence of $B$-complexes obtained by tensoring
+$C^+(\TT_\Lambda)_{\p_2}$ with $0 \to B \to \OO_K^+\oplus \OO_K^- \to k \to 0$:
+\[
+  0 \longrightarrow C^+(\TT_\Lambda)_{\p_2}
+    \longrightarrow C^+(\TT_+)_{\p_2}\oplus C^+(\TT_-)_{\p_2}
+    \longrightarrow C^+(\TT_\Lambda)_{\p_2}\otimes_B k \longrightarrow 0.
+\]
+Its long exact cohomology sequence yields the exact sequence of finite-length
+$\OO_K$-modules
+\begin{align*}
+  0 &\longrightarrow \frac{H^1 C^+(\TT_+)_{\p_2}\oplus H^1 C^+(\TT_-)_{\p_2}}{H^1 C^+(\TT_\Lambda)_{\p_2}}
+    \longrightarrow H^1\bigl(C^+(\TT_\Lambda)_{\p_2}\otimes_B k\bigr) \\
+    &\longrightarrow H^2 C^+(\TT_\Lambda)_{\p_2}
+    \longrightarrow H^2 C^+(\TT_+)_{\p_2}\oplus H^2 C^+(\TT_-)_{\p_2}
+    \longrightarrow H^2\bigl(C^+(\TT_\Lambda)_{\p_2}\otimes_B k\bigr) \longrightarrow 0.
+\end{align*}
+Write $b := \length_{\OO_K}\!\bigl((H^1 C^+(\TT_+)_{\p_2}\oplus H^1 C^+(\TT_-)_{\p_2})/H^1 C^+(\TT_\Lambda)_{\p_2}\bigr)$.
+Since $\chi_k(C^+(\TT_\Lambda)_{\p_2}\otimes_B k) = -2$, taking alternating
+lengths gives
+\begin{equation}\label{eq:b-formula}
+  b = 2 - \length_{\OO_K} H^2 C^+(\TT_\Lambda)_{\p_2}
+        + \length_{\OO_K} H^2 C^+(\TT_+)_{\p_2}
+        + \length_{\OO_K} H^2 C^+(\TT_-)_{\p_2}.
+\end{equation}
+Write $H^1_\delta := H^1 C^+(\TT_\delta)_{\p_2} / \OO_K^\delta j(y_\delta)$ for
+$\delta\in\{+,-\}$; each $H^1_\delta$ is free of rank~$1$ over $\OO_K^\delta$.
+Applying the snake lemma to the map from~\eqref{eq:fiber-seq} to the direct sum
+of the two branch sequences $0\to \OO_K^\delta j(y_\delta)\to H^1 C^+(\TT_\delta)_{\p_2}\to H^1_\delta\to 0$
+shows that $\bH^1(T)_{\p_2} \hookrightarrow H^1_+ \oplus H^1_-$ with
+$\OO_K$-index $b - a$, where $a\in\{1,2\}$ is the real-boundary valuation from
+Section~\ref{sec:proof-index}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:split-kato}]
+Assume $T$ is split ($a = 2$) and $\bH^2(T)_{\p_2} = 0$. By~\eqref{eq:fiber-seq},
+$H^2 C^+(\TT_\Lambda)_{\p_2} = 0$, so by right-exactness of tensor product on
+top cohomology ($H^3 = 0$), $H^2 C^+(\TT_\pm)_{\p_2} = 0$ as well.
+Equation~\eqref{eq:b-formula} therefore gives $b = 2$, so $b - a = 2 - 2 = 0$.
+Hence $\bH^1(T)_{\p_2} = H^1_+ \oplus H^1_-$ identically. On the other hand,
+by~\cite[\emph{Cyclotomic main conjecture}]{SACVII} and $H^2 C^+(\TT_\delta)_{\p_2} = 0$,
+the class $z_{x_\delta}$ generates $H^1_\delta$ over $\OO_K^\delta$ for both
+$\delta\in\{+,-\}$. Since $T$ is split,
+$Z(f,T)_{\p_2} = \OO_K^+ z_{x_+} \oplus \OO_K^- z_{x_-} = H^1_+ \oplus H^1_- = \bH^1(T)_{\p_2}$.
+Combined with~\cite[\emph{Cyclotomic main conjecture}]{SACVII} at all primes
+not containing~$2$, Kato's conjecture holds at every height-one prime of $\Lambda$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:unconditional}]
+Let $K := \Q(E[2])$ be abelian over $\Q$. Since $\Q(\mu_{2^n})$ is totally
+imaginary for $n\ge 2$, the $2$-cohomological dimension of $\Spec\Z[\mu_{2^n},1/S]$
+is~$2$, so $0\to T_2 E(-1)\xrightarrow{\times 2} T_2 E(-1)\to E[2]\to 0$ gives
+$\bH^2_S(T_2 E(-1))/2 \hookrightarrow \bH^2_S(E[2])$, where
+$\bH^i_S(M) := \varprojlim_n H^i(\Z[\mu_{2^n},1/S], M)$. By Nakayama's lemma
+over the local ring $B = \Lambda_{\p_2}$, it suffices to show that
+$\bH^2_S(E[2])_{\p_2} = 0$, i.e., that $\bH^2_S(E[2])$ is finite (as any finite
+$2$-group with continuous $\Z_2^\times$-action is killed by a power of $U\notin\p_2$).
+
+Consider first the trivial module $\F_2$ over any finite abelian extension
+$L/\Q$. Put $L_n := L(\mu_{2^n})$. By Kummer theory on
+$X_n = \Spec \OO_{L_n}[1/2]$ ($n\ge 2$),
+$0\to \Cl(\OO_{L_n}[1/2])/2^k \to H^2(X_n, \mu_{2^k}) \to \Br(X_n)[2^k]\to 0$.
+Passing to $\varprojlim_k$ and $\varprojlim_n$, the class-group inverse limit
+has Iwasawa $\mu$-invariant~$0$ by Ferrero--Washington~\cite{FW79}, hence is
+finitely generated over $\Z_2$; the Brauer-group limit has $\Z_2$-rank bounded
+by the finite number of primes of $L(\mu_{2^\infty})$ above~$2$, hence is also
+finitely generated over $\Z_2$. Reducing modulo~$2$ (using $H^3(X_n,\Z_2(1))=0$)
+shows that $\varprojlim_n H^2(\OO_{L_n}[1/2], \F_2)$ is finite. Excision at the
+finitely many primes of $L(\mu_{2^\infty})$ above $S\setminus\{2\}$ (each odd
+prime $q$ has nontorsion image in $1+4\Z_2$, hence splits into only finitely
+many primes in $L(\mu_{2^\infty})$) adds only a finite cokernel, so
+$\bH^2_{L,S}(\F_2)$ is finite.
+
+Now if $\Gal(K/\Q)\in\{\{1\}, A_3\}$, then $[K:\Q]\in\{1,3\}$ is odd, so
+restriction followed by corestriction is an isomorphism on $2$-torsion
+cohomology, embedding $\bH^2_S(E[2])$ into $\bH^2_{K,S}(\F_2)^2$, which is
+finite; moreover $\Delta_E = \square > 0$ automatically. If
+$\Gal(K/\Q)\cong \Z/2\Z$, then $E(\Q)[2]\cong \Z/2\Z$ yields a short exact
+sequence $0\to \F_2\to E[2]\to \F_2\to 0$ of $G_\Q$-modules, and
+$\bH^2_S(\F_2) \to \bH^2_S(E[2]) \to \bH^2_S(\F_2)\to 0$ again forces
+$\bH^2_S(E[2])$ to be finite. Thus $\bH^2(T_2 E(-1))_{\p_2} = 0$ in all cases
+(using the inertia-cone vanishing of Section~\ref{sec:proof-index}), and
+Theorem~\ref{thm:split-kato} yields (i) and~(ii).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gluing-dichotomy}]
+Any change of $\Lambda$-basis of $\mathcal{D}_\Lambda$ multiplies $(f_+,f_-)$
+by a unit $(u_+,u_-)\in \Lambda^\times$, which satisfies $u_+\equiv u_-\pmod{2R}$
+with $u_\pm\in R^\times$; hence $f_+/f_- \bmod 2R \in \F_2[[U]]^\times$ is
+well defined. Assume $\bH^2(T)_{\p_2} = 0$, so $H^1 C^+(\TT_\Lambda)_{\p_2}\cong B^2$
+is free of rank~$2$ over $B$ and $H^2 C^+(\TT_\pm)_{\p_2} = 0$, giving $b = 2$.
+
+(i) When $T$ is non-split ($a=1$), we have $b-a = 1$, so $\bH^1(T)_{\p_2}$ has
+index~$2$ in $H^1_+\oplus H^1_-$. Moreover, $H^0(G_\R,\TT_\Lambda)_{\p_2} \cong B$
+is free of rank~$1$ over $B$, generated by $\tilde{y} = \gamma_0 + (\sigma_\infty\gamma_0)c$.
+Because $B = \OO_K[c]/(c^2-1)$ is a one-dimensional local complete intersection
+(hence Gorenstein) ring and $\bH^1(T)_{\p_2}$ is finitely generated and
+torsion-free (hence maximal Cohen--Macaulay) over $B$, one has
+$\operatorname{Ext}^1_B(\bH^1(T)_{\p_2}, B) = 0$. The short exact sequence
+\eqref{eq:fiber-seq} therefore splits over $B$, so
+$\bH^1(T)_{\p_2}$ is projective of rank~$1$ over the local ring $B$, hence free
+of rank~$1$: $\bH^1(T)_{\p_2} \cong B$. Choosing a $B$-basis
+$(j(\tilde{y}), w)$ of $H^1 C^+(\TT_\Lambda)_{\p_2}$ trivializes
+$\mathcal{D}_{\Lambda,\p_2} = \Lambda^2_B(B^2)$ and identifies $\bH^1(T)_{\p_2}$
+with the diagonal sublattice $\{(u_+,u_-)\in \OO_K^+\oplus \OO_K^- : u_+\equiv u_-\pmod{2\OO_K}\}$.
+In this trivialization, the single Kato generator $z_{\gamma_0}$ lifts to a
+class $\widetilde{Z}_\Lambda$ with branch coordinates $(-f_+, f_-)$ (up to a
+unit of $B$). Thus $z_{\gamma_0}\in \bH^1(T)_{\p_2}$ if and only if
+$-f_+\equiv f_-\pmod{2\OO_K}$, i.e.\ $f_+(U)\equiv f_-(U)\pmod{2R}$ (as
+$-1\equiv 1\pmod 2$). Equality $Z(f,T)_{\p_2} = \bH^1(T)_{\p_2}$ then follows
+from~\eqref{eq:index-id} since $\bH^2(T)_{\p_2} = 0$.
+
+(ii) The first claim is Theorem~\ref{thm:split-kato}. If $\phi : E \to E'$ is a
+$2$-isogeny from split $E$ to non-split $E'$, then $0\to T_2 E(-1)\xrightarrow{\phi} T_2 E'(-1)\to \F_2\to 0$
+induces
+\[
+  0 \longrightarrow \bH^1(T_2 E(-1))_{\p_2}
+    \longrightarrow \bH^1(T_2 E'(-1))_{\p_2}
+    \longrightarrow \bH^1(\F_2)_{\p_2} \longrightarrow 0
+\]
+since $\bH^2(T_2 E(-1))_{\p_2} = 0$. As $\bH^2(\F_2)_{\p_2} = 0$ and the local
+Euler characteristic is $-1$, we have $\dim_k \bH^1(\F_2)_{\p_2} = 1$, so
+$\bH^1(T_2 E'(-1))_{\p_2}$ is an index-$2$ $B$-stable superlattice of
+$\bH^1(T_2 E(-1))_{\p_2} = H^1_+\oplus H^1_-$ inside
+$\tfrac{1}{2}(H^1_+\oplus H^1_-)$.
+Under the split exact sequence
+$0\to \widetilde{B}\xrightarrow{\varphi} B^2\xrightarrow{\psi}\widetilde{B}\to 0$,
+where $\varphi(u,v)=((2u,0),(0,2v))$ and
+$\psi((a_+,a_-),(b_+,b_-))=(b_+,a_-)$, a common $B$-basis of
+$H^1 C^+(\TT_\Lambda)_{\p_2}\cong B^2$ fixes the relative identification of
+$H^1_+$ and $H^1_-$ modulo~$2\OO_K$, and the mod-$2$ ratio
+$\bar{u} = f_+/f_- \bmod 2$ identifies the unique $B$-stable index-$2$
+superlattice containing $\tfrac{1}{2}(z_{y_+}+z_{y_-})$ against
+$\bH^1(T_2 E'(-1))_{\p_2}$.
+\end{proof}
+
+\section{Formal and computational verification}\label{sec:verification}
+
+The algebraic pillars of Theorems~\ref{thm:index-identity}--\ref{thm:gluing-dichotomy}
+and Corollary~\ref{cor:unconditional} are verified in two companion files:
+\begin{itemize}
+  \item \texttt{lean/KatoPrimeTwo.lean} (standalone Lean~4.37.1, zero
+  \texttt{sorry}, zero external dependencies): machine-checks the parity ring
+  embedding $R[c]/(c^2-1)\hookrightarrow R\times R$ and exact mod-$2$ image,
+  unit invariance of the gluing congruence, exactness of
+  $0\to \widetilde{B}\xrightarrow{\varphi} B^2\xrightarrow{\psi}\widetilde{B}\to 0$,
+  and the universal index cancellation $(2-a)+(\ell_++\ell_-)-(b-a) = \ell_\Lambda$
+  for both $a=1$ ($\Delta<0$) and $a=2$ ($\Delta>0$).
+  \item \texttt{verify\_kato\_p2.py}: tests exact $2$-adic determinants over
+  $\OO_K = \Z_2[\omega]$ ($\omega^2=\omega+1$, residue field $\F_4\ne\F_2$)
+  across $100$ random complexes with nontrivial $H^2\ne 0$, witnesses the
+  witnesses the gluing dichotomy with $(f_+,f_-)=(1,\omega)$, and verifies
+  discriminants and $2$-division Galois groups for nine benchmark curves
+  ($32a1$, $32a2$, $15a1$, $24a1$, $y^2+xy+y=x^3-x^2-x$ of conductor~$17$,
+  $14a1$, $196a1$, $11a1$, $37a1$).
+\end{itemize}
+
+\medskip
+\noindent\textbf{AI-assistance disclosure.}
+This manuscript, its Lean~4 formalization, and its Python verification suite
+were developed with AI research assistance (Antigravity); all proofs,
+formalizations, and computations were audited against the primary sources
+of~\cite{FW79,KatoZeta,SACV,SACVII}.
+
+\begin{thebibliography}{9}
+\bibitem{FW79}
+B.~Ferrero and L.~C.~Washington,
+\emph{The Iwasawa invariant $\mu_p$ vanishes for abelian number fields},
+Ann.\ of Math.\ (2) \textbf{109} (1979), no.~2, 377--395.
+
+\bibitem{KatoZeta}
+K.~Kato,
+\emph{$p$-adic Hodge theory and values of zeta functions of modular forms},
+Ast\'erisque \textbf{295} (2004), 117--290.
+
+\bibitem{SACV}
+OpenAI,
+\emph{The strong Birch and Swinnerton-Dyer conjecture for elliptic curves over $\Q$},
+preprint, December~25, 2026.
+
+\bibitem{SACVII}
+OpenAI,
+\emph{Artin twists and the equivariant Birch and Swinnerton-Dyer conjecture},
+preprint, December~25, 2026.
+\end{thebibliography}
+
+\end{document}
