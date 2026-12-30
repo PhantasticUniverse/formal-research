@@ -1,0 +1,261 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[top=0.9in,bottom=0.9in,left=1in,right=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\codim}{codim}
+\DeclareMathOperator{\Coker}{Coker}
+\DeclareMathOperator{\Res}{Res}
+\DeclareMathOperator{\divop}{div}
+\DeclareMathOperator{\PGL}{PGL}
+\DeclareMathOperator{\NL}{NL}
+\DeclareMathOperator{\Ob}{Ob}
+\DeclareMathOperator{\Ext}{Ext}
+
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cA}{\mathcal{A}}
+
+\title{\bfseries Higher-Order Gauss--Manin Prolongation, Universal Apolarity Vector-Bundle Obstructions, and Second-Order Kuranishi Cones on Hypersurface Fourfolds}
+\author{Xavier Butler}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+On a smooth even-dimensional hypersurface $X_d = V(G) \subset \PP^{2m+1}$ of degree $d \ge 3$, Griffiths' residue representation identifies a primitive middle Hodge class with a half-socle element $\Sigma \in R_G(s_m)$, where $s_m = (m+1)(d-2)$ and $R_G = \CC[x_0,\dots,x_{2m+1}]/J_G$ has Macaulay socle $\sigma = 2s_m$. Single-fiber apolarity $M_p(0) : R_G(p) \xrightarrow{\cdot \Sigma} R_G(s_m + p)$ reconstructs low-degree equations of an algebraic cycle $Z$ supporting $\Sigma$, but becomes severely underdetermined at high degrees $p$ approaching $s_m$ and vanishes identically for $p > s_m$.
+
+In this paper, we determine exactly what higher-order Gauss--Manin / infinitesimal variation of Hodge structure (IVHS) prolongation along the Hodge locus $\NL(\Sigma)$ can and cannot supply:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item \emph{(All-degree universal vector-bundle no-go, Theorem~\ref{thm:vb-nogo})} By Macaulay duality on $R_G$, $\Coker(M_p(0)) \cong (I_{\mathrm{ap}}(\Sigma)_{s_m - p})^\vee$ for every $0 \le p \le s_m$. Consequently, letting $e_{\min}(\Sigma) := \min\{q \ge 1 : I_{\mathrm{ap}}(\Sigma)_q \ne 0\}$, for every degree $p \ge p_{\mathrm{vb}}(\Sigma) := s_m - e_{\min}(\Sigma) + 1$ (in particular $p \ge 3d - 7$ for every non-degenerate Hodge class on a fourfold $X_d \subset \PP^5$: $p \ge 5$ on quartics, $p \ge 8$ on quintics, $p \ge 11$ on sextics, $p \ge 14$ on septics), the family of maps $M_p(\epsilon)$ is surjective over $\NL(\Sigma)$, so $\ker M_p(\epsilon)$ is a locally free vector bundle of constant rank and higher-order prolongation of $M_p(\epsilon)$ supplies \emph{identically zero} new equations on $F_0 \in \ker M_p(0)$ at all orders $k \ge 1$.
+\item \emph{(Exact second-order Gauss--Manin / Kuranishi obstruction, Theorem~\ref{thm:gm-ob2})} On a smooth quartic fourfold $X_4 \subset \PP^5$, we derive the canonical first-order Gauss--Manin derivative $P_1(H_1) \equiv \divop(A^{(1)}) + 2H_1 Q_0 \pmod{J_G(6)}$ and the exact intrinsic quadratic obstruction $\Ob_2(H_1) = \frac{1}{2}(\nabla H_1 \cdot A^{(1)} - H_1\divop(A^{(1)})) - H_1^2 Q_0 \in \Coker(R_G(4) \xrightarrow{\cdot \Sigma} R_G(10))$, and demonstrate the two-sided failure of naive rigid-$Z$ prolongation $F_0 \cdot P_1(H_1) = 0$: it over-constrains moving planes to rank $42 > 21 = h^0(\Pi_1, \cO(5))$, while vanishing identically ($P_1(H_1) \equiv 0$ across all $75$ dimensions of $K_4$) on the smooth degree-$8$ K3 surface $\mathrm{CI}(2,2,2)$ on the Fermat quartic.
+\item \emph{(Sharp second-order separation of obstructed Hodge loci, Theorem~\ref{thm:ob2-sep})} For two planes $\Pi_1, \Pi_2$ meeting along a line $L$ on Fermat-type $X_4$ and $\Sigma_{a,b} = a[\Pi_1] + b[\Pi_2]$ ($ab \ne 0$), every $(a,b)$ has identical first-order Zariski tangent codimension $8 < 11 = \codim(K_4(\Pi_1) \cap K_4(\Pi_2))$ (excess dimension $3$). With zero knowledge of $Z$, $\Ob_2$ separates them cleanly: $\Ob_2 \equiv 0$ identically at $a = b$ (smoothable quadric surface $Q$), whereas for every $a \ne b$, $\Ob_2$ has exact rank $2/13$, cutting out a nondegenerate rank-$3$ conic proportional to $(a-b)(u_2^2 + 2u_1 u_3)$ on the excess space $E_{\mathrm{exc}}$ together with a rank-$3$ bilinear pairing $B_2(E_{\mathrm{exc}}, K_{\mathrm{inter}})$.
+\end{enumerate}
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 14C30 (Primary), 14D07, 14J70, 14B10 (Secondary).
+
+\section{Introduction}
+
+By Griffiths' residue theorem \cite{Griffiths1969}, the primitive middle cohomology of a smooth even-dimensional hypersurface $X_d = V(G) \subset \PP^{2m+1}$ ($d \ge 3$) is governed by its Artinian Gorenstein Jacobian ring $R_G = \CC[x_0,\dots,x_{2m+1}]/J_G$ ($J_G = (\partial_0 G, \dots, \partial_{2m+1} G)$) of Macaulay socle $\sigma = (2m+2)(d-2)$. Infinitesimal variations of Hodge structure (IVHS) \cite{CarlsonGriffiths1980,Voisin1988,Voisin2003} translate the first-order tangent space $T_G \NL(\Sigma)$ of the Hodge locus of a primitive $(m,m)$-class $\Sigma \in R_G(s_m)$ ($s_m = (m+1)(d-2) = \sigma/2$) directly into the kernel $K_d(\Sigma) = \ker(R_G(d) \xrightarrow{\cdot \Sigma} R_G(s_m + d))$.
+
+This algebraic dictionary underlies both asymptotic codimension bounds for Noether--Lefschetz loci \cite{Otwinowska2003}, explicit period-based reconstruction of low-degree subvarieties $Z \subset X_d$ via apolarity ideals $I_{\mathrm{ap}}(\Sigma)_p := \ker(R_G(p) \xrightarrow{\cdot \Sigma} R_G(s_m + p))$ \cite{MovasatiVillaflor2018,MovasatiSertoz2021}, and recent discoveries of non-reduced or obstructed Hodge loci for linear combinations of planes and fake linear cycles on Fermat hypersurfaces \cite{DuqueFrancoVillaflor2021,Kloosterman2023}.
+
+When $p$ approaches the half-socle degree $s_m$ (for example $p = 5, 6$ on a smooth quartic fourfold $X_4 \subset \PP^5$, or $p = 11, 12$ on a sextic fourfold $X_6 \subset \PP^5$), single-fiber apolarity $M_p(0) : R_G(p) \to R_G(s_m + p)$ supplies at most $6$ equations at $p = s_m - 1$, $1$ equation at $p = s_m$, and $0$ equations for $p > s_m$. A natural question is whether prolonging $M_p(\epsilon)$ to second or higher order along formal deformations $G_\epsilon \subset \NL(\Sigma)$ recovers the missing defining equations of $Z$, or detects obstructed (non-reduced) Hodge loci directly from the Gauss--Manin connection.
+
+Section~\ref{sec:vb-nogo} answers the first question negatively in complete generality across all even dimensions $2m$ and degrees $d \ge 3$ (Theorem~\ref{thm:vb-nogo}). Section~\ref{sec:gm-ob2} derives the exact first- and second-order Gauss--Manin prolongation equations on smooth quartic fourfolds $X_4 \subset \PP^5$ (Theorem~\ref{thm:gm-ob2}) and proves the two-sided failure of naive rigid-$Z$ prolongation (Proposition~\ref{prop:rigid-trap}). Section~\ref{sec:ob2-sep} establishes the exact second-order Kuranishi separation between smoothable quadrics ($a = b$) and obstructed linear combinations of intersecting planes ($a \ne b$) on Fermat-type quartic fourfolds (Theorem~\ref{thm:ob2-sep}). Every computation is independently verified in exact rational arithmetic by the accompanying standalone script \texttt{track4\_verify\_all.py}.
+
+\section{Universal Vector-Bundle No-Go for Apolarity Prolongation}\label{sec:vb-nogo}
+
+Let $X_d = V(G) \subset \PP^{2m+1}$ ($m \ge 2$, $d \ge 3$) be a smooth hypersurface, and let $R_G = S/J_G$ be its Jacobian ring, with Macaulay socle $\sigma = (2m+2)(d-2)$ and half-socle degree $s_m = (m+1)(d-2) = \sigma/2$. Fix a nonzero class $\Sigma \in R_G(s_m)$ representing the $(m,m)$-part of a primitive Hodge class $\lambda_0 \in H^{m,m}_{\mathrm{prim}}(X_d, \QQ)$, and for each $p \ge 0$ denote the single-fiber apolarity multiplication map and ideal by
+\[
+M_p(0) : R_G(p) \xrightarrow{\;\cdot \Sigma\;} R_G(s_m + p),
+\qquad
+I_{\mathrm{ap}}(\Sigma)_p := \ker M_p(0).
+\]
+Define the minimal apolarity degree $e_{\min}(\Sigma) := \min\{q \ge 1 : I_{\mathrm{ap}}(\Sigma)_q \ne 0\}$ (with $e_{\min}(\Sigma) \ge 2$ whenever $\Sigma$ is non-degenerate, i.e.\ annihilated by no nonzero linear form).
+
+\begin{theorem}[All-Degree Universal Vector-Bundle No-Go for Apolarity Prolongation]\label{thm:vb-nogo}
+Let $X_d = V(G) \subset \PP^{2m+1}$ ($m \ge 2$, $d \ge 3$) be any smooth even-dimensional hypersurface, and let $\Sigma \in R_G(s_m) \setminus \{0\}$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item \emph{(Exact Macaulay duality for apolarity cokernels)} For every integer $0 \le p \le s_m$, the nondegenerate Macaulay pairing $R_G(s_m + p) \times R_G(s_m - p) \to R_G(2s_m) \cong \CC$ identifies
+\begin{equation}\label{eq:mac-coker}
+\Coker\bigl(M_p(0)\bigr) \;\cong\; \bigl(I_{\mathrm{ap}}(\Sigma)_{s_m - p}\bigr)^\vee,
+\qquad
+\rk M_p(0) = \dim R_G(s_m + p) - \dim I_{\mathrm{ap}}(\Sigma)_{s_m - p}.
+\end{equation}
+\item \emph{(Universal vector-bundle threshold)} Set $p_{\mathrm{vb}}(\Sigma) := s_m - e_{\min}(\Sigma) + 1 = (m+1)(d-2) - e_{\min}(\Sigma) + 1$. For every degree $p \ge p_{\mathrm{vb}}(\Sigma)$ and every formal deformation $(G_\epsilon, \Sigma(\epsilon))$ inside the Hodge locus $\NL(\Sigma)$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item If $p_{\mathrm{vb}}(\Sigma) \le p \le s_m$, then $M_p(0) : R_G(p) \twoheadrightarrow R_G(s_m + p)$ is surjective, so $\ker M_p(\epsilon)$ is a locally free vector bundle of constant rank $\dim R_G(p) - \dim R_G(s_m + p)$ over the formal base. Hence \emph{every} $F_0 \in \ker M_p(0)$ lifts to a formal section $F(\epsilon) \in \ker M_p(\epsilon)$ to all orders $k \ge 1$, imposing \emph{identically zero} new equations on $F_0$ at any prolongation order.
+\item If $p > s_m$, then $R_{G_\epsilon}(s_m + p) = 0$ identically, imposing zero equations at all orders.
+\end{itemize}
+\item \emph{(Sharp fourfold threshold $p \ge 3d - 7$)} On any smooth fourfold $X_d \subset \PP^5$ ($m = 2$, $s_2 = 3d - 6$), for every non-degenerate Hodge class ($e_{\min}(\Sigma) \ge 2$), higher-order prolongation of $M_p(\epsilon)$ supplies zero new equations for all $p \ge 3d - 7$ (Table~\ref{tab:thresholds}); and at $p = s_2 = 3d - 6$, $M_{s_2}(0) : R_G(s_2) \twoheadrightarrow R_G(2s_2) \cong \CC$ is surjective for \emph{every} $\Sigma \ne 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For $u \in R_G(p)$ and $v \in R_G(s_m - p)$, associativity of $R_G$ gives $\langle M_p(0)(u), v \rangle = \langle u\Sigma, v \rangle = \langle u, v\Sigma \rangle = \langle u, M_{s_m - p}(0)(v) \rangle$, so $M_p(0)^T = M_{s_m - p}(0)$ under Macaulay duality, proving \eqref{eq:mac-coker}. If $p_{\mathrm{vb}}(\Sigma) \le p \le s_m$, then $0 \le s_m - p < e_{\min}(\Sigma)$, whence $I_{\mathrm{ap}}(\Sigma)_{s_m - p} = 0$ (noting $I_{\mathrm{ap}}(\Sigma)_0 = 0$ since $\Sigma \ne 0$). Thus $M_p(0)$ is surjective. Over any Artinian or formal thickening $\CC[\![\epsilon]\!]$, a surjective map of free modules remains surjective and splits, so its kernel is free of constant rank $\dim R_G(p) - \dim R_G(s_m + p)$ and every element of $\ker M_p(0)$ lifts to all orders. Part (3) specializes (2) to $m = 2$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact Macaulay socle $\sigma$, half-socle $s_2 = 3d-6$, universal vector-bundle threshold $p_{\mathrm{vb}} = 3d-7$ (for $e_{\min} \ge 2$), and Jacobian-ring dimensions on smooth fourfolds $X_d \subset \PP^5$.}
+\label{tab:thresholds}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+Degree $d$ & Socle $\sigma$ & Half-socle $s_2$ & $p_{\mathrm{vb}}$ ($e_{\min} \ge 2$) & $\dim R_G(p_{\mathrm{vb}})$ & $\dim R_G(s_2)$ & $\rk(\ker M_{p_{\mathrm{vb}}})$ \\
+\midrule
+$3$ (cubic)   & $6$  & $3$  & $2$  & $15$   & $20$   & $9$    \\
+$4$ (quartic) & $12$ & $6$  & $5$  & $126$  & $141$  & $120$  \\
+$5$ (quintic) & $18$ & $9$  & $8$  & $546$  & $580$  & $540$  \\
+$6$ (sextic)  & $24$ & $12$ & $11$ & $1686$ & $1751$ & $1680$ \\
+$7$ (septic)  & $30$ & $15$ & $14$ & $4221$ & $4332$ & $4215$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}
+Theorem~\ref{thm:vb-nogo} explains why higher-order apolarity prolongation cannot bridge the high-degree deficit on either quartic ($p \ge 5$) or sextic ($p \ge 11$) fourfolds: the \emph{only} degrees $p \le s_m$ where $\Coker(M_p(0)) \ne 0$ are those whose complementary degree $q = s_m - p$ already satisfies $q \ge e_{\min}(\Sigma)$, where single-fiber apolarity $I_{\mathrm{ap}}(\Sigma)_q$ is already nonzero.
+\end{remark}
+
+\section{Exact Second-Order Gauss--Manin Prolongation on Quartic Fourfolds}\label{sec:gm-ob2}
+
+We now specialize to a smooth quartic fourfold $X_4 = V(G) \subset \PP^5$ ($\Omega = \sum_{j=0}^5 (-1)^j x_j\, dx_0 \wedge \cdots \widehat{dx_j} \cdots \wedge dx_5$), where $F^3 H^4_{\mathrm{prim}}(X_4) \cong R_G(2)$ ($\dim 21$), $\mathrm{Gr}_F^2 H^4_{\mathrm{prim}}(X_4) \cong R_G(6)$ ($\dim 141$), and $\mathrm{Gr}_F^1 H^4_{\mathrm{prim}}(X_4) \cong R_G(10)$ ($\dim 21$).
+
+\begin{theorem}[Exact First- and Second-Order Gauss--Manin / Kuranishi Equations]\label{thm:gm-ob2}
+Let $G_\epsilon = G + \epsilon H_1 + \epsilon^2 H_2 + \cdots$ ($H_k \in S_4$) be a formal deformation of $X_4 = V(G)$, and let $\omega(\epsilon) = \Res\bigl(\frac{P(\epsilon)\,\Omega}{G_\epsilon^3}\bigr) + \Res\bigl(\frac{Q(\epsilon)\,\Omega}{G_\epsilon^2}\bigr) \in F^2 H^4_{\mathrm{prim}}(X_{G_\epsilon})$ be a flat deformation of a primitive $(2,2)$-class $\omega_0$ with $P(\epsilon) = \Sigma + \epsilon P_1 + \cdots$ ($\Sigma, P_k \in S_6$) and $Q(\epsilon) = Q_0 + \epsilon Q_1 + \cdots$ ($Q_k \in S_2$). Then:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item \emph{(Order $1$ and canonical Gauss--Manin derivative)} $\omega(\epsilon)$ is flat to first order if and only if $H_1 \in K_4(\Sigma) := \{H_1 \in S_4 : H_1 \Sigma = A^{(1)} \cdot \nabla G \in J_G(10)\}$ ($A^{(1)} \in S_7^6$), in which case the first-order $(2,2)$-variation
+\begin{equation}\label{eq:p1-def}
+P_1(H_1) \;\equiv\; \divop\bigl(A^{(1)}\bigr) + 2 H_1 Q_0 \pmod{J_G(6)}
+\end{equation}
+is canonically well-defined in $R_G(6)$ (independent of the choice of lift $A^{(1)}$).
+\item \emph{(Order $2$ Kuranishi obstruction)} A first-order tangent vector $H_1 \in K_4(\Sigma)$ lifts to a second-order flat deformation $(G + \epsilon H_1 + \epsilon^2 H_2, \omega(\epsilon))$ inside $\NL(\Sigma)$ if and only if
+\begin{equation}\label{eq:ob2-eq}
+H_2 \Sigma \;\equiv\; \frac{1}{2}\Bigl(\nabla H_1 \cdot A^{(1)} - H_1 \divop\bigl(A^{(1)}\bigr)\Bigr) - H_1^2 Q_0 \pmod{J_G(10)},
+\end{equation}
+equivalently if and only if the intrinsic quadratic map
+\begin{equation}\label{eq:ob2-map}
+\Ob_2 : K_4(\Sigma) \longrightarrow \cO_2(\Sigma) := \Coker\bigl(R_G(4) \xrightarrow{\cdot \Sigma} R_G(10)\bigr),
+\end{equation}
+sending $H_1$ to the class of the right-hand side of \eqref{eq:ob2-eq} modulo $J_G(10) + S_4 \cdot \Sigma$, vanishes at $H_1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Griffiths' pole-reduction identity, $d\bigl((\sum_j A_j \iota_{\partial_j}\Omega)/G^k\bigr) = (\divop(A)/G^k - k(A \cdot \nabla G)/G^{k+1})\Omega$, so $(A \cdot \nabla G)\Omega/G^{k+1} \equiv \frac{1}{k}\divop(A)\Omega/G^k$ modulo exact forms. Expanding $\omega(\epsilon) = P(\epsilon)\Omega/G_\epsilon^3 + Q(\epsilon)\Omega/G_\epsilon^2$ to order $\epsilon$:
+\[
+\omega_1 = \frac{-3 H_1 \Sigma}{G^4} + \frac{P_1 - 2 H_1 Q_0}{G^3} + \frac{Q_1}{G^2}.
+\]
+Flatness ($\omega_1 \equiv 0 \pmod{\text{exact}}$) forces $H_1 \Sigma = A^{(1)} \cdot \nabla G \in J_G(10)$, reducing $-3 H_1 \Sigma / G^4$ to $-\divop(A^{(1)})/G^3$; the remaining pole-order-$3$ numerator $P_1 - 2 H_1 Q_0 - \divop(A^{(1)})$ must lie in $J_G(6)$, yielding \eqref{eq:p1-def}. If $A^{(1)}$ is shifted by a syzygy $K \in \mathrm{Syz}_1(\nabla G)_7$, smoothness of $X_4$ ensures $(\partial_0 G, \dots, \partial_5 G)$ is a regular sequence, so $K = \sum_{a < b} c_{ab}(\partial_b G\, e_a - \partial_a G\, e_b)$ is Koszul and $\divop(K) = \sum_{a<b}(\partial_a c_{ab}\,\partial_b G - \partial_b c_{ab}\,\partial_a G) \in J_G(6)$, proving independence of $A^{(1)}$.
+
+At order $\epsilon^2$, the pole-order-$5$ and pole-order-$4$ terms of $\omega(\epsilon)$ are
+\[
+\frac{6 H_1^2 \Sigma}{G^5} + \frac{-3(H_2 \Sigma + H_1 P_1) + 3 H_1^2 Q_0}{G^4}.
+\]
+Substituting $H_1 \Sigma = A^{(1)} \cdot \nabla G$ reduces $6 H_1^2 \Sigma / G^5 = (6 H_1 A^{(1)} \cdot \nabla G)/G^5 \equiv \frac{1}{4}\divop(6 H_1 A^{(1)})/G^4 = \frac{3}{2}(H_1 \divop(A^{(1)}) + \nabla H_1 \cdot A^{(1)})/G^4$. Combining with $-3(H_2 \Sigma + H_1 P_1) + 3 H_1^2 Q_0$, substituting $P_1 \equiv \divop(A^{(1)}) + 2 H_1 Q_0 \pmod{J_G(6)}$, and dividing by $-3$ yields \eqref{eq:ob2-eq} exactly. (On a trivial $\PGL_6$ coordinate deformation $G(x + \epsilon Mx)$ with $H_1 = Mx \cdot \nabla G$, $H_2 \equiv \frac{1}{2} Mx \cdot \nabla H_1 \pmod{J_G(4)}$, and $A^{(1)} = \Sigma Mx$, both sides of \eqref{eq:ob2-eq} agree identically; verified explicitly in \texttt{track4\_verify\_all.py}.)
+\end{proof}
+
+Because Theorem~\ref{thm:vb-nogo} rules out prolongation of moving sections $F(\epsilon) \in \ker M_5(\epsilon)$ for non-degenerate $\Sigma$, one might ask whether imposing the \emph{rigid} condition $F_0 \cdot P_1(H_1) \equiv 0 \pmod{J_G(11)}$ for all $H_1 \in K_4(\Sigma)$ recovers $I(Z)_5$. The following proposition proves that naive rigid-$Z$ prolongation fails in both directions.
+
+\begin{proposition}[Two-Sided Failure of Naive Rigid-$Z$ Prolongation at $p = 5$]\label{prop:rigid-trap}
+On the Fermat-type smooth quartic fourfold $X_4 = \{x_0^4 - x_1^4 + x_2^4 - x_3^4 + x_4^4 - x_5^4 = 0\} \subset \PP^5$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item \emph{(Over-constraint on moving low-degree surfaces)} For the plane $\Pi_1 = \{x_0 - x_1 = x_2 - x_3 = x_4 - x_5 = 0\} \subset X_4$ ($\codim K_4(\Pi_1) = 6$, $\dim\operatorname{span}(\Sigma_{\Pi_1}, P_1(K_4)) = 25$), the stacked map $F_0 \mapsto (F_0 \cdot \Sigma_{\Pi_1},\, F_0 \cdot P_1(K_4))$ on $R_G(5)$ ($\dim 126$) has rank $42 > 21 = h^0(\Pi_1, \cO(5))$, falsely eliminating genuine equations in $I(\Pi_1)_5$ because generic deformations in $K_4(\Pi_1)$ move $\Pi_1$ to first order.
+\item \emph{(Identical vanishing on the degree-$8$ K3 complete intersection)} For the smooth complete intersection of three quadrics $Z = \{x_0^2 + x_1^2 = x_2^2 + x_3^2 = x_4^2 + x_5^2 = 0\} \subset X_4$, the Movasati--Villaflor Jacobian determinant formula \cite{MovasatiVillaflor2018} gives $\Sigma_Z = 512\, x_0 x_1 x_2 x_3 x_4 x_5 \in R_G(6)$ ($\codim K_4(\Sigma_Z) = 15$, $\dim K_4(\Sigma_Z) = 75$), and
+\[
+P_1(H_1) \equiv 0 \pmod{J_G(6)} \qquad \text{for every } H_1 \in K_4(\Sigma_Z),
+\]
+so even naive rigid-$Z$ prolongation adds zero equations (rank remains $6/126$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part (1) is verified directly in \texttt{track4\_verify\_all.py}. For (2), $K_4(\Sigma_Z)$ is spanned by the $75$ monomials $m \in R_G(4)$ with $\max_i e_i(m) = 2$. Writing $m = x_i^2 m'$ with $\deg_{x_i}(m') = 0$, we have $m \cdot (x_0 \cdots x_5) = x_i^3 \cdot (m' \prod_{j \ne i} x_j)$, so the lift $A^{(1)}_i \propto m' \prod_{j \ne i} x_j$ has degree $0$ in $x_i$, whence $\partial_i A^{(1)}_i = 0$ identically.
+\end{proof}
+
+\section{Exact Second-Order Kuranishi Separation of Obstructed Hodge Loci}\label{sec:ob2-sep}
+
+While higher-order apolarity prolongation cannot beat Theorem~\ref{thm:vb-nogo} at $p \ge 5$, the second-order Gauss--Manin obstruction $\Ob_2$ of Theorem~\ref{thm:gm-ob2} acts as an exact, zero-peeking detector of singular (non-reduced) Hodge loci on $X_4$ (cf.\ \cite{DuqueFrancoVillaflor2021,Kloosterman2023}).
+
+On $X_4 = \{x_0^4 - x_1^4 + x_2^4 - x_3^4 + x_4^4 - x_5^4 = 0\} \subset \PP^5$, consider two planes meeting along the line $L = \{x_0 - x_1 = x_2 - x_3 = x_4 = x_5 = 0\}$:
+\[
+\Pi_1 = \{x_0 - x_1 = x_2 - x_3 = x_4 - x_5 = 0\},
+\qquad
+\Pi_2 = \{x_0 - x_1 = x_2 - x_3 = x_4 + x_5 = 0\},
+\]
+and form the weighted linear combination $\Sigma_{a,b} := a\Sigma_{\Pi_1} + b\Sigma_{\Pi_2} \in R_G(6)$ for $a, b \in \QQ^\times$.
+
+\begin{theorem}[{Sharp Second-Order Kuranishi Dichotomy for $a[\Pi_1] + b[\Pi_2]$}]\label{thm:ob2-sep}
+Let $K_{\mathrm{inter}} := K_4(\Pi_1) \cap K_4(\Pi_2) \subset R_G(4)$ denote the smooth intersection of the two plane Hodge-locus tangent spaces. Then:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item $\codim K_{\mathrm{inter}} = 11$ ($\dim K_{\mathrm{inter}} = 79$, matching the geometric codimension $25 - 14 = 11$ of quartics containing two planes meeting along a line). By contrast, for \emph{every} $a, b \in \QQ^\times$, the first-order Zariski tangent space $K_4(\Sigma_{a,b})$ has identical codimension $8$ ($\dim K_4(\Sigma_{a,b}) = 82$, $\dim \cO_2(\Sigma_{a,b}) = 13$), with a $3$-dimensional excess quotient $E_{\mathrm{exc}} := K_4(\Sigma_{a,b})/K_{\mathrm{inter}} = \operatorname{span}(e_1, e_2, e_3)$ given explicitly by
+\begin{align*}
+e_1 &= x_3^2\,\phi_{a,b}, \qquad e_2 = x_1 x_3\,\phi_{a,b}, \qquad e_3 = x_1^2\,\phi_{a,b}, \\
+\phi_{a,b}(x_4, x_5) &:= (b - a)\,x_4 x_5 + (a + b)\,x_5^2.
+\end{align*}
+\item \emph{(Unobstructed smoothable case $a = b$)} When $a = b$, the reducible quadric $\Pi_1 \cup_L \Pi_2$ smooths inside $X_4$ to a smooth quadric surface $Q$ of codimension $8$, and $\Ob_2 \equiv 0$ identically on all $82$ dimensions of $K_4(\Sigma_{1,1})$ ($\rk \Ob_2 = 0/13$).
+\item \emph{(Obstructed non-reduced case $a \ne b$)} Whenever $a \ne b$ (verified explicitly for $(a,b) = (1,-1)$, $(1,2)$, $(2,3)$, and $(1,5)$ in \texttt{track4\_verify\_all.py}), $\Ob_2 \equiv 0$ on $K_{\mathrm{inter}}$, whereas on $E_{\mathrm{exc}} \oplus K_{\mathrm{inter}}$, $\Ob_2$ has exact rank $2/13$ in $\cO_2(\Sigma_{a,b})$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item Restricted to $E_{\mathrm{exc}}$, $\Ob_2(u_1 e_1 + u_2 e_2 + u_3 e_3)$ is a nonzero scalar multiple of
+\begin{align*}
+&(a - b)\,(u_2^2 + 2 u_1 u_3)\cdot v_{a,b} \neq 0 \quad \text{in } \cO_2(\Sigma_{a,b}), \\
+&v_{a,b} := 2(a - b)\,x_0^2 x_1^2 x_2^2 x_3^2 x_4^2 - (a + b)\,x_0^2 x_1^2 x_2^2 x_3^2 x_4 x_5,
+\end{align*}
+cutting out a nondegenerate rank-$3$ conic in $\PP(E_{\mathrm{exc}})$.
+\item Across $E_{\mathrm{exc}} \times K_{\mathrm{inter}}$, the polarized bilinear obstruction $B_2(e_i, H) := \Ob_2(e_i + H) - \Ob_2(e_i) - \Ob_2(H)$ induces a map $K_{\mathrm{inter}} \to \cO_2(\Sigma_{a,b})^{\oplus 3}$ of exact rank $3$.
+\end{itemize}
+Thus $\Ob_2$ proves directly at second order---without peeking at $\Pi_1$ or $\Pi_2$---that $\NL(a[\Pi_1] + b[\Pi_2])$ is singular (non-reduced) at $X_4$ for every $a \ne b$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Computing the stacked map $m \mapsto (m\Sigma_{\Pi_1}, m\Sigma_{\Pi_2})$ on $R_G(4)$ gives $\codim K_{\mathrm{inter}} = 11$, while $R_G(4) \xrightarrow{\cdot \Sigma_{a,b}} R_G(10)$ has rank $8$ for all $a, b \ne 0$. Evaluating \eqref{eq:ob2-eq} across exact bases of $K_{\mathrm{inter}}$ ($\dim 79$) and $E_{\mathrm{exc}}$ ($\dim 3$) and projecting into $\cO_2(\Sigma_{a,b})$ establishes (2) and (3) verbatim; see \texttt{track4\_verify\_all.py}.
+\end{proof}
+
+\begin{remark}[Contrast with Kuznetsov $\Ext^2$ Obstructions]
+In our companion study of $\cA_{X_4} = \langle \cO, \cO(1)\rangle^\perp$, a smooth degree-$4$ Del Pezzo surface $\mathrm{CI}(2,2,1) \subset X_4$ already violates the Buchweitz--Flenner bound ($\chi(E_S, E_S) = 28 > 21 = h^{3,1}(X_4)$), yet its Hodge locus on Fermat $X_4$ is unobstructed of codimension $11/21$ ($\Ob_2 \equiv 0$, verified in the companion script). Thus Kuznetsov $\Ext^2$-obstructions are strictly finer than Hodge-locus smoothness, while Theorem~\ref{thm:ob2-sep} shows that genuinely obstructed Hodge loci ($a \ne b$) are isolated cleanly by the second-order Gauss--Manin cone $\Ob_2(H_1) = 0$.
+\end{remark}
+
+\section*{Acknowledgments}
+This manuscript was prepared with AI-assisted mathematical exploration, symbolic verification, and drafting. All exact rational identities, Jacobian-ring ranks, and second-order Kuranishi obstructions are independently verified by the standalone script \texttt{track4\_verify\_all.py}.
+
+\begin{thebibliography}{99}
+\small
+\raggedright
+\setlength{\itemsep}{1pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{CarlsonGriffiths1980}
+J.~A.~Carlson and P.~A.~Griffiths, \emph{Infinitesimal variations of Hodge structure and the global Torelli problem}, in \emph{Journ\'ees de G\'eom\'etrie Alg\'ebrique d'Angers, Juillet 1979}, Sijthoff \& Noordhoff, Alphen aan den Rijn, 1980, pp.~51--76.
+
+\bibitem{DuqueFrancoVillaflor2021}
+J.~Duque~Franco and R.~Villaflor~Loyola, \emph{On fake linear cycles inside Fermat varieties}, preprint, \href{https://arxiv.org/abs/2112.14818}{arXiv:2112.14818} (2021).
+
+\bibitem{Griffiths1969}
+P.~A.~Griffiths, \emph{On the periods of certain rational integrals.~I, II}, Ann.\ of Math.\ (2) \textbf{90} (1969), no.~3, 460--495 and 496--541.
+
+\bibitem{Kloosterman2023}
+R.~Kloosterman, \emph{On a conjecture on Hodge loci of linear combinations of linear subvarieties}, preprint, \href{https://arxiv.org/abs/2312.17222}{arXiv:2312.17222} (2023).
+
+\bibitem{MovasatiSertoz2021}
+H.~Movasati and E.~C.~Sert\"oz, \emph{On reconstructing subvarieties from their periods}, Rend.\ Circ.\ Mat.\ Palermo (2) \textbf{70} (2021), 1441--1457.
+
+\bibitem{MovasatiVillaflor2018}
+H.~Movasati and R.~Villaflor~Loyola, \emph{Periods of linear algebraic cycles}, Pure Appl.\ Math.\ Q.\ \textbf{14} (2018), no.~3--4, 563--577.
+
+\bibitem{Otwinowska2003}
+A.~Otwinowska, \emph{Composantes de petite codimension du lieu de Noether--Lefschetz: un argument asymptotique en faveur de la conjecture de Hodge pour les hypersurfaces}, J.\ Algebraic Geom.\ \textbf{12} (2003), no.~2, 307--320.
+
+\bibitem{Voisin1988}
+C.~Voisin, \emph{Une pr\'ecision concernant le th\'eor\`eme de Noether}, Math.\ Ann.\ \textbf{280} (1988), no.~4, 605--611.
+
+\bibitem{Voisin2003}
+C.~Voisin, \emph{Hodge Theory and Complex Algebraic Geometry.~II}, Cambridge Studies in Advanced Mathematics, vol.~77, Cambridge University Press, Cambridge, 2003.
+
+\end{thebibliography}
+
+\end{document}

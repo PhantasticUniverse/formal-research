@@ -42,7 +42,17 @@ This directory collects our Hodge Conjecture work in one place for collaborators
   1. **Uniqueness of the Quartic Fourfold Wall:** Computes exact Hodge numbers, Serre matrices $M_{S_{\mathcal{A}}}$, and symmetrized Euler-form Sylvester inertias across all 11 smooth Fano hypersurface/complete-intersection fourfolds plus Gushel–Mukai $X_{\mathrm{GM4}}$, proving that **$X_4 \subset \mathbb{P}^5$ is the unique Fano fourfold whose ambient Kuznetsov Euler form has zero negative eigenvalues `(1, 2, 0)`**, while $X_{\mathrm{GM4}}$ has `(0, 0, 2)` (matching $X_3$) and $X_{2,2,2}, X_{2,3}$ have `(1, 0, 2)`.
   2. **Universal Rank $\le 3$ Smooth-Divisor No-Go at $n = 5$:** Proves the exact closed-form identity $5760\,d^2 r^2 \frac{c_4(G_0)}{\Theta^4} = 16r^3(5r-18) - 40r(6-r)d^5 - (\frac{42}{r} - 5)d^{10}$ for self-dual 2-term complexes on smooth divisors $D \in |m\Theta| \subset \widehat{X}^5$, ruling out all $r \in \{1, 2, 3\}$ for every real $d > 0$ and all $d \in \{1,2,3,4,5,7,9,10,11\}$, and isolating the first surviving integral smooth-divisor targets at $(d=6, m=2, r=18)$ and $(d=8, m=1, r=64)$ (with $\chi(D, \mathcal{E}nd(G_0)) = -3072$ and $-2048$).
 
-*(Additional Hodge research tracks — including higher-order Gauss–Manin / IVHS jets on quartic fourfolds — will be added to this directory as they are verified.)*
+### 1.4 All-Degree Hypersurface Gauss–Manin Prolongation No-Go & Second-Order Kuranishi Obstructions
+
+- **Preprint (PDF, 6 pages):** [quartic_gauss_manin_prolongation.pdf](quartic-gauss-manin-prolongation/paper/quartic_gauss_manin_prolongation.pdf)
+- **LaTeX Source:** [quartic_gauss_manin_prolongation.tex](quartic-gauss-manin-prolongation/paper/quartic_gauss_manin_prolongation.tex)
+- **Exact Verifier (stdlib Python 3, exit `0`):** [track4_verify_all.py](quartic-gauss-manin-prolongation/track4_verify_all.py)
+- **Track README:** [quartic-gauss-manin-prolongation/README.md](quartic-gauss-manin-prolongation/README.md)
+- **Summary of main results (exact rational symbolic verification passing):**
+  1. **All-Degree Universal Vector-Bundle Prolongation No-Go (Theorem 2.1):** For any smooth hypersurface $X_d = V(G) \subset \mathbb{P}^{2m+1}$ ($m \ge 2, d \ge 3$, half-socle $s_m = (m+1)(d-2)$) and nonzero $(m,m)$-class $\Sigma \in R_G(s_m)$ of apolar initial degree $e_{\min}(\Sigma)$, Macaulay duality gives $\mathrm{Coker}(M_p(0)) \cong (I_{\mathrm{ap}}(\Sigma)_{s_m - p})^\vee$. Thus for all $p \ge s_m - e_{\min}(\Sigma) + 1$ — and in particular **$p \ge 3d - 7$ on smooth fourfolds $X_d \subset \mathbb{P}^5$** for every non-degenerate class ($d=4 \Rightarrow p \ge 5$; $d=6 \Rightarrow p \ge 11$) — $\ker M_p(\epsilon)$ is a locally free vector bundle of constant rank over $\mathrm{NL}(\Sigma)$ supplying identically zero new prolongation equations at all orders $k \ge 1$.
+  2. **Exact 2nd-Order Gauss–Manin / Kuranishi Obstruction & Sharp Separation (Theorems 3.1 & 4.1):** Derives the closed-form intrinsic obstruction $\mathrm{Ob}_2(H_1) = \frac{1}{2}(\nabla H_1 \cdot A^{(1)} - H_1\,\mathrm{div}(A^{(1)})) - H_1^2 Q_0 \in \mathrm{Coker}(R_G(4) \xrightarrow{\cdot\Sigma} R_G(10))$, proves the two-sided rigid-$Z$ trap ($P_1(H_1) \equiv 0$ identically on all $75$ dims of $K_4$ for the Fermat K3 $\mathrm{CI}(2,2,2)$), and separates smoothable $a=b$ ($\mathrm{Ob}_2 \equiv 0$, rank `0/13`) from obstructed $a \ne b$ (exact rank `2/13`, nondegenerate rank-3 conic + rank-3 bilinear pairing) for two planes meeting along a line without peeking at $Z$.
+
+*(Additional verified Hodge tracks and newly closed Lean 4 PRs will be added to this hub as they land.)*
 
 ---
 
