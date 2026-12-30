@@ -21,13 +21,24 @@ This directory collects our Hodge Conjecture work in one place for collaborators
   5. **First $\mathcal{A}_5$-universal zero-excess $\mathbb{Q}(\sqrt{-7})$-secant Prym sheaf & curve-normal obstruction:** Constructs $F = e_* I_{V^2_p \sqcup C'_1 \sqcup C'_2/\Xi}(\Theta/2)$ using two distinct Donagi–Smith Prym representations over any general $(X^5, \Xi) \in \mathcal{A}_5$ (exact Chern character $\beta_5(7/4)$, zero point excess), and proves a sharp curve-normal obstruction ($\dim\ker(\sigma_{F_m}|_{\mathrm{Ext}^2_G}) \ge 22m - 10 \ge 12$).
   6. **Mandatory Codimension-1 Fourier–Mukai Jump-Divisor Theorem:** Isolates a curve-free, $\mathcal{A}_5$-deformable rank-2 bundle $F$ on $(X^5, \Theta)$ with $c_1 = 0, c_2 = d\Theta^2$ ($d \in \mathbb{Z}_{>0}$) or $c_1 = \Theta, c_2 = k\Theta^2$ ($d_{\mathrm{eff}} = (4k-1)/4$) as the sole surviving candidate, and proves any slope-stable rank-2 bundle must carry ample jump divisors $D_F \ge d^2\Theta$ and $D_{\mathrm{ext}} \ge 16d^2\Theta$ (never $\mathrm{IT}_i$ or $\mathrm{GV}_0$), alongside Schwarzenberger integrality and spectral-cover Lefschetz obstructions.
 
-*(Additional Hodge research tracks — including Kuznetsov components, Bridgeland stability, and the $\mathrm{SO}(N)$ determinant line on marked hypersurfaces — will be added to this directory as they are verified.)*
+### 1.2 Kuznetsov Components, Fractional Calabi–Yau Obstructions, and the $\mathrm{SO}(N)$ Determinant Line on Hypersurface Fourfolds ($d \ge 3$)
+
+- **Preprint (PDF, 7 pages):** [kuznetsov_son_fourfolds.pdf](kuznetsov-son-fourfolds/paper/kuznetsov_son_fourfolds.pdf)
+- **LaTeX Source:** [kuznetsov_son_fourfolds.tex](kuznetsov-son-fourfolds/paper/kuznetsov_son_fourfolds.tex)
+- **Exact Verifier (stdlib Python 3, exit `0`):** [track2_verify_all.py](kuznetsov-son-fourfolds/track2_verify_all.py)
+- **Track README:** [kuznetsov-son-fourfolds/README.md](kuznetsov-son-fourfolds/README.md)
+- **Summary of main results (exact rational symbolic verification passing):**
+  1. **Exact Kuznetsov / Serre / Euler-Form Atlas ($d = 3 \dots 7$):** Computes exact Hodge diamonds, ambient numerical Grothendieck groups $K_{\mathrm{num}}^{\mathrm{amb}}(\mathcal{A}_{X_d})$, Serre matrices $M_{S_{\mathcal{A}}}$, and symmetrized Euler-form Sylvester inertias across smooth hypersurface fourfolds $X_d \subset \mathbb{P}^5$.
+  2. **Quartic Fourfold Positive-Semidefinite Euler Form & Universal Semiregularity Cutoff:** Proves $G_{\mathrm{sym}}$ on $K_{\mathrm{num}}^{\mathrm{amb}}(\mathcal{A}_{X_4})$ is rank-1 positive semidefinite ($\frac{16}{9}(x_1+3x_2)^2$, exact inertia $(1,2,0)$) — killing all ambient cancellation with $\int_{X_4}\alpha_{\mathrm{prim}}^2 \in 2\mathbb{Z}_{>0}$, forcing $[\tau] = -1$ on $H^4_{\mathrm{prim}}(X_4)$, negative virtual dimension $\mathrm{vdim}\,M_\sigma(v) = 1 - \chi(v,v) < 0$, and ruling out Buchweitz–Flenner semiregularity whenever $\mathrm{ext}^1 + \int_{X_4}\alpha^2 \ge 23$ (already exceeded by degree-4 Del Pezzo surfaces at $\chi = 28 > 21$).
+  3. **Quintic Cyclotomic Serre Obstruction & Triple Obstruction for $\bigwedge^{n_N} N$ ($d \ge 4$):** Proves $\Phi_5(M_{S_{\mathcal{A}}}) = 0$ on $K_{\mathrm{num}}^{\mathrm{amb}}(\mathcal{A}_{X_5})$ (zero $S_{\mathcal{A}}$-fixed ambient classes), and combines Picard–Lefschetz orientation reflections ($\det R_\delta|_N = -1$), non-Hermitian period domains ($h^{3,1}(X_d) \ge 21 \ge 2$), and Kawatani–Okawa indecomposability ($d \ge 6$) into a triple obstruction against derived-category and Kuga–Satake realizations of the $\mathrm{SO}(N)$ determinant line $\bigwedge^{n_N} N$ for all $d \ge 4$.
+
+*(Additional Hodge research tracks — including our non-hypersurface Fano fourfold escape-hatch atlas and $n = 5$ dual-divisor rank $\le 3$ no-go — will be added to this directory as they are typeset and verified.)*
 
 ---
 
 ## 2. Machine-Checked Lean 4 Closes on `wp-hodge-conjecture`
 
-All 8 formalizations below are verified in Lean 4 + Mathlib with standard axioms `[propext, Classical.choice, Quot.sound]` only, zero `sorry`, and green upstream CI on `lefttosolve2/open-math-agents`:
+All 9 formalizations below are verified in Lean 4 + Mathlib with standard axioms `[propext, Classical.choice, Quot.sound]` only, zero `sorry`, and green upstream CI on `lefttosolve2/open-math-agents`:
 
 | Upstream PR | OMA Node (`wp-hodge-conjecture.*`) | Mathematical Result | CI Status |
 | :--- | :--- | :--- | :--- |
@@ -39,6 +50,7 @@ All 8 formalizations below are verified in Lean 4 + Mathlib with standard axioms
 | [#409217](https://github.com/lefttosolve2/open-math-agents/pull/409217) | `R3.H2.R1.H3.R1.H1.R1.H3.R1.H1.R1.H3` | Finite Betti numbers / finite-dimensional rational singular homology of smooth projective varieties | Green |
 | [#409392](https://github.com/lefttosolve2/open-math-agents/pull/409392) | `R1.H3.R1.H2.R3.H1.R1.H2` | Relative de Rham separation for smooth projective pairs `(X, Y)` via recursive Bott–Tu Čech–de Rham double complex | Green |
 | [#409461](https://github.com/lefttosolve2/open-math-agents/pull/409461) | `R3.H2.R1.H3.R2.H1.R1.H2.R1.H3.R2.H1` | Uniform finite rational homology generators modulo boundaries for hyperplane-section algebraic `p`-cycles | Green |
+| [#409536](https://github.com/lefttosolve2/open-math-agents/pull/409536) | `R3.H2.R1.H3.R1.H1.R2.H1` | Segre-power Hodge class growth $0 < h_m \le h_{m+1} \le C^m$ via acyclic-models Eilenberg–Zilber, algebraic Künneth, and `OffDiagonalTest` pullback | Green |
 
 ---
 

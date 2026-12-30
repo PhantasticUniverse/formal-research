@@ -1,0 +1,276 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\ch}{ch}
+\DeclareMathOperator{\td}{td}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\HH}{HH}
+\DeclareMathOperator{\pr}{pr}
+\DeclareMathOperator{\vdim}{vdim}
+\DeclareMathOperator{\Bs}{Bs}
+\DeclareMathOperator{\Br}{Br}
+\DeclareMathOperator{\SO}{SO}
+
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cX}{\mathcal{X}}
+
+\title{\bfseries Kuznetsov Components, Fractional Calabi--Yau Obstructions, and the \texorpdfstring{$\mathrm{SO}(N)$}{SO(N)} Determinant Line on Hypersurface Fourfolds}
+\author{Xavier Butler}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For smooth cubic fourfolds $X_3 \subset \PP^5$, the Kuznetsov component $\cA_{X_3} = \langle \cO, \cO(1), \cO(2) \rangle^\perp$ is a $2$-dimensional Calabi--Yau category of K3 type whose Bridgeland moduli spaces furnish hyperk\"ahler varieties and prove the integral Hodge conjecture on $\cA_{X_3}$. In this companion note, we determine precisely how the Kuznetsov--Bridgeland and Kuga--Satake mechanisms break down for smooth hypersurface fourfolds $X_d \subset \PP^5$ of degree $d \ge 4$, and why they cannot produce the $\SO(N)$ determinant line $\bigwedge^{n_N} N \subset H^{2mn_N}(X^{n_N}, \QQ)$ governing the Hodge conjecture on powers of very general hypersurfaces.
+
+Specifically, we prove three sharp structural obstructions:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item On any smooth quartic fourfold $X_4 \subset \PP^5$ (where $\cA_{X_4} = \langle \cO, \cO(1)\rangle^\perp$ is fractional Calabi--Yau of dimension $3$ with $S_{\cA}^2 \cong [6]$), the symmetrized Euler form $G_{\mathrm{sym}}$ on $K_{\mathrm{num}}^{\mathrm{amb}}(\cA_{X_4})$ is \emph{rank-$1$ positive semidefinite} of inertia $(1,2,0)$---reversing the negative-definite $(0,0,2)$ signature of the cubic fourfold. Consequently, every object $E \in \cA_{X_4}$ with nonzero primitive $(2,2)$-component $\alpha$ satisfies $\chi(E,E) \ge \int_{X_4} \alpha^2 > 0$, automatic $\tau$-anti-invariance ($\tau = S_{\cA}[-3]$ acts as $-1$ on $H^4_{\mathrm{prim}}(X_4)$), negative virtual moduli dimension $\vdim M_\sigma(v) = 1 - \chi(v,v) < 0$ for $\chi \ge 2$, and a universal Buchweitz--Flenner semiregularity cutoff $\dim\Ext^1(E,E) + \int_{X_4}\alpha^2 \le 22$ (Theorem~\ref{thm:quartic-psd}).
+\item On any smooth quintic fourfold $X_5 \subset \PP^5$ ($\cA_{X_5} = \langle \cO \rangle^\perp$, $S_{\cA}^5 \cong [18]$), the Serre operator $M_{S_{\cA}}$ on $K_{\mathrm{num}}^{\mathrm{amb}}(\cA_{X_5})$ ($\rk = 4$) satisfies the irreducible cyclotomic equation $\Phi_5(M_{S_{\cA}}) = 0$ with zero fixed ambient vectors (Theorem~\ref{thm:quintic-cyc}), whereas for $d \ge 6$ the derived category $D^b(X_d)$ admits no nontrivial semiorthogonal decomposition.
+\item For very general smooth or marked hypersurfaces $\cX \to S$ of degree $d \ge 4$ with connected monodromy $\SO(N_{\CC})$, Picard--Lefschetz nodal reflections act by $-1$ on $\bigwedge^{n_N} N$, forcing every global (possibly Brauer-twisted) relative derived object $\cE \in D^b(\cX^{\times_S n_N}, \alpha)$ to have zero projection onto $\bigwedge^{n_N} N$, while $h^{3,1}(X_d) \ge 21$ eliminates Hermitian symmetry and Kuga--Satake Clifford correspondences over the canonical orientation double cover $\widetilde{S}_{\det} \to S$ (Theorem~\ref{thm:son-det}).
+\end{enumerate}
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 14C30 (Primary), 14F08, 14J45, 14J70, 14D07 (Secondary).
+
+\section{Introduction}
+
+Outside abelian varieties of Weil type, the most powerful modern source of algebraic cycles and hyperk\"ahler moduli spaces on smooth fourfolds is the derived-category program initiated by Kuznetsov \cite{Kuznetsov2010,Kuznetsov2019}. For a smooth cubic fourfold $X_3 \subset \PP^5$, the residual component $\cA_{X_3} = \langle \cO_{X_3}, \cO_{X_3}(1), \cO_{X_3}(2)\rangle^\perp \subset D^b(X_3)$ is a $2$-dimensional Calabi--Yau ($\mathrm{CY}_2$) category whose Hochschild homology $\HH_*(\cA_{X_3}) \cong \CC[2] \oplus \CC^{22} \oplus \CC[-2]$ matches that of a K3 surface \cite{Kuznetsov2009,AddingtonThomas2014}. Bridgeland stability conditions in families \cite{BLMNPS2021} yield smooth hyperk\"ahler moduli spaces (generalizing the Beauville--Donagi Fano variety of lines \cite{BeauvilleDonagi1985}) and prove the integral Hodge conjecture for $2$-dimensional Calabi--Yau categories \cite{Perry2022}, complementing Zucker's proof of the rational Hodge conjecture for cubic fourfolds \cite{Zucker1977}. Analogous $\mathrm{CY}_2$ constructions succeed for Gushel--Mukai fourfolds \cite{KuznetsovPerry2018,PerryPertusiZhao2022}.
+
+Two natural questions arise for higher-degree smooth hypersurface fourfolds $X_d \subset \PP^5$ ($d \ge 4$):
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item Can Bridgeland moduli spaces or Buchweitz--Flenner semiregularity \cite{BuchweitzFlenner2003} inside the fractional Calabi--Yau Kuznetsov component $\cA_{X_d}$ ($d = 4, 5$) still generate primitive $(2,2)$-cycles on $X_d$?
+\item For a very general smooth or marked hypersurface $X \subset \PP^{2m+1}$ whose varying primitive middle cohomology $N \subset H^{2m}_{\mathrm{prim}}(X,\QQ)$ has connected monodromy $\SO(N_{\CC})$ (cf.\ \cite{Arapura2006}), can relative derived objects in $D^b(\cX^{\times_S n_N})$ or Kuga--Satake correspondences realize the single remaining special-orthogonal determinant Hodge line $\bigwedge^{n_N} N \subset H^{2mn_N}(X^{n_N},\QQ)$?
+\end{enumerate}
+
+In this paper, we give exact, computationally verified answers to both questions. Section~\ref{sec:atlas} computes the exact Hodge diamonds, Hochschild homology, fractional Calabi--Yau Serre operators $M_{S_{\cA}} = G_\chi^{-1} G_\chi^T$, and symmetrized Euler-form inertias on $K_{\mathrm{num}}^{\mathrm{amb}}(\cA_{X_d})$ for $d = 3,\dots,7$. Section~\ref{sec:quartic} proves Theorem~\ref{thm:quartic-psd} (the rank-$1$ positive-semidefinite Euler form on $\cA_{X_4}$, automatic $\tau$-anti-invariance, and the universal semiregularity cutoff $\dim\Ext^1(E,E) + \int_{X_4}\alpha^2 \le 22$, illustrated on seven explicit surfaces). Section~\ref{sec:quintic} establishes the cyclotomic Serre obstruction on $X_5$ (Theorem~\ref{thm:quintic-cyc}) and recalls Kawatani--Okawa indecomposability for $d \ge 6$ \cite{KawataniOkawa2015}. Section~\ref{sec:son} proves the triple obstruction to derived-category and Kuga--Satake realizations of $\bigwedge^{n_N} N$ for $d \ge 4$ (Theorem~\ref{thm:son-det}). All calculations are independently checked in exact rational arithmetic by the accompanying standalone script \texttt{track2\_verify\_all.py}.
+
+\section{Exact Kuznetsov, Serre, and Euler-Form Atlas on \texorpdfstring{$X_d \subset \PP^5$}{Xd in P5}}\label{sec:atlas}
+
+Let $X_d \subset \PP^5$ be a smooth hypersurface of degree $d \ge 3$ with hyperplane class $H$ ($H^4 = d$). By Griffiths' residue theorem \cite{Griffiths1969}, the primitive middle Hodge numbers $h^{4-p,p}_{\mathrm{prim}}(X_d)$ equal $\dim (R_f)_{(p+1)d - 6}$, where the Jacobian ring $R_f = \CC[x_0,\dots,x_5]/(\partial_i f)$ has Hilbert series $(1 + t + \dots + t^{d-2})^6$, giving total primitive middle Betti number $b_4^{\mathrm{prim}}(X_d) = ((d-1)^6 + d - 1)/d$.
+
+For Fano hypersurfaces ($3 \le d \le 5$), the line bundles $\cO_{X_d}, \dots, \cO_{X_d}(5-d)$ form an exceptional collection of length $6 - d$, defining the Kuznetsov component
+\[
+D^b(X_d) = \bigl\langle \cA_{X_d},\; \cO_{X_d},\; \cO_{X_d}(1),\; \dots,\; \cO_{X_d}(5-d) \bigr\rangle.
+\]
+By Kuznetsov \cite[Corollary~4.1]{Kuznetsov2019}, setting $c = \gcd(d, 6)$, the Serre functor $S_{\cA_{X_d}}$ satisfies
+\begin{equation}\label{eq:kuz-fcy}
+S_{\cA_{X_d}}^{d/c} \cong \left[\frac{6(d-2)}{c}\right],
+\end{equation}
+so $\cA_{X_d}$ is fractional Calabi--Yau of dimension $6(1 - 2/d)$. By additivity of Hochschild homology \cite{Kuznetsov2009} and the Hochschild--Kostant--Rosenberg isomorphism, $\HH_k(\cA_{X_d}) = \bigoplus_{p-q=k} H^q(X_d,\Omega^p_{X_d})$ for $k \ne 0$, while $\dim\HH_0(\cA_{X_d}) = 5 + h^{2,2}_{\mathrm{prim}}(X_d) - \max(0, 6-d)$.
+
+Let $K_{\mathrm{num}}^{\mathrm{amb}}(X_d) \cong \QQ^5$ denote the rational ambient Chern-character space $\QQ[H]/(H^5)$ equipped with the Hirzebruch--Riemann--Roch Euler pairing
+\[
+\chi(E, F) = \int_{X_d} \ch(E^\vee)\ch(F)\td(X_d),
+\qquad
+\td(X_d) = \left(\frac{H}{1 - e^{-H}}\right)^6 \frac{1 - e^{-dH}}{dH}.
+\]
+The ambient numerical Grothendieck group $K_{\mathrm{num}}^{\mathrm{amb}}(\cA_{X_d}) = \langle \cO_{X_d}, \dots, \cO_{X_d}(5-d)\rangle^\perp$ has rank $5 - (6-d) = d - 1$ for $3 \le d \le 6$. If $G_\chi$ denotes the Euler Gram matrix in a rational basis of $K_{\mathrm{num}}^{\mathrm{amb}}(\cA_{X_d})$, then Serre duality $\chi(E, F) = \chi(F, S_{\cA}(E))$ forces the exact matrix of $S_{\cA}$ on $K_{\mathrm{num}}^{\mathrm{amb}}(\cA_{X_d})$ to be
+\begin{equation}\label{eq:serre-matrix}
+M_{S_{\cA}} = G_\chi^{-1} G_\chi^T.
+\end{equation}
+Table~\ref{tab:atlas} records the exact invariants computed by \texttt{track2\_verify\_all.py}, including the Sylvester inertia $(n_+, n_0, n_-)$ of the symmetrized Euler form $G_{\mathrm{sym}} := \frac{1}{2}(G_\chi + G_\chi^T)$ on $K_{\mathrm{num}}^{\mathrm{amb}}(\cA_{X_d})$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact Hodge numbers, Hochschild homology, fractional Calabi--Yau Serre powers, and symmetrized Euler-form inertias on $K_{\mathrm{num}}^{\mathrm{amb}}(\cA_{X_d})$ for smooth fourfolds $X_d \subset \PP^5$.}
+\label{tab:atlas}
+\begin{tabular}{@{}r l r r r r r c@{}}
+\toprule
+$d$ & Serre Functor $S_{\cA}$ & $h^{4,0}$ & $h^{3,1}$ & $h^{2,2}_{\mathrm{prim}}$ & $\dim\HH_0(\cA)$ & $\rk_{\mathrm{amb}}$ & Inertia of $G_{\mathrm{sym}}$ \\
+\midrule
+$3$ & $S = [2]$ ($\mathrm{CY}_2$) & $0$ & $1$ & $20$ & $22$ & $2$ & $(0, 0, 2)$ \\
+$4$ & $S^2 = [6]$ ($\mathrm{fCY}_3$) & $0$ & $21$ & $141$ & $144$ & $3$ & $(1, 2, 0)$ \\
+$5$ & $S^5 = [18]$ ($\mathrm{fCY}_{18/5}$) & $0$ & $120$ & $580$ & $584$ & $4$ & $(2, 0, 2)$ \\
+$6$ & $S = [4]$ ($\mathrm{CY}_4$, $D^b(X_6)$) & $1$ & $426$ & $1751$ & $1756$ & $5$ & $(3, 0, 2)$ \\
+$7$ & Indecomposable (general type) & $6$ & $1161$ & $4332$ & $4337$ & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On a cubic fourfold ($d = 3$), $G_{\mathrm{sym}}$ is \emph{negative definite} of inertia $(0,0,2)$. Because the intersection form on primitive $(2,2)$-classes is positive definite by Hodge--Riemann, the negative ambient directions cancel $\int_{X_3}\alpha^2 > 0$, producing objects with $\chi(E,E) \le 0$ and smooth positive-dimensional hyperk\"ahler moduli spaces of dimension $2 - \chi(E,E)$. For example, projecting a line $L \subset X_3$ via $\cO_L(1)$ into $\cA_{X_3}$ yields $\chi(\pr(\cO_L(1)), \pr(\cO_L(1))) = -2$, recovering the $4$-dimensional Fano variety of lines $F(X_3)$ \cite{BeauvilleDonagi1985}.
+
+\section{The Quartic Fourfold Positive-Semidefinite Euler Form Obstruction}\label{sec:quartic}
+
+At $d = 4$, the ambient Euler-form signature reverses completely, destroying all cancellation against primitive $(2,2)$-classes.
+
+\begin{theorem}[Quartic Fourfold Positive-Semidefinite Euler Form and Semiregularity Cutoff]\label{thm:quartic-psd}
+Let $X_4 \subset \PP^5$ be any smooth quartic fourfold, and let $\cA_{X_4} = \langle \cO_{X_4}, \cO_{X_4}(1)\rangle^\perp \subset D^b(X_4)$, with Serre functor $S_{\cA_{X_4}} = \tau \circ [3]$ ($\tau^2 \cong \mathrm{id}$). Then:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item \emph{(Rank-$1$ positive-semidefinite ambient Euler form)} On the rank-$3$ ambient lattice $K_{\mathrm{num}}^{\mathrm{amb}}(\cA_{X_4})$, the Serre operator $M_{S_{\cA}}$ satisfies $M_{S_{\cA}}^2 = I_3$ and $\Tr(M_{S_{\cA}}) = -1$ (eigenvalues $+1, -1, -1$). The symmetrized Euler form $G_{\mathrm{sym}}$ has exact inertia $(1,2,0)$---zero negative eigenvalues---vanishing identically on the $2$-dimensional $\tau$-invariant ($S_{\cA} = -1$) ambient subspace and strictly positive on the $1$-dimensional $S_{\cA} = +1$ ambient line: in the canonical basis of \texttt{track2\_verify\_all.py},
+\begin{equation}\label{eq:g4-sym}
+G_{\mathrm{sym}} = \frac{16}{9}\begin{pmatrix} 1 \\ 3 \\ 0 \end{pmatrix}\begin{pmatrix} 1 & 3 & 0 \end{pmatrix} \ge 0.
+\end{equation}
+\item \emph{(Strict positivity on primitive $(2,2)$-classes)} For every object $E \in \cA_{X_4}$ with primitive $(2,2)$-component $\alpha = \alpha_{\mathrm{prim}}(E) \in H^{2,2}_{\mathrm{prim}}(X_4,\QQ)$,
+\begin{equation}\label{eq:chi-pos}
+\chi(E, E) = \chi_{\mathrm{amb}}(E, E) + \int_{X_4} \alpha^2 \ge \int_{X_4} \alpha^2 \ge 0,
+\end{equation}
+with strict inequality $\chi(E,E) > 0$ whenever $\alpha \ne 0$. Moreover, by Wu's formula ($c_2(T_{X_4}) = 7H^2 \equiv H^2 \pmod{2}$), every integral primitive class $\alpha \in H^4_{\mathrm{prim}}(X_4,\ZZ)$ is even ($\alpha^2 \in 2\ZZ_{>0}$).
+\item \emph{(Automatic $\tau$-anti-invariance and negative virtual dimension)} The involution $\tau = S_{\cA_{X_4}}[-3]$ acts as $-1$ on $H^4_{\mathrm{prim}}(X_4,\QQ)$. Hence $\tau(E) \not\cong E$ automatically for every $E \in \cA_{X_4}$ with $\alpha \ne 0$. If $E$ is $\sigma$-stable for a $\tau$-invariant Bridgeland stability condition $\sigma$ on $\cA_{X_4}$, then $\Ext^3_{\cA_{X_4}}(E,E) \cong \Hom(E,\tau(E))^\vee = 0$ and $\Ext^{\ge 4}(E,E) = 0$, giving the exact identity
+\begin{equation}\label{eq:ext2-quartic}
+\dim\Ext^2_{\cA_{X_4}}(E,E) = \dim\Ext^1_{\cA_{X_4}}(E,E) + \chi_{\mathrm{amb}}(E,E) + \int_{X_4} \alpha^2 - 1.
+\end{equation}
+In particular, $\vdim M_\sigma(\cA_{X_4}, v) = 1 - \chi(v,v) \le 1 - \int_{X_4}\alpha^2 < 0$ whenever $\chi(v,v) \ge 2$.
+\item \emph{(Universal Buchweitz--Flenner semiregularity cutoff)} Since $H^{0,2}(X_4) = H^{2,4}(X_4) = 0$, the entire Buchweitz--Flenner semiregularity target $\bigoplus_{q=0}^2 H^{q+2}(X_4,\Omega^q_{X_4}) = H^{1,3}(X_4)$ has dimension $h^{3,1}(X_4) = 21$. Consequently, no $\tau$-stable object $E \in \cA_{X_4}$ satisfying
+\begin{equation}\label{eq:bf-cutoff}
+\dim\Ext^1_{\cA_{X_4}}(E,E) + \int_{X_4} \alpha^2 \ge 23
+\end{equation}
+can ever be semiregular ($\dim\Ext^2(E,E) \ge 22 > 21$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Direct evaluation of $\chi(\cO_{X_4}(k), \cdot)$ ($k=0,1$) using $\td(X_4) = 1 + H + \frac{5}{6}H^2 + \frac{1}{2}H^3 + \frac{1}{4}H^4$ yields the rank-$3$ ambient Euler Gram matrix $G_\chi$, its symmetrization \eqref{eq:g4-sym}, and $M_{S_{\cA}} = G_\chi^{-1} G_\chi^T$ with $M_{S_{\cA}}^2 = I_3$ and $\Tr(M_{S_{\cA}}) = -1$. Since every primitive class $\alpha \in H^4_{\mathrm{prim}}(X_4,\QQ)$ is orthogonal to $\QQ[H]$, $\chi(E,E)$ decomposes orthogonally as \eqref{eq:chi-pos}, where $\int_{X_4}\alpha^2 > 0$ for $\alpha \ne 0$ by the Hodge--Riemann bilinear relations. Because the pairing $\chi(\alpha,\beta) = +\int_{X_4}\alpha\cup\beta$ is symmetric on $H^4_{\mathrm{prim}}(X_4,\QQ)$, $[S_{\cA_{X_4}}]$ acts as $+1$ on $H^4_{\mathrm{prim}}(X_4,\QQ)$, whence $[\tau] = [S_{\cA_{X_4}}[-3]] = (-1)^3(+1) = -1$ on $H^4_{\mathrm{prim}}(X_4,\QQ)$. Therefore $\tau(E) \not\cong E$ whenever $\alpha \ne 0$. If $E$ is $\sigma$-stable for a $\tau$-invariant Bridgeland stability condition $\sigma$, then $\tau(E)$ is a distinct $\sigma$-stable object of the same phase, forcing $\Hom(E,\tau(E)) = 0$ and $\Ext^{<0}(E,\tau(E)) = 0$; Serre duality gives $\Ext^3(E,E) = \Ext^{\ge 4}(E,E) = 0$, yielding \eqref{eq:ext2-quartic}. Finally, $\dim\Ext^2(E,E) \le \dim H^{1,3}(X_4) = 21$ contradicts \eqref{eq:ext2-quartic} whenever \eqref{eq:bf-cutoff} holds.
+\end{proof}
+
+Table~\ref{tab:surfaces} illustrates Theorem~\ref{thm:quartic-psd} on explicit smooth surfaces $S \subset X_4$, where $E_S := \pr_{\cA_{X_4}}(\cO_S) = L_{\cO_{X_4}} L_{\cO_{X_4}(1)}(\cO_S)$ and $S^2_{X_4} = \int_S c_2(N_{S/X_4}) = 7\deg(S) + 2(K_S \cdot H) + K_S^2 - c_2(S)$. Every primitive-carrying surface projection has strictly positive $\chi(E_S, E_S)$ and negative virtual dimension; for a plane $\Pi$ and quadric $Q$, scanning all twists $\pr(\cO_S(m))$ ($-3 \le m \le 4$) confirms the global minima $\chi = 7$ and $\chi = 9$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact projections $E_S = \pr_{\cA_{X_4}}(\cO_S)$ of smooth surfaces $S \subset X_4 \subset \PP^5$ into $\cA_{X_4}$.}
+\label{tab:surfaces}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Surface $S \subset X_4$ & $S^2$ & $\alpha^2_{\mathrm{prim}}$ & $\chi_{\mathrm{amb}}$ & $\chi(E_S, E_S)$ & $\vdim$ & $\mathrm{BF}=21$ cutoff \\
+\midrule
+Plane $\Pi$ & $7$ & $27/4$ & $1/4$ & $7$ & $-6$ & No ($\operatorname{ext}^2 \ge 6$) \\
+Quadric $Q$ & $10$ & $9$ & $0$ & $9$ & $-8$ & No ($\operatorname{ext}^2 \ge 8$) \\
+Cubic scroll $S_{1,2}$ & $15$ & $51/4$ & $1/4$ & $13$ & $-12$ & No ($\operatorname{ext}^2 \ge 12$) \\
+Veronese $V$ & $22$ & $18$ & $1$ & $19$ & $-18$ & Borderline ($\operatorname{ext}^2 \ge 18$) \\
+Del Pezzo deg.\ $4$ & $16$ & $12$ & $16$ & $28$ & $-27$ & Yes ($\operatorname{ext}^2 \ge 27$) \\
+Del Pezzo deg.\ $5$ & $23$ & $67/4$ & $81/4$ & $37$ & $-36$ & Yes ($\operatorname{ext}^2 \ge 36$) \\
+Complete int.\ K3 & $4$ & $0$ & $144$ & $144$ & $-143$ & Yes ($\operatorname{ext}^2 \ge 143$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Quintic Cyclotomic Serre Obstruction and General-Type Indecomposability}\label{sec:quintic}
+
+\begin{theorem}[Quintic Fourfold Cyclotomic Serre Obstruction]\label{thm:quintic-cyc}
+Let $X_5 \subset \PP^5$ be any smooth quintic fourfold, with $\cA_{X_5} = \langle \cO_{X_5} \rangle^\perp$ and $S_{\cA_{X_5}}^5 \cong [18]$. On the rank-$4$ ambient lattice $K_{\mathrm{num}}^{\mathrm{amb}}(\cA_{X_5})$, the Serre operator $M_{S_{\cA}}$ satisfies the irreducible $5$-th cyclotomic equation
+\begin{equation}\label{eq:phi5}
+\Phi_5(M_{S_{\cA}}) = M_{S_{\cA}}^4 + M_{S_{\cA}}^3 + M_{S_{\cA}}^2 + M_{S_{\cA}} + I_4 = 0,
+\qquad \Tr\bigl(M_{S_{\cA}}|_{\mathrm{amb}}\bigr) = -1,
+\end{equation}
+and therefore admits \emph{no} nonzero $S_{\cA}$-fixed ambient vector, while acting as $+1$ on $H^4_{\mathrm{prim}}(X_5,\QQ)$. Meanwhile $h^{3,1}(X_5) = \dim\HH_2(\cA_{X_5}) = 120$ and $G_{\mathrm{sym}}$ has inertia $(2,0,2)$ on $K_{\mathrm{num}}^{\mathrm{amb}}(\cA_{X_5})$.
+\end{theorem}
+
+\begin{proof}
+Direct rational evaluation of $M_{S_{\cA}} = G_\chi^{-1} G_\chi^T$ on $K_{\mathrm{num}}^{\mathrm{amb}}(\cA_{X_5}) = \langle \cO_{X_5} \rangle^\perp \subset \QQ^5$ confirms $M_{S_{\cA}}^5 = I_4$ and $\Phi_5(M_{S_{\cA}}) = 0$ (\texttt{track2\_verify\_all.py}). Since $\Phi_5(1) = 5 \ne 0$, $\ker(M_{S_{\cA}} - I_4) = \{0\}$ on $K_{\mathrm{num}}^{\mathrm{amb}}(\cA_{X_5})$.
+\end{proof}
+
+\begin{remark}[Indecomposability for $d \ge 6$]\label{rem:indecomp}
+For $d = 6$ (sextic Calabi--Yau fourfold, $\omega_{X_6} \cong \cO_{X_6}$, $h^{4,0} = 1$) and every general-type hypersurface $d \ge 7$ ($\omega_{X_d} \cong \cO_{X_d}(d-6)$ very ample, hence $\Bs|\omega_{X_d}| = \emptyset$), Kawatani and Okawa \cite{KawataniOkawa2015} proved that $D^b(X_d)$ admits \emph{no nontrivial semiorthogonal decompositions} at all. Thus no Kuznetsov component exists for $d \ge 6$.
+\end{remark}
+
+\section{Triple Obstruction to the \texorpdfstring{$\mathrm{SO}(N)$}{SO(N)} Determinant Line for \texorpdfstring{$d \ge 4$}{d >= 4}}\label{sec:son}
+
+Let $\pi : \cX \to S$ be a smooth family of hypersurfaces $X_s \subset \PP^{2m+1}$ ($m \ge 2$, $d \ge 4$)---either the full universal family of smooth degree-$d$ hypersurfaces ($N = H^{2m}_{\mathrm{prim}}(X_s,\QQ)$) or a marked cone family of the form $f(z) + P(x,y)G(x,y,z) = 0$ with $r$ marked vertices ($H^{2m}_{\mathrm{prim}}(X_s,\QQ) = J \oplus N$, where $J$ is constant and $n_N = \dim N = \frac{(d-1)^{2m}((d-1)^2 - r) + (1-r)(d-1)}{d}$; for instance $n_N = 162$ for $(m,d,r) = (2,4,1)$, $n_N = 716$ for $(2,5,2)$, and $n_N = 5922$ for $(2,7,4)$). In both settings, the connected monodromy on $N_{\CC}$ is $\SO(N_{\CC})$ while the full monodromy group $\Gamma = \pi_1(S)$ contains Picard--Lefschetz nodal reflections $R_\delta$ around the nodal discriminant hypersurface $D$ with $\det(R_\delta|_N) = -1$. By orthogonal invariant theory, the rational Hodge conjecture on all powers of a very general member $X_s$ reduces (modulo the constant part $J$) to algebraicity of the single rational Hodge line
+\[
+\bigwedge^{n_N} N \;\subset\; H^{2m n_N}(X_s^{n_N}, \QQ)
+\]
+of pure Hodge type $(m n_N, m n_N)$ (cf.\ \cite{Arapura2006}).
+
+\begin{theorem}[Triple Obstruction to Derived-Category and Kuga--Satake Realizations of $\bigwedge^{n_N} N$]\label{thm:son-det}
+Let $\pi : \cX \to S$ be a smooth family of degree-$d$ hypersurface fourfolds ($m = 2$, $d \ge 4$) with connected monodromy $\SO(N_{\CC})$ on $N \subset H^4_{\mathrm{prim}}(X_s,\QQ)$ and nodal reflections $R_\delta \in \pi_1(S)$ satisfying $\det(R_\delta|_N) = -1$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item \emph{(Monodromy-sign exclusion of all global relative derived objects)} Because $\bigwedge^{n_N} N$ carries the nontrivial monodromy character $\det : \pi_1(S) \to \{\pm 1\}$, for every (possibly Brauer-twisted) relative object $\cE \in D^b(\cX^{\times_S n_N}, \alpha)$---including every universal family of any relative Bridgeland moduli space $\cM_\sigma(\cA_{\cX/S}^{\boxtimes n_N}, v) \to S$---the fiberwise Chern character $\ch(\cE_s)$ is $\pi_1(S)$-invariant and therefore has \emph{identically zero} orthogonal projection onto $\bigwedge^{n_N} N$.
+\item \emph{(Failure of the Kuga--Satake Clifford route over the orientation double cover)} Any algebraic cycle or derived object detecting $\bigwedge^{n_N} N$ in families must descend only to the canonical orientation \'etale double cover $\widetilde{S}_{\det} \to S$ associated to $\ker(\det : \pi_1(S) \to \{\pm 1\})$ (branched of order $2$ along the nodal discriminant $D$). Unlike K3 surfaces ($h^{2,0}=1$) and cubic fourfolds ($h^{3,1}=1$)---where $\SO(2, n_N-2)$ is Hermitian symmetric and the Kuga--Satake construction \cite{KugaSatake1967,Deligne1972} embeds the even Clifford algebra $C^+(N)$ (containing the orientation volume element $z_N = e_1 \cdots e_{n_N}$ for even $n_N$) into the endomorphisms of an abelian variety---every hypersurface fourfold of degree $d \ge 4$ satisfies $h^{3,1}(X_d) \ge 21 \ge 2$ (and $h^{4,0}(X_d) \ge 1$ for $d \ge 6$), so Griffiths' period domain for $N$ is never Hermitian symmetric and no Kuga--Satake abelian variety exists.
+\item \emph{(Categorical exhaustion at $d \ge 4$)} Combining (1)--(2) with Theorems~\ref{thm:quartic-psd} and~\ref{thm:quintic-cyc} and Remark~\ref{rem:indecomp}, neither Kuznetsov--Bridgeland moduli spaces nor Kuga--Satake Clifford correspondences provide a route to $\bigwedge^{n_N} N$ or general primitive $(2,2)$-classes on hypersurface fourfolds of degree $d \ge 4$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), if $\cE \in D^b(\cX^{\times_S n_N}, \alpha)$ is a global $\alpha$-twisted object ($\alpha \in \Br(\cX^{\times_S n_N})$ of finite order $r$), then $\cE^{\otimes r}$ is untwisted and $\ch(\cE_s) \in H^*(X_s^{n_N},\QQ)$ is a flat global section of the local system $R^*\pi_*^{\times n_N} \QQ$, hence invariant under $\pi_1(S)$. Since $R_\delta$ acts by $-1$ on the orthogonal summand $\bigwedge^{n_N} N$, the orthogonal projection of $\ch(\cE_s)$ onto $\bigwedge^{n_N} N$ vanishes identically. For (2), the classifying space for weight-$2$ (or Tate-shifted weight-$4$) orthogonal Hodge structures of type $(h^{3,1}, h^{2,2}_{\mathrm{prim}}, h^{1,3})$ is $\mathrm{SO}_0(2h^{3,1}, h^{2,2}_{\mathrm{prim}})/(U(h^{3,1}) \times \mathrm{SO}(h^{2,2}_{\mathrm{prim}}))$, which is a Hermitian symmetric domain if and only if $h^{3,1} = 1$ (and $h^{4,0} = 0$); by Griffiths' formula, $h^{3,1}(X_d) \ge h^{3,1}(X_4) = 21 \ge 2$ for every $d \ge 4$. Part (3) summarizes the preceding theorems.
+\end{proof}
+
+\section*{Acknowledgments}
+This manuscript was prepared with AI-assisted mathematical exploration, symbolic verification, and manuscript drafting. All exact rational identities, matrices, and inertias were independently verified by the accompanying standalone script \texttt{track2\_verify\_all.py}.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{AddingtonThomas2014}
+N.~Addington and R.~Thomas, \emph{Hodge theory and derived categories of cubic fourfolds}, Duke Math.\ J.\ \textbf{163} (2014), no.~10, 1885--1927.
+
+\bibitem{Arapura2006}
+D.~Arapura, \emph{Motivation for Hodge cycles}, Adv.\ Math.\ \textbf{207} (2006), no.~2, 762--781.
+
+\bibitem{BLMNPS2021}
+A.~Bayer, M.~Lahoz, E.~Macr\`i, H.~Nuer, A.~Perry, and P.~Stellari, \emph{Stability conditions in families}, Publ.\ Math.\ Inst.\ Hautes \'Etudes Sci.\ \textbf{133} (2021), 157--325.
+
+\bibitem{BeauvilleDonagi1985}
+A.~Beauville and R.~Donagi, \emph{La vari\'et\'e des droites d'une hypersurface cubique de dimension $4$}, C.\ R.\ Acad.\ Sci.\ Paris S\'er.\ I Math.\ \textbf{301} (1985), no.~14, 703--706.
+
+\bibitem{BuchweitzFlenner2003}
+R.-O.~Buchweitz and H.~Flenner, \emph{A semiregularity map for modules and applications to deformations}, Compos.\ Math.\ \textbf{137} (2003), no.~2, 135--210.
+
+\bibitem{Deligne1972}
+P.~Deligne, \emph{La conjecture de Weil pour les surfaces K3}, Invent.\ Math.\ \textbf{15} (1972), no.~3, 206--226.
+
+\bibitem{Griffiths1969}
+P.~A.~Griffiths, \emph{On the periods of certain rational integrals.~I, II}, Ann.\ of Math.\ (2) \textbf{90} (1969), no.~3, 460--495 and 496--541.
+
+\bibitem{KawataniOkawa2015}
+K.~Kawatani and S.~Okawa, \emph{Nonexistence of semiorthogonal decompositions and sections of the canonical bundle}, preprint, \href{https://arxiv.org/abs/1508.00682}{arXiv:1508.00682} (2015).
+
+\bibitem{KugaSatake1967}
+M.~Kuga and I.~Satake, \emph{Abelian varieties attached to polarized K3-surfaces}, Math.\ Ann.\ \textbf{169} (1967), 239--242.
+
+\bibitem{Kuznetsov2009}
+A.~Kuznetsov, \emph{Hochschild homology and semiorthogonal decompositions}, preprint, \href{https://arxiv.org/abs/0904.4330}{arXiv:0904.4330} (2009).
+
+\bibitem{Kuznetsov2010}
+A.~Kuznetsov, \emph{Derived categories of cubic fourfolds}, in \emph{Cohomological and Geometric Approaches to Rationality Problems}, Progr.\ Math., vol.~282, Birkh\"auser Boston, Boston, MA, 2010, pp.~219--243.
+
+\bibitem{Kuznetsov2019}
+A.~Kuznetsov, \emph{Calabi--Yau and fractional Calabi--Yau categories}, J.\ Reine Angew.\ Math.\ \textbf{753} (2019), 239--267.
+
+\bibitem{KuznetsovPerry2018}
+A.~Kuznetsov and A.~Perry, \emph{Derived categories of Gushel--Mukai varieties}, Compos.\ Math.\ \textbf{154} (2018), no.~7, 1362--1406.
+
+\bibitem{Perry2022}
+A.~Perry, \emph{The integral Hodge conjecture for two-dimensional Calabi--Yau categories}, Compos.\ Math.\ \textbf{158} (2022), no.~2, 287--333.
+
+\bibitem{PerryPertusiZhao2022}
+A.~Perry, L.~Pertusi, and X.~Zhao, \emph{Stability conditions and moduli spaces for Kuznetsov components of Gushel--Mukai varieties}, Geom.\ Topol.\ \textbf{26} (2022), no.~7, 3055--3121.
+
+\bibitem{Zucker1977}
+S.~Zucker, \emph{The Hodge conjecture for cubic fourfolds}, Compos.\ Math.\ \textbf{34} (1977), no.~2, 199--209.
+
+\end{thebibliography}
+
+\end{document}
