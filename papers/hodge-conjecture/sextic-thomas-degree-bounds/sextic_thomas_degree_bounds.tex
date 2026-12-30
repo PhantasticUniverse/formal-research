@@ -1,0 +1,514 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[top=0.9in,bottom=0.9in,left=1in,right=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cO}{\mathcal{O}}
+\DeclareMathOperator{\Ar}{Ar}
+\DeclareMathOperator{\CB}{CB}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\NL}{NL}
+\DeclareMathOperator{\PGL}{PGL}
+\DeclareMathOperator{\Res}{Res}
+\DeclareMathOperator{\Sing}{Sing}
+\DeclareMathOperator{\codim}{codim}
+\DeclareMathOperator{\prim}{prim}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\supp}{supp}
+
+\title{\textbf{The Calabi--Yau Sextic Fourfold Frontier:\\
+Polar--Euler Bounds, Linear-in-Degree Thomas\\
+Obstructions, and Rigid Hodge Loci}}
+
+\author{Xavier Butler}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Smooth Fano hypersurface fourfolds $X_3, X_4, X_5 \subset \PP^5$ are covered
+by conics (conic fiber dimension $10 - 2d = 4, 2, 0$) and therefore satisfy
+the rational Hodge conjecture by the Conte--Murre theorem, leaving the
+Calabi--Yau sextic fourfold $X_6 \subset \PP^5$ ($10 - 2d = -2$,
+$h^{4,0} = 1$, $h^{3,1} = 426$, $h^{2,2}_{\prim} = 1751$) as the first
+genuinely open hypersurface fourfold. We prove an exact closed-form
+Lefschetz-pencil polar--Euler identity valid for \emph{every} divisor
+$D = X_d \cap V(G_e)$ ($e \ge 1$) with arbitrary isolated singularities on a
+smooth even-dimensional hypersurface $X_d \subset \PP^{2m+1}$ ($m \ge 2$):
+\[
+\sum_{x \in \Sing(D)} \bigl(\mu_x(D) + \mu'_x(D \cap H_x)\bigr) + N_{\mathrm{crit}}
+\;=\; \Phi_{2m}(d, e)
+\;:=\; d\,e \sum_{j=0}^{2m-1} (d - 1)^j (e - 1)^{2m - 1 - j}.
+\]
+In particular, $|\Sing(D)| \le \frac{1}{2}\Phi_{2m}(d, e)$ for nodal $D$ and
+$\tau(D) + |\Sing(D)| \le \Phi_{2m}(d, e)$ for arbitrary isolated
+singularities. Combining this identity with our catalecticant Tjurina lower
+bound and Stanley's strong Lefschetz theorem yields two main consequences.
+First, $d = 6$ exhibits a \emph{triple phase transition} on smooth fourfolds:
+uniruledness ($10 - 2d$) turns negative, moduli-vs.-obstruction excess
+$\dim R_G(d) - h^{3,1}(X_d)$ hits exact zero ($426 - 426 = 0$), and the
+elementary polar--Euler nodal bound crosses maximal catalecticant rank for
+the first time ($426 > 375 = \frac{1}{2}\Phi_4(6,1)$). Explicitly, on the
+Fermat sextic $X_6$, the Shioda-algebraic Stanley class
+$\Sigma_{\mathrm{SL}} = (x_0 + \dots + x_5)^{12} \in H^{2,2}_{\prim}(X_6, \QQ)$
+attains full $\QQ$-rank $\rk M_6(\Sigma_{\mathrm{SL}}) = 426/426$, forcing a
+$0$-dimensional rigid Hodge locus ($K_6(\Sigma_{\mathrm{SL}}) = 0$, killing
+all Gauss--Manin prolongations), support Hilbert floor
+$h_{\supp(Z)}(6) \ge 426$ (no nontrivial moduli deformation fixing $\supp(Z)$),
+and minimal nodal Thomas degree $e_{\min}^{\mathrm{nodal}} \ge 2$. Second,
+for general $d \to \infty$ and all $m \ge 2$, minimal supporting divisor
+degrees grow \emph{at least linearly in $d$}:
+$e_{\min}^{\mathrm{nodal}}(d) \ge \alpha_{2m}^{\mathrm{nodal}} d - O(1)$
+and $e_{\min}^{\mathrm{iso}}(d) \ge \alpha_{2m}^{\mathrm{iso}} d - O(1)$
+($\alpha_4^{\mathrm{nodal}} \approx 0.10989$,
+$\alpha_4^{\mathrm{iso}} \approx 0.05813$), forcing $e \ge 3$ at $d = 16$
+(nodal) / $d = 32$ (isolated) and $e \ge 6$ at $d = 44$ / $d = 84$, and
+implying quadratic-in-$d$ spanning degrees in residual-projection moving-line
+constructions. All identities and ranks are independently verified by
+\texttt{track6\_verify\_all.py}.
+\end{abstract}
+
+\section{Introduction}
+By the theorem of Conte and Murre~\cite{ConteMurre1978}, every smooth
+complex projective fourfold admitting a covering by rational curves satisfies
+the rational Hodge conjecture. For a smooth hypersurface
+$X_d \subset \PP^5$, the space of conics in $\PP^5$ has dimension $14$,
+restricting a degree-$d$ form imposes $2d + 1$ conditions, and the evaluation
+map from the universal conic over $X_d$ therefore has expected fiber
+dimension $(14 - (2d + 1)) + 1 - 4 = 10 - 2d$. Thus smooth Fano fourfolds
+$X_3, X_4, X_5 \subset \PP^5$ ($10 - 2d = 4, 2, 0$) are uniruled by conics,
+whereas the Calabi--Yau sextic fourfold $X_6 \subset \PP^5$ ($10 - 2d = -2$,
+$K_{X_6} \cong \cO_{X_6}$, $h^{4,0} = 1$, $h^{3,1} = 426$,
+$h^{2,2}_{\prim} = 1751$) is the first hypersurface fourfold where the
+rational Hodge conjecture remains genuinely open.
+
+In our preceding studies of smooth Gauss--Manin prolongations and $e = 1$
+hyperplane sections, we established two structural barriers:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item On any smooth fourfold $X_d \subset \PP^5$, single-fiber apolarity
+$M_p(\Sigma) : R_G(p) \xrightarrow{\cdot \Sigma} R_G(3d - 6 + p)$ is
+surjective for all $p \ge 3d - 7$ whenever $\Sigma$ is non-degenerate
+($p \ge 11$ on $X_6$, where $\dim R_G(11) = 1686$ and $\ker M_{11}$ is a
+locally free rank-$1680$ bundle over $\NL(\Sigma)$ yielding zero prolongation
+equations at all orders).
+\item Any supporting divisor $D = X_d \cap V(G_e)$ ($e \ge 1$) with isolated
+singularities (finite Tjurina scheme $Z = \Sing(D)$ of total Tjurina length
+$\tau(D)$) satisfies $I_Z(k) \subseteq I_{\mathrm{ap}}(\Sigma_\alpha)_k$ and
+\begin{equation}\label{eq:cat-floor}
+\tau(D) \;\ge\; h_Z(k) \;\ge\; \rk M_k(\Sigma_\alpha)
+\qquad \bigl(0 \le k \le s_m := (m+1)(d-2)\bigr),
+\end{equation}
+independent of $e \ge 1$, together with active-node Cayley--Bacharach
+conditions $\CB(D_{\max})$ in degree $D_{\max} = \max(d+me, md+e) - 2m - 2$
+for nodal $D$~\cite{MustataPopa2019,Saito2008,Thomas2005}.
+\end{itemize}
+
+At $e = 1$, comparing \eqref{eq:cat-floor} with Varchenko's spectral bound
+$\Ar_{2m}(d)$~\cite{Varchenko1983} and B\'ezout's Milnor bound $(d-1)^{2m}$
+ruled out hyperplane-section supports. To control \emph{higher-degree}
+supporting divisors $D = X_d \cap V(G_e)$ ($e \ge 2$), we need an exact,
+residual-free upper bound on $\sum_{x \in \Sing(D)} \mu_x$ valid for all
+$(m, d, e)$. Section~\ref{sec:polar-euler} proves a five-line
+Lefschetz-pencil Euler-characteristic identity supplying this exact bound in
+closed form. Section~\ref{sec:sextic} analyzes the triple phase transition at
+the Calabi--Yau sextic $X_6$, proving rigidity of $\NL(\Sigma_{\mathrm{SL}})$
+and $e_{\min}^{\mathrm{nodal}} \ge 2$. Section~\ref{sec:linear-bounds}
+establishes the universal linear-in-$d$ lower bound $e_{\min}(d) = \Omega(d)$
+for both nodal and arbitrary isolated-singularity divisors, together with its
+implication for moving-line spanning degrees.
+
+\section{Exact Polar--Euler Identity for Isolated-Singularity Divisors}\label{sec:polar-euler}
+
+Let $X_d = V(F_d) \subset \PP^{2m+1}$ ($m \ge 2$, $d \ge 2$) be a smooth
+hypersurface of even dimension $2m$, and let $D = X_d \cap V(G_e)$ ($e \ge 1$)
+be a reduced divisor on $X_d$ whose singular locus $\Sing(D) = \{x_1, \dots, x_r\}$
+is finite. Because $X_d$ is smooth, each germ $(D, x_i) \subset (X_d, x_i)$ is
+an isolated hypersurface singularity of odd complex dimension $2m - 1$ with
+Milnor number $\mu_{x_i} = \mu_{x_i}(D) \ge \tau_{x_i}$ and Tjurina number
+$\tau_{x_i}$. By Teissier's polar-section theory~\cite{Teissier1973}, a
+general hyperplane $H_{x_i} \subset \PP^{2m+1}$ through $x_i$ cuts out a
+smooth $(2m-1)$-fold $X_d \cap H_{x_i}$ in which $D \cap H_{x_i}$ again has
+an isolated hypersurface singularity at $x_i$ of even complex dimension
+$2m - 2$ and Milnor number $\mu'_{x_i} := \mu_{x_i}(D \cap H_{x_i}) \ge 1$
+(if $D \cap H_{x_i}$ were smooth at $x_i$, then $\dim T_{x_i} D \le
+\dim T_{x_i}(D \cap H_{x_i}) + 1 = 2m - 1 = \dim D$, contradicting
+$x_i \in \Sing(D)$). At an ordinary double point, $\mu_{x_i} = \mu'_{x_i} = 1$.
+
+\begin{theorem}[Closed-Form Polar--Euler Bound for All $(m, d, e)$]\label{thm:polar-euler}
+Let $D = X_d \cap V(G_e)$ ($e \ge 1$) be any divisor with only isolated
+singularities $\Sing(D) = \{x_1, \dots, x_r\}$ on a smooth hypersurface
+$X_d \subset \PP^{2m+1}$ ($m \ge 2$, $d \ge 2$). Let $L_0, L_1 \in
+H^0(\PP^{2m+1}, \cO(1))$ define a general Lefschetz pencil of hyperplane
+sections $D_t = D \cap V(t_0 L_0 + t_1 L_1)$ with $N_{\mathrm{crit}} \ge 0$
+smooth-locus critical points in $D_{\mathrm{reg}}$. Then
+\begin{equation}\label{eq:polar-euler}
+\sum_{i=1}^r \bigl(\mu_{x_i} + \mu'_{x_i}\bigr) + N_{\mathrm{crit}}
+\;=\; \Phi_{2m}(d, e)
+\;:=\; d\,e \sum_{j=0}^{2m-1} (d - 1)^j (e - 1)^{2m - 1 - j}.
+\end{equation}
+Consequently, unconditionally for every $m \ge 2$, $d \ge 2$, and $e \ge 1$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item If $D$ is nodal ($\mu_{x_i} = \mu'_{x_i} = 1$), then
+$|\Sing(D)| \le \frac{1}{2}\Phi_{2m}(d, e)$.
+\item For arbitrary isolated singularities ($\tau_{x_i} \le \mu_{x_i}$ and
+$\mu'_{x_i} \ge 1$), $\tau(D) + |\Sing(D)| \le \Phi_{2m}(d, e)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For general $L_0, L_1$, the base locus $B := D \cap V(L_0, L_1)$ is a smooth
+$(d, e, 1, 1)$ complete intersection of dimension $2m - 3$ disjoint from
+$\Sing(D)$, the singular points $x_1, \dots, x_r$ lie on distinct fibers
+$D_{t_1}, \dots, D_{t_r}$ (each a general hyperplane section through $x_i$),
+and all other fiber singularities are isolated ordinary double points in
+$D_{\mathrm{reg}}$ (total count $N_{\mathrm{crit}} \ge 0$). Let
+$\widetilde{D} := \operatorname{Bl}_B(D) \xrightarrow{\pi} \PP^1$, and let
+$D_{\mathrm{sm}}$ and $D_{\mathrm{gen}}$ denote smooth complete intersections
+of multidegrees $(d, e)$ and $(d, e, 1)$ in $\PP^{2m+1}$.
+
+Computing topological Euler characteristics in two ways:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item Via $\widetilde{D} \to D$: blowing up the smooth codimension-$2$ locus
+$B \subset D_{\mathrm{reg}}$ gives $\chi(\widetilde{D}) = \chi(D) + \chi(B)$.
+Smoothing each isolated singularity $x_i$ on the odd-dimensional $(2m-1)$-fold
+$D$ replaces a contractible ball ($\chi = 1$) by a Milnor fiber
+$F_{x_i} \simeq \bigvee_{\mu_{x_i}} S^{2m-1}$ ($\chi = 1 - \mu_{x_i}$), so
+$\chi(D) = \chi(D_{\mathrm{sm}}) + \sum_{i=1}^r \mu_{x_i}$.
+\item Via $\pi : \widetilde{D} \to \PP^1$: smoothing each isolated
+singularity on the even-dimensional $(2m-2)$-fold fiber $D_{t_i}$ replaces a
+contractible ball ($\chi = 1$) by a Milnor fiber
+$F'_{x_i} \simeq \bigvee_{\mu'_{x_i}} S^{2m-2}$ ($\chi = 1 + \mu'_{x_i}$),
+lowering $\chi$ by $\mu'_{x_i}$ (and by $1$ at each of the $N_{\mathrm{crit}}$
+smooth-locus ordinary double points). Additivity over $\PP^1$ gives
+$\chi(\widetilde{D}) = 2\chi(D_{\mathrm{gen}}) - \sum_{i=1}^r \mu'_{x_i} - N_{\mathrm{crit}}$.
+\end{itemize}
+Equating both expressions yields
+\[
+\sum_{i=1}^r (\mu_{x_i} + \mu'_{x_i}) + N_{\mathrm{crit}}
+= 2\chi(D_{\mathrm{gen}}) - \chi(D_{\mathrm{sm}}) - \chi(B).
+\]
+To evaluate the right-hand side in closed form, set
+$f(h) := (1 + h)^{2m+2} / \bigl((1 + dh)(1 + eh)\bigr)$. By adjunction on
+$\PP^{2m+1}$~\cite[Example~3.2.12]{Fulton1998},
+$\chi(D_{\mathrm{sm}}) = de\,[h^{2m-1}] f(h)$,
+$\chi(D_{\mathrm{gen}}) = de\,[h^{2m-1}] \frac{h}{1+h} f(h)$, and
+$\chi(B) = de\,[h^{2m-1}] \frac{h^2}{(1+h)^2} f(h)$. Combining these three
+terms via $\frac{2h}{1+h} - 1 - \frac{h^2}{(1+h)^2} = -\frac{1}{(1+h)^2}$
+and substituting $w = 1 + h^{-1}$ ($h = (w - 1)^{-1}$,
+$dh = -(w - 1)^{-2}\,dw$) yields
+\begin{align*}
+2\chi(D_{\mathrm{gen}}) - \chi(D_{\mathrm{sm}}) - \chi(B)
+&= -de\,\Res_{h=0} \frac{(1+h)^{2m}}{(1+dh)(1+eh)}\,\frac{dh}{h^{2m}} \\
+&= de\,\Res_{w=\infty} \frac{w^{2m}}{(w + d - 1)(w + e - 1)}\,dw \\
+&= -de\,\Bigl(\Res_{w = 1 - d} + \Res_{w = 1 - e}\Bigr)
+   \frac{w^{2m}}{(w + d - 1)(w + e - 1)}\,dw \\
+&= de\,\frac{(d - 1)^{2m} - (e - 1)^{2m}}{d - e}
+ = de \sum_{j=0}^{2m-1} (d - 1)^j (e - 1)^{2m - 1 - j},
+\end{align*}
+with the case $d = e$ holding by continuity (or directly as $2m d^2(d-1)^{2m-1}$).
+Parts (1) and (2) follow immediately since $N_{\mathrm{crit}} \ge 0$.
+\end{proof}
+
+\begin{remark}
+At $e = 1$, Theorem~\ref{thm:polar-euler} recovers the classical dual-variety
+degree $\Phi_{2m}(d, 1) = d(d-1)^{2m-1}$ of a hypersurface $Y_d \subset \PP^{2m}$
+(giving $|\Sing(Y_d)| \le \frac{1}{2} d(d-1)^{2m-1}$, e.g., $12$ for cubic
+threefolds and $54$ for quartic threefolds). Crucially, for $e \ge 2$ it
+gives a completely elementary, zero-excess upper bound valid for \emph{all}
+isolated-singularity hypersurface sections $D = X_d \cap V(G_e)$.
+\end{remark}
+
+\section{The Triple Phase Transition at the Calabi--Yau Sextic Fourfold \texorpdfstring{$X_6$}{X6}}\label{sec:sextic}
+
+Table~\ref{tab:phase-transition} compiles the governing geometric,
+Hodge-theoretic, and polar--Euler invariants across smooth hypersurface
+fourfolds $X_d \subset \PP^5$ ($3 \le d \le 8$). Three distinct obstructions
+simultaneously cross their critical thresholds at the exact same degree
+$d = 6$.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Triple phase transition on smooth hypersurface fourfolds $X_d \subset \PP^5$
+($3 \le d \le 8$), verified in \texttt{track6\_verify\_all.py}. Here
+$s_2 = 3d - 6$, $k_2 = \lfloor s_2/2 \rfloor$, and $p_{\mathrm{vb}} = 3d - 7$.}
+\label{tab:phase-transition}
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$d$ & $10-2d$ & $h^{4,0}$ & $h^{3,1}$ & $h^{2,2}_{\prim}$ &
+$\dim R_G(d) - h^{3,1}$ & $\max\rk M_{k_2}$ & $\frac{1}{2}\Phi_4(d,1)$ & $p_{\mathrm{vb}}$ \\
+\midrule
+3 & $+4$ & 0 & 1 & 20 & $+19$ & 6 & 12 & 2 \\
+4 & $+2$ & 0 & 21 & 141 & $+69$ & 50 & 54 & 5 \\
+5 & $0$ & 0 & 120 & 580 & $+96$ & 120 & 160 & 8 \\
+\textbf{6} & $\mathbf{-2}$ & \textbf{1} & \textbf{426} & \textbf{1751} &
+$\mathbf{0}$ & \textbf{426} & \textbf{375} & \textbf{11} \\
+7 & $-4$ & 6 & 1161 & 4332 & $-405$ & 756 & 756 & 14 \\
+8 & $-6$ & 21 & 2667 & 9331 & $-1416$ & 1876 & 1372 & 17 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Rigidity, Support Floor, and $e \ge 2$ Threshold on the Calabi--Yau Sextic $X_6$]\label{thm:sextic}
+Let $X_6 = \{x_0^6 + x_1^6 + x_2^6 + x_3^6 + x_4^6 + x_5^6 = 0\} \subset \PP^5$
+be the Fermat Calabi--Yau sextic fourfold, and consider the Stanley strong
+Lefschetz element
+\[
+\Sigma_{\mathrm{SL}} \;:=\; (x_0 + x_1 + x_2 + x_3 + x_4 + x_5)^{12} \in R_{F_6}(12).
+\]
+Then:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item \emph{(Algebraicity and full square rank)} Every monomial in $R_{F_6}(12)$
+is rational Hodge (since $(\ZZ/6\ZZ)^\times = \{\pm 1\}$) and algebraic by
+Shioda's theorem~\cite{Shioda1979}; hence $\Sigma_{\mathrm{SL}}$ represents
+an algebraic class $\alpha_{\mathrm{SL}} \in H^{2,2}_{\prim}(X_6, \QQ)$. The
+$426 \times 426$ multiplication matrix
+$M_6(\Sigma_{\mathrm{SL}}) : R_{F_6}(6) \to R_{F_6}(18)$ is invertible over
+$\QQ$ ($\rk M_6(\Sigma_{\mathrm{SL}}) = 426/426$).
+\item \emph{(Zero-dimensional rigid Hodge locus and prolongation collapse)}
+The first-order Hodge-locus tangent space satisfies
+\[
+T_{[X_6]} \NL(\alpha_{\mathrm{SL}}) = K_6(\Sigma_{\mathrm{SL}})
+:= \ker\bigl(M_6(\Sigma_{\mathrm{SL}}) : R_{F_6}(6) \to R_{F_6}(18)\bigr) = 0.
+\]
+Hence $\NL(\alpha_{\mathrm{SL}})$ is an isolated reduced point in the
+$426$-dimensional Calabi--Yau moduli space $\cM_6$, and all higher-order
+Gauss--Manin / IVHS prolongations vanish identically.
+\item \emph{(Fixed-support Hilbert floor)} Every algebraic $2$-cycle
+$Z = \sum c_j Z_j$ on $X_6$ representing $\alpha_{\mathrm{SL}}$ satisfies
+$h_{\supp(Z)}(6) \ge 426$ (out of $h^0(\PP^5, \cO(6)) = 462$), leaving at most
+$36 = \dim \GL_6$ defining sextic equations; in particular, no nontrivial
+moduli deformation of $X_6$ holds $\supp(Z)$ fixed.
+\item \emph{(Elementary $e \ge 2$ nodal Thomas bound)} No nodal hyperplane
+section $X_6 \cap H$ ($e = 1$) can support $\alpha_{\mathrm{SL}}$, since
+$\rk M_6(\Sigma_{\mathrm{SL}}) = 426 > 375 = \frac{1}{2}\Phi_4(6, 1)$
+(and $426 > 320 = \Ar_4(6)$). Thus $e_{\min}^{\mathrm{nodal}}(\alpha_{\mathrm{SL}}) \ge 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), because $(\ZZ/6\ZZ)^\times = \{1, 5\}$, every $(2,2)$-monomial
+$x^{\mathbf{a}} \in R_{F_6}(12)$ satisfies $\sum_i \langle t(a_i + 1) \rangle_6 = 18$
+for all $t \in (\ZZ/6\ZZ)^\times$, so $H^{2,2}_{\prim}(X_6, \QQ) \otimes \CC
+= R_{F_6}(12)$ ($\dim = 1751$), and every class is algebraic by
+Shioda~\cite{Shioda1979}. Invertibility of the integer $426 \times 426$ matrix
+$M_6(\Sigma_{\mathrm{SL}})$ follows both from Stanley's strong Lefschetz
+theorem~\cite{Stanley1980} and directly by verifying $\rk M_6(\Sigma_{\mathrm{SL}})
+= 426$ modulo two distinct primes ($1000003$ and $1000033$, certifying
+$\det M_6(\Sigma_{\mathrm{SL}}) \ne 0$ in $\ZZ$) in \texttt{track6\_verify\_all.py}.
+For (2), by Carlson--Griffiths~\cite{CarlsonGriffiths1980}, the Zariski
+tangent space to $\NL(\alpha_{\mathrm{SL}}) \subset \cM_6$ is
+$K_6(\Sigma_{\mathrm{SL}}) = \ker M_6(\Sigma_{\mathrm{SL}}) = 0$.
+For (3), any $H \in I(\supp(Z))_6$ lies in $I_{\mathrm{ap}}(\Sigma_{\mathrm{SL}})_6$
+modulo $J_{F_6}(6)$ (a $36$-dimensional space in $S_6$); since
+$M_6(\Sigma_{\mathrm{SL}})$ is injective on $R_{F_6}(6)$, we have
+$I(\supp(Z))_6 \subseteq J_{F_6}(6)$, so
+$h_{\supp(Z)}(6) = \dim S_6 - \dim I(\supp(Z))_6 \ge 462 - 36 = 426$.
+Part (4) combines \eqref{eq:cat-floor} with Theorem~\ref{thm:polar-euler}(1).
+\end{proof}
+
+\begin{remark}[The Open $e = 2$ Window on $X_6$]\label{rem:sextic-window}
+For higher-degree hypersurface sections $D = X_6 \cap V(G_e)$ ($e = 1, \dots, 5$),
+\texttt{track6\_verify\_all.py} gives the exact complete-intersection
+invariants in Table~\ref{tab:sextic-ci}. At $e = 2$ ($D = X_6 \cap Q$), the
+polar--Euler nodal bound $\frac{1}{2}\Phi_4(6, 2) = 936$ clears $426$, leaving
+the sharp window $426 \le |\Sing(X_6 \cap Q)| \le 936$ with active-node
+Cayley--Bacharach degree $\CB(8)$.
+\end{remark}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Invariants of smooth complete-intersection threefolds $D = X_6 \cap V(G_e)
+\subset \PP^5$ on the Calabi--Yau sextic ($e = 1, \dots, 5$), with polar--Euler
+nodal bound $\frac{1}{2}\Phi_4(6,e)$, isolated-singularity bound $\Phi_4(6,e)$,
+and active-node Cayley--Bacharach degree $D_{\max} = \max(6+2e, 12+e) - 6$.}
+\label{tab:sextic-ci}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$e$ & $\chi_{\mathrm{top}}(D_{\mathrm{sm}})$ & $b_3(D_{\mathrm{sm}})$ &
+$\frac{1}{2}\Phi_4(6, e)$ & $\Phi_4(6, e)$ & $\CB$ degree $D_{\max}$ \\
+\midrule
+1 & $-516$ & 520 & 375 & 750 & 7 \\
+2 & $-1296$ & 1300 & 936 & 1872 & 8 \\
+3 & $-2556$ & 2560 & 1827 & 3654 & 9 \\
+4 & $-4656$ & 4660 & 3264 & 6528 & 10 \\
+5 & $-8100$ & 8104 & 5535 & 11070 & 11 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Linear-in-Degree Lower Bounds \texorpdfstring{$e_{\min}(d) = \Omega(d)$}{e\_min(d) = Omega(d)} and Moving-Line Degrees}\label{sec:linear-bounds}
+
+For general degree $d$ and even dimension $2m \ge 4$, comparing
+\eqref{eq:cat-floor} with Theorem~\ref{thm:polar-euler} proves that no
+bounded divisor degree $e = O(1)$ suffices for nodal or arbitrary
+isolated-singularity Thomas supports.
+
+\begin{theorem}[Unconditional Linear-in-$d$ Lower Bounds on Supporting Divisor Degree]\label{thm:linear-e}
+Fix $m \ge 2$, set $k_m(d) := \lfloor (m+1)(d-2)/2 \rfloor$, and let
+$c_{2m} := f_{2m+2}\bigl(\frac{m+1}{2}\bigr) > 0$ be the Irwin--Hall constant
+($c_4 = \frac{79}{1280}$, $c_6 = \frac{1}{42}$,
+$c_8 = \frac{87817}{9289728}$). Let $\alpha_{2m}^{\mathrm{nodal}}$ and
+$\alpha_{2m}^{\mathrm{iso}}$ denote the unique positive roots of
+\[
+\sum_{k=1}^{2m} \alpha^k \;=\; 2\,c_{2m}
+\qquad \text{and} \qquad
+\sum_{k=1}^{2m} \alpha^k \;=\; c_{2m},
+\]
+respectively (with certified rational intervals
+$0.10988 < \alpha_4^{\mathrm{nodal}} < 0.10990$,
+$0.05813 < \alpha_4^{\mathrm{iso}} < 0.05814$;
+$0.04545 < \alpha_6^{\mathrm{nodal}} < 0.04546$,
+$0.02325 < \alpha_6^{\mathrm{iso}} < 0.02326$;
+$0.01855 < \alpha_8^{\mathrm{nodal}} < 0.01856$,
+$0.00936 < \alpha_8^{\mathrm{iso}} < 0.00937$).
+Then on a dense Zariski-open locus of smooth hypersurfaces
+$X_d \subset \PP^{2m+1}$ (and on Fermat $X_d$), every primitive Hodge class
+$\alpha$ in the nonempty Zariski-open full-catalecticant-rank locus
+$\{\Sigma : \rk M_{k_m(d)}(\Sigma) = \dim R_{F_d}(k_m(d))\}$ obeys:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item Any supporting \emph{nodal} divisor $D = X_d \cap V(G_e)$ satisfies
+$\frac{1}{2}\Phi_{2m}(d, e) \ge \dim R_{F_d}(k_m(d))$, whence
+\[
+e_{\min}^{\mathrm{nodal}}(d) \;\ge\; \alpha_{2m}^{\mathrm{nodal}}\,d - O(1)
+\qquad (d \to \infty).
+\]
+\item Any supporting divisor $D = X_d \cap V(G_e)$ with \emph{arbitrary
+isolated singularities} satisfies $\Phi_{2m}(d, e) \ge \dim R_{F_d}(k_m(d))$,
+whence
+\[
+e_{\min}^{\mathrm{iso}}(d) \;\ge\; \alpha_{2m}^{\mathrm{iso}}\,d - O(1)
+\qquad (d \to \infty).
+\]
+\item On smooth fourfolds $X_d \subset \PP^5$ ($2m = 4$), the exact minimal
+degrees $d$ forcing $e_{\min}^{\mathrm{nodal}}(d) \ge E$ and
+$e_{\min}^{\mathrm{iso}}(d) \ge E$ for $E = 2, \dots, 6$ are given in
+Table~\ref{tab:forcing}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Stanley's strong Lefschetz theorem~\cite{Stanley1980}, the Fermat
+hypersurface $X_d$ admits $\Sigma_{\mathrm{SL}} = (\sum x_i)^{s_m}$ of full
+rank $\rk M_{k_m(d)}(\Sigma_{\mathrm{SL}}) = \dim R_{F_d}(k_m(d))
+= c_{2m}\,d^{2m+1} + O(d^{2m})$. Substituting $e = \alpha d$ into
+Theorem~\ref{thm:polar-euler} yields
+\[
+\Phi_{2m}(d, \alpha d)
+= d(\alpha d)\sum_{j=0}^{2m-1} (d - 1)^j (\alpha d - 1)^{2m - 1 - j}
+= \left(\sum_{k=1}^{2m} \alpha^k\right) d^{2m+1} + O(d^{2m}).
+\]
+Comparing leading coefficients in $d^{2m+1}$ via \eqref{eq:cat-floor} gives
+(1) and (2). The exact rational brackets and Table~\ref{tab:forcing} are
+verified directly in \texttt{track6\_verify\_all.py}.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{First hypersurface degree $d$ on smooth fourfolds $X_d \subset \PP^5$
+forcing minimal supporting divisor degree $e \ge E$ ($E = 2, \dots, 6$) for
+nodal divisors ($\max\rk M_{k_2} > \frac{1}{2}\Phi_4(d, E-1)$) and arbitrary
+isolated-singularity divisors ($\max\rk M_{k_2} > \Phi_4(d, E-1)$).}
+\label{tab:forcing}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+Required $e$ & Nodal $d_0$ & $\max\rk M_{k_2}$ & $\frac{1}{2}\Phi_4(d_0, E-1)$ &
+Arb.\ iso.\ $d_0$ & $\max\rk M_{k_2}$ & $\Phi_4(d_0, E-1)$ \\
+\midrule
+$e \ge 2$ & 6 & 426 & 375 & 14 & 32137 & 30758 \\
+$e \ge 3$ & 16 & 63008 & 57856 & 32 & 2048992 & 1970176 \\
+$e \ge 4$ & 24 & 483924 & 479700 & 48 & 15624384 & 15614928 \\
+$e \ge 5$ & 34 & 2776661 & 2687904 & 66 & 76946793 & 76008768 \\
+$e \ge 6$ & 44 & 10105348 & 9642050 & 84 & 257235846 & 252308700 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{corollary}[Quadratic-in-$d$ Threshold for Residual-Projection Moving-Line Blocks]
+In the residual-projection moving-line construction for the bounded-pole
+equation $A_g R = W_\alpha(g)$, an initial supporting divisor $D$ of degree
+$e_0$ generates a spanning basis of supporting equations (hence a polynomial
+block $M_g$ with prescribed simple spectrum and $M_g B g = 0$) in degree
+$e_{\mathrm{span}} \ge (2m + 1)(d - 1) e_0 + c_{X_d}$ (where $c_{X_d}$ is the
+Serre vanishing threshold of $\cO_{X_d}$). Whenever $D$ is an
+isolated-singularity (resp.\ nodal) supporting divisor for a
+full-catalecticant-rank class on $X_d \subset \PP^{2m+1}$,
+Theorem~\ref{thm:linear-e} forces
+\[
+e_{\mathrm{span}}^{\mathrm{nodal}}(d) \;\ge\; (2m + 1)\,\alpha_{2m}^{\mathrm{nodal}}\,d^2 - O(d)
+\qquad \bigl(\approx 0.549\,d^2 \text{ on fourfolds; } \ge 50 + c_{X_6} \text{ on } X_6\bigr).
+\]
+Divisors escaping this bound must possess \emph{non-isolated} singularities
+($\dim \Sing(D) \ge 1$).
+\end{corollary}
+
+\section*{Acknowledgments}
+This manuscript was prepared with AI-assisted mathematical exploration,
+symbolic verification, and drafting. All exact rational identities,
+complete-intersection Euler characteristics, Stanley strong-Lefschetz matrix
+ranks, rational slope brackets, and degree-forcing thresholds are
+independently verified by the standalone script \texttt{track6\_verify\_all.py}.
+
+\begin{thebibliography}{99}
+\small
+\raggedright
+\setlength{\itemsep}{1pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{CarlsonGriffiths1980}
+J.~A.~Carlson and P.~A.~Griffiths, \emph{Infinitesimal variations of Hodge structure and the global Torelli problem}, in \emph{Journ\'ees de G\'eom\'etrie Alg\'ebrique d'Angers, Juillet 1979}, Sijthoff \& Noordhoff, Alphen aan den Rijn, 1980, pp.~51--76.
+
+\bibitem{ConteMurre1978}
+A.~Conte and J.~P.~Murre, \emph{The Hodge conjecture for fourfolds admitting a covering by rational curves}, Math.\ Ann.\ \textbf{238} (1978), 79--88.
+
+\bibitem{Fulton1998}
+W.~Fulton, \emph{Intersection Theory}, 2nd ed., Ergebnisse der Mathematik und ihrer Grenzgebiete (3), vol.~2, Springer-Verlag, Berlin, 1998.
+
+\bibitem{MustataPopa2019}
+M.~Musta\c{t}\u{a} and M.~Popa, \emph{Hodge ideals}, Mem.\ Amer.\ Math.\ Soc.\ \textbf{262} (2019), no.~1268.
+
+\bibitem{Saito2008}
+M.~Saito, \emph{Generalized Thomas hyperplane sections and relations between vanishing cycles}, preprint, \href{https://arxiv.org/abs/0806.1461}{arXiv:0806.1461} (2008).
+
+\bibitem{Shioda1979}
+T.~Shioda, \emph{The Hodge conjecture for Fermat varieties}, Math.\ Ann.\ \textbf{245} (1979), no.~2, 175--184.
+
+\bibitem{Stanley1980}
+R.~P.~Stanley, \emph{Weyl groups, the hard Lefschetz theorem, and the Sperner property}, SIAM J.\ Algebraic Discrete Methods \textbf{1} (1980), no.~2, 168--184.
+
+\bibitem{Teissier1973}
+B.~Teissier, \emph{Cycles \'evanescents, sections planes, et conditions de Whitney}, in \emph{Singularit\'es \`a Carg\`ese (1972)}, Ast\'erisque \textbf{7--8} (1973), 285--362.
+
+\bibitem{Thomas2005}
+R.~P.~Thomas, \emph{Nodes and the Hodge conjecture}, J.\ Algebraic Geom.\ \textbf{14} (2005), no.~1, 177--185.
+
+\bibitem{Varchenko1983}
+A.~N.~Varchenko, \emph{Semicontinuity of the spectrum and an upper bound for the number of singular points of the projective hypersurface}, Dokl.\ Akad.\ Nauk SSSR \textbf{270} (1983), no.~6, 1294--1297.
+
+\end{thebibliography}
+
+\end{document}

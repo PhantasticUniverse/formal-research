@@ -63,13 +63,24 @@ This directory collects our Hodge Conjecture work in one place for collaborators
   2. **Wall B — Universal Catalecticant Tjurina Lower Bound & Active-Node Cayley–Bacharach (Theorem 3.1):** For any smooth $X_d \subset \mathbb{P}^{2m+1}$ ($m \ge 2, d \ge 3$), any primitive Hodge class $\alpha$, and any supporting divisor $D = X_d \cap V(G_e)$ ($e \ge 1$) with arbitrary isolated singularities, $I_Z(k) \subseteq I_{\mathrm{ap}}(\Sigma_\alpha)_k$ and $\tau(D) \ge h_Z(k) \ge \mathrm{rank}\,M_k(\Sigma_\alpha)$ ($0 \le k \le s_m$), independent of $e \ge 1$; for nodal $D$, the active node set satisfies $\mathrm{CB}(D_{\max})$.
   3. **Unconditional Impossibility of $e = 1$ Generalized Thomas Hyperplane Sections (Theorem 4.1):** Constructs an explicit $\mathbb{Q}$-defined effective algebraic $2$-cycle $Z_*$ on the Fermat quartic fourfold $X_4 \subset \mathbb{P}^5$ (degree `168`, 7 Galois orbits of planes) with exact $\mathbb{Q}$-rank $\mathrm{rank}\,M_3(\Sigma_{Z_*}) = 50 > 45 = \mathrm{Ar}_4(4)$ (Varchenko 1983 sharp bound), unconditionally ruling out support on any nodal hyperplane section; proves Fermat $X_6$ (`426 > 320`) and $X_7$ (`756 > 651`) separation and all-dimension $d^{2m+1}$ vs. $d^{2m}$ asymptotic overtaking of both Varchenko's nodal bound and the elementary Bézout Milnor bound $(d-1)^{2m}$ for arbitrary isolated singularities (at $d = 12$ on fourfolds: `14748 > 14641`, and $d = 37$ on sixfolds).
 
+### 1.6 The Calabi–Yau Sextic Fourfold Frontier: Lefschetz-Pencil Polar–Euler Bounds, Rigid Hodge Loci, and Linear-in-$d$ Supporting-Divisor Degrees
+
+- **Preprint (PDF, 6 pages):** [sextic_thomas_degree_bounds.pdf](sextic-thomas-degree-bounds/sextic_thomas_degree_bounds.pdf)
+- **LaTeX Source:** [sextic_thomas_degree_bounds.tex](sextic-thomas-degree-bounds/sextic_thomas_degree_bounds.tex)
+- **Exact Verifier (stdlib Python 3, exit `0`):** [track6_verify_all.py](sextic-thomas-degree-bounds/track6_verify_all.py)
+- **Track README:** [sextic-thomas-degree-bounds/README.md](sextic-thomas-degree-bounds/README.md)
+- **Summary of main results (exact rational symbolic verification passing):**
+  1. **Closed-Form Lefschetz-Pencil Polar–Euler Identity (Theorem 2.1):** For every divisor $D = X_d \cap V(G_e)$ ($e \ge 1$) with isolated singularities on a smooth hypersurface $X_d \subset \mathbb{P}^{2m+1}$ ($m \ge 2$), proves $\sum_i (\mu_{x_i}(D) + \mu'_{x_i}(D \cap H_{x_i})) + N_{\mathrm{crit}} = \Phi_{2m}(d,e) := d e \sum_{j=0}^{2m-1} (d-1)^j (e-1)^{2m-1-j}$ (verified across all `216` triples), giving $|\mathrm{Sing}(D)| \le rac{1}{2}\Phi_{2m}(d,e)$ (nodal) and $	au(D) + |\mathrm{Sing}(D)| \le \Phi_{2m}(d,e)$ (arbitrary isolated singularities).
+  2. **Triple Phase Transition & Rigid Algebraic Hodge Locus on Calabi–Yau Sextic $X_6 \subset \mathbb{P}^5$ (Theorem 3.1):** Shows three independent thresholds cross zero simultaneously at $d = 6$: Conte–Murre conic uniruledness ($10 - 2d = -2$), moduli-vs.-obstruction excess ($\dim R_G(d) - h^{3,1}(X_d) = 0$), and the elementary polar–Euler nodal bound (`426 > 375 = Phi_4(6,1)/2`). Certifies over exact $\mathbb{Q}$ (`det != 0 mod 1000003, 1000033`) that the Shioda-algebraic Stanley class $\Sigma_{\mathrm{SL}} = (x_0 + \dots + x_5)^{12}$ on Fermat $X_6$ has a zero-dimensional rigid Hodge locus ($K_6(\Sigma_{\mathrm{SL}}) = 0$, zero IVHS/Gauss–Manin prolongations), fixed-support Hilbert floor $h_{\mathrm{supp}(Z)}(6) \ge 426$ (leaving $\le 36 = \dim \mathrm{GL}_6$ defining sextics — zero nontrivial fixed-support host deformations), and elementary $e \ge 2$ nodal Thomas bound.
+  3. **Unconditional Linear-in-$d$ Degree Lower Bounds & Quadratic Moving-Line Span Degrees (Theorem 4.1 & Corollary 4.2):** Proves $e_{\min}^{\mathrm{nodal}}(d) \ge lpha_{2m}^{\mathrm{nodal}} d - O(1)$ ($0.10988 < lpha_4^{\mathrm{nodal}} < 0.10990$) and $e_{\min}^{\mathrm{iso}}(d) \ge lpha_{2m}^{\mathrm{iso}} d - O(1)$ ($0.05813 < lpha_4^{\mathrm{iso}} < 0.05814$), with exact first-forcing degrees on fourfolds (`e >= 2` at `d = 6/14`, `e >= 3` at `d = 16/32`, `e >= 4` at `d = 24/48`, `e >= 5` at `d = 34/66`, `e >= 6` at `d = 44/84`), forcing quadratic-in-$d$ moving-line spanning degree ($pprox 0.549\,d^2$ on fourfolds) unless $D$ carries non-isolated singularities ($\dim \mathrm{Sing}(D) \ge 1$).
+
 *(Additional verified Hodge tracks and newly closed Lean 4 PRs will be added to this hub as they land.)*
 
 ---
 
 ## 2. Machine-Checked Lean 4 Closes on `wp-hodge-conjecture`
 
-All 12 green (plus `#409978` in CI) formalizations below are verified in Lean 4 + Mathlib with standard axioms `[propext, Classical.choice, Quot.sound]` only, zero `sorry`, and upstream CI on `lefttosolve2/open-math-agents`:
+All 13 formalizations below are verified in Lean 4 + Mathlib with standard axioms `[propext, Classical.choice, Quot.sound]` only, zero `sorry`, and green upstream CI on `lefttosolve2/open-math-agents`:
 
 | Upstream PR | OMA Node (`wp-hodge-conjecture.*`) | Mathematical Result | CI Status |
 | :--- | :--- | :--- | :--- |
@@ -85,7 +96,7 @@ All 12 green (plus `#409978` in CI) formalizations below are verified in Lean 4 
 | [#409740](https://github.com/lefttosolve2/open-math-agents/pull/409740) | `R3.H2.R1.H3.R3.H1.R1.H4.R1.H2.R1.H2` | Purity of rational readings of polynomially generated idempotents on Segre cubes via Chern–Weil, Weil–Čech–de Rham, and $U(r+1)$ Haar averaging | Green |
 | [#409772](https://github.com/lefttosolve2/open-math-agents/pull/409772) | `R3.H2.R3.H1.R1.H1.R1.H3.R1.H2` | Homotopy invariance of rational singular homology via the canonical singular prism operator | Green |
 | [#409961](https://github.com/lefttosolve2/open-math-agents/pull/409961) | `R1.H3.R1.H2.R3.H1.R1.H3` | Zero-scheme real-algebraic Noetherian stratification, primitive-element Steinitz Jacobian charts, and local normal-kill homotopy cancellation (closes entire `R1.H3.R1.H2.R3.H1` subtree with `H1` + `#409392`) | Green |
-| [#409978](https://github.com/lefttosolve2/open-math-agents/pull/409978) | `R3.H2.R3.H1.R1.H1.R1.H3.R1.H1` | Continuous neighborhood retraction onto arbitrary singular projective algebraic sets `ProjAlg n Z` (adapting `@jangsa`'s `R1.H3.R3.H2`; closes entire `R3.H2.R3.H1.R1.H1.R1.H3` subtree with `#409772`) | In CI |
+| [#409978](https://github.com/lefttosolve2/open-math-agents/pull/409978) | `R3.H2.R3.H1.R1.H1.R1.H3.R1.H1` | Continuous neighborhood retraction onto arbitrary singular projective algebraic sets `ProjAlg n Z` (adapting `@jangsa`'s `R1.H3.R3.H2`; closes entire `R3.H2.R3.H1.R1.H1.R1.H3` subtree with `#409772`) | Green |
 
 ---
 
