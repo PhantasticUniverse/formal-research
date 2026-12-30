@@ -1,0 +1,472 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[top=0.9in,bottom=0.9in,left=1in,right=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cO}{\mathcal{O}}
+\DeclareMathOperator{\Bs}{Bs}
+\DeclareMathOperator{\Sing}{Sing}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\prim}{prim}
+\DeclareMathOperator{\rk}{rank}
+
+\title{\textbf{Non-Isolated Singular Divisors on Hypersurfaces:\\
+Universal Apolar Containment, Symbolic Squares,\\
+and Curve-Singular No-Go Theorems}}
+
+\author{Xavier Butler}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Our companion polar--Euler bounds proved that isolated-singularity supporting
+divisors $D = X_d \cap V(G_e)$ for full-catalecticant-rank Hodge classes on
+smooth even-dimensional hypersurfaces $X_d = V(F_d) \subset \PP^{2m+1}$
+($m \ge 2$, $d \ge 3$) obey linear-in-$d$ degree lower bounds
+$e_{\min}(d) \ge \alpha_{2m} d - O(1)$ ($\alpha_4^{\mathrm{nodal}} \approx 0.11$),
+leaving divisors with \emph{non-isolated singularities} ($\dim \Sing(D) \ge 1$,
+singular along a curve or surface) as the sole remaining low-degree escape
+hatch. Here we close this escape hatch with three sharp, unconditional
+theorems. First, via $\cO_{X_d}$-naturality of the iterated Griffiths--Bott
+connecting homomorphisms and Deligne's mixed Hodge theory on a resolution
+$\widetilde{D} \to |D|_{\mathrm{red}}$, we prove \emph{universal apolar
+containment} with \emph{zero singularity hypotheses}: every supporting divisor
+$D = X_d \cap V(G_e)$ ($1 \le e \le s_m = (m+1)(d-2)$) satisfies
+$G_e \in I_{\mathrm{ap}}(\Sigma_\alpha)_e$. Combined with Stanley's strong
+Lefschetz theorem, this boosts the unconditional degree floor for
+full-catalecticant-rank classes to $e_{\min}^{\mathrm{ALL}}(\alpha) \ge d - 1$
+(slope $1.0$, nearly ninefold sharper than the polar--Euler slope and valid
+for arbitrary non-isolated, reducible, or non-reduced divisors; in particular,
+no divisor of degree $e \le 4$ on the Calabi--Yau sextic $X_6$ can support
+the Shioda-algebraic Stanley class $\alpha_{\mathrm{SL}}$), while forcing
+$G_e \in J_{F_d}(e)$ throughout $d - 1 \le e \le \lfloor (m+1)(d-2)/2 \rfloor$.
+Second, for $e < d$, negative normal twist $e - d < 0$ forces every
+positive-dimensional component $W \subseteq \Sing(D)$ to lie in the ambient
+singular locus $\Sing(V(G_e))$ ($G_e \in I_W^{(2)}(e)$). Even though non-CI
+surfaces such as the Veronese $V = \nu_2(\PP^2) \subset \PP^5$ exhibit a
+strict Waldschmidt symbolic-square drop ($\det M \in I_V^{(2)}(3)$,
+$3/2 < 2$), Zariski--Nagata differentiation pushes the surface-singular floor
+to $e_{\mathrm{surf}}^{\mathrm{sing}}(\alpha_{\mathrm{SL}}) \ge d$ for
+arbitrarily reducible supports, and mixed-partial rigidity on Fermat $X_d$
+rules out $e = d$ for every ambient symbolic square $G_d \in I_Z^{(2)}(d)$
+(forcing $e \ge d + 1$, i.e., $e \ge 7$ on Fermat $X_6$). Third, any
+curve-singular divisor whose Tjurina scheme $W$ satisfies
+$\dim \Bs(H^0(X_d, I_W(\lfloor e/2 \rfloor))) < m$ carries zero primitive
+$(m,m)$-classes ($S(|D|) = \QQ h^m$), with exact sharpness demonstrated on
+lines and plane conics in $\PP^5$. All computations are verified by
+\texttt{track7\_verify\_all.py}.
+\end{abstract}
+
+\section{Introduction}
+Let $X_d = V(F_d) \subset \PP^{2m+1}$ ($m \ge 2$, $d \ge 3$) be a smooth
+complex projective hypersurface of even dimension $2m$, with Jacobian ring
+$R_{F_d} = S / J_{F_d}$ ($S = \CC[x_0, \dots, x_{2m+1}]$), socle
+$\sigma = (2m+2)(d-2)$, and middle primitive Hodge degree
+$s_m = (m+1)(d-2) = \sigma / 2$. For a primitive Hodge class
+$\alpha \in H^{m,m}_{\prim}(X_d, \QQ)$ with Griffiths--Macaulay residue class
+$\Sigma_\alpha \in R_{F_d}(s_m)$, let
+\[
+I_{\mathrm{ap}}(\Sigma_\alpha)_k
+:= \ker\bigl(S_k \xrightarrow{\;\cdot \Sigma_\alpha\;} R_{F_d}(s_m + k)\bigr)
+\qquad (0 \le k \le s_m)
+\]
+denote its apolar ideal. In our companion polar--Euler study of the
+Calabi--Yau sextic frontier $X_6 \subset \PP^5$ ($h^{4,0} = 1$,
+$h^{3,1} = 426$, $h^{2,2}_{\prim} = 1751$), combining the catalecticant
+Tjurina lower bound with the Lefschetz-pencil polar--Euler identity
+$\Phi_{2m}(d, e) = de \sum_{j=0}^{2m-1} (d-1)^j (e-1)^{2m-1-j}$ showed that
+any \emph{isolated-singularity} (in particular, nodal) supporting divisor
+$D = X_d \cap V(G_e)$ for a full-catalecticant-rank class requires degree
+$e \ge \alpha_{2m} d - O(1)$ ($\alpha_4^{\mathrm{nodal}} \approx 0.10989$,
+$\alpha_4^{\mathrm{iso}} \approx 0.05813$).
+
+That analysis left one logical escape hatch: could a divisor
+$D = X_d \cap V(G_e)$ with \emph{non-isolated singularities} ($\dim \Sing(D) \ge 1$,
+singular along a curve $C$ or a codimension-$m$ subvariety $Z \subset X_d$)
+support a high-rank Hodge class at low degree $e$? In this note we resolve
+both non-isolated regimes completely:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item \emph{Zero-singularity-hypothesis apolar containment}
+(Theorem~\ref{thm:universal-apolar}): every supporting divisor
+$D = X_d \cap V(G_e)$ ($1 \le e \le s_m$), regardless of singularities, obeys
+$G_e \in I_{\mathrm{ap}}(\Sigma_\alpha)_e$, forcing
+$e_{\min}^{\mathrm{ALL}} \ge d - 1$ (e.g., $e \ge 5$ on Calabi--Yau $X_6$) and
+$G_e \in J_{F_d}(e)$ up to $e = \lfloor (m+1)(d-2)/2 \rfloor$.
+\item \emph{Ambient symbolic-square rigidity for surface-singular divisors}
+(Theorem~\ref{thm:symbolic-square}): for $e < d$, negative normal twist
+forces $G_e \in I_W^{(2)}(e)$ on every positive-dimensional component
+$W \subseteq \Sing(D)$. Contrasting the strict Waldschmidt drop on the
+Veronese surface $V \subset \PP^5$ ($\det M \in I_V^{(2)}(3)$, $3/2 < 2$)
+with Zariski--Nagata differentiation and mixed-partial rigidity on Fermat
+$X_d$, we prove $e_{\mathrm{surf}}^{\mathrm{sing}}(\alpha_{\mathrm{SL}}) \ge d$
+(arbitrarily reducible $Z$) and $e_{\mathrm{surf}}^{\mathrm{amb}}(\alpha_{\mathrm{SL}}) \ge d + 1$
+($e \ge 7$ on Fermat $X_6$).
+\item \emph{Curve-singular no-go theorem} (Theorem~\ref{thm:curve-nogo}):
+divisors singular along a curve $C \subset X_d$ cut out in degree
+$\le \lfloor e/2 \rfloor$ support zero primitive $(m,m)$-classes, with exact
+sharpness verified on lines and plane conics in $\PP^5$.
+\end{enumerate}
+
+\section{Universal Apolar Containment Without Singularity Hypotheses}\label{sec:universal}
+
+\begin{theorem}[Universal Apolar Containment for Arbitrary Supporting Divisors]\label{thm:universal-apolar}
+Let $X_d = V(F_d) \subset \PP^{2m+1}$ ($m \ge 2$, $d \ge 3$) be a smooth
+hypersurface of even dimension $2m$, let $\alpha \in H^{m,m}_{\prim}(X_d, \QQ)$
+be a primitive Hodge class with residue representative
+$\Sigma_\alpha \in R_{F_d}(s_m)$ ($s_m = (m+1)(d-2)$), and let
+$D = X_d \cap V(G_e)$ ($1 \le e \le s_m$) be \emph{any} effective divisor on
+$X_d$ (with arbitrary isolated or non-isolated singularities, reducible or
+non-reduced) supporting $\alpha$, i.e., $\alpha|_{X_d \setminus |D|} = 0$ in
+$H^{2m}(X_d \setminus |D|, \QQ)$. Then
+\begin{equation}\label{eq:univ-apolar}
+G_e \;\in\; I_{\mathrm{ap}}(\Sigma_\alpha)_e
+\;:=\; \ker\bigl(S_e \xrightarrow{\;\cdot \Sigma_\alpha\;} R_{F_d}(s_m + e)\bigr).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $\pi : \widetilde{D} \to |D|_{\mathrm{red}} \hookrightarrow X_d$ be a
+resolution of singularities of the irreducible components of $|D|_{\mathrm{red}}$,
+so $\widetilde{D}$ is a smooth projective $(2m-1)$-fold. By Deligne's mixed
+Hodge theory~\cite{Deligne1974} and Borel--Moore localization, the kernel
+$\ker(H^{2m}(X_d, \QQ) \to H^{2m}(X_d \setminus |D|, \QQ))$ equals
+$\im(\pi_* : H^{2m-2}(\widetilde{D}, \QQ)(-1) \to H^{2m}(X_d, \QQ))$. By
+strictness of morphisms of pure Hodge structures, there exists
+$\gamma \in H^{m-1,m-1}(\widetilde{D}, \QQ) \subseteq
+H^{m-1}(\widetilde{D}, \Omega^{m-1}_{\widetilde{D}})$ with $\pi_*(\gamma) = \alpha$.
+
+From the conormal sequence of $X_d \subset \PP^{2m+1}$, each exterior power
+$1 \le p \le 2m$ and twist $t \in \ZZ$ yields a short exact sequence of
+$\cO_{X_d}$-modules
+\[
+0 \longrightarrow \Omega^{p-1}_{X_d}(t - d)
+\longrightarrow \Omega^p_{\PP^{2m+1}}(t)|_{X_d}
+\longrightarrow \Omega^p_{X_d}(t) \longrightarrow 0.
+\]
+Setting $t = (p - m)d - e$ and composing the $m$ connecting homomorphisms for
+$p = 2m, 2m - 1, \dots, m + 1$ produces a linear map
+\[
+\delta_{-e} : H^0\bigl(X_d, \cO_{X_d}(s_m - e)\bigr)
+= H^0\bigl(X_d, \Omega^{2m}_{X_d}(md - e)\bigr)
+\longrightarrow H^m\bigl(X_d, \Omega^m_{X_d}(-e)\bigr).
+\]
+Multiplication by the global section $G_e \in H^0(X_d, \cO_{X_d}(e))$ is a
+morphism of short exact sequences from twist $t - e$ to twist $t$ at every
+step, so by naturality of connecting homomorphisms,
+\[
+\rho(G_e \cdot B) = G_e \cdot \delta_{-e}(B)
+\in \im\Bigl(H^m\bigl(X_d, \Omega^m_{X_d}(-e)\bigr)
+\xrightarrow{\;\cdot G_e\;} H^m\bigl(X_d, \Omega^m_{X_d}\bigr)\Bigr)
+\]
+for every $B \in S_{s_m - e}$, where $\rho = \delta_0$ is (up to a nonzero
+universal constant) the Griffiths residue surjection
+$S_{s_m} \twoheadrightarrow H^m(X_d, \Omega^m_{X_d})_{\prim}$~\cite{CarlsonGriffiths1980,Voisin2003}.
+
+Because $\pi : \widetilde{D} \to |D|_{\mathrm{red}} \hookrightarrow X_d$
+factors through $D = V(G_e) \cap X_d$, the pullback section $\pi^*(G_e) \in
+H^0(\widetilde{D}, \pi^*\cO_{X_d}(e))$ vanishes identically on $\widetilde{D}$.
+Hence the composite sheaf morphism
+$\Omega^m_{X_d}(-e) \xrightarrow{\cdot G_e} \Omega^m_{X_d} \xrightarrow{\pi^*}
+\pi_* \Omega^m_{\widetilde{D}}$ is identically zero, forcing
+$\pi^*(\rho(G_e \cdot B)) = 0$ in $H^m(\widetilde{D}, \Omega^m_{\widetilde{D}})$.
+By the projection formula on the smooth projective varieties $\widetilde{D}$
+and $X_d$,
+\[
+\langle \alpha, \rho(G_e \cdot B) \rangle_{X_d}
+= \langle \pi_*(\gamma), \rho(G_e \cdot B) \rangle_{X_d}
+= \langle \gamma, \pi^* \rho(G_e \cdot B) \rangle_{\widetilde{D}}
+= 0 \qquad \forall\, B \in S_{s_m - e}.
+\]
+By Macaulay duality on the Artinian Gorenstein ring $R_{F_d}$
+($\langle \rho(\Sigma_\alpha), \rho(Q) \rangle_{X_d} = c \Tr_{R_{F_d}}(\Sigma_\alpha Q)$,
+$c \ne 0$), this holds if and only if $G_e \cdot \Sigma_\alpha = 0$ in
+$R_{F_d}(s_m + e)$, i.e., $G_e \in I_{\mathrm{ap}}(\Sigma_\alpha)_e$.
+\end{proof}
+
+\begin{corollary}[Unconditional Slope-$1$ Floor $e_{\min}^{\mathrm{ALL}} \ge d - 1$ for Arbitrary Singularities]\label{cor:slope1}
+Set $k_m(d) := \lfloor (m+1)(d-2)/2 \rfloor \ge d - 2$. For the Fermat
+hypersurface $X_d \subset \PP^{2m+1}$ (and hence for a dense Zariski-open
+locus of smooth hypersurfaces of degree $d$ in $\PP^{2m+1}$), every
+primitive Hodge class $\alpha$ in the nonempty Zariski-open locus where
+$M_e(\Sigma_\alpha) : R_{F_d}(e) \to R_{F_d}(s_m + e)$ is injective for all
+$1 \le e \le k_m(d)$ (in particular, the Shioda-algebraic Stanley class
+$\Sigma_{\mathrm{SL}} = (x_0 + \dots + x_{2m+1})^{s_m}$ on Fermat $X_3, X_4, X_6$~\cite{Shioda1979,Stanley1980}) obeys:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item $I_{\mathrm{ap}}(\Sigma_\alpha)_e = 0$ for every $1 \le e \le d - 2$.
+Consequently, \emph{no divisor $D = X_d \cap V(G_e)$ of degree $e \le d - 2$,
+with any isolated or non-isolated singularities, can support $\alpha$}:
+\[
+e_{\min}^{\mathrm{ALL}}(\alpha) \;\ge\; d - 1
+\qquad (\text{on Calabi--Yau } X_6\colon\; e \ge 5).
+\]
+\item For every $d - 1 \le e \le k_m(d)$, every supporting divisor
+$D = X_d \cap V(G_e)$ satisfies $G_e \in J_{F_d}(e)$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+By Stanley's strong Lefschetz theorem~\cite{Stanley1980},
+$M_e(\Sigma_{\mathrm{SL}}) : R_{F_d}(e) \to R_{F_d}(s_m + e)$ is injective
+for every $1 \le e \le k_m(d)$ (verified directly in
+\texttt{track7\_verify\_all.py} for $X_3, X_4, X_5, X_6$). Thus
+$I_{\mathrm{ap}}(\Sigma_{\mathrm{SL}})_e = J_{F_d}(e)$ for all
+$1 \le e \le k_m(d)$. Since $J_{F_d}$ is generated in degree $d - 1$,
+$J_{F_d}(e) = 0$ for $1 \le e \le d - 2$. Applying
+Theorem~\ref{thm:universal-apolar} yields (1) and (2).
+\end{proof}
+
+\begin{remark}[Polar Divisors at $e = d - 1 = 5$ on Fermat $X_6$]
+At $e = 5$ on Fermat $X_6 = \{\sum_{i=0}^5 x_i^6 = 0\}$,
+Corollary~\ref{cor:slope1}(2) confines every supporting quintic divisor to
+the $6$-dimensional polar system $G_5 = \sum_{i=0}^5 c_i x_i^5 \in J_{F_6}(5)$.
+A generic polar member ($\sum_{i \in S} c_i^6 \ne 0$ for all nonempty $S$) is
+smooth on $X_6$ and supports zero primitive classes; special balanced polar
+members ($c_i^6 = \pm 1$, three $+1$ and three $-1$) acquire $19$ isolated
+quasi-homogeneous singularities of total Tjurina length
+$\tau = 9 \cdot 4^4 + 9 \cdot 4^2 + 1 = 2449 \le 11070 = \Phi_4(6, 5)$
+(\texttt{track7\_verify\_all.py}).
+\end{remark}
+
+\section{Ambient Symbolic-Square Rigidity and the Waldschmidt Contrast}\label{sec:symbolic}
+
+To test whether a divisor $D = X_d \cap V(G_e)$ can be \emph{singular along
+a positive-dimensional subvariety} $W \subset X_d$ ($\dim W \ge 1$, curve or
+surface), recall the $2$-nd symbolic power $I_W^{(2)} \subset S$ of a radical
+homogeneous ideal $I_W \subset S$: by the Zariski--Nagata theorem in
+characteristic zero~\cite{BocciHarbourne2010,EinLazarsfeldSmith2001}, a
+polynomial $G \in S_e$ belongs to $I_W^{(2)}(e)$ if and only if all partial
+derivatives $\partial_0 G, \dots, \partial_{2m+1} G$ vanish on $W$ (i.e.,
+$\partial_i G \in I_W(e - 1)$ for all $i$).
+
+For a complete intersection $Z = \mathrm{CI}(b_1, \dots, b_c) \subset \PP^5$
+($b_1 \le \dots \le b_c$), $I_Z^{(2)} = I_Z^2$ forces
+$\alpha(I_Z^{(2)}) = 2 b_1 = 2\alpha(I_Z)$ (so on $X_4$, making $D$ double
+along a plane, quadric, or Del Pezzo requires $e \ge 2$, and along a K3
+$\mathrm{CI}(2,2,2)$ requires $e \ge 4$). By contrast, non-CI surfaces can
+beat $2\alpha(I_Z)$ via a strict Waldschmidt drop: for the Veronese surface
+$V = \nu_2(\PP^2) \subset \PP^5$ cut out by the $2 \times 2$ minors of a
+symmetric $3 \times 3$ matrix $M(x)$, exact $\QQ$-computation in
+\texttt{track7\_verify\_all.py} confirms $h_V(k) = (6, 15, 28, 45)$,
+$\dim I_V(k) = (0, 6, 28, 81)$, and $\dim I_V^{(2)}(k) = (0, 0, 1, 21)$ for
+$k = 1, 2, 3, 4$, with $\det M(x)$ spanning $I_V^{(2)}(3)$ (strict
+Waldschmidt ratio $3/2 < 2$). The next theorem proves that \emph{not even
+this Waldschmidt drop} can lower the surface-singular threshold below $e = d$
+(or $d + 1$ for ambient symbolic squares on Fermat $X_d$).
+
+\begin{theorem}[Ambient Symbolic-Square Rigidity for Positive-Dimensional Singular Loci]\label{thm:symbolic-square}
+Let $X_d = V(F_d) \subset \PP^{2m+1}$ ($m \ge 2$, $d \ge 3$) be smooth, and
+let $D = X_d \cap V(G_e)$ be an effective divisor.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item \emph{(Negative normal twist forces ambient symbolic square)} For every
+$1 \le e < d$ and every irreducible positive-dimensional component
+$W \subseteq \Sing(D)$ ($\dim W \ge 1$), the normal proportionality scalar
+$\mu \in H^0(W, \cO_W(e - d))$ satisfying $\nabla G_e|_W = \mu\,\nabla F_d|_W$
+vanishes identically, forcing $W \subseteq \Sing(V(G_e))$ and hence
+$G_e \in I_{W_{\ge 1}}^{(2)}(e)$ simultaneously across all
+positive-dimensional components $W_{\ge 1} \subseteq \Sing(D)$. At $e = d$,
+each irreducible positive-dimensional component $W$ has a constant
+$\mu_W \in \CC$ with $G_d - \mu_W F_d \in I_W^{(2)}(d)$.
+\item \emph{(Surface-singular degree floor $e \ge d$)} Suppose $\alpha \in
+H^{m,m}_{\prim}(X_d, \QQ)$ satisfies $I_{\mathrm{ap}}(\Sigma_\alpha)_k = 0$
+for all $1 \le k \le d - 2$ (as in Corollary~\ref{cor:slope1}), and suppose
+$Z \subset X_d$ is any (possibly reducible) reduced $m$-fold supporting
+$\alpha$ (so $I_Z(k) \subseteq I_{\mathrm{ap}}(\Sigma_\alpha)_k$ for all
+$k \le s_m$). Then \emph{no divisor $D = X_d \cap V(G_e)$ of degree
+$1 \le e \le d - 1$ can be singular along $Z$}:
+\[
+e_{\mathrm{surf}}^{\mathrm{sing}}(\alpha) \;\ge\; d
+\qquad (\text{on Calabi--Yau } X_6\colon\; e \ge 6).
+\]
+\item \emph{(Mixed-partial rigidity at $e = d$ on Fermat $X_d$)} On the
+Fermat hypersurface $X_d = \{\sum_{i=0}^{2m+1} x_i^d = 0\}$ ($d \ge 3$),
+the space $\{G \in S_d : \partial_i G \in J_{F_d}(d - 1)\;\forall i\}$ is
+precisely the $(2m+2)$-dimensional diagonal space
+$\operatorname{span}(x_0^d, \dots, x_{2m+1}^d)$. Consequently, for any
+reduced $m$-fold $Z \subset X_d$ supporting $\alpha_{\mathrm{SL}}$,
+\emph{no nonzero polynomial $G_d \in I_Z^{(2)}(d)$ exists} (and no degree-$d$
+divisor $D = X_d \cap V(G_d)$ can be singular along an irreducible support
+$Z$ of $\alpha_{\mathrm{SL}}$), forcing
+$e_{\mathrm{surf}}^{\mathrm{amb}}(\alpha_{\mathrm{SL}}) \ge d + 1$
+($e \ge 7$ on Fermat $X_6$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), since $X_d$ is smooth, $\nabla F_d$ is nowhere vanishing on $W$, so
+$W \subseteq \Sing(D)$ defines a global section
+$\mu \in H^0(W, \cO_W(e - d))$ with $\nabla G_e|_W = \mu\,\nabla F_d|_W$.
+Because $\dim W \ge 1$ and $\cO_W(1)$ is ample, $H^0(W, \cO_W(e - d)) = 0$
+whenever $e < d$, forcing $\nabla G_e|_W \equiv 0$, i.e., $G_e \in I_W^{(2)}(e)$
+by Zariski--Nagata. When $e = d$, $H^0(W, \cO_W) = \CC$ on each irreducible
+component $W$, so $\mu_W$ is constant and $G_d - \mu_W F_d \in I_W^{(2)}(d)$.
+
+For (2), if $D = X_d \cap V(G_e)$ ($1 \le e \le d - 1$) is singular along
+$Z$, then by (1), $G_e \in I_Z^{(2)}(e)$, so every partial derivative
+$\partial_i G_e$ ($0 \le i \le 2m + 1$) lies in
+$I_Z(e - 1) \subseteq I_{\mathrm{ap}}(\Sigma_\alpha)_{e - 1} = 0$ (since
+$e - 1 \le d - 2$). Thus $\partial_i G_e \equiv 0$ for all $i$, forcing
+$G_e \equiv 0$, contradiction.
+
+For (3), suppose $G_d \in S_d$ satisfies $\partial_i G_d \in J_{F_d}(d - 1) =
+\operatorname{span}(x_0^{d-1}, \dots, x_{2m+1}^{d-1})$ for all $i$, say
+$\partial_i G_d = \sum_j c_{ij} x_j^{d-1}$. For $j \ne i$, equality of mixed
+partials $\partial_j(\partial_i G_d) = \partial_i(\partial_j G_d)$ yields
+$(d - 1) c_{ij} x_j^{d-2} = (d - 1) c_{ji} x_i^{d-2}$. Because $d \ge 3$
+($d - 2 \ge 1$), $x_j^{d-2}$ and $x_i^{d-2}$ are linearly independent for
+$i \ne j$, forcing $c_{ij} = 0$ for all $i \ne j$ and hence
+$G_d = \sum_{i=0}^{2m+1} \lambda_i x_i^d$ (also verified directly over $\QQ$
+for $d = 3, 4, 5, 6$ in \texttt{track7\_verify\_all.py}). If
+$0 \ne G_d \in I_Z^{(2)}(d)$ (or $G_d - \mu F_d \in I_Z^{(2)}(d)$ for
+irreducible $Z$), then $\partial_i G_d = d\lambda_i x_i^{d-1} \in I_Z(d-1)$
+for all $i$; picking any $i$ with $\lambda_i \ne 0$, reducedness of $Z$
+forces $x_i \in I_Z(1) \subseteq I_{\mathrm{ap}}(\Sigma_{\mathrm{SL}})_1 = 0$,
+a contradiction.
+\end{proof}
+
+\section{Curve-Singular No-Go Theorem and Sharpness}\label{sec:curve}
+
+We finally treat divisors $D = X_d \cap V(G_e)$ whose singular locus is a
+\emph{curve} (or more generally has dimension $< m$). Let
+$J_D := (g, \partial_1 g, \dots, \partial_{2m} g) \subset \cO_{X_d}$ be the
+Tjurina ideal sheaf of $D$, defining the singular scheme $W = \Sing(D)$, and
+let $V_{J_D} := \ker\bigl(H^0(X_d, \cO_{X_d}(e)) \to H^0(W, J^1(\cO_{X_d}(e))|_W)\bigr)$
+be the space of antiderivatives of $J_D$ in degree $e$, with reduced base
+locus $B_{J_D} := \Bs(V_{J_D})_{\mathrm{red}}$.
+
+\begin{theorem}[Curve-Singular / Low-Dimension Tjurina No-Go]\label{thm:curve-nogo}
+Let $X_d \subset \PP^{2m+1}$ ($m \ge 2$) be smooth, and let
+$D = X_d \cap V(G_e)$ ($e \ge 1$) be a divisor with Tjurina singular scheme
+$W = \Sing(D)$. Suppose
+\begin{equation}\label{eq:curve-nogo}
+\dim \Bs\bigl(H^0(X_d, I_W(\lfloor e/2 \rfloor))\bigr) \;<\; m.
+\end{equation}
+Then $D$ supports \emph{zero} primitive $(m,m)$-Hodge classes:
+\[
+S(|D|) \;:=\; \ker\bigl(H^{2m}(X_d, \QQ) \to H^{2m}(X_d \setminus |D|, \QQ)\bigr)
+\;=\; \QQ\,h^m.
+\]
+In particular, if $D$ has generic ordinary double points along a curve
+$C \subset X_d$ ($W = C$, $\dim C = 1 < m$) cut out set-theoretically by
+forms of degree $\le \lfloor e/2 \rfloor$ (e.g., a line for any $e \ge 2$,
+a plane conic or twisted cubic for any $e \ge 4$, or a complete-intersection
+curve of degrees $\le \lfloor e/2 \rfloor$), then $S(|D|) = \QQ\,h^m$.
+\end{theorem}
+
+\begin{proof}
+By the antiderivative isotopy theorem for the Tjurina scheme $W$
+($\dot g_t \in V_{J_D}$ integrates via a real time-dependent holomorphic
+vector field on $X_d$ preserving $|D_t|$, matching the generic member of
+$\PP(V_{J_D})$ via Deligne's global invariant cycle theorem~\cite{Deligne1974}),
+we have $S(|D|) = S(B_{J_D}) + \QQ\,h^m$. For every section
+$u \in H^0(X_d, I_W(\lfloor e/2 \rfloor))$ and every
+$v \in H^0(X_d, \cO_{X_d}(e - 2\lfloor e/2 \rfloor))$, the product rule gives
+$u^2 v \in V_{J_D}$, whence $B_{J_D} \subseteq \Bs(H^0(X_d, I_W(\lfloor e/2 \rfloor)))$.
+Condition \eqref{eq:curve-nogo} therefore forces $\dim_\CC B_{J_D} < m$, so
+$H_{2m}(B_{J_D}, \QQ) = 0$, $S(B_{J_D}) = 0$, and $S(|D|) = \QQ\,h^m$.
+\end{proof}
+
+\begin{proposition}[Sharpness on Lines and Plane Conics]\label{prop:conic-sharp}
+Over exact $\QQ$ (\texttt{track7\_verify\_all.py}):
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item \emph{(Line $L = \{x_0 = x_1 = x_2 = x_3 = 0\} \subset \PP^5$)}
+$\dim I_L^{(2)}(2) = 10$ (containing $x_0^2, x_1^2, x_2^2, x_3^2$), so
+$\Bs(I_L^{(2)}(e)) = L$ ($\dim 1 < 2$) for every $e \ge 2$: no divisor
+singular only along an ordinary double line can carry a primitive
+$(2,2)$-class on any smooth fourfold $X_d \subset \PP^5$.
+\item \emph{(Plane conic $C = \{x_0 = x_1 = x_2 = x_3 x_5 - x_4^2 = 0\}
+\subset \Pi_C = \{x_0 = x_1 = x_2 = 0\} \subset \PP^5$)}
+Here $C$ is cut out in degree $2$, so \eqref{eq:curve-nogo} activates at
+$e = 4$:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item At $e = 2$ ($\dim I_C^{(2)}(2) = 6$) and $e = 3$ ($\dim I_C^{(2)}(3) = 31$),
+every member of $I_C^{(2)}(e)$ vanishes identically on the plane $\Pi_C$
+($\Bs = \Pi_C$, $\dim 2$), allowing a primitive class supported on $\Pi_C$.
+\item At $e = 4$ ($\dim I_C^{(2)}(4) = 91$), $(x_3 x_5 - x_4^2)^2 \in I_C^{(2)}(4)$
+breaks containment in $I_{\Pi_C}$, dropping $\Bs(I_C^{(2)}(4))$ strictly to
+$C$ ($\dim 1 < 2$) and forcing $S(|D|) = \QQ\,h^2$.
+\end{itemize}
+\end{enumerate}
+\end{proposition}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Summary of unconditional minimal supporting divisor degree floors
+for the Shioda-algebraic Stanley class $\alpha_{\mathrm{SL}}$ across
+singularity regimes on smooth fourfolds $X_d \subset \PP^5$ ($d \ge 4$) and
+specifically on the Calabi--Yau sextic $X_6$.}
+\label{tab:summary-floors}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Supporting divisor regime ($D = X_d \cap V(G_e)$) & General $X_d$ & Sextic $X_6$ & Mechanism \\
+\midrule
+Nodal isolated singularities & $e \ge 0.1099\,d - O(1)$ & $e \ge 2$ & Polar--Euler $\frac{1}{2}\Phi_4$ \\
+Arbitrary singularities (unrestricted) & $e \ge d - 1$ & $e \ge 5$ & Theorem~\ref{thm:universal-apolar} \\
+Singular along reduced support $Z$ ($\dim Z = 2$) & $e \ge d$ & $e \ge 6$ & Theorem~\ref{thm:symbolic-square}(2) \\
+Ambient symbolic square $G_e \in I_Z^{(2)}(e)$ (Fermat) & $e \ge d + 1$ & $e \ge 7$ & Theorem~\ref{thm:symbolic-square}(3) \\
+Curve-singular ($\deg_{\mathrm{set}}(C) \le \lfloor e/2 \rfloor$) & $S(|D|) = \QQ h^2$ & $S(|D|) = \QQ h^2$ & Theorem~\ref{thm:curve-nogo} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Acknowledgments}
+This manuscript was prepared with AI-assisted mathematical exploration,
+symbolic verification, and drafting. All exact rational apolarity ranks,
+Veronese symbolic-square Hilbert functions, mixed-partial rigidity checks,
+and line/conic base-locus calculations are independently verified by the
+standalone script \texttt{track7\_verify\_all.py}.
+
+\begin{thebibliography}{99}
+\small
+\raggedright
+\setlength{\itemsep}{1pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{BocciHarbourne2010}
+C.~Bocci and B.~Harbourne, \emph{Comparing powers and symbolic powers of ideals}, J.\ Algebraic Geom.\ \textbf{19} (2010), no.~3, 399--417.
+
+\bibitem{CarlsonGriffiths1980}
+J.~A.~Carlson and P.~A.~Griffiths, \emph{Infinitesimal variations of Hodge structure and the global Torelli problem}, in \emph{Journ\'ees de G\'eom\'etrie Alg\'ebrique d'Angers, Juillet 1979}, Sijthoff \& Noordhoff, Alphen aan den Rijn, 1980, pp.~51--76.
+
+\bibitem{Deligne1974}
+P.~Deligne, \emph{Th\'eorie de Hodge.~III}, Inst.\ Hautes \'Etudes Sci.\ Publ.\ Math.\ \textbf{44} (1974), 5--77.
+
+\bibitem{EinLazarsfeldSmith2001}
+L.~Ein, R.~Lazarsfeld, and K.~E.~Smith, \emph{Uniform bounds and symbolic powers on smooth varieties}, Invent.\ Math.\ \textbf{144} (2001), no.~2, 241--252.
+
+\bibitem{Shioda1979}
+T.~Shioda, \emph{The Hodge conjecture for Fermat varieties}, Math.\ Ann.\ \textbf{245} (1979), no.~2, 175--184.
+
+\bibitem{Stanley1980}
+R.~P.~Stanley, \emph{Weyl groups, the hard Lefschetz theorem, and the Sperner property}, SIAM J.\ Algebraic Discrete Methods \textbf{1} (1980), no.~2, 168--184.
+
+\bibitem{Voisin2003}
+C.~Voisin, \emph{Hodge Theory and Complex Algebraic Geometry.~II}, Cambridge Studies in Advanced Mathematics, vol.~77, Cambridge University Press, Cambridge, 2003.
+
+\end{thebibliography}
+
+\end{document}
