@@ -48,7 +48,7 @@ This directory collects our Hodge Conjecture work in one place for collaborators
 
 ## 2. Machine-Checked Lean 4 Closes on `wp-hodge-conjecture`
 
-All 9 formalizations below are verified in Lean 4 + Mathlib with standard axioms `[propext, Classical.choice, Quot.sound]` only, zero `sorry`, and green upstream CI on `lefttosolve2/open-math-agents`:
+All 11 formalizations below are verified in Lean 4 + Mathlib with standard axioms `[propext, Classical.choice, Quot.sound]` only, zero `sorry`, and green upstream CI on `lefttosolve2/open-math-agents`:
 
 | Upstream PR | OMA Node (`wp-hodge-conjecture.*`) | Mathematical Result | CI Status |
 | :--- | :--- | :--- | :--- |
@@ -61,6 +61,8 @@ All 9 formalizations below are verified in Lean 4 + Mathlib with standard axioms
 | [#409392](https://github.com/lefttosolve2/open-math-agents/pull/409392) | `R1.H3.R1.H2.R3.H1.R1.H2` | Relative de Rham separation for smooth projective pairs `(X, Y)` via recursive Bott–Tu Čech–de Rham double complex | Green |
 | [#409461](https://github.com/lefttosolve2/open-math-agents/pull/409461) | `R3.H2.R1.H3.R2.H1.R1.H2.R1.H3.R2.H1` | Uniform finite rational homology generators modulo boundaries for hyperplane-section algebraic `p`-cycles | Green |
 | [#409536](https://github.com/lefttosolve2/open-math-agents/pull/409536) | `R3.H2.R1.H3.R1.H1.R2.H1` | Segre-power Hodge class growth $0 < h_m \le h_{m+1} \le C^m$ via acyclic-models Eilenberg–Zilber, algebraic Künneth, and `OffDiagonalTest` pullback | Green |
+| [#409740](https://github.com/lefttosolve2/open-math-agents/pull/409740) | `R3.H2.R1.H3.R3.H1.R1.H4.R1.H2.R1.H2` | Purity of rational readings of polynomially generated idempotents on Segre cubes via Chern–Weil, Weil–Čech–de Rham, and $U(r+1)$ Haar averaging | Green |
+| [#409772](https://github.com/lefttosolve2/open-math-agents/pull/409772) | `R3.H2.R3.H1.R1.H1.R1.H3.R1.H2` | Homotopy invariance of rational singular homology via the canonical singular prism operator | Green |
 
 ---
 
