@@ -1,0 +1,575 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[top=0.9in,bottom=0.9in,left=1in,right=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\cO}{\mathcal{O}}
+\DeclareMathOperator{\Sing}{Sing}
+\DeclareMathOperator{\Hdg}{Hdg}
+\DeclareMathOperator{\NS}{NS}
+\DeclareMathOperator{\Cone}{Cone}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\ch}{ch}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator{\Hess}{Hess}
+\DeclareMathOperator{\rk}{rank}
+
+\title{\textbf{Polar and Jacobian Divisors on the Sextic Fourfold:\\
+Cone Supports, Character Obstructions,\\
+and Rank-Two Walls}}
+\author{Xavier Butler}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Earlier work in this programme reduced low-degree supporting divisors for
+full-rank Hodge classes on a smooth sextic fourfold $X=V(F)\subset\PP^5$ to
+divisors $X\cap V(G)$ with $G$ in the Jacobian ideal $J_F$ in degrees $5$ and
+$6$. In those degrees the apolar test is empty, because $J_F$ annihilates every
+class. We replace it by topological and representation-theoretic tests. For
+polar divisors $D_c=X\cap V(\sum c_i\partial_iF)$ we describe the singular locus
+on every smooth $X$. On the Fermat model we classify it completely, with exact
+Brieskorn--Pham types. We also prove a Milnor--Hodge bound on the classes
+supported by any divisor with isolated singularities. The hope that polar
+divisors carry only $\QQ h^2$ fails. On the Fermat model $X_d$ the polar divisor
+with centre $(\eta,1,0,0,0,0)$, $\eta^d=-1$, carries exactly $\rho(S_d)-1$
+independent primitive Hodge classes, namely $19$, $36$ and $85$ for $d=4,5,6$.
+The Jacobian sextic $X_6\cap V(x_0^6+x_1^6)$ carries exactly $425$. On the
+Fermat sextic, however, a Hodge class with nonzero components in all $1751$
+characters is supported by no polar divisor with at most three nonzero centre
+coordinates (the case of three under a transversality condition). Nor is it
+supported by any divisor of degree at most $6$ invariant under the diagonal
+symmetry group. For sheaves, monads built from sums of line bundles always have
+Chern character in $\QQ[h]$. Locally free sheaves need rank at least $2$, and
+rank $2$ occurs exactly through subcanonical surfaces. A simple rank-$2$ bundle
+with $\Ext^2(E,E)=0$ must satisfy $\int\gamma^2\le 531/32$, where $\gamma$ is the
+primitive part of $c_2$, so the plane class ($\int\gamma^2=125/6$) is excluded.
+All finite statements are checked by a standalone exact verifier.
+\end{abstract}
+
+\section{Setting and results}\label{sec:intro}
+
+Let $X=V(F)\subset\PP^5$ be a smooth hypersurface of degree $d\ge 3$ and $h$ the
+hyperplane class. For a divisor $D\subset X$ write
+\[
+S(D)=\operatorname{im}\bigl(H_4(D,\QQ)\to H_4(X,\QQ)\cong H^4(X,\QQ)\bigr).
+\]
+By Deligne's weight argument \cite{Del71,Del74}, $S(D)$ equals the image of
+$H^2(\widehat D,\QQ)$ for any resolution $\widehat D\to D$. Hence it is a
+sub-Hodge structure, and by semisimplicity and the Lefschetz $(1,1)$ theorem its
+Hodge classes are spanned by classes of surfaces lying in $D$. We write
+$S(D)_{\Hdg}$ for the Hodge classes in $S(D)$ and $S(D)_{\Hdg}^{\circ}$ for their
+projection to the primitive part. For $d=6$, $X$ is Calabi--Yau with
+$h^{3,1}=426$ and $h^{2,2}_{\circ}=1751$. The Jacobian ring $R_F=\CC[x]/J_F$ has
+socle degree $24$, and Griffiths' residue \cite{Gri69a,Gri69b} identifies
+$H^{2,2}_{\circ}$ with $R_F(12)$.
+
+\paragraph{Context.} A companion preprint \cite{T7} argues that every supporting
+divisor $X\cap V(G_e)$ of a class $\alpha$ has $G_e$ in the apolar ideal of
+$\alpha$. For classes of full catalecticant rank on $X_6$, this forces $e\ge5$ and
+$G_e\in J_F(e)$ for $e=5,6$. Since $J_F$ lies in every apolar ideal, the test says
+nothing more in these degrees, which motivates the present note. On the
+\emph{Fermat} sextic the Hodge conjecture itself is known: Miranda, Movasati,
+Rufino and Villaflor prove it for Fermat varieties of every dimension and every
+degree below $65$ except $44$, $51$ and $52$ \cite{MMRV}. So on $X_6^{\mathrm F}$
+every Hodge class has \emph{some} supporting divisor. The questions are which
+low-degree Jacobian divisors can serve, and how far the mechanisms below extend
+to non-Fermat sextics, where the conjecture is open.
+
+\paragraph{Results.} Theorem~A is \S\ref{sec:polar}, B--C are
+\S\ref{sec:cones}, D is \S\ref{sec:chars} and E is \S\ref{sec:sheaves}.
+\begin{enumerate}[label=\textbf{\Alph*.},leftmargin=*,itemsep=2pt]
+\item \emph{Polar singularities.} Proposition~\ref{prop:polar-sing} describes
+$\Sing(D_c)$ on every smooth $X$. Theorem~\ref{thm:fermat-polar} classifies the
+Fermat polar divisors, which have isolated singularities exactly when
+$|\supp c|\ge4$. Theorem~\ref{thm:budget} bounds
+$\dim S(D)_{\Hdg}^{\circ}$ for every divisor with isolated singularities by a sum
+of local Milnor--Hodge budgets.
+\item \emph{Cones.} For $c=(\eta,1,0,\dots,0)$ with $\eta^d=-1$,
+$\dim S(D_c)_{\Hdg}^{\circ}=\rho(S_d)-1$, where $S_d\subset\PP^3$ is the Fermat
+surface. The values are $19,36,85$ for $d=4,5,6$ (Theorem~\ref{thm:cones}).
+\item \emph{Jacobian sextic.} $\dim S(X_d\cap V(x_0^d+x_1^d))_{\Hdg}^{\circ}=
+(d-1)(\rho(S_d)-1)$, which is $57$, $144$ and $425$ for $d=4,5,6$. For $d=6$
+these classes span exactly the $425$ characters with $\beta_0+\beta_1\equiv0$.
+The same formulas hold on $V(x_0^d+x_1^d+G(x_2,\dots,x_5))$ with $\rho(V(G))$ in
+place of $\rho(S_d)$, so the yield vanishes for very general $G$.
+\item \emph{Characters.} A Hodge class on $X_6^{\mathrm F}$ that is
+\emph{character-full} (Definition~\ref{def:full}), such as the Stanley-type
+functional of \cite{T6}, is not supported by any polar divisor with
+$|\supp c|\le2$, nor with $|\supp c|=3$ under a transversality condition. It is
+also not supported by any divisor of degree at most $6$ invariant under the
+diagonal group (Theorem~\ref{thm:chars}).
+\item \emph{Sheaves.} Line-bundle monads give $\ch\in\QQ[h]$. A rank-$2$ bundle
+with primitive $c_2$ exists if and only if $X$ contains a subcanonical surface
+with primitive class. HRR, Serre duality and Hodge--Riemann give an exact
+formula for $\chi(E,E)$, and $\Ext^2(E,E)=0$ forces $\int\gamma^2\le531/32$
+(Theorem~\ref{thm:rank2}).
+\end{enumerate}
+
+\section{Polar divisors and a Milnor--Hodge budget}\label{sec:polar}
+
+For $c\in\PP^5$ put $\partial_cF=\sum c_i\partial_iF$ and
+$D_c=X\cap V(\partial_cF)$. Since $J_F(d-1)=\{\partial_cF\}$, the degree-$(d-1)$
+Jacobian divisors are exactly the polar divisors. The partials have no common
+zero on $X$, so the polar system is base-point free and the general $D_c$ is
+smooth by Bertini. For a smooth ample $D$ of dimension $3$, Lefschetz gives
+$H^2(D)\cong H^2(X)=\QQ h$, so $S(D)=\QQ h^2$. Only singular polar divisors are
+of interest.
+
+\begin{proposition}\label{prop:polar-sing}
+For smooth $X$ and $x\in D_c$: $x\in\Sing(D_c)$ iff $\Hess_F(x)\,c\in\CC\,\nabla
+F(x)$. If $c\notin X$ then $\Sing(D_c)\subset X\cap V(\det\Hess_F)$. If
+$c\in X\setminus V(\det\Hess_F)$ then $c$ is an ordinary double point of $D_c$.
+\end{proposition}
+
+\begin{proof}
+$D_c$ is cut out on the smooth $X$ by $\partial_cF$, with gradient
+$\Hess_F(x)c$, and $\nabla F(x)\neq0$. Euler's identity gives
+$\Hess_F(x)x=(d-1)\nabla F(x)$. If $\Hess_F(x)$ is invertible, the condition says
+$c\in\CC x$, so $x=c\in X$. If $c\in X$, the Hessian of $\partial_cF-(d-1)F$ at
+$c$ is $(d-2-(d-1))\Hess_F(c)=-\Hess_F(c)$. On $T_cX/\CC c$ this form is
+nondegenerate exactly when $\det\Hess_F(c)\neq0$.
+\end{proof}
+
+\begin{theorem}[Fermat polar divisors]\label{thm:fermat-polar}
+Let $F=\sum x_i^d$, $A=\supp c$, $J=\{0,\dots,5\}\setminus A$, and
+$L_c=V(x_i:i\in A)$. Then
+\[
+\Sing(D_c)=(X\cap L_c)\ \cup\ \{p_I=(c_I,0):\ I\subseteq A,\ |I|\ge2,\
+\textstyle\sum_{i\in I}c_i^d=0\}.
+\]
+$X\cap L_c$ has dimension $4-|A|$ (empty for $|A|\ge5$), so $\Sing(D_c)$ is
+finite iff $|A|\ge4$. If $|A|=4$, each of the $d$ points of $X\cap L_c$ is
+exactly the cone singularity $\sum_{i\in A}c_ix_i^{d-1}=0$ in local coordinates
+$(x_i)_{i\in A}$. At $p_I$ the germ is semi-quasihomogeneous with principal part
+\[
+Q_{|I|-2}(y)+\sum_{j\in A\setminus I}c_jx_j^{d-1}-\tfrac{d-1}{d}\sum_{j\in
+J}x_j^{d},
+\]
+where $Q_{|I|-2}$ is a nondegenerate quadratic form in $|I|-2$ variables.
+\end{theorem}
+
+\begin{proof}
+For Fermat, $\Hess_F=\mathrm{diag}(d(d-1)x_i^{d-2})$, so the criterion reads
+$c_ix_i^{d-2}=\lambda x_i^{d-1}$ for all $i$. If $\lambda=0$ then $x_A=0$. If
+$\lambda\ne0$, each $x_i$ is $0$ or $c_i/\lambda$, and $F(x)=0$ gives
+$\sum_Ic_i^d=0$; then $\partial_cF(p_I)=0$ automatically. For the local form use
+$\partial_cF\equiv\sum_i\varphi_i(x_i)$ modulo $F$, where
+$\varphi_i=c_ix_i^{d-1}-\tfrac{d-1}{d}x_i^d$ separates variables. Here
+$\varphi_i'$ vanishes to order $d-2$ at $0$ and simply at $c_i$. Eliminate one
+coordinate of $I$ through $F=0$ (whose first-order effect is killed by
+$\varphi_{i}'(c_i)=0$). The remaining terms have weighted degree above $1$ for
+the weights $\tfrac12$ (on $y$) and $1/(d-1)$ or $1/d$ (on $x_j$). The rank of
+the quadratic part follows from Lagrange's rule: the Hessian of
+$\partial_cF-\tfrac{d-1}{d}F$ on the $I$-block is
+$-(d-1)\,\mathrm{diag}(c_i^{d-2})$. This form is nondegenerate on
+$c^{\perp}/\CC c$.
+\end{proof}
+
+By Lê--Ramanujam \cite{LR76} the germ at $p_I$ is topologically equivalent to its
+Brieskorn--Pham principal part (four variables). So $\mu=\prod(a_j-1)$ and the
+monodromy eigenvalues are $\exp(2\pi i\sum k_j/a_j)$ \cite{Bri66,MO70}. We write
+$\mu_1$ for the number of $k\in\prod[1,a_j-1]$ with $\sum k_j/a_j\in\ZZ$. Call an
+isolated point \emph{ordinary} of degree $m$ if its projectivized tangent cone
+$T_p\subset\PP^3$ is a smooth surface of degree $m$. Then $\mu_1=b_2(T_p)-1$.
+
+\begin{theorem}[Milnor--Hodge budget]\label{thm:budget}
+Let $D\subset X$ be an effective divisor with isolated singularities on a smooth
+hypersurface $X\subset\PP^5$. Set $\nu(p)=\rho(T_p)-1$ for ordinary points and
+$\nu(p)=\mu_1(p)$ otherwise. Then
+\[
+\dim S(D)^{\circ}\le\sum_{p\in\Sing D}\mu_1(p),\qquad
+\dim S(D)_{\Hdg}^{\circ}\le\sum_{p\in\Sing D}\nu(p).
+\]
+\end{theorem}
+
+\begin{proof}
+Let $N$ be a union of conic neighbourhoods of the singular points and
+$D^{\circ}=D\setminus\mathring N$, with boundary the links $L_p$. The links are
+simply connected $5$-manifolds \cite{Mil68}. Excision and Lefschetz duality give
+$H_4(D)\cong H_4(D,N)\cong H^2(D^{\circ})$, together with the exact sequence
+$0\to H^2(D)\to H^2(D^{\circ})\to\bigoplus_pH^2(L_p)$. The Wang sequence and
+Alexander duality give $\dim H^2(L_p;\QQ)=\dim\ker(T_p-1)=\mu_1(p)$
+\cite{Mil68}. Since $X\setminus D$ is affine, $H^k(X,D)\cong H_{8-k}(X\setminus
+D)=0$ for $k<4$ \cite{AF59}, so $H^2(D)=\QQ h$. This class maps to a multiple of
+$h^2$, which proves the first bound. For the second bound, $S(D)_{\Hdg}$ is the
+image of $\NS(\widehat D)$, where near an ordinary point $\widehat D$ is the
+vertex blow-up with exceptional divisor $T_p$. The composite
+$\NS(\widehat D)\to H^2(L_p)$ factors through $\NS(T_p)\to H^2(T_p)/\QQ h_{T_p}$.
+\end{proof}
+
+For Fermat polar divisors with $|A|\ge4$ we maximized both budgets over all
+realizable zero-sum patterns $\{I:\sum_Ic_i^d=0\}$. These patterns are the flats
+of the indicator vectors $1_I$ that contain no unit vector; there are $M_{4}$,
+$M_{5}$, $M_{6}$ such flats for $|A|=4,5,6$. The ordinary points are the cone
+points with $|I|=2$, $J=\emptyset$ (for $d=6$, $\nu=\rho(S_5)-1=36<\mu_1=52$), the
+nodes ($|I|=6$) and the points of $X\cap L_c$. Table~\ref{tab:budget} lists the
+maxima. A general centre $c\in X$ gives one node, so $\dim
+S(D_c)^{\circ}\le1$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}ccrrr@{}}
+\toprule
+$d$ & $|A|$ & flats & $\max\sum\mu_1$ & $\max\sum\nu$\\
+\midrule
+$4$ & $4$ & $68$ & $51$ & $51$\\
+$4$ & $5$ & $1342$ & $12$ & $12$\\
+$4$ & $6$ & pair count & $73$ & $73$\\
+$6$ & $4$ & $68$ & $397$ & $301$\\
+$6$ & $5$ & $1342$ & $24$ & $24$\\
+$6$ & $6$ & pair count & $505$ & $361$\\
+\bottomrule
+\end{tabular}
+\caption{Maximal local budgets for Fermat polar divisors with isolated
+singularities (exact enumeration).}\label{tab:budget}
+\end{table}
+
+\section{Cone supports: polar and Jacobian divisors do carry classes}\label{sec:cones}
+
+Let $X_G=V(x_0^d+x_1^d+G(x_2,\dots,x_5))$ with $S_G=V(G)\subset\PP^3$ smooth
+(Fermat: $G=\sum_{i\ge2}x_i^d$). For each $\eta$ with $\eta^d=-1$, the hyperplane
+section $Y_\eta=X_G\cap\{x_0=\eta x_1\}$ is the cone over $S_G$ with vertex
+$v_\eta=(\eta,1,0,0,0,0)$. Let $\widetilde Y_\eta=\PP_{S_G}(\cO\oplus\cO(1))$ be
+its vertex blow-up, with maps $p:\widetilde Y_\eta\to S_G$ and
+$\pi:\widetilde Y_\eta\to X_G$. Define $\Cone_\eta=\pi_*p^*:H^2(S_G)\to H^4(X_G)$.
+
+\begin{theorem}[Cone formulas]\label{thm:cones}
+For $a,b\in\NS(S_G)_\QQ$ and $\eta\neq\eta'$:
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item $\Cone_\eta(a)\cdot\Cone_{\eta'}(b)=a\cdot b$;
+\item $\sum_{\eta^d=-1}\Cone_\eta(a)=(a\cdot h_S)\,h^2$;
+\item $\Cone_\eta(a)\cdot\Cone_\eta(b)=(a\cdot h_S)(b\cdot h_S)-(d-1)\,a\cdot b$.
+\end{enumerate}
+Consequently $\Cone_\eta$ is injective on $\NS(S_G)_\QQ$, and
+\[
+\dim S(D_{v})_{\Hdg}^{\circ}=\rho(S_G)-1,\qquad
+\dim S\bigl(X_G\cap V(x_0^d+x_1^d)\bigr)_{\Hdg}^{\circ}=(d-1)\bigl(\rho(S_G)-1\bigr),
+\]
+where $D_v$ is the polar divisor with centre $v_\eta$.
+\end{theorem}
+
+\begin{proof}
+(i) Take curves $A,B\subset S_G$ meeting transversally (moving lemma). We have
+$\Cone_\eta(A)\cap\Cone_{\eta'}(B)\subset\{x_0=x_1=0\}$, which meets the cones in
+$A$ and $B$. At $q\in A\cap B$ the tangent spaces span
+$T_qA+T_qB+\CC v_\eta+\CC v_{\eta'}$, which has dimension $4$, so the
+intersection is transverse. (ii) For a curve $A$, the join
+$\mathrm{Join}(M,A)$ of $A$ with the line $M=V(x_2,\dots,x_5)$ is a threefold of
+degree $\deg A$. On it $F$ restricts to $x_0^d+x_1^d$, which has distinct linear
+factors. Hence the proper intersection $X_G\cdot\mathrm{Join}(M,A)$ is the
+reduced cycle $\sum_\eta\Cone_\eta(A)$, whose class is $\deg(A)\,h^2$ by
+\cite{Ful98}. (iii) Pair (ii) with $\Cone_\eta(b)$, using (i) and
+$\Cone_\eta(b)\cdot h^2=b\cdot h_S$. If $\Cone_\eta(a)=0$ then (i) gives $a\cdot
+b=0$ for all $b$, so $a=0$ by the Hodge index theorem. For the upper bound,
+$S(Y_\eta)_{\Hdg}$ is the image of $\NS(\widetilde Y_\eta)=p^*\NS(S_G)\oplus\QQ
+\pi^*h$. The polar $\partial_{v_\eta}F\propto\eta x_0^{d-1}+x_1^{d-1}$ splits
+into $Y_\eta$ and $d-2$ smooth hyperplane sections, which contribute only $\QQ
+h^2$. For the Jacobian divisor, take the Gram matrix of $\bigoplus_\eta
+\Cone_\eta(\NS)$. It is $I_d\otimes(B-G)+J_d\otimes G$, with
+$B+(d-1)G=hh^{\mathsf T}$ of rank $1$ and $B-G=hh^{\mathsf T}-dG$ of rank
+$\rho-1$. Its rank is therefore $1+(d-1)(\rho-1)$.
+\end{proof}
+
+\begin{lemma}[Galois]\label{lem:galois}
+For $d\in\{4,6\}$, $\rho(S_d)=h^{1,1}(S_d)$, which is $20$ and $86$. On
+$X_6^{\mathrm F}$ every class in $H^{2,2}$ is a complex combination of Hodge
+classes, so $\dim\Hdg^{2,2}=1752$.
+\end{lemma}
+
+\begin{proof}
+The group $G_d=\mu_d^{6}/\mu_d$ acts, and by Griffiths' residue each character
+$\beta$ (with $\beta_i\in[1,d-1]$ and $\sum\beta_i\equiv0$) occurs once, in the
+eigenline of $x^{\beta-1}$, inside a single $H^{p,q}$. A Galois orbit of
+characters spans a $\QQ$-subspace. For $d\in\{4,6\}$ the orbits are
+$\{\beta,-\beta\}$, and complex conjugation exchanges the two eigenlines and
+preserves $H^{p,p}$ (Shioda \cite{Shi79}). The same holds for $S_d$.
+\end{proof}
+
+For $d=3,4,5$ the $3d^2$ lines span ranks $7,20,37$, which equal $\rho(S_d)$
+(for $d=5$ the lines generate $\NS$ \cite{SSvL}). For $d=6$ the lines span only
+rank $62<86$. All Gram identities of Theorem~\ref{thm:cones} were checked
+entrywise on the cone planes by exact union--find linear algebra. On
+$X_4^{\mathrm F}$ the full $192\times192$ cone-plane Gram has exact rank
+$58=1+3\cdot19$. Theorem~\ref{thm:cones} applied to $X_G$ gives a
+Noether--Lefschetz dichotomy: the cone mechanism yields $(d-1)(\rho(S_G)-1)$
+classes, which is zero for very general $G$.
+
+\section{Character obstructions on the Fermat sextic}\label{sec:chars}
+
+\begin{definition}\label{def:full}
+A class $\alpha\in H^{2,2}_{\circ}(X_6^{\mathrm F})$ is \emph{character-full} if
+its projection to each of the $1751$ eigenlines $V(\beta)$ is nonzero. The Griffiths
+functional of $\alpha$ on $R_F(12)$ has full monomial support exactly when
+$\alpha$ is character-full. The Stanley-type functional $x^m\mapsto
+12!/\prod(4-m_i)!$ of \cite{T6} is such a functional. A general rational Hodge
+class is character-full by Lemma~\ref{lem:galois}.
+\end{definition}
+
+\begin{lemma}\label{lem:torus}
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item If $D$ is $G_6$-invariant, $S(D)\otimes\CC$ is $\CC h^2$ plus a sum of
+eigenlines.
+\item \emph{(Torus lemma.)} If a connected group $T\subset PGL_6$ preserves $D$,
+then every $g\in T\cap\mathrm{Aut}(X)$ acts trivially on $S(D)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) follows from multiplicity one. (b) $g|_D$ is homotopic to $\mathrm{id}_D$
+inside $D$, and $\iota_*\circ g_*=\iota_*$ on $H_4(D)$.
+\end{proof}
+
+\begin{theorem}[planar-cone fibration]\label{thm:fibration}
+Let $\{0,\dots,5\}=I\sqcup K$ with $|I|=|K|=3$, and let $q(x_K)$ define a smooth
+plane curve $C\not\subset V(\lambda)$, where $\lambda=\sum_{K}x_k^6$. Put
+$D=X_6^{\mathrm F}\cap V(q)$. Then $\dim S(D)_{\Hdg}\le\rho(S_6)+1$. If
+$\lambda|_C$ has a zero of multiplicity prime to $6$, then $S(D)_{\Hdg}=\QQ h^2$.
+\end{theorem}
+
+\begin{proof}
+Blowing up $\Gamma=X\cap V(x_K)$ resolves the projection $X\dashrightarrow\PP^2$,
+$x\mapsto x_K$. The fibre over $u\in C$ is the sextic surface
+$\lambda(u)s^6+\sum_Iy_i^6=0$. These fibres are smooth for $\lambda(u)\neq0$ and
+are irreducible cones otherwise. Let $\widehat D\to C$ be a resolution. Its
+generic fibre is the Fermat surface $S$, with $q(S)=0$. So a divisor class
+trivial on the generic fibre is vertical. Vertical classes push forward into
+$\QQ h^2$: fibres are $X\cap\PP^3$, and exceptional divisors map to points or to
+$\Gamma$. Hence $\dim S(D)_{\Hdg}\le\dim\NS(S)^{\mathrm{mono}}+1$. A sixth root of
+$\lambda$ trivialises the family over a $\mu_6$-cover of $C^{\circ}$. The
+monodromy acts through $s\mapsto\zeta s$, and it is all of $\mu_6$ when some zero
+of $\lambda|_C$ has multiplicity prime to $6$. Finally
+$H^2(S,\QQ)^{\mu_6}=H^2(S/\mu_6)=H^2(\PP^2)=\QQ h_S$.
+\end{proof}
+
+\begin{theorem}[character obstructions]\label{thm:chars}
+A character-full class $\alpha$ on $X_6^{\mathrm F}$ is not supported on:
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item any polar divisor $D_c$ with $|\supp c|\le2$;
+\item any polar divisor $D_c$ with $|\supp c|=3$ such that $\lambda|_C$ has a zero
+of multiplicity prime to $6$, where $C=V(\sum_Ac_ix_i^5)$; for example
+$c=(1,1,1,0,0,0)$, where the $30$ intersection points are transverse;
+\item any $G_6$-invariant effective divisor of degree at most $6$. In particular
+it is not supported on any diagonal Jacobian sextic $X\cap V(\sum a_ix_i^6)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) $D_c$ is a union of hyperplane sections $x_a=tx_b$, of which at most one is
+a cone. So $S(D_c)\subseteq S(X\cap V(x_a^6+x_b^6))$. By the torus lemma (scaling
+$x_a,x_b$ preserves the join $V(x_a^6+x_b^6)\cap V(\sum_{\neq a,b}x^6)$), this
+space lies in the $425$ characters with $\beta_a+\beta_b\equiv0$. (ii) This is
+Theorem~\ref{thm:fibration} with $q$ a quintic. (iii) Forms that are
+semi-invariant modulo $F$ in degree $\le6$ are monomials or diagonal sextics (a
+direct enumeration). A monomial cuts out coordinate hyperplane sections, which
+are smooth. By Lemma~\ref{lem:torus}(a), a character-full $\alpha\in S(D)$ forces
+$\dim S(D)_{\Hdg}^{\circ}=1751$. Table~\ref{tab:diag} bounds this dimension for
+all ten level-set types of $a$ and shows it is always smaller.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+levels of $a$ & mechanism & bound on $\dim S_{\Hdg}^{\circ}$\\
+\midrule
+$(5,1),(4,1,1)$ & smooth hyperplane sections & $0$\\
+$(4,2)$ & six cones, torus lemma (exact) & $425$\\
+$(3,3)$ & join of Fermat curves, torus lemma & $200$\\
+$(3,2,1)$ & planar cone, $\lambda|_C=\mathrm{const}\cdot w^6$ & $86$\\
+$(3,1,1,1)$ & planar cone, $36$ transverse zeros & $0$\\
+$(2,2,2),(2,2,1,1),(2,1^4)$ & $18,12,6$ ordinary sextic points, $\nu=85$ & $1530,1020,510$\\
+$(1^6)$ & smooth & $0$\\
+\bottomrule
+\end{tabular}
+\caption{Diagonal Jacobian sextics $X\cap V(\sum a_ix_i^6)$ on $X_6^{\mathrm F}$.
+Every bound is below $1751$.}\label{tab:diag}
+\end{table}
+
+\begin{remark}[what survives]
+On $X_6^{\mathrm F}$ the remaining degree-$5$ candidates for character-full
+classes are polar divisors with $|\supp c|\ge4$. These have isolated
+Brieskorn--Pham singularities, with the budgets of Table~\ref{tab:budget}. The
+degenerate case of (ii) also remains. In degree $6$ the non-diagonal part of
+$J_F(6)\cong\mathfrak{gl}_6$ remains: $X\cap V(\sum A_{ij}x_j\partial_iF)$ is the
+locus where the linear vector field $A$ is tangent to $X$. The character
+$(1,1,4,4,4,4)$ splits as two zero-sum triples. Its eigenline is therefore
+compatible with the $(3,3)$ join divisor, in line with the criterion of
+\cite{Jum}. We do not prove that the $200$-dimensional bound is attained.
+\end{remark}
+
+\begin{remark}[moving kernels]
+The bounded-pole rank bound $b_e\le h_Y(e)$ of \cite{MK} gives, for a support $Y=X\cap V(G_{e'})$, the
+deficit $h_e-h_Y(e)=h_X(e-e')$. At $e=16$ this is $h_X(15)$, $h_X(11)$ and
+$h_X(10)$ for $e'=1,5,6$. The deficit depends only on $e'$. Therefore no counting
+criterion $r_e<h_e$ can tell apart the obstructed and unobstructed Jacobian
+divisors above; the obstructions are topological and come from the group action.
+\end{remark}
+
+\section{Sheaves, monads and rank-two walls}\label{sec:sheaves}
+
+On $X=X_6$ we have $c(T_X)=1+15h^2-70h^3+435h^4$, $\int h^4=6$ and
+$\chi(\cO_X)=2$. HRR reads
+\[
+\chi(E)=2r+\tfrac54\!\int\!\ch_2(E)h^2+\!\int\!\ch_4(E),\qquad
+\chi(E,E)=2r^2-\tfrac54\delta+\!\int\!\ch_4(E^\vee\!\otimes E),
+\]
+with $\Delta=2rc_2-(r-1)c_1^2$ and $\delta=\int\Delta h^2$. So $\chi(E)$ never
+sees $\ch_2(E)^{\circ}$. By Hodge--Riemann the intersection form is positive
+definite on $H^{2,2}\cap H^4(X,\mathbb R)$, so $\int\Delta^2\ge\delta^2/6$, with
+equality iff $\Delta^{\circ}=0$.
+
+\begin{proposition}[monads and minimal rank]\label{prop:monads}
+Every object in the triangulated hull of $\{\cO_X(a)\}$ has $\ch\in\QQ[h]$. This
+includes the cohomology of every monad whose terms are sums of line bundles, and
+every restriction from $\PP^5$. Any surface $S\subset X$ with $[S]^{\circ}\neq0$
+gives the torsion-free rank-$1$ sheaf $I_S$ with $\ch_2=-[S]$. Locally free
+sheaves need rank $r\ge2$, because $\mathrm{Pic}\,X=\ZZ h$.
+\end{proposition}
+
+\begin{theorem}[rank-two walls]\label{thm:rank2}
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item A rank-$2$ bundle $E$ with $c_2(E)^{\circ}\neq0$ exists iff $X$ contains a
+locally complete intersection surface $S$ with $\omega_S\cong\cO_S(k)$ and
+$[S]^{\circ}\neq0$. The bundle then has $c_1=kh$ and $c_2=[S]$.
+\item For such $E$, with $\gamma=c_2(E)^{\circ}$, we have
+$\chi(E,E)=8-\tfrac54\delta+\tfrac1{72}\delta^2+\tfrac43\int\gamma^2$, where
+$\delta=4\deg S-6k^2$.
+\item If $E$ is $\mu$-semistable then $\delta\ge0$ (Bogomolov \cite{Bog79}), i.e.\
+$\deg S\ge\tfrac32k^2$.
+\item If $E$ is simple and $\Ext^2(E,E)=0$, then $\int\gamma^2\le531/32$ and
+$|\delta-45|\le\sqrt{1593-96\int\gamma^2}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Use Hartshorne--Serre \cite{Arr07}: $H^2(X,\cO(-k))=0$, and conversely a
+general section of $E(m)$ vanishes on a subcanonical surface with the same
+primitive class. (ii) For rank $2$ with $c_3=c_4=0$,
+$\ch(E^\vee\otimes E)=4-\Delta+\Delta^2/12$. Split
+$\Delta=\tfrac\delta6h^2+4\gamma$. (iv) Serre duality gives
+$\chi=2-2\,\mathrm{ext}^1+\mathrm{ext}^2$, so $\Ext^2=0$ forces $\chi(E,E)\le2$.
+The resulting quadratic in $\delta$ has a real solution only if the stated
+inequality holds.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+$S$ & $k$ & $\deg$ & $S^2$ & $\int\gamma^2$ & $\delta$ & $\chi(E)$ & $\chi(E,E)$\\
+\midrule
+plane & $-3$ & $1$ & $21$ & $125/6$ & $-50$ & $57$ & $133$\\
+quadric & $-2$ & $2$ & $34$ & $100/3$ & $-16$ & $22$ & $76$\\
+cubic surface & $-1$ & $3$ & $39$ & $75/2$ & $6$ & $7$ & $51$\\
+$\mathrm{CI}(2,2)\subset\PP^4$ & $-1$ & $4$ & $56$ & $160/3$ & $10$ & $7$ & $68$\\
+quartic K3 & $0$ & $4$ & $36$ & $100/3$ & $16$ & $2$ & $36$\\
+K3, $\mathrm{CI}(2,3)$ & $0$ & $6$ & $66$ & $60$ & $24$ & $2$ & $66$\\
+K3, $\mathrm{CI}(2,2,2)$ & $0$ & $8$ & $96$ & $256/3$ & $32$ & $2$ & $96$\\
+\bottomrule
+\end{tabular}
+\caption{Serre bundles of subcanonical surfaces on a sextic fourfold containing
+them. Here $S^2=15\deg S+K_S^2-e(S)$ is the double-point formula.}\label{tab:rank2}
+\end{table}
+
+Table~\ref{tab:rank2} records the data. The plane and the quadric are
+Bogomolov-unstable, and every row violates the $\Ext^2=0$ wall; the smallest
+primitive square is the plane's, $125/6>531/32$. Two independent checks pass:
+$\chi(E)$ from HRR agrees with $2+\chi(\cO_X(k))-\chi(\cO_S)$, and residual pairs
+$S_k\cup S_{6-k}=X\cap\PP^3$ satisfy $S_k\cdot S_{6-k}=4k(k-6)$ symmetrically.
+So on any sextic containing a plane, the plane class cannot be the primitive
+$c_2$ of an unobstructed simple rank-$2$ bundle. Primitive classes must come from non-split terms. Favero and
+Kelly compute $\ch(\cdot)^{\circ}$ in $R_F$ from free resolutions \cite{FK}.
+
+\section{Verification and limitations}\label{sec:verify}
+
+\texttt{track8\_verify\_all.py} uses only the Python standard library and exits
+with status $0$ ($188$ checks). It verifies the Hodge numbers and
+Chern data, and the Euler identity on a random sextic. It brute-forces the polar
+singular loci (Theorem~\ref{thm:fermat-polar}) over $\mathbb F_{13}$ and
+$\mathbb F_{11}$ for $d=4,5,6$, and the diagonal singular loci. It computes
+$\mu$ and $\mu_1$, enumerates the zero-sum flats exactly, and computes the line
+ranks $7,20,37,62$. It checks the cone formulas entrywise and computes the
+character counts $425$ and $200$. It certifies the resultant for $c=(1,1,1)$
+(squarefree of degree $30$), enumerates the semi-invariant forms, and checks
+every rank-$2$ identity three ways. The script cannot certify the topological
+arguments (Lê--Ramanujam, Deligne, Hartshorne--Serre). Our use of the apolar
+containment of \cite{T7} is limited to motivation. All theorems here are proved without it.
+
+\paragraph{AI assistance.} This note was prepared with AI research assistance
+(literature lookup, computation and drafting). The author checked the arguments.
+Every bibliographic entry was checked against a publisher or arXiv record
+retrieved for this note.
+
+\begin{thebibliography}{99}\small
+\bibitem{AF59} A.~Andreotti, T.~Frankel, \emph{The Lefschetz theorem on
+hyperplane sections}, Ann. of Math. \textbf{69} (1959), no.~3, 713ff.,
+doi:10.2307/1970034.
+\bibitem{Arr07} E.~Arrondo, \emph{A home-made Hartshorne--Serre correspondence},
+Rev. Mat. Complut. \textbf{20} (2007), no.~2, doi:10.5209/rev\_rema.2007.v20.n2.16502.
+\bibitem{Bog79} F.~A.~Bogomolov, \emph{Holomorphic tensors and vector bundles on
+projective varieties}, Math. USSR-Izv. \textbf{13} (1979), no.~3, 499--555.
+\bibitem{Bri66} E.~Brieskorn, \emph{Beispiele zur Differentialtopologie von
+Singularit\"aten}, Invent. Math. \textbf{2} (1966), 1--14.
+\bibitem{Del71} P.~Deligne, \emph{Th\'eorie de Hodge II}, Publ. Math. IH\'ES
+\textbf{40} (1971), 5--57.
+\bibitem{Del74} P.~Deligne, \emph{Th\'eorie de Hodge III}, Publ. Math. IH\'ES
+\textbf{44} (1974), 5--77.
+\bibitem{FK} D.~Favero, T.~L.~Kelly, \emph{The Chern character of a coherent
+sheaf on a smooth projective hypersurface}, arXiv:2609.12759.
+\bibitem{Ful98} W.~Fulton, \emph{Intersection Theory}, 2nd ed., Springer, 1998,
+doi:10.1007/978-1-4612-1700-8.
+\bibitem{Gri69a} P.~A.~Griffiths, \emph{On the periods of certain rational
+integrals: I}, Ann. of Math. \textbf{90} (1969), no.~3, 460ff.
+\bibitem{Gri69b} P.~A.~Griffiths, \emph{On the periods of certain rational
+integrals: II}, Ann. of Math. \textbf{90} (1969), no.~3, 496ff.
+\bibitem{Jum} R.~Jumagulov, \emph{The Hodge conjecture for Fermat fourfolds of
+odd degree at most 199}, arXiv:2608.18134.
+\bibitem{LR76} L\^e D\~ung Tr\'ang, C.~P.~Ramanujam, \emph{The invariance of
+Milnor's number implies the invariance of the topological type}, Amer. J. Math.
+\textbf{98} (1976), no.~1, 67ff.
+\bibitem{Mil68} J.~Milnor, \emph{Singular Points of Complex Hypersurfaces},
+Ann. of Math. Stud. 61, Princeton Univ. Press, doi:10.1515/9781400881819.
+\bibitem{MO70} J.~Milnor, P.~Orlik, \emph{Isolated singularities defined by
+weighted homogeneous polynomials}, Topology \textbf{9} (1970), no.~4, 385--393.
+\bibitem{MMRV} M.~Miranda, H.~Movasati, L.~Rufino, R.~Villaflor, \emph{Lengths of
+Hodge characters in Fermat varieties}, arXiv:2609.27301.
+\bibitem{SSvL} M.~Sch\"utt, T.~Shioda, R.~van Luijk, \emph{Lines on Fermat
+surfaces}, J. Number Theory \textbf{130} (2010), no.~9, 1939--1963.
+\bibitem{T6} X.~Butler, \emph{The Calabi--Yau sextic fourfold frontier:
+polar--Euler bounds, linear-in-degree Thomas obstructions, and rigid Hodge
+loci}, preprint, 2026.
+\bibitem{T7} X.~Butler, \emph{Non-isolated singular divisors on even-dimensional
+hypersurfaces: universal apolar containment, symbolic-square obstructions, and
+curve-singular no-go theorems}, preprint, 2026.
+\bibitem{MK} \emph{Can the Hodge condition force a moving kernel?}, private
+research draft, 2026.
+\bibitem{Shi79} T.~Shioda, \emph{The Hodge conjecture for Fermat varieties},
+Math. Ann. \textbf{245} (1979), no.~2, 175--184.
+\end{thebibliography}
+
+\end{document}

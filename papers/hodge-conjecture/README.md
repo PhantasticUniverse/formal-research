@@ -71,9 +71,9 @@ This directory collects our Hodge Conjecture work in one place for collaborators
 - **Track README:** [sextic-thomas-degree-bounds/README.md](sextic-thomas-degree-bounds/README.md)
 - **Summary of main results (exact rational symbolic verification passing):**
   1. **Closed-Form Lefschetz-Pencil Polar–Euler Identity (Theorem 2.1):** For every divisor $D = X_d \cap V(G_e)$ ($e \ge 1$) with isolated singularities on a smooth hypersurface $X_d \subset \mathbb{P}^{2m+1}$ ($m \ge 2$), proves $\sum_i (\mu_{x_i}(D) + \mu'_{x_i}(D \cap H_{x_i})) + N_{\mathrm{crit}} = \Phi_{2m}(d,e) := d e \sum_{j=0}^{2m-1} (d-1)^j (e-1)^{2m-1-j}$ (verified across all `216` triples), giving $|\mathrm{Sing}(D)| \le 
-rac{1}{2}\Phi_{2m}(d,e)$ (nodal) and $	au(D) + |\mathrm{Sing}(D)| \le \Phi_{2m}(d,e)$ (arbitrary isolated singularities).
+rac{1}{2}\Phi_{2m}(d,e)$ (nodal) and $\tau(D) + |\mathrm{Sing}(D)| \le \Phi_{2m}(d,e)$ (arbitrary isolated singularities).
   2. **Triple Phase Transition & Rigid Algebraic Hodge Locus on Calabi–Yau Sextic $X_6 \subset \mathbb{P}^5$ (Theorem 3.1):** Shows three independent thresholds cross zero simultaneously at $d = 6$: Conte–Murre conic uniruledness ($10 - 2d = -2$), moduli-vs.-obstruction excess ($\dim R_G(d) - h^{3,1}(X_d) = 0$), and the elementary polar–Euler nodal bound (`426 > 375 = Phi_4(6,1)/2`). Certifies over exact $\mathbb{Q}$ (`det != 0 mod 1000003, 1000033`) that the Shioda-algebraic Stanley class $\Sigma_{\mathrm{SL}} = (x_0 + \dots + x_5)^{12}$ on Fermat $X_6$ has a zero-dimensional rigid Hodge locus ($K_6(\Sigma_{\mathrm{SL}}) = 0$, zero IVHS/Gauss–Manin prolongations), fixed-support Hilbert floor $h_{\mathrm{supp}(Z)}(6) \ge 426$ (leaving $\le 36 = \dim \mathrm{GL}_6$ defining sextics — zero nontrivial fixed-support host deformations), and elementary $e \ge 2$ nodal Thomas bound.
-  3. **Unconditional Linear-in-$d$ Degree Lower Bounds & Quadratic Moving-Line Span Degrees (Theorem 4.1 & Corollary 4.2):** Proves $e_{\min}^{\mathrm{nodal}}(d) \ge lpha_{2m}^{\mathrm{nodal}} d - O(1)$ ($0.10988 < lpha_4^{\mathrm{nodal}} < 0.10990$) and $e_{\min}^{\mathrm{iso}}(d) \ge lpha_{2m}^{\mathrm{iso}} d - O(1)$ ($0.05813 < lpha_4^{\mathrm{iso}} < 0.05814$), with exact first-forcing degrees on fourfolds (`e >= 2` at `d = 6/14`, `e >= 3` at `d = 16/32`, `e >= 4` at `d = 24/48`, `e >= 5` at `d = 34/66`, `e >= 6` at `d = 44/84`), forcing quadratic-in-$d$ moving-line spanning degree ($pprox 0.549\,d^2$ on fourfolds) unless $D$ carries non-isolated singularities ($\dim \mathrm{Sing}(D) \ge 1$).
+  3. **Unconditional Linear-in-$d$ Degree Lower Bounds & Quadratic Moving-Line Span Degrees (Theorem 4.1 & Corollary 4.2):** Proves $e_{\min}^{\mathrm{nodal}}(d) \ge \alpha_{2m}^{\mathrm{nodal}} d - O(1)$ ($0.10988 < \alpha_4^{\mathrm{nodal}} < 0.10990$) and $e_{\min}^{\mathrm{iso}}(d) \ge \alpha_{2m}^{\mathrm{iso}} d - O(1)$ ($0.05813 < \alpha_4^{\mathrm{iso}} < 0.05814$), with exact first-forcing degrees on fourfolds (`e >= 2` at `d = 6/14`, `e >= 3` at `d = 16/32`, `e >= 4` at `d = 24/48`, `e >= 5` at `d = 34/66`, `e >= 6` at `d = 44/84`), forcing quadratic-in-$d$ moving-line spanning degree ($\approx 0.549\,d^2$ on fourfolds) unless $D$ carries non-isolated singularities ($\dim \mathrm{Sing}(D) \ge 1$).
 
 ### 1.7 Non-Isolated Singular Divisors, Universal Apolar Containment, and Ambient Symbolic-Square Obstructions
 
@@ -86,13 +86,24 @@ rac{1}{2}\Phi_{2m}(d,e)$ (nodal) and $	au(D) + |\mathrm{Sing}(D)| \le \Phi_{2m}(
   2. **Ambient Symbolic-Square Rigidity & Waldschmidt Contrast (Theorem 3.1):** Proves $G_e \in I_{W_{\ge 1}}^{(2)}(e)$ for $1 \le e < d$, contrasts with the strict Waldschmidt drop on the Veronese surface ($\det M \in I_V^{(2)}(3)$), pushes surface-singular supporting divisors to $e_{\mathrm{surf}}^{\mathrm{sing}}(\alpha_{\mathrm{SL}}) \ge d$ ($e \ge 6$ on $X_6$), and proves Fermat mixed-partial rigidity forces **$e_{\mathrm{surf}}^{\mathrm{amb}}(\alpha_{\mathrm{SL}}) \ge d + 1$ ($e \ge 7$ on Fermat $X_6$)**.
   3. **Curve-Singular No-Go & Exact Sharpness (Theorem 4.1 & Proposition 4.2):** Proves any divisor $D = X_d \cap V(G_e)$ whose Tjurina singular scheme satisfies $\dim \mathrm{Bs}(H^0(X_d, I_W(\lfloor e/2 \rfloor))) < m$ supports zero primitive $(m,m)$-classes ($S(|D|) = \mathbb{Q} h^m$), verified over exact $\mathbb{Q}$ on lines and plane conics in $\mathbb{P}^5$.
 
+### 1.8 Polar and Jacobian Divisors on the Sextic Fourfold: Cone Supports, Character Obstructions, and Rank-Two Walls
+
+- **Preprint (PDF):** [sextic_jacobian_and_monad_frontier.pdf](sextic-jacobian-and-monad-frontier/sextic_jacobian_and_monad_frontier.pdf)
+- **LaTeX Source:** [sextic_jacobian_and_monad_frontier.tex](sextic-jacobian-and-monad-frontier/sextic_jacobian_and_monad_frontier.tex)
+- **Exact Verifier (stdlib Python 3, `188/188` checks, exit `0`):** [track8_verify_all.py](sextic-jacobian-and-monad-frontier/track8_verify_all.py)
+- **Track README:** [sextic-jacobian-and-monad-frontier/README.md](sextic-jacobian-and-monad-frontier/README.md)
+- **Summary of main results (`188/188` exact symbolic checks passing):**
+  1. **Polar Singularities & Cone-Plane Gram Geometry:** Verifies the Euler Hessian identity, exact finite-field singular-point counts for Fermat polar divisors ($d = 4, 5, 6$), Brieskorn–Pham Milnor/Hodge budgets across all zero-sum flats, and exact cone-plane lattice ranks (`58` on $X_4$, `145` on $X_5$, `306` on $X_6$, with exact `192 x 192` Gram rank `58` on Fermat $X_4$).
+  2. **Complete $G$-Semi-Invariant Degree $\le 6$ Classification on Fermat $X_6$:** Certifies primitive Hodge budgets across every partition type of $G$-semi-invariant forms of degree $\le 6$ on $X_6$ (cones `(4,2)` $\le 425$, Fermat-curve joins `(3,3)` $\le 200$, planar cones `(3,2,1)` $\le 86$, isolated `(2,2,2)` $\le 1530$, plus fibration transversality $\deg \mathrm{Res} = 30$, $\gcd(\mathrm{Res}, \mathrm{Res}') = 1$).
+  3. **Rank-2 Serre Walls & Moving-Kernel Deficits on $X_6$:** Computes exact HRR / Bogomolov / Serre invariants across subcanonical surfaces on $X_6$ (plane, quadric, cubic, $\mathrm{dP}_4$, quartic K3, $\mathrm{CI}(2,3)$ K3, $\mathrm{CI}(2,2,2)$ K3) and moving-kernel Hilbert-function deficits at $e = 6, 10, 16$.
+
 *(Additional verified Hodge tracks and newly closed Lean 4 PRs will be added to this hub as they land.)*
 
 ---
 
 ## 2. Machine-Checked Lean 4 Closes on `wp-hodge-conjecture`
 
-All 14 formalizations below are verified in Lean 4 + Mathlib with standard axioms `[propext, Classical.choice, Quot.sound]` only, zero `sorry`, and green upstream CI on `lefttosolve2/open-math-agents`:
+All 15 formalizations below are verified in Lean 4 + Mathlib with standard axioms `[propext, Classical.choice, Quot.sound]` only, zero `sorry`, and green upstream CI on `lefttosolve2/open-math-agents`:
 
 | Upstream PR | OMA Node (`wp-hodge-conjecture.*`) | Mathematical Result | CI Status |
 | :--- | :--- | :--- | :--- |
@@ -110,6 +121,7 @@ All 14 formalizations below are verified in Lean 4 + Mathlib with standard axiom
 | [#409961](https://github.com/lefttosolve2/open-math-agents/pull/409961) | `R1.H3.R1.H2.R3.H1.R1.H3` | Zero-scheme real-algebraic Noetherian stratification, primitive-element Steinitz Jacobian charts, and local normal-kill homotopy cancellation (closes entire `R1.H3.R1.H2.R3.H1` subtree with `H1` + `#409392`) | Green |
 | [#409978](https://github.com/lefttosolve2/open-math-agents/pull/409978) | `R3.H2.R3.H1.R1.H1.R1.H3.R1.H1` | Continuous neighborhood retraction onto arbitrary singular projective algebraic sets `ProjAlg n Z` (adapting `@jangsa`'s `R1.H3.R3.H2`; closes entire `R3.H2.R3.H1.R1.H1.R1.H3` subtree with `#409772`) | Green |
 | [#410381](https://github.com/lefttosolve2/open-math-agents/pull/410381) | `R3.H2.R1.H3.R3.H4.R1.H3.R1.H4.R1.H1.R1.H2` | Curve-pencil Galois correspondence & fundamental cycle (`30,715` lines): `π₁(CP¹)=1`, generic simply-branched pencils of every degree `r = t+2`, Elementary Chow's Theorem for smooth compact curves in `CP^N`, full `S_r` monodromy transitivity, Segre curve charts, punctured-surface collapse, Mayer–Vietoris local degree `+1`, and tubular smoothing | Green |
+| [#411189](https://github.com/lefttosolve2/open-math-agents/pull/411189) | `R3.H2.R1.H3.R2.H1.R1.H2.R1.H2.R2.H1` | Analyticity of algebraic hyperplane-section loci (`10,853` lines): compact normalized avoidance polynomials, retraction/prism incidence closedness, resultant-based continuous coordinate motions (including repeated roots, `l = 0`, `p = 0`, and singular sections), Noetherian induction, and projective elimination | Green |
 
 ---
 
