@@ -20,7 +20,8 @@ formal-research/
 │   ├── synthetic-riemann-roch-all-graphs/ # Universal Synthetic Riemann–Roch & Real Stability for all graphs (Lean 4.37.1 + PDF + verifier)
 │   ├── kato-main-conjecture-prime-two/    # Kato's cyclotomic main conjecture at p_2 = (2, [-1]-1) & parity gluing dichotomy (Lean 4.37.1 + PDF + verifier)
 │   ├── quartic-sextic-bsd-phases/         # Quartic & sextic individual twisted BSD coefficients & arithmetic phases (Lean 4.37.1 + PDF + verifier)
-│   └── two-copy-quantum-cloning-partial/  # Certified partial results & 13 zero-float verifiers for QCG_2^{\times 2} (PC-90170)
+│   ├── two-copy-quantum-cloning-partial/  # Certified partial results & 13 zero-float verifiers for QCG_2^{\times 2} (PC-90170)
+│   └── hodge-conjecture/                    # Unified Hodge Conjecture hub (Markman–Weil n >= 4 preprint + verifier + 8 Lean 4 closes)
 ├── libraries/
 │   ├── congruent-number/         # Standalone Lean 4.33.1 congruent-number descent & j=1728 local-polynomial library
 │   ├── stepanov-elliptic/        # Standalone Lean 4.33.1 Stepanov 1969 polynomial-method point-counting library (13√ℓ)
@@ -54,7 +55,7 @@ formal-research/
 │   ├── burdzy-percolation-dimension-planar-brownian-trace.md
 │   ├── wpc-k-server-conjecture.md
 │   └── wpc-smale-6-central-configurations.md
-├── CONTENTS.md                   # Complete annotated index of all 37 audited items
+├── CONTENTS.md                   # Complete annotated index of all 38 audited items
 └── .github/workflows/verify.yml  # CI: hygiene, Lean 4 build & axiom audit, physics verification
 ```
 

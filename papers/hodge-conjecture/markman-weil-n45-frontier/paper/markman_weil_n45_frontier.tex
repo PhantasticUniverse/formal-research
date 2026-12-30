@@ -1,0 +1,576 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\ch}{ch}
+\DeclareMathOperator{\td}{td}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Pic}{Pic}
+\DeclareMathOperator{\NS}{NS}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Spin}{Spin}
+\DeclareMathOperator{\Hg}{Hg}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\ob}{ob}
+\DeclareMathOperator{\ev}{ev}
+\DeclareMathOperator{\Supp}{Supp}
+\DeclareMathOperator{\codim}{codim}
+\DeclareMathOperator{\gr}{gr}
+\DeclareMathOperator{\HH}{HH}
+\DeclareMathOperator{\HT}{HT}
+\DeclareMathOperator{\CH}{CH}
+\DeclareMathOperator{\Coh}{Coh}
+\DeclareMathOperator{\sech}{sech}
+
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cEnd}{\mathcal{E}\!nd}
+\newcommand{\cExt}{\mathcal{E}\!xt}
+\newcommand{\cHom}{\mathcal{H}\!om}
+\newcommand{\cH}{\mathcal{H}}
+
+\title{\bfseries The Markman--Weil Frontier for Abelian Varieties of Dimension \texorpdfstring{$n \ge 4$}{n >= 4}: Cohomological, Schottky--Prym, and Fourier--Mukai Obstructions to \texorpdfstring{$K$}{K}-Secant Objects}
+\author{Xavier Butler}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In \cite{Markman2025}, E.~Markman proved the algebraicity of Hodge--Weil classes on split-discriminant abelian sixfolds of Weil type by transporting $K$-secant sheaves on abelian threefolds via Orlov's derived equivalence and the Buchweitz--Flenner semiregularity theorem, thereby settling the Hodge conjecture for all abelian fourfolds. The natural next frontier consists of general-discriminant Weil sixfolds and higher-dimensional Weil $2n$-folds ($n \ge 4$).
+
+In this paper, we map the complete cohomological, moduli-theoretic, and Fourier--Mukai landscape of Markman's $K$-secant program in dimensions $n \ge 4$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item We show that the index-$2$ unitary reflection group $S^{\pm}U(2n) \supset SU(2n)$ preserves the full graded cohomology ring and all small diagonals of a Weil abelian $2n$-fold while cutting out an invariant subalgebra of asymptotic density $1/2$ that misses the Weil classes, explaining why derived-category secant objects are structurally required.
+\item At $n = 4$, we prove a universal no-go theorem (Theorem~\ref{thm:n4-nogo}): positive Euler characteristic $\chi(F,F) > 0$ forces $\dim \Ext^2(F,F)^G \ge 15 > 12 = \rk(\ob_F)$ for every simple $G$-equivariant $K$-secant object $F$ in any Bridgeland heart and every finite translation group $G$, universally obstructing Hochschild surjectivity.
+\item Skipping to odd dimension $n = 5$ (Theorem~\ref{thm:n5-escape}) restores $\chi(F,F) = 0$ identically while degenerating via Schoen's construction to \emph{both} all Weil sixfolds and all Weil eightfolds of arbitrary discriminant.
+\item At $n = 5$, we establish sharp obstructions against ideal sheaves (Theorem~\ref{thm:orbit-ratio}), product extensions, every standard vector-bundle atlas (Theorem~\ref{thm:bundle-atlas}), and all Jacobian $W_k$-sheaves via a Schottky--semiregularity wall (Theorem~\ref{thm:schottky-wall}), isolating $n = 5$ as the unique dimension $n \ge 4$ where $\chi(F,F) = 0$ and the Donagi--Smith Prym map $\cP_6 : \cR_6 \to \cA_5$ is dominant.
+\item Using two distinct Donagi--Smith Prym representations of a general principally polarized abelian fivefold $(X^5,\Xi)$, we construct the first $\cA_5$-universal, zero-excess $\QQ(\sqrt{-7})$-secant coherent sheaf $F = e_* I_{V^2_p \sqcup C'_1 \sqcup C'_2 / \Xi}(\Theta/2)$ (Theorem~\ref{thm:prym-sheaf}), and then prove via codimension-$4$ local-cohomology purity that its curve normal bundles obstruct semiregularity with $\dim\ker(\sigma_F|_{\Ext^2(F,F)^G}) \ge 12$ (Theorem~\ref{thm:curve-obstruction}).
+\item This isolates a single surviving candidate at $n = 5$: a curve-free, $\cA_5$-deformable rank-$2$ vector bundle $F$ on $(X^5,\Theta)$ with $c_1(F)=0$, $c_2(F)=d\Theta^2$ (which automatically satisfies $\ch(F) = 2\cos(\sqrt{d}\Theta)$ in every dimension $n \ge 2$, Theorem~\ref{thm:rank2-universal}). We determine its exact Schwarzenberger spectrum ($d \in \ZZ_{>0}$ for $c_1=0$; $d_{\mathrm{eff}}=(4k-1)/4$ for $c_1=\Theta$), prove direct-liaison, Yau, and $E\times B^4$ spectral-cover Lefschetz obstructions, and establish the Mandatory Codimension-$1$ Fourier--Mukai Jump-Divisor Theorem (Theorem~\ref{thm:fm-jump}): every slope-stable such bundle must carry ample codimension-$1$ jump divisors $D_F \ge d^2\Theta$ in $V^1(F)$ and $D_{\mathrm{ext}} \ge 16d^2\Theta$ in $V^1(\cEnd_0(F))$.
+\end{enumerate}
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 14C30 (Primary), 14K22, 14F08, 14H40, 14J60 (Secondary).
+
+\section{Introduction}
+
+Let $A$ be a complex abelian $2n$-fold of Weil type with respect to an imaginary quadratic field $K = \QQ(\sqrt{-d})$ ($d \in \ZZ_{>0}$), meaning that $K$ embeds into $\End_{\QQ}(A)$ so that the two eigenspaces of $\sqrt{-d}$ on $H^{1,0}(A)$ each have dimension $n$ \cite{Weil1980,vanGeemen1994}. Its middle cohomology contains a $2$-dimensional rational Hodge subspace $W_K \subset H^{n,n}(A,\QQ)$ of Hodge--Weil classes that are orthogonal to the subring generated by divisors for a general point in the $n^2$-dimensional moduli space $\cM^{(2n)}_{K,\delta}$ of polarized Weil $2n$-folds of discriminant $\delta \in \QQ^\times / N_{K/\QQ}(K^\times)$.
+
+In a landmark paper \cite{Markman2025}, E.~Markman introduced $K$-secant sheaves $F \in D^b(X)$ on a principally polarized abelian $n$-fold $(X,\Theta)$---objects whose Chern character $\ch(F)$ lies in a rational $2$-plane $P \subset H^{\mathrm{even}}(X,\QQ)$ intersecting the spinor variety $\mathbb{S}^+ \subset \PP(H^{\mathrm{even}}(X,K))$ in a conjugate pair of $K$-rational pure spinors $\exp(\pm\sqrt{-d}\,\Theta)$. Applying Orlov's derived equivalence $\Phi : D^b(X \times X) \xrightarrow{\sim} D^b(X \times \widehat{X})$ \cite{Orlov2002} to $F_1^\vee \boxtimes F_2$ yields an object $E \in D^b(X \times \widehat{X})$ whose normalized characteristic class $\kappa(E) = \exp(-c_1(E)/\rk(E))\ch(E)$ is $\Spin(V)_P$-invariant and projects nontrivially onto $W_K$ on the split-discriminant $(-1)^n$ Weil moduli space $\cM^{(2n)}_{K,(-1)^n}$. When $n = 3$, Markman constructed explicit $G$-equivariant $K$-secant ideal sheaves on Jacobians of genus-$3$ curves, proved surjectivity of the Hochschild obstruction map $\ob_F : \HT^2(X) \to \Ext^2(F,F)^G$ (\cite[Lemma~8.3.4]{Markman2025}), and deduced algebraicity of $W_K$ on $\cM^{(6)}_{K,-1}$ via Buchweitz--Flenner semiregularity \cite{BuchweitzFlenner2003}. Combined with Schoen's degeneration \cite{Schoen1988,Schoen1998} and Moonen--Zarhin \cite{MoonenZarhin1999}, this completed the Hodge conjecture for all abelian fourfolds.
+
+Two major open cases immediately emerge:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item abelian sixfolds of Weil type of \emph{general discriminant} $\delta \notin -N_{K/\QQ}(K^\times)$; and
+\item abelian $2n$-folds of Weil type in dimension $2n \ge 8$ ($n \ge 4$).
+\end{enumerate}
+Since Markman's spinor and Orlov machinery operates uniformly for every $n \ge 2$, it is natural to ask whether $K$-secant sheaves at $n = 4$ or $n = 5$ extend his proof to general-discriminant Weil sixfolds and Weil eightfolds. The purpose of this paper is to give a complete, quantitative answer.
+
+\subsection*{Organization and Main Results}
+Section~\ref{sec:reflection} places the problem in its Tannakian context, showing that an index-$2$ unitary reflection group $S^{\pm}U(2n) \supset SU(2n)$ preserves the entire cohomology ring and all small diagonals on $A^m$ while hiding $W_K$ behind an invariant subalgebra of asymptotic density $1/2$ (Theorem~\ref{thm:reflection}). Section~\ref{sec:n4-n5} establishes the parity dichotomy: at $n = 4$, positive Riemann--Roch Euler characteristic universally obstructs Markman's Hochschild-surjectivity criterion for every finite group $G$ and every Bridgeland-heart object (Theorem~\ref{thm:n4-nogo}), whereas skipping to $n = 5$ restores $\chi(F,F)=0$ identically and dominates both Weil sixfolds and Weil eightfolds of all discriminants via Schoen's embeddings (Theorem~\ref{thm:n5-escape}).
+
+Sections~\ref{sec:ideal-jac}--\ref{sec:rank2} then systematically test every geometric construction at $n = 5$. Section~\ref{sec:ideal-jac} proves the Orbit-Ratio Obstruction for ideal sheaves (Theorem~\ref{thm:orbit-ratio}), obstructs product extensions on $B^3 \times S^2$, and constructs explicit $\QQ(\sqrt{-d})$-secant sheaves on genus-$5$ Jacobians for all $d \ge 3$ (Theorem~\ref{thm:jac-sheaves}). Section~\ref{sec:schottky-prym} proves the Schottky--Semiregularity Obstruction killing all Jacobian $W_k$-sheaves at $n \ge 4$ (Theorem~\ref{thm:schottky-wall}), constructs the first $\cA_5$-universal, zero-excess $\QQ(\sqrt{-7})$-secant coherent sheaf via two Donagi--Smith Pryms (Theorem~\ref{thm:prym-sheaf}), and proves that its curve normal bundles obstruct semiregularity by codimension-$4$ local-cohomology purity (Theorem~\ref{thm:curve-obstruction}). Finally, Section~\ref{sec:rank2} analyzes the sole surviving candidate---a curve-free rank-$2$ vector bundle $F$ on $(X^5,\Theta)$ with $c_1=0, c_2=d\Theta^2$---establishing its universal secant identity (Theorem~\ref{thm:rank2-universal}), ruling out every classical vector-bundle atlas (Theorem~\ref{thm:bundle-atlas}), determining exact Schwarzenberger, Yau, liaison, and $E \times B^4$ spectral-cover constraints (Propositions~\ref{prop:schwarzenberger}--\ref{prop:spectral-cover}), and proving the Mandatory Codimension-$1$ Fourier--Mukai Jump-Divisor Theorem (Theorem~\ref{thm:fm-jump}).
+
+Every exact algebraic, cohomological, Chern-character, and Hirzebruch--Riemann--Roch identity in this paper is independently verified in exact rational arithmetic by the accompanying deterministic Python script \texttt{verify\_all\_phases.py}.
+
+\section{The Index-2 Hodge-Group Reflection Barrier}\label{sec:reflection}
+
+Before turning to derived categories, we explain structurally why cohomology-ring operations on powers $A^m$ alone cannot detect Weil classes without an external symmetry-breaking geometric construction.
+
+\begin{theorem}[Index-$2$ Hodge-Group Reflection Obstruction]\label{thm:reflection}
+Let $X$ be a connected smooth projective complex variety of dimension $2m > 0$ with Hodge group $G = \Hg(X) \subset \mathrm{GL}(H^*(X,\QQ))$. Suppose there exists a graded ring automorphism $\tau \in \Aut_{\mathrm{ring}}(H^*(X,\QQ), h, c_\bullet)$ preserving Poincar\'e duality, the polarization $h$, and all Chern classes $c_i(T_X)$, such that $\tau$ normalizes $G$, $\tau^2 \in G$, and $\tau$ acts nontrivially on $H_1(X) := H^{2m}(X,\QQ)^G$. Set $\widetilde{G} = \langle G, \tau \rangle$ ($[\widetilde{G}:G] = 2$), $H_k(X) := H^{2mk}(X^k,\QQ)^G$, and $R_k := H_k(X)^{\widetilde{G}}$. Then $R_\bullet = \{R_k\}_{k \ge 1}$ is closed under all permutations, tensor products, projections, Poincar\'e contractions, all small diagonals $\Delta_r \subset X^r$, and all $\tau$-fixed Lefschetz and Chern classes, yet $R_1 \subsetneq H_1(X)$ and
+\begin{equation}\label{eq:half-density}
+\dim R_k = \frac{\dim H_k(X) + \Tr(\tau^{\otimes k} \mid H_k(X))}{2}, \qquad \lim_{k \to \infty} \frac{\dim R_k}{\dim H_k(X)} = \frac{1}{2}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Because $\tau$ is a graded ring automorphism preserving Poincar\'e duality, its diagonal action $\tau^{\otimes k}$ on $H^*(X^k,\QQ)$ fixes the class of every small diagonal $\Delta_r \subset X^r$, every projection pullback/pushforward, and every permutation operator. Since $\tau$ normalizes $G$ with $\tau^2 \in G$, the quotient $\widetilde{G}/G \cong \ZZ/2\ZZ$ acts on $H_k(X)$ with character averaging formula \eqref{eq:half-density}. Since $\tau$ acts nontrivially on $H_1(X)$, $R_1$ is a proper subspace of $H_1(X)$. The compact real form of $\widetilde{G}$ has two connected components with identical dimension to the compact real form of $G$; because $\tau$ is not the identity on $H^*(X,\CC)$, $|\Tr(\tau^{\otimes k} \mid H_k(X))| / \dim H_k(X) \to 0$ exponentially as $k \to \infty$, giving asymptotic density $1/2$.
+\end{proof}
+
+Two geometric realizations illustrate Theorem~\ref{thm:reflection} sharply:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=3pt]
+\item \emph{Smooth even quadric $Q_4 = \mathrm{Gr}(2,4)$:} Any reflection $\tau \in O(6) \setminus SO(6)$ swaps the two rulings $P \leftrightarrow Q$, fixes $1, h, h^2, h^3, h^4$, and negates $\alpha = P - h^2/2$. Writing $e_k$ for the dimension of the middle-degree tensor space avoiding the middle-degree factor of $Q_4$ in every slot, $\Tr(\tau^{\otimes k} \mid H_k(Q_4)) = e_k$ exactly. For $k = 1,\dots,6$, the triple $(\dim H_k(Q_4), e_k, \dim R_k)$ equals $(2,0,1)$, $(8,4,6)$, $(38,6,22)$, $(196,36,116)$, $(1052,100,576)$, and $(5774,430,3102)$, achieving exact equality $\dim R_k = (\dim H_k + e_k)/2$ for every $k \ge 1$.
+\item \emph{General Weil abelian $2n$-fold $A$ ($\Hg(A) = SU(2n)$):} Write $H^1(A,\CC) = W \oplus W^*$ with $W \cong \CC^{2n}$. The divisor-generated ring on $A^k$ is precisely the $U(2n)$-invariant (charge-$0$) subalgebra, whose density decays as $O(k^{-1/2}) \to 0$. The index-$2$ unitary reflection group
+\[
+S^{\pm}U(2n) := \{g \in U(2n) : \det g = \pm 1\}
+\]
+acts by graded ring automorphisms preserving $\omega$, $K$, the $(n,n)$-Hodge structure, and all small diagonals $\Delta_r$, fixing the even-charge subalgebra $H_k(A)^{S^{\pm}U(2n)}$ of density approaching $1/2$ while missing $W_K$ completely. On the nonidentity coset $S^{\pm}U(2n) \setminus SU(2n)$, the maximum total cohomology trace $\theta_{\max}(S^{\pm}U(2n))$ occurs at $g = e^{i\pi/(2n)} I_{2n}$ and equals
+\begin{equation}\label{eq:theta-max}
+\theta_{\max}(S^{\pm}U(2n)) = 2^{4n}\cos^{4n}\!\left(\frac{\pi}{4n}\right) < 2^{4n} - 2,
+\end{equation}
+giving $68 + 48\sqrt{2} \approx 135.882$ at $n = 2$ (out of $256$) and $(2+\sqrt{3})^6 = 1351 + 780\sqrt{3} \approx 2702.000$ at $n = 3$ (out of $4096$).
+\end{enumerate}
+
+In contrast, on a general Weil $2n$-fold with cyclic N\'eron--Severi group ($\NS(A) = \ZZ\omega$), no pure spinor (semihomogeneous vector bundle) can break $S^{\pm}U(2n)$ because its Chern character $r\exp(\mu\omega)$ lies in $\QQ[\omega] \subset H^*(A)^{U(2n)}$. Markman's breakthrough \cite{Markman2025} breaks $S^{\pm}U(2n)$ precisely by passing to a \emph{secant} to the spinor variety $\mathbb{S}^+$ inside $K_0(X \times \widehat{X})$---mixing even-charge rank $r \in H^0$ with odd-charge $w \in W_K \subset H^{2n}$---and transporting that sheaf across $\cM^{(2n)}_{K,(-1)^n}$ via semiregularity.
+
+\section{The Parity Dichotomy: Universal Obstruction at \texorpdfstring{$n = 4$}{n = 4} and the \texorpdfstring{$n = 5$}{n = 5} Escape Hatch}\label{sec:n4-n5}
+
+Let $(X,\Theta)$ be a principally polarized abelian $n$-fold ($n \ge 2$), $d \in \QQ_{>0}$, and $K = \QQ(\sqrt{-d})$. Following \cite[\S8.1]{Markman2025}, the rational $K$-secant plane $P(d) = \operatorname{span}_{\QQ}\{\alpha_n(d), \beta_n(d)\} \subset H^{\mathrm{even}}(X,\QQ)$ is spanned by the real and imaginary parts of $\exp(\sqrt{-d}\,\Theta)$:
+\begin{equation}\label{eq:alpha-beta}
+\alpha_n(d) := \sum_{j=0}^{\lfloor n/2 \rfloor} \frac{(-d)^j}{(2j)!}\,\Theta^{2j} = \cos(\sqrt{d}\,\Theta),
+\qquad
+\beta_n(d) := \sum_{j=0}^{\lfloor (n-1)/2 \rfloor} \frac{(-d)^j}{(2j+1)!}\,\Theta^{2j+1} = \frac{\sin(\sqrt{d}\,\Theta)}{\sqrt{d}}.
+\end{equation}
+More generally, scaling $\Theta$ by $q \in \QQ_{>0}$ and introducing Markman's parameter $\tau$ (\cite[\S8.1]{Markman2025}) gives $\ch(F) = a\alpha + b\beta \in P(d) \setminus \{0\}$. Let $\HT^i(X) = \bigoplus_{p+q=i} H^q(X, \bigwedge^p T_X)$ denote the Hochschild--Kostant--Rosenberg cohomology of $X$, and consider the commutative diagram (\cite[Lemma~8.3.4]{Markman2025}):
+\begin{equation}\label{eq:markman-diag}
+\HT^2(X) \xrightarrow{\;\ob_F\;} \Ext^2(F,F) \xrightarrow{\;\sigma_F\;} \bigoplus_{q=0}^{n-2} H^{q+2}(X, \Omega^q_X),
+\end{equation}
+where $\sigma_F \circ \ob_F(\xi) = \xi \lrcorner \ch(F)$ and $\sigma_F$ is the Buchweitz--Flenner semiregularity map \cite{BuchweitzFlenner2003}.
+
+\begin{lemma}[Exact Contraction Ranks and Euler Characteristics]\label{lem:ht-ranks}
+For every $n \ge 2$ and every nonzero vector $\ch(F) = a\alpha_n(d) + b\beta_n(d) \in P(d)$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item The contraction $(\,\cdot\,) \lrcorner \ch(F) : \HT^1(X) \to H^*(X,\CC)$ is injective of rank $2n$.
+\item On $\HT^2(X)$ ($\dim = \binom{2n}{2} = n(2n-1)$), the contraction $(\,\cdot\,) \lrcorner \ch(F)$ has exact rank $1$ for $n = 2$ and exact rank $n(n-1)$ for all $n \ge 3$, with kernel of dimension $n^2$ for all $n \ge 3$.
+\item By Hirzebruch--Riemann--Roch ($\td(X) = 1$, $\Theta^n = n!$), the Euler characteristic $\chi(F,F) = \int_X \ch(F^\vee)\ch(F)$ equals
+\begin{equation}\label{eq:chi-ff}
+\chi(F,F) = \begin{cases}
+0 & \text{if $n$ is odd,} \\
+(-1)^{n/2}\, 2^{n-1}\, d^{n/2 - 1} (a^2 d + b^2) & \text{if $n$ is even}
+\end{cases}
+\end{equation}
+for $q = \tau = 1$; in Markman's general normalization, even $n$ gives
+\[
+\chi(F,F) = (-1)^{n/2}\, 2^{n-1}\, d^{n/2-1} q^n \tau^{n-2}(a^2\tau^2 d + b^2).
+\]
+\end{enumerate}
+\end{lemma}
+
+Table~\ref{tab:dim-table} records the resulting invariants across dimensions $n = 2,\dots,6$, where the Buchweitz--Flenner target dimension on $X$ is $\sum_{q=0}^{n-2} \binom{n}{q}\binom{n}{q+2}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact Hochschild contraction ranks, Riemann--Roch Euler characteristics, and Buchweitz--Flenner target dimensions for a $K$-secant object $F$ on a ppav $(X^n, \Theta)$.}
+\label{tab:dim-table}
+\begin{tabular}{@{}rrrrrrrlr@{}}
+\toprule
+$n$ & $\dim A$ & $\dim \HT^1$ & $\rk(\lrcorner\ch)_1$ & $\dim \HT^2$ & $\dim\ker_2$ & $\rk(\lrcorner\ch)_2$ & $\chi(F,F)$ sign & BF Target \\
+\midrule
+2 & 4 & 4 & 4 & 6 & 5 & 1 & $< 0$ & 1 \\
+3 & 6 & 6 & 6 & 15 & 9 & 6 & $= 0$ (odd) & 6 \\
+4 & 8 & 8 & 8 & 28 & 16 & 12 & $> 0$ (even) & 28 \\
+5 & 10 & 10 & 10 & 45 & 25 & 20 & $= 0$ (odd) & 120 \\
+6 & 12 & 12 & 12 & 66 & 36 & 30 & $< 0$ (even) & 495 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Universal No-Go for Hochschild Surjectivity at $n = 4$]\label{thm:n4-nogo}
+Let $(X^4, \Theta)$ be a principally polarized abelian fourfold, $K = \QQ(\sqrt{-d})$ ($d \in \ZZ_{>0}$), and $P(d)$ a rational $K$-secant plane. Let $G \subset X^4 \times \Pic^0(X^4)$ be any finite subgroup projecting isomorphically onto a translation subgroup $\bar{G} \subset X^4$, with \'etale quotient $q : X^4 \to Y = X^4 / \bar{G}$. Let $F \in D^b(X^4)$ be any simple $G$-equivariant $P(d)$-secant object in the heart of any Bridgeland stability condition on $D^b(X^4)$ (in particular, any simple $G$-equivariant coherent sheaf). Then:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item $\dim \Ext^1(F,F)^G \ge 8$ and $\chi_G(F,F) = \chi(F,F)/|\bar{G}| \in \ZZ_{>0}$.
+\item By Serre duality on the abelian fourfold $Y$,
+\begin{equation}\label{eq:ext2-lb-n4}
+\dim \Ext^2(F,F)^G = \chi_G(F,F) + 2\dim \Ext^1(F,F)^G - 2 \ge 1 + 16 - 2 = 15.
+\end{equation}
+\item Consequently, the Hochschild surjectivity criterion of \cite[Lemmas~8.3.4 and~9.3.2]{Markman2025} fails universally at $n = 4$: if $F$ is unobstructed to first order along all $16$ Weil moduli directions ($\ker\ob_F = \ker(\lrcorner\ch(F))$), then $\rk(\ob_F) = 12 < 15 \le \dim\Ext^2(F,F)^G$, so $\ob_F : \HT^2(X^4) \to \Ext^2(F,F)^G$ is never surjective (for any $d$, any $G$, and any $F$). Conversely, if $\ob_F$ is surjective, then $\dim\ker(\ob_F) \le 28 - 15 = 13 < 16$, so $F$ is obstructed to first order in at least $3$ Weil moduli directions.
+\item Even if one bypasses Hochschild surjectivity and asks directly for injectivity of the semiregularity map $\sigma_F : \Ext^2(F,F)^G \hookrightarrow \bigoplus_{q=0}^2 H^{q+2}(X^4,\Omega^q_{X^4})$ (whose target has dimension $28$), \eqref{eq:ext2-lb-n4} forces the sharp group-order lower bound
+\begin{equation}\label{eq:n4-group-bound}
+|\bar{G}| \ge \frac{\chi(F,F)}{14} = \frac{4}{7}\, d q^4 \tau^2 (a^2\tau^2 d + b^2).
+\end{equation}
+In particular, for $|\bar{G}| = 1$, direct semiregularity is impossible for all $d \ge 2$ when $q = \tau = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $F$ lies in the heart of a Bridgeland stability condition, $\Ext^{<0}(F,F)^G = 0$, and simplicity gives $\dim \Hom(F,F)^G = 1$. Because $\cEnd(F) = q^*\mathcal{A}$ descends to an untwisted complex on $Y = X^4/\bar{G}$, we have $\chi_G(F,F) = \chi(Y,\mathcal{A}) = \chi(F,F)/|\bar{G}| \in \ZZ$. By Lemma~\ref{lem:ht-ranks}(3), $\chi(F,F) > 0$ at $n = 4$, so $\chi_G(F,F) \ge 1$. By Huang's theorem \cite{Huang2021} and Lemma~\ref{lem:ht-ranks}(1), $\ev^1_F : \HT^1(X^4) \to \Ext^1(F,F)^G$ is injective, whence $\dim\Ext^1(F,F)^G \ge 8$. Serre duality on $Y$ ($\omega_Y \cong \cO_Y$) gives $\operatorname{ext}^0_G = \operatorname{ext}^4_G = 1$, $\operatorname{ext}^1_G = \operatorname{ext}^3_G$, and $\operatorname{ext}^{>4}_G = 0$, yielding \eqref{eq:ext2-lb-n4}. Comparing $15$ against $\rk(\lrcorner\ch(F)|_{\HT^2}) = 12$ from Lemma~\ref{lem:ht-ranks}(2) proves (3), and requiring $\dim\Ext^2(F,F)^G \le 28$ gives $\chi_G(F,F) \le 14$, i.e.~\eqref{eq:n4-group-bound}.
+\end{proof}
+
+Remarkably, the obstruction in Theorem~\ref{thm:n4-nogo} is specific to $n \equiv 0 \pmod{4}$ and disappears completely one dimension higher, which simultaneously dominates both open Weil cases.
+
+\begin{theorem}[The $n = 5$ Parity Escape Hatch]\label{thm:n5-escape}
+Let $K = \QQ(\sqrt{-d})$ be any imaginary quadratic field.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item \emph{(Schoen domination)} Let $(K^6, \Phi_6)$ be any signature-$(3,3)$ Hermitian space of discriminant $\delta_6 < 0$, and let $(K^8, \Phi_8)$ be any signature-$(4,4)$ Hermitian space of discriminant $\delta_8 > 0$. Then the orthogonal direct sums
+\[
+(K^6, \Phi_6) \oplus (K^2, \operatorname{diag}(1,-1)) \oplus (K^2, \operatorname{diag}(1, \delta_6^{-1}))
+\quad\text{and}\quad
+(K^8, \Phi_8) \oplus (K^2, \operatorname{diag}(1, -\delta_8^{-1}))
+\]
+both have signature $(5,5)$ and split discriminant $-1 = (-1)^5$. Hence, by Schoen's degeneration argument \cite{Schoen1988,Schoen1998}, algebraicity of Weil classes on split-discriminant Weil tenfolds ($\cM^{(10)}_{K,-1}$) implies the Hodge conjecture for \emph{all} Weil sixfolds and \emph{all} Weil eightfolds of every discriminant.
+\item \emph{(Riemann--Roch compatibility at $n = 5$)} For any $K$-secant object $F$ on a ppav fivefold $(X^5,\Theta)$, Lemma~\ref{lem:ht-ranks}(3) gives $\chi(F,F) = 0$ identically, and Serre duality on $Y = X^5/\bar{G}$ pairs $\operatorname{ext}^2_G = \operatorname{ext}^3_G$ with zero Riemann--Roch lower bound on $\dim\Ext^2(F,F)^G$. Hence Markman's Hochschild-surjectivity criterion ($\dim\Ext^1_G = 10$, $\dim\Ext^2_G = 20 = \rk(\ob_F)$) and direct semiregularity ($\dim\Ext^2_G \le 120$) are both fully compatible with Riemann--Roch and Serre duality at $n = 5$.
+\end{enumerate}
+\end{theorem}
+
+\section{Ideal Sheaves, Product Extensions, and Explicit Jacobian \texorpdfstring{$K$}{K}-Secant Sheaves at \texorpdfstring{$n = 5$}{n = 5}}\label{sec:ideal-jac}
+
+We now test whether Markman's $n = 3$ ideal-sheaf constructions (\cite[Examples~8.2.3 and~8.2.4]{Markman2025}) or product extensions on $B^3 \times S^2$ can be lifted to $n = 5$. Let $C$ be a Brill--Noether general smooth curve of genus $5$, $X^5 = \Pic^4(C)$, and $e : \Theta = W_4 \hookrightarrow X^5$ the theta divisor. By Macdonald's Chern polynomial for symmetric products \cite{Macdonald1962}, the smooth Abel--Jacobi loci $W_k \cong C^{(k)}$ ($0 \le k \le 3$) satisfy
+\begin{equation}\label{eq:macdonald-wk}
+\ch\bigl(\cO_{W_k}(\Theta)\bigr) = \sum_{j=5-k}^{5} \frac{\Theta^j}{j!} \qquad (0 \le k \le 4).
+\end{equation}
+
+\begin{theorem}[Orbit-Ratio Obstruction for Ideal Sheaves at $n = 5$]\label{thm:orbit-ratio}
+On $X^5 = \Pic^4(C)$, consider an ideal sheaf $I_Z(m\Theta)$ whose subscheme $Z$ is a generic union of $a_3$ translates of $W_3$, $a_2$ translates of $W_2$, $a_1$ translates of $W_1$, and $a_0$ isolated points ($a_i \in \ZZ_{\ge 0}$), chosen to satisfy $\ch(I_Z(m\Theta)) = \alpha_5(d) + m\beta_5(d)$ ($d \in \ZZ_{>0}$).
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item No non-negative solution exists for $m \ge 1$ ($m = 1$ forces $a_0 = -8d(d+1) < 0$; $m = 2$ forces $a_2 = -2d-8 < 0$).
+\item At $m = 0$ ($\ch(I_Z) = \alpha_5(d)$), there is a unique solution for every $d \ge 1$:
+\begin{equation}\label{eq:ideal-params}
+(a_3, a_2, a_1, a_0) = (d,\; 2d,\; 2d^2,\; 8d^2 + 12d).
+\end{equation}
+\item For any finite translation group $G \subset X^5$ acting freely on $X^5$ and preserving $Z$, one must have $|G| \mid a_3 = d$, leaving at least $a_0/|G| \ge 8d + 12$ distinct $G$-orbits of isolated points. Since each isolated point orbit on a $5$-fold contributes $\dim \bigwedge^2 T_x X^5 = 10$ to $\Ext^2(I_Z, I_Z)^G$,
+\begin{equation}\label{eq:orbit-ratio-bound}
+\dim \Ext^2(I_Z, I_Z)^G \ge 10 + 10(8d + 12) = 80d + 130 > 120 = \sum_{q=0}^3 h^{q,q+2}(X^5)
+\end{equation}
+for every $d \ge 1$. Hence $I_Z$ is never semiregular, even at $d = 1$ ($\dim \Ext^2 \ge 210 > 120$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Two generic translates of $W_3 \subset X^5$ meet transversely along a smooth curve $C_{12}$ of class $[W_3]^2 = \Theta^4/4 = 6[W_1]$, canonical degree $80$, genus $41$, and $\ch(\cO_{C_{12}}) = \frac{1}{4}\Theta^4 - \frac{1}{3}\Theta^5$; triple intersections $W_{3,1}\cap W_{3,2}\cap W_{3,3}$ are empty, and $W_3 \cap W_2$ consists of $10$ points. Expanding $\ch(I_Z)$ via \eqref{eq:macdonald-wk} and equating coefficients with $\alpha_5(d) + m\beta_5(d)$ yields (1) and \eqref{eq:ideal-params}. Since $G$ permutes the $a_3 = d$ irreducible $3$-fold components freely, $|G| \le d$, and the local-to-global spectral sequence yields \eqref{eq:orbit-ratio-bound}.
+\end{proof}
+
+\begin{remark}[Failure of Pure-$W_3$ Normalizations and Product Extensions on $B^3 \times S^2$]
+Two further natural generalizations also fail at $n = 5$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \emph{Pure-$W_3$ partial normalizations} (\cite[Example~8.2.3]{Markman2025}): matching $\ch_2$ and $\ch_3$ of an $a_4\Theta$-twisted normalization forces $d(3 - 2a_4) = 2a_4^3 - 3a_4^2 = -a_4^2(3 - 2a_4)$, whence $d = -a_4^2 \le 0$ for every integer $a_4$.
+\item \emph{Trigonometric product extensions on $X^5 = B^3 \times S^2$:} Although $\beta_5 = \beta_3 \boxtimes \alpha_2 + \alpha_3 \boxtimes \beta_2$ holds in $K_0(B^3 \times S^2)$, forming a $G_1 \times G_2$-equivariant cone $\mathrm{Cone}(Q_3 \boxtimes Q_2 \to P_3 \boxtimes P_2)$ with $|G_1| = |G_2| = d+1$ gives $\chi(P_3 \boxtimes P_2, Q_3 \boxtimes Q_2) = -16d(d-1)$, which is divisible by $(d+1)^2$ \emph{if and only if} $d \in \{1,3\}$ (obstructing equivariant descent for all other $d$). Likewise, forming $0 \to E_3 \boxtimes I_{Z_d} \to F_5 \to U_3 \boxtimes i_*\cL \to 0$ requires $|G_2| = d$ to bound $\Ext^1(I_{Z_d}, I_{Z_d})^{G_2}$, whereas a single theta curve $\Theta_2 \subset S^2$ admits no nontrivial translation symmetry.
+\end{itemize}
+\end{remark}
+
+Despite Theorem~\ref{thm:orbit-ratio}, explicit $K$-secant coherent sheaves supported on $\Theta \subset J(C)$ do exist at $n = 5$ for every $d \ge 3$ by combining $W_2$ and its canonical reflection $\iota(W_2)$ ($\iota(L) = \omega_C \otimes L^{-1}$):
+
+\begin{theorem}[Explicit $\QQ(\sqrt{-d})$-Secant Sheaves on Genus-$5$ Jacobians]\label{thm:jac-sheaves}
+Let $C$ be a general non-hyperelliptic genus-$5$ curve and $X^5 = \Pic^4(C)$. For every integer $d \ge 3$, set $d_- = \lfloor d/2 \rfloor$, $d_+ = d - d_-$, and let
+\[
+Z_d := W_{3,p} \cup \bigcup_{i=1}^{d_+} S_i \cup \bigcup_{j=1}^{d_-} T_j \cup \bigcup_{a=1}^{2d_-} C_a \subset \Theta,
+\]
+where $S_i$ ($T_j$) are generic translates of $W_2$ ($\iota(W_2)$) in $\Theta$ and $C_a$ are generic translates of $W_1$ in $\Theta$ disjoint from all $S_i, T_j$. Then each opposite pair $S_i \cap T_j$ meets transversely in $\binom{4}{2} = 6$ points, giving
+\begin{align*}
+\ch\bigl(e_* I_{Z_d/\Theta}(\Theta)\bigr) &= \Theta - \frac{d}{6}\Theta^3 + N_{\mathrm{pts}}(d_+, d_-)[\mathrm{pt}], \\
+N_{\mathrm{pts}}(d_+, d_-) &= -3d_- + \binom{d_+}{2} + \binom{d_-}{2} + 6 d_+ d_- \ge d^2.
+\end{align*}
+Adding $\Delta = N_{\mathrm{pts}}(d_+, d_-) - d^2 \ge 0$ generic isolated points (with $\Delta = 1$ at $d = 3$) yields an explicit coherent sheaf $F_d$ on $X^5$ with $\ch(F_d) = \beta_5(d) \in P(d)$.
+\end{theorem}
+
+\begin{proof}
+For canonical $C \subset \PP^4$, four general points determine a unique hyperplane meeting $C$ in four residual points, yielding $\binom{4}{2} = 6$ partitions into pairs $D_2 + D'_2$, hence $|S_i \cap T_j| = 6$. Meanwhile $|S_i \cap S_{i'}| = |T_j \cap T_{j'}| = 1$, $W_{3,p} \cap S_i \cong W_1$, and $W_{3,p} \cap T_j$ is a curve $E_j$ of class $3[W_1]$ with $\chi(\cO_{E_j}(\Theta)) = -2$. Adding $2d_-$ generic curves $C_a$ cancels $\ch_4$, and inclusion--exclusion yields $N_{\mathrm{pts}}(d_+, d_-) \ge d^2$ for all $d \ge 3$ (verified directly for small $d$ and quadratic in $d$ with leading term $\frac{7}{4}d^2 > d^2$).
+\end{proof}
+
+\section{The Schottky--Semiregularity Wall and the Donagi--Smith \texorpdfstring{$n = 5$}{n = 5} Prym Construction}\label{sec:schottky-prym}
+
+Why can none of the Jacobian sheaves in Theorem~\ref{thm:jac-sheaves} (nor Markman's $n = 4$ Jacobian examples) be semiregular? The answer is a general moduli-theoretic obstruction.
+
+\begin{theorem}[Schottky--Semiregularity Obstruction and Donagi--Smith Uniqueness]\label{thm:schottky-wall}
+Let $F \in D^b(X^n)$ be a $K$-secant object on a ppav $(X^n,\Theta)$ ($n \ge 3$) with $\ch(F) \in P(d) \subset \QQ[\Theta]$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item Inside $H^1(X^n, T_{X^n})$ (dimension $n^2$), the kernel of $\sigma_F \circ \ob_F(\,\cdot\,) = (\,\cdot\,) \lrcorner \ch(F)$ is precisely the $\binom{n+1}{2}$-dimensional Siegel tangent space $T_{[X^n]}\cA_n \cong \Sym^2 H^{0,1}(X^n)$ of polarized deformations preserving $\Theta$.
+\item Consequently, if $F$ (or its $G$-equivariant descent) is semiregular ($\sigma_F$ injective on $\Ext^2(F,F)^G$), then $\ob_F(\xi) = 0$ for all $\xi \in T_{[X^n]}\cA_n$, so by Buchweitz--Flenner \cite{BuchweitzFlenner2003} $F$ must deform analytically over an open neighborhood of $[X^n]$ in all of $\cA_n$.
+\item Because $\codim_{\cA_n}(\cJ_n) = \binom{n-2}{2} \ge 1$ for all $n \ge 4$, no $K$-secant sheaf on $J(C)$ relying on non-deformable Jacobian $W_k$-cycles (in particular, none of the sheaves in Theorem~\ref{thm:jac-sheaves}) can be semiregular.
+\item Combining Theorem~\ref{thm:n5-escape} with the Donagi--Smith theorem \cite{DonagiSmith1981} (the Prym map $\cP_6 : \cR_6 \to \cA_5$ is dominant and generically finite of degree $27$, whereas $\dim \cR_{n+1} = 3n < \binom{n+1}{2} = \dim \cA_n$ for all $n \ge 6$), $n = 5$ is the \emph{unique} dimension $n \ge 4$ where both $\chi(F,F) = 0$ and Prym geometry deforms over all of $\cA_n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because $\ch(F)$ is a non-constant polynomial in $\Theta = \sum_{i=1}^n dz_i \wedge d\bar{z}_i$, contracting $\xi = \sum \xi_{ij} \partial_{z_i} \otimes d\bar{z}_j \in H^1(T_{X^n})$ with $\Theta$ gives $\sum (\xi_{ij} - \xi_{ji}) d\bar{z}_i \wedge d\bar{z}_j$, which vanishes if and only if $\xi$ is symmetric, i.e.~$\xi \in T_{[X^n]}\cA_n$. Injectivity of $\sigma_F$ then forces $\ob_F(T_{[X^n]}\cA_n) = 0$, giving (2). Part (3) follows because a general smooth theta divisor $\Xi \subset X^n$ ($n \ge 4$) has $\Pic(\Xi) = \ZZ\Theta|_\Xi$, so a Weil divisor $W_{n-2,p} \subset \Theta$ cannot deform out of $\cJ_n$. Part (4) is an immediate dimension comparison.
+\end{proof}
+
+Theorem~\ref{thm:schottky-wall}(4) points directly to the Donagi--Smith Prym fiber over a general ppav fivefold $(X^5,\Xi) \in \cA_5$. We compute the exact Chern character of the Prym--Brill--Noether surface $V^2$ and obtain the first $\cA_5$-universal, zero-excess $K$-secant sheaf at $n = 5$.
+
+\begin{theorem}[$\cA_5$-Universal Zero-Excess $\QQ(\sqrt{-7})$-Secant Sheaf via Donagi--Smith Pryms]\label{thm:prym-sheaf}
+Let $(X^5, \Xi) \in \cA_5$ be a general principally polarized abelian fivefold, realized as $P(\widetilde{C}_j / C_j)$ ($g(C_j)=6$, $g(\widetilde{C}_j)=11$) by $27$ distinct Prym curves $(C_j, \eta_j) \in \cR_6$ \cite{DonagiSmith1981}.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item For each general $(C,\eta) \in \cR_6$, the smooth Prym--Brill--Noether surface $V^2 \subset P^-(\widetilde{C}/C)$ has exact Chern character
+\begin{equation}\label{eq:ch-v2}
+\ch(\cO_{V^2}) = \frac{1}{3}\Theta^3 - \frac{1}{3}\Theta^4 + \frac{11}{60}\Theta^5,
+\end{equation}
+with $\omega_{V^2} \cong \cO_{V^2}(2\Theta)$, $K_{V^2}^2 = 160$, $\chi(\cO_{V^2}) = 22$, $c_2(T_{V^2}) = 104$, and self-intersection $(V^2_p \cdot V^2_p)_\Xi = 16$ inside the smooth theta divisor $e : \Xi \hookrightarrow X^5$ (for $V^2_p := \tau_{\iota(p)-p}(V^2) \subset \Xi$).
+\item Choose \emph{two distinct} Prym representations $(C_1,\eta_1)$ and $(C_2,\eta_2)$ of $(X^5,\Xi)$, and inside $\Xi$ let $V^2_p \subset \Xi$ come from $(C_1,\eta_1)$ and let $C'_1, C'_2 \subset \Xi$ be two generic translates $\tau_{L_i}(-\psi(\widetilde{C}_2))$ ($L_i \in V^2(C_2,\eta_2)$) of the Abel--Prym curve from $(C_2,\eta_2)$. Then $Z := V^2_p \sqcup C'_1 \sqcup C'_2 \subset \Xi$ is a smooth, pairwise disjoint union, and the $\QQ$-twisted coherent sheaf $F := e_* I_{Z/\Xi}(\Theta/2)$ (equivalently, its untwisted pullback $[2]^*F$) satisfies
+\begin{equation}\label{eq:prym-zero-excess}
+\ch(F) = 2\sinh\!\left(\frac{\Theta}{2}\right) - \ch\!\bigl(\cO_{V^2_p}(\Theta/2)\bigr) - 2\ch\!\bigl(\cO_{C'_1}(\Theta/2)\bigr) = \Theta - \frac{7/4}{6}\Theta^3 + \frac{(7/4)^2}{120}\Theta^5 = \beta_5\!\left(\frac{7}{4}\right)
+\end{equation}
+with exact zero point excess ($49/16 = 49/16$), and deforms over an open neighborhood of $[X^5]$ in $\cA_5$.
+\item More generally, taking $m \ge 1$ generic translates of $V^2_p$ and $2m$ disjoint Abel--Prym curves gives an $\cA_5$-universal $\QQ(\sqrt{-(8m-1)})$-secant family $F_m$ at $d = (8m-1)/4$ with exact point excess $8\binom{m}{2}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We verify \eqref{eq:ch-v2} in two independent ways. First, by Welters \cite{Welters1985} and De~Concini--Pragacz \cite{DeConciniPragacz1995}, $V^2 \subset P^-$ is a codimension-$3$ skew-symmetric Pfaffian degeneracy locus of class $\frac{2}{3!}\Theta^3 = \frac{1}{3}\Theta^3$. Its Buchsbaum--Eisenbud resolution \cite{BuchsbaumEisenbud1977},
+\[
+0 \to \cO_P(-2\Theta) \to E^*(-\Theta) \to E(-\Theta) \to \cO_P \to \cO_{V^2} \to 0
+\]
+with $\ch(E) = (2k+1) + \Theta$, yields $\ch(\cO_{V^2}) = 1 - e^{-2\Theta} - 2\Theta e^{-\Theta} = \frac{1}{3}\Theta^3 - \frac{1}{3}\Theta^4 + \frac{11}{60}\Theta^5$, giving $\chi(\cO_{V^2}) = 22$, $\omega_{V^2} \cong \cO_{V^2}(2\Theta)$, $K_{V^2}^2 = 160$, $c_2(T_{V^2}) = 12(22) - 160 = 104$, and $(V^2_p \cdot V^2_p)_\Xi = \int_{V^2} c_2(N_{V^2/\Xi}) = 3 \cdot 40 - 104 = 16$. Second, degenerating $P(\widetilde{C}/C)$ to the intermediate Jacobian $J(Y)$ of a smooth cubic threefold $Y \subset \PP^4$ \cite{ClemensGriffiths1972}, $V^2$ degenerates to $F(Y) \cup_{\widetilde{C}} (-F(Y))$, where the Fano surface $F(Y)$ has $\ch(\cO_{F(Y)}) = \frac{1}{6}\Theta^3 - \frac{1}{8}\Theta^4 + \frac{1}{20}\Theta^5$ and $\widetilde{C}$ ($g=11$, $[\widetilde{C}] = \frac{1}{12}\Theta^4$) has $\ch(\cO_{\widetilde{C}}) = \frac{1}{12}\Theta^4 - \frac{1}{12}\Theta^5$; Mayer--Vietoris gives $2\ch(\cO_{F(Y)}) - \ch(\cO_{\widetilde{C}}) = \frac{1}{3}\Theta^3 - \frac{1}{3}\Theta^4 + \frac{11}{60}\Theta^5$, matching \eqref{eq:ch-v2} identically.
+
+For disjointness in (2), on the cubic-threefold degeneration $J(Y)$ with two distinct lines $\ell_1, \ell_2 \in F(Y)$ and generic $x_0, y_0 \in F(Y)$, $y_0 - x_0 \in \Theta$ ($\dim = 4$) avoids the $\le 3$-dimensional difference locus $D_{\ell_2} - F(Y)$, so $(F(Y)-x_0) \cap (D_{\ell_2}-y_0) = \emptyset$; openness of disjointness gives smoothness and pairwise disjointness of $Z \subset \Xi$ on general $(X^5,\Xi) \in \cA_5$. Twisting \eqref{eq:ch-v2} and $\ch(\cO_{\widetilde{C}})$ by $e^{\Theta/2}$ and subtracting from $\ch(e_*\cO_\Xi(\Theta/2)) = 2\sinh(\Theta/2)$ gives \eqref{eq:prym-zero-excess}. Full $\cA_5$-deformability follows from the dominance of $\cP_6$.
+\end{proof}
+
+Although $F = e_* I_{Z/\Xi}(\Theta/2)$ completely evades Theorem~\ref{thm:schottky-wall} and achieves exact zero excess, its $1$-dimensional components $C'_1, C'_2$ trigger a sharp local-cohomology obstruction to semiregularity.
+
+\begin{theorem}[Curve-Normal-Bundle Semiregularity Obstruction]\label{thm:curve-obstruction}
+For every $m \ge 1$, let $F_m = e_* I_{Z_m/\Xi}(\Theta/2)$ be the $\cA_5$-universal Donagi--Smith Prym sheaf of Theorem~\ref{thm:prym-sheaf}(3) containing $2m$ disjoint smooth Abel--Prym curves $C_i \cong \widetilde{C}$ ($g = 11$, $\deg(\Theta|_{C_i}) = 10$). Then:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item For each $C_i \subset \Xi$, the rank-$3$ normal bundle $N_{C_i/\Xi}$ satisfies $\deg(N_{C_i/\Xi}) = (2g-2) - 10 = 10$ and $\chi(C_i, N_{C_i/\Xi}) = -20$. Since $C_i$ moves in the $2$-dimensional family $L_i \in V^2$ inside $\Xi$, $h^1(C_i, N_{C_i/\Xi}) \ge 22$, so $K_{\mathrm{curv}} := \bigoplus_{i=1}^{2m} H^1(C_i, N_{C_i/\Xi})$ has $\dim K_{\mathrm{curv}} \ge 44m$.
+\item By codimension-$4$ local-cohomology purity ($\cH^{1+q}_{C_i}(\Omega^q_{X^5}) = 0$ for $q \le 2$), the Buchweitz--Flenner semiregularity map $\sigma_{F_m}$ maps the image of $K_{\mathrm{curv}}$ inside $\Ext^2_{X^5}(F_m,F_m)$ exclusively into the $10$-dimensional space $H^5(X^5,\Omega^3_{X^5}) = H^{3,5}(X^5)$.
+\item Consequently,
+\begin{equation}\label{eq:curve-ker-lb}
+\dim\ker(\sigma_{F_m}) \ge 44m - 25 \ge 19,
+\qquad
+\dim\ker\bigl(\sigma_{F_m}|_{\Ext^2(F_m,F_m)^G}\bigr) \ge 22m - 10 \ge 12
+\end{equation}
+for every $m \ge 1$, where $G = \langle -1 \rangle$ is the maximal polarization-preserving symmetry group of $(X^5,\Xi)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $K_\Xi = \Theta|_\Xi$, adjunction yields $\deg(N_{C_i/\Xi}) = (2g-2) - \deg(\Theta|_{C_i}) = 20 - 10 = 10$, hence $\chi(C_i, N_{C_i/\Xi}) = 10 + 3(1-11) = -20$ and $h^1 \ge 2 - (-20) = 22$. In the local-to-global spectral sequence $E_2^{p,q} = H^p(X^5, \cExt^q(F_m, F_m)) \Rightarrow \Ext^{p+q}(F_m, F_m)$, the exact sequence $0 \to N_{Z_m/\Xi} \to \cExt^1_{X^5}(F_m,F_m) \to e_*\cO_\Xi(\Theta) \to 0$ (with $h^0(\Xi,\cO_\Xi(\Theta)) = 5$) and the sole outgoing differential $d_2 : E_2^{1,1} \to E_2^{3,0} = H^3(\Xi,\cO_\Xi)$ (dimension $10$) show that the image of $K_{\mathrm{curv}}$ in $\gr^1 \Ext^2(F_m,F_m)$ has dimension at least $44m - 15$. Because $C_i \subset X^5$ is smooth of codimension $4$, $\cH^{1+q}_{C_i}(\Omega^q_{X^5}) = 0$ whenever $1+q < 4$, so only $q = 3$ survives in $\bigoplus_{q=0}^3 H^{q+2}(X^5,\Omega^q_{X^5})$, giving $\dim\ker\sigma_{F_m} \ge 44m - 15 - 10 = 44m - 25$. For $G = \langle -1 \rangle$ (note $K(\Theta)=\{0\}$ precludes nontrivial translations preserving $\Xi$), $(-1)^*$ acts by $-1$ on both $H^0(\Xi,\cO_\Xi(\Theta)) \cong H^1(X^5,\cO)$ and $H^3(\Xi,\cO_\Xi) \cong H^3(X^5,\cO)$, so both obstruction quotients vanish on the $G$-invariant subspace while $\dim K_{\mathrm{curv}}^G \ge 22m$ and $\dim H^{3,5}(X^5)^G = 10$, giving $\dim\ker(\sigma_{F_m}|_{\Ext^2_G}) \ge 22m - 10 \ge 12$.
+\end{proof}
+
+\section{The Sole Surviving Candidate: Curve-Free Rank-2 Vector Bundles and the Fourier--Mukai Jump-Divisor Theorem}\label{sec:rank2}
+
+Theorems~\ref{thm:orbit-ratio}, \ref{thm:schottky-wall}, and~\ref{thm:curve-obstruction} eliminate every ideal sheaf, Jacobian $W_k$-sheaf, and curve-defect Prym sheaf on $(X^5,\Theta)$. What survives is a \emph{locally free} (vector bundle) $K$-secant sheaf, where rank~$2$ plays a uniquely distinguished role.
+
+\begin{theorem}[Universal Rank-$2$ Secant Identity]\label{thm:rank2-universal}
+Let $(X^n, \Theta)$ be any principally polarized abelian $n$-fold ($n \ge 2$) and $d \in \QQ_{>0}$. Every rank-$2$ vector bundle $F$ on $X^n$ with $c_1(F) = 0$ and $c_2(F) = d\Theta^2$ has formal Chern roots $\pm\sqrt{-d}\,\Theta$, hence satisfies
+\begin{equation}\label{eq:rank2-universal}
+\ch(F) = e^{\sqrt{-d}\,\Theta} + e^{-\sqrt{-d}\,\Theta} = 2\cos(\sqrt{d}\,\Theta) = 2\,\alpha_n(d) \in P(d)
+\end{equation}
+simultaneously in every dimension $n \ge 2$, with Bogomolov discriminant $\Delta(F) = 4d\Theta^2 > 0$ and $\chi(F,F) = 0$ at every odd $n$. Moreover, for a general rank-$r$ vector bundle with $c_1 = c_3 = 0$, $\ch(F) = r\alpha_n(d)$ holds if and only if $r = 2m$ is even and $c(F) = (1 + d\Theta^2)^m \pmod{\Theta^{n+1}}$; and rank $r = 2$ is the unique rank where the $\mathfrak{sl}_2$ Clifford identity $XY + YX = \Tr(XY)I_2$ kills the traceless part of $\ob_F(\bigwedge^2 T_{X^n}) \in H^2(X^n, \cEnd_0(F))$ identically.
+\end{theorem}
+
+\begin{proof}
+Since $c_k(F) = 0$ for all $k \ge 3$ on a rank-$2$ bundle, the total Chern polynomial factors formally as $1 + d\Theta^2 = (1 + i\sqrt{d}\,\Theta)(1 - i\sqrt{d}\,\Theta)$, giving \eqref{eq:rank2-universal} directly. For higher rank $r$, Newton's identities yield $c_t(F) = \exp(\sum_{k\ge 1} (-1)^{k-1} (k-1)! \ch_k(F) t^k) = (1 + d\Theta^2 t^2)^{r/2}$. Finally, for $X, Y \in \mathfrak{sl}_r(\CC)$, the traceless anticommutator $\{X,Y\}_0$ vanishes identically on $\mathfrak{sl}_r$ if and only if $r = 2$.
+\end{proof}
+
+At $n = 3$, Theorem~\ref{thm:rank2-universal} recovers Gulbrandsen's rank-$2$ bundles $M(2,0,d\Theta^2)$ \cite{Gulbrandsen2013} (\cite[Example~10.2.2]{Markman2025}). At $n \ge 4$, however, every standard vector-bundle construction on abelian varieties fails the quartic-to-quadratic secant ratio $u_0 u_4 / u_2^2 = 1$ (where $u_k := k!\ch_k(F)$ with $u_2/u_0 < 0$):
+
+\begin{theorem}[Classical Vector-Bundle Atlas No-Go at $n \ge 4$]\label{thm:bundle-atlas}
+Let $(X^n, \Theta)$ be a ppav of dimension $n \ge 4$. No rational twist $V(k\Theta)$ ($k \in \QQ$) of any bundle in the following classes lies in $P(d)$ for any $d \in \QQ_{>0}$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item \emph{Semihomogeneous bundles} \cite{Mukai1978} and \emph{Verlinde bundles} $V_{r,k}$ on $J(C)$ \cite{Popa2002,Oprea2011}: $\ch(E) = r e^{\mu\Theta}$ has $u_2/u_0 = \mu^2 \ge 0$.
+\item \emph{Degree-$\le 3$ bundles and Picard bundles}: any nonzero sheaf $V$ with $\ch_4(V) = \ch_5(V) = 0$ (in particular, Mattuck's Picard bundle $E_m$ on $J(C)$ with $\ch(E_m) = r - \Theta$ \cite{Mattuck1961} and its tensor/exterior/symmetric powers of degree $\le 3$); moreover, $\bigwedge^p E_m$ and $\Sym^p E_m$ have zero hits for $4 \le p \le 11$, $r \le 24$, and $k \in [-5,5]$.
+\item \emph{Ulrich bundles} \cite{Beauville2018}: centering at $E_0 = E(-\frac{n+1}{2}\Theta)$ gives the exact closed-form ratio
+\[
+\frac{u_0 u_4}{u_2^2}\bigl(\text{Ulrich on } X^n\bigr) = \frac{3(5n+7)}{5(n+1)} = 3 + \frac{6}{5(n+1)} \in (3, 3.24] \qquad (\forall\, n \ge 4)
+\]
+(at $n = 5$, $16/5 = 3.2 \ne 1$, whereas at $n = 3$ $u_4$ does not exist and every Ulrich bundle lies in $P(1/3)$).
+\item \emph{Syzygy bundles} $M_{a\Theta} = \ker(H^0(X^n,a\Theta)\otimes \cO_{X^n} \to \cO_{X^n}(a\Theta))$ ($a \ge 2$): for every $k \in \QQ$,
+\[
+u_0 u_4 - u_2^2 = -a^n\bigl(k^2 - (a+k)^2\bigr)^2 \le 0,
+\]
+with equality only at $k = -a/2$, where $u_2 = (a^n - 1)a^2/4 > 0$.
+\item \emph{Pullbacks of Ottaviani Spinor bundles} $S$ on smooth quadrics \cite{Ottaviani1988}: $\ch(S(h/2)) = 2^{m-1}\sech(h/2)$ gives $u_0 u_4/u_2^2 = 5 \ne 1$.
+\item \emph{Pushforwards of rank-$2$ bundles from smooth divisors $D \in |m\Theta| \subset X^5$}: matching $\ch(i_* G) = 2m\beta_5(k)$ ($G = G_0(m\Theta/2)$, $c_1(G_0) = 0$) forces
+\[
+c_4(G_0) = -\frac{1}{90}(k + m^2)(4k + m^2)\Theta^4 < 0 \qquad (\forall\, k > 0,\; m \ge 1),
+\]
+contradicting $c_4(G_0) = 0$ for rank $2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part (1) is immediate. For (2), if $\ch(V(k\Theta)) = a\alpha_5 + b\beta_5 \in P(d)$, then $u_j = \operatorname{Re}(C z^j)$ for $z = -k + i\sqrt{d}$ and $C \in \CC^\times$; if $u_4 = 0$, then $C z^4 = i\rho$ ($\rho \in \mathbb{R}^\times$), whence $u_5 = \operatorname{Re}(i\rho z) = -\rho\sqrt{d} \ne 0$, contradiction. For (3), $\chi(E(-t\Theta)) = r\frac{\Theta^n}{n!}\prod_{j=1}^n(j-t)$ determines $u_k(E_0) = e_k(s)/\binom{n}{k}$ for $s_j = j - (n+1)/2$, giving $u_0u_4/u_2^2 = 3(5n+7)/(5(n+1))$. Parts (4), (5), and (6) follow directly by expanding $\ch(M_{a\Theta}(k\Theta)) = a^n e^{k\Theta} - e^{(a+k)\Theta}$, $\sech(h/2) = 1 - \frac{1}{8}h^2 + \frac{5}{384}h^4 - \cdots$, and $2\sinh(m\Theta/2)(2 - c_2\Theta^2 + \frac{c_2^2 - 2c_4}{12}\Theta^4)$.
+\end{proof}
+
+We now pin down the exact arithmetic, geometric, and Fourier--Mukai constraints on a hypothetical rank-$2$ bundle $F$ on $(X^5,\Theta)$.
+
+\begin{proposition}[Schwarzenberger Integrality Spectrum at $n = 5$]\label{prop:schwarzenberger}
+Let $(X^5,\Theta)$ be a ppav fivefold, where $\frac{1}{2}\Theta^2 \in H^4(X^5,\ZZ)$ is primitive integral.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item If $F$ is a rank-$2$ vector bundle with $c_1(F) = 0$ and $c_2(F) = \frac{m}{2}\Theta^2$ ($m \in \ZZ_{>0}$, $d = m/2$), then $\chi(X^5, F(k\Theta)) = 2k^5 - 10mk^3 + \frac{5}{2}m^2 k \in \ZZ$ for all $k \in \ZZ$ if and only if $2 \mid m$, i.e.~$d \in \ZZ_{>0}$ (every half-integer $d$ fails at $k = 1$, unlike $n = 3$). Whenever $d \in \ZZ_{>0}$, $\chi(X^5, \Sym^r(F)(k\Theta)) \in \ZZ$ holds for all $r \ge 1$ and $k \in \ZZ$.
+\item If $E$ is a rank-$2$ vector bundle with $c_1(E) = \Theta$ and $c_2(E) = \frac{m}{2}\Theta^2$ ($d_{\mathrm{eff}} = (2m-1)/4$), then $\chi(X^5, E) = 1 - \frac{5m}{2} + \frac{5m^2}{4} \in \ZZ$ if and only if $2 \mid m$, i.e.~$c_2(E) = k\Theta^2$ ($k \in \ZZ_{>0}$, $d_{\mathrm{eff}} = \frac{4k-1}{4} \in \{3/4, 7/4, 11/4, \dots\}$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proposition}[Hartshorne--Serre Yau Threshold and Direct Liaison No-Go]\label{prop:yau-liaison}
+Suppose $E = F(k\Theta)$ ($k \in \ZZ_{\ge 1}$, $c_1(E) = 2k\Theta$, $c_2(E) = (k^2+d)\Theta^2$) has a regular section cutting out an lci codimension-$2$ threefold $Z \subset X^5$ with $[Z] = (k^2+d)\Theta^2$ and $\omega_Z \cong \cO_Z(2k\Theta)$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item \emph{(Non-complete-intersection and Liaison exclusion)} By AM--GM, $Z$ cannot be a complete intersection $a\Theta \cap b\Theta$ (since $a+b = 2k \implies ab \le k^2 < k^2+d$). Moreover, if $Z$ is directly linked to a complete intersection $W = c\Theta \cap e\Theta$ inside $a\Theta \cap b\Theta$, the Peskine--Szpiro liaison presentation \cite{PeskineSzpiro1974} of $\omega_Z$ has $2$ generators; forcing $\omega_Z \cong \cO_Z(2k\Theta)$ splits a summand and collapses $Z$ to a complete intersection, again forcing $d \le 0$.
+\item \emph{(Yau Chern-number inequality)} If $Z$ is smooth, then $K_Z = 2k\Theta|_Z$ is ample, and Yau's $3$-fold inequality $8 c_2(T_Z) K_Z \ge 3 K_Z^3$ \cite{Yau1977} reduces to
+\[
+8 c_2(T_Z) K_Z - 3 K_Z^3 = 8k(3k^2 - 2d)\int_Z \Theta^3 \ge 0 \iff 3k^2 \ge 2d.
+\]
+Hence $F(k\Theta)$ cannot be globally generated whenever $3k^2 < 2d$ (in particular at $k = 1$ for every $d \ge 2$), while $\chi(F(k\Theta)) = 2k(k^4 - 10dk^2 + 5d^2) > 0$ holds alongside Yau's inequality for $k > \sqrt{5 + 2\sqrt{5}}\,\sqrt{d} \approx 3.078\sqrt{d}$. For odd $c_1(E) = \Theta$, $c_2(E) = k\Theta^2$ ($k \ge 1$), $8c_2(T_Z)K_Z - 3K_Z^3 = (5 - 8k)\int_Z\Theta^3 < 0$, so $E$ is never globally generated.
+\end{enumerate}
+\end{proposition}
+
+\begin{proposition}[Product Degeneration $E \times B^4$ Spectral-Cover Lefschetz Obstruction]\label{prop:spectral-cover}
+On the product degeneration $X_0 = E \times B^4$ ($\Theta = \Theta_E + \Theta_B$), no smooth spectral double cover $\Sigma \in |2\Theta_{\widehat{E}} + 2d\Theta_B|$ in $\widehat{E} \times B^4$ ($d > 0$) with a line bundle $\cL \in \Pic(\Sigma)$ pushes forward under the relative Fourier--Mukai transform $\Phi_{\cP_E}$ \cite{FriedmanMorganWitten1997} to a rank-$2$ vector bundle $F$ with $c_1(F) = 0$ and $c_2(F) = d\Theta^2$.
+\end{proposition}
+
+\begin{proof}
+For the ambient restriction $\cL_0 = \cO_\Sigma(\Theta_{\widehat{E}} + d\Theta_B)$ ensuring $c_1(F_0) = 0$, Grothendieck--Riemann--Roch yields $c_2(F_0) = 2d\Theta_E\Theta_B - d^2\Theta_B^2$ (wrong sign on $\Theta_B^2$). Flipping $-d^2\Theta_B^2$ to $+d\Theta_B^2$ requires an anti-invariant class $\gamma \in \NS(\Sigma)^-$ with $\pi_*(\gamma^2) = -2(d^2+d)\Theta_B^2$. Because $\Sigma \subset \widehat{E} \times B^4$ is an ample smooth $4$-fold ($\dim \Sigma = 4 \ge 3$), the Lefschetz Hyperplane Theorem gives $H^2(\widehat{E} \times B^4, \ZZ) \xrightarrow{\sim} H^2(\Sigma, \ZZ)$, forcing $\NS(\Sigma)^- = 0$.
+\end{proof}
+
+Finally, Mukai's Fourier--Mukai equivalence $\Phi_{\cP} : D^b(X^5) \xrightarrow{\sim} D^b(\widehat{X}^5)$ \cite{Mukai1981} imposes a striking structural constraint on \emph{every} slope-stable rank-$2$ secant bundle on $(X^5,\Theta)$.
+
+\begin{theorem}[Mandatory Codimension-$1$ Fourier--Mukai Jump-Divisor Theorem]\label{thm:fm-jump}
+Let $F$ be any $\Theta$-slope-stable rank-$2$ vector bundle on $(X^5,\Theta)$ with $c_1(F) = 0$ and $c_2(F) = d\Theta^2$ ($d > 0$). Under Mukai's transform $\Phi_{\cP}$ (calibrated by $\Phi_{\cP}(\cO_{X^5}) = k(0)[-5]$ and $\Phi_{\cP}(\cO_{X^5}(\Theta)) = \cO_{\widehat{X}^5}(-\Theta)$):
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item Both $R\Phi_{\cP}(F)$ and $R\Phi_{\cP}(\cEnd_0(F))$ have strictly negative first Chern character:
+\begin{align}
+\ch\bigl(R\Phi_{\cP}(F)\bigr) &= -2d^2\Theta + \frac{d}{3}\Theta^3 - \frac{1}{60}\Theta^5, \nonumber \\
+\ch\bigl(R\Phi_{\cP}(\cEnd_0(F))\bigr) &= -32d^2\Theta + \frac{4d}{3}\Theta^3 - \frac{1}{40}\Theta^5. \label{eq:fm-ch}
+\end{align}
+\item By Grothendieck--Mukai self-duality on the odd-dimensional ppav $X^5$, the codimension-$1$ pure parts satisfy $\ch_1(R^1\Phi_{\cP}) = \ch_1(R^3\Phi_{\cP})$ and $\ch_1(R^4\Phi_{\cP}) = 0$, forcing
+\begin{align}
+\ch_1\bigl(R^1\Phi_{\cP}(F)\bigr) &= \ch_1\bigl(R^3\Phi_{\cP}(F)\bigr) \ge d^2\Theta, \nonumber \\
+\ch_1\bigl(R^1\Phi_{\cP}(\cEnd_0(F))\bigr) &= \ch_1\bigl(R^3\Phi_{\cP}(\cEnd_0(F))\bigr) \ge 16d^2\Theta. \label{eq:fm-divisors}
+\end{align}
+In particular, $F$ is never $\mathrm{IT}_i$ for any $i$, never $\mathrm{GV}_0$, and never an $\mathrm{IT}_0$ Fourier--Mukai transform of any coherent sheaf; the cohomological jump locus $V^1(F) = \{\alpha \in \widehat{X}^5 : H^1(X^5, F \otimes P_\alpha) \ne 0\}$ contains an ample divisor $D_F \ge d^2\Theta$, and the extension locus $V^1(\cEnd_0(F)) = \{\alpha \in \widehat{X}^5 : \Ext^1_0(F, F \otimes P_\alpha) \ne 0\}$ contains an ample divisor $D_{\mathrm{ext}} \ge 16d^2\Theta$.
+\item Restricted to the smooth theta divisor $\Xi \in |\Theta|$, $\chi(\Xi, \cEnd_0(F)|_\Xi) = 160d^2 - 80d + 3 > 0$ for every $d \ge 3/4$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+On $(X^5,\Theta)$, $\Phi_{\cP}$ acts on $\CH^*_{\QQ}(X^5)$ by $\Theta^j/j! \mapsto (-1)^{5-j}\Theta^{5-j}/(5-j)!$ (verified on $\cO_{X^5}$ and $\cO_{X^5}(\Theta)$). Applying this to $\ch(F) = 2 - d\Theta^2 + \frac{d^2}{12}\Theta^4$ and $\ch(\cEnd_0(F)) = \ch(F)^2 - 1 = 3 - 4d\Theta^2 + \frac{4d^2}{3}\Theta^4$ gives \eqref{eq:fm-ch}.
+
+Let $E \in \{F, \cEnd_0(F)\}$; then $E \cong E^\vee$ is locally free of slope $0$. Because $F$ is slope-stable of slope $0$, $H^0(X^5, F \otimes P_\alpha) = 0$ for all $\alpha \in \widehat{X}^5$, so $R^0\Phi_{\cP}(F) = 0$; likewise $H^0(X^5, \cEnd_0(F) \otimes P_\alpha)$ can be nonzero at most on the finite subgroup $\Gamma = \{\alpha : F \otimes P_\alpha \cong F\}$ of codimension $5$, so $\Supp(R^0\Phi_{\cP}(E))$ has codimension $\ge 5$. By Grothendieck--Mukai duality, $R\cHom(R\Phi_{\cP}(E), \cO_{\widehat{X}^5}) \cong (-1)^* R\Phi_{\cP}(E^\vee)[5]$. In the spectral sequence $\cExt^p(R^q\Phi_{\cP}(E), \cO_{\widehat{X}^5}) \Rightarrow (-1)^* R^{p+q-5}\Phi_{\cP}(E)$, the pure codimension-$1$ dual ($p = 1$) preserves $\ch_1$ and pairs $q$ with $5 - 1 - q = 4 - q$: thus $q = 1 \leftrightarrow q' = 3$ (both odd) and $q = 4 \leftrightarrow q' = 0$ (giving $\ch_1(R^4\Phi_{\cP}(E)) = 0$), while $q = 5$ has $R^5\Phi_{\cP}(E) = 0$ by Serre duality. Therefore
+\[
+\ch_1\bigl(R\Phi_{\cP}(E)\bigr) = \ch_1\bigl(R^2\Phi_{\cP}(E)\bigr) - 2\ch_1\bigl(R^1\Phi_{\cP}(E)\bigr).
+\]
+Since $\ch_1(R^2\Phi_{\cP}(E)) \ge 0$ (effective divisor class) and $\ch_1(R\Phi_{\cP}(E))$ equals $-2d^2\Theta$ (for $F$) or $-32d^2\Theta$ (for $\cEnd_0(F)$), \eqref{eq:fm-divisors} follows immediately. Finally, $\chi(\Xi, \cEnd_0(F)|_\Xi) = -\chi(X^5, \cEnd_0(F)(-\Theta)) = 160d^2 - 80d + 3$ by Hirzebruch--Riemann--Roch.
+\end{proof}
+
+\section{Summary of the Frontier and Open Problem}
+
+Table~\ref{tab:summary} summarizes the complete obstruction and existence landscape established in Sections~\ref{sec:n4-n5}--\ref{sec:rank2}.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the Markman--Weil $K$-secant landscape for $n \ge 4$.}
+\label{tab:summary}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}p{5.5cm} @{}}
+\toprule
+Candidate Class & Status & Exact Mechanism / Reference \\
+\midrule
+Any simple Bridgeland object at $n = 4$ & Hochschild surjectivity \textbf{impossible}; direct $\sigma_F$ requires $|\bar{G}| \ge \chi/14$ & $\chi(F,F) > 0$ forces\newline $\operatorname{ext}^2_G \ge 15 > 12$ (Theorem~\ref{thm:n4-nogo}) \\[4pt]
+Ideal sheaves $I_Z(m\Theta)$ on $X^5$ & \textbf{Obstructed} for all $d \ge 1$, all $G$ & Orbit ratio: $\operatorname{ext}^2_G \ge 80d+130 > 120$ (Theorem~\ref{thm:orbit-ratio}) \\[4pt]
+Jacobian $W_k$-sheaves on $J(C)$ ($g \ge 4$) & Explicit $F_d$ exist ($d \ge 3$), but \textbf{never semiregular} & $\codim_{\cA_n}(\cJ_n) = \binom{n-2}{2} \ge 1$ (Theorems~\ref{thm:jac-sheaves}, \ref{thm:schottky-wall}) \\[4pt]
+Donagi--Smith Prym curve-ideal sheaves on $(X^5,\Xi)$ & Zero-excess $\cA_5$-universal $F$ exists ($d = 7/4$), but \textbf{never semiregular} & Codim-$4$ purity: $\dim\ker(\sigma_F|_G) \ge 22m-10 \ge 12$ (Theorems~\ref{thm:prym-sheaf}, \ref{thm:curve-obstruction}) \\[4pt]
+Classical vector bundles (Picard, Verlinde, Ulrich, Syzygy, Spinor, smooth-divisor FM) & \textbf{Obstructed} for all $n \ge 4$ & Quartic ratio $u_0 u_4 / u_2^2 \ne 1$ or $c_4 < 0$ (Theorem~\ref{thm:bundle-atlas}) \\[4pt]
+Curve-free rank-$2$ bundle $F$ on $(X^5,\Theta)$ ($c_1=0, c_2=d\Theta^2$) & \textbf{Sole surviving candidate} (existence open, akin to Hartshorne's conjecture on $\PP^5$ \cite{Hartshorne1974}) & $d \in \ZZ_{>0}$ (or $d_{\mathrm{eff}}=(4k-1)/4$); mandatory FM divisors $D_F \ge d^2\Theta$, $D_{\mathrm{ext}} \ge 16d^2\Theta$ (Theorems~\ref{thm:rank2-universal}, \ref{thm:fm-jump}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{problem}[The $n = 5$ Rank-$2$ Secant Bundle Problem]
+Does a general principally polarized abelian fivefold $(X^5, \Theta)$ admit a simple (or $G$-equivariant) rank-$2$ vector bundle $F$ with $c_1(F) = 0$, $c_2(F) = d\Theta^2$ ($d \in \ZZ_{>0}$, or $c_1 = \Theta, c_2 = k\Theta^2$), necessarily carrying codimension-$1$ Fourier--Mukai jump divisors $D_F \ge d^2\Theta$ and $D_{\mathrm{ext}} \ge 16d^2\Theta$, whose Buchweitz--Flenner semiregularity map $\sigma_F : \Ext^2(F,F)^G \to \bigoplus_{q=0}^3 H^{q+2}(X^5,\Omega^q_{X^5})$ is injective?
+\end{problem}
+
+A positive construction for even a single $d$ in every imaginary quadratic field $K = \QQ(\sqrt{-d})$, combined with Markman's derived-category transport \cite{Markman2025} and Schoen's embeddings (Theorem~\ref{thm:n5-escape}), would simultaneously resolve the Hodge conjecture for all Weil sixfolds and all Weil eightfolds of every discriminant. Conversely, proving nonexistence of such rank-$2$ bundles on general $(X^5,\Theta)$ (matching the expectations of Hartshorne's conjecture \cite{Hartshorne1974}) would establish that extending Markman's program past $n = 3$ requires fundamentally non-semiregular or higher-rank derived-category methods.
+
+\section*{Acknowledgments}
+This manuscript was prepared with AI-assisted mathematical exploration, symbolic verification, and manuscript drafting. All theorems, proofs, and exact rational identities were independently checked and reproduced via the accompanying deterministic verification script \texttt{verify\_all\_phases.py}.
+
+\begin{thebibliography}{99}
+
+\bibitem{Beauville2018}
+A.~Beauville, \emph{An introduction to Ulrich bundles}, Eur.\ J.\ Math.\ \textbf{4} (2018), no.~1, 26--36.
+
+\bibitem{BuchsbaumEisenbud1977}
+D.~A.~Buchsbaum and D.~Eisenbud, \emph{Algebra structures for finite free resolutions, and some structure theorems for ideals of codimension $3$}, Amer.\ J.\ Math.\ \textbf{99} (1977), no.~3, 447--485.
+
+\bibitem{BuchweitzFlenner2003}
+R.-O.~Buchweitz and H.~Flenner, \emph{A semiregularity map for modules and applications to deformations}, Compos.\ Math.\ \textbf{137} (2003), no.~2, 135--210.
+
+\bibitem{ClemensGriffiths1972}
+C.~H.~Clemens and P.~A.~Griffiths, \emph{The intermediate Jacobian of the cubic threefold}, Ann.\ of Math.\ (2) \textbf{95} (1972), no.~2, 281--356.
+
+\bibitem{DeConciniPragacz1995}
+C.~De~Concini and P.~Pragacz, \emph{On the class of Brill--Noether loci for Prym varieties}, Math.\ Ann.\ \textbf{302} (1995), no.~4, 687--697.
+
+\bibitem{DonagiSmith1981}
+R.~Donagi and R.~C.~Smith, \emph{The structure of the Prym map}, Acta Math.\ \textbf{146} (1981), 25--102.
+
+\bibitem{FriedmanMorganWitten1997}
+R.~Friedman, J.~W.~Morgan, and E.~Witten, \emph{Vector bundles and F-theory}, Comm.\ Math.\ Phys.\ \textbf{187} (1997), no.~3, 679--743.
+
+\bibitem{vanGeemen1994}
+B.~van~Geemen, \emph{An introduction to the Hodge Conjecture for abelian varieties}, in \emph{Algebraic Cycles and Hodge Theory} (Torino, 1993), Lecture Notes in Math., vol.~1594, Springer, Berlin, 1994, pp.~233--252.
+
+\bibitem{Gulbrandsen2013}
+M.~G.~Gulbrandsen, \emph{Vector bundles and monads on abelian threefolds}, Comm.\ Algebra \textbf{41} (2013), no.~5, 1964--1988.
+
+\bibitem{Hartshorne1974}
+R.~Hartshorne, \emph{Varieties of small codimension in projective space}, Bull.\ Amer.\ Math.\ Soc.\ \textbf{80} (1974), no.~6, 1017--1033.
+
+\bibitem{Huang2021}
+S.~Huang, \emph{A note on a question of Markman}, J.\ Pure Appl.\ Algebra \textbf{225} (2021), no.~9, Paper No.~106673, 10~pp.
+
+\bibitem{Macdonald1962}
+I.~G.~Macdonald, \emph{Symmetric products of an algebraic curve}, Topology \textbf{1} (1962), no.~4, 319--343.
+
+\bibitem{Markman2025}
+E.~Markman, \emph{Cycles on abelian $2n$-folds of Weil type from secant sheaves on abelian $n$-folds}, preprint, \href{https://arxiv.org/abs/2502.03415}{arXiv:2502.03415v2} (2025), 96~pp.
+
+\bibitem{Mattuck1961}
+A.~Mattuck, \emph{Picard bundles}, Illinois J.\ Math.\ \textbf{5} (1961), 550--564.
+
+\bibitem{MoonenZarhin1999}
+B.~J.~J.~Moonen and Yu.~G.~Zarhin, \emph{Hodge classes on abelian varieties of low dimension}, Math.\ Ann.\ \textbf{315} (1999), no.~4, 711--733.
+
+\bibitem{Mukai1978}
+S.~Mukai, \emph{Semi-homogeneous vector bundles on an abelian variety}, J.\ Math.\ Kyoto Univ.\ \textbf{18} (1978), no.~2, 239--272.
+
+\bibitem{Mukai1981}
+S.~Mukai, \emph{Duality between $D(X)$ and $D(\widehat{X})$ with its application to Picard sheaves}, Nagoya Math.\ J.\ \textbf{81} (1981), 153--175.
+
+\bibitem{Oprea2011}
+D.~Oprea, \emph{The Verlinde bundles and the semihomogeneous Wirtinger duality}, J.\ Reine Angew.\ Math.\ \textbf{654} (2011), 181--217.
+
+\bibitem{Orlov2002}
+D.~O.~Orlov, \emph{Derived categories of coherent sheaves on abelian varieties and equivalences between them}, Izv.\ Math.\ \textbf{66} (2002), no.~3, 569--594.
+
+\bibitem{Ottaviani1988}
+G.~Ottaviani, \emph{Spinor bundles on quadrics}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{307} (1988), no.~1, 301--316.
+
+\bibitem{PeskineSzpiro1974}
+C.~Peskine and L.~Szpiro, \emph{Liaison des vari\'et\'es alg\'ebriques.~I}, Invent.\ Math.\ \textbf{26} (1974), 271--302.
+
+\bibitem{Popa2002}
+M.~Popa, \emph{Verlinde bundles and generalized theta linear series}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{354} (2002), no.~5, 1869--1898.
+
+\bibitem{Schoen1988}
+C.~Schoen, \emph{Hodge classes on self-products of a variety with an automorphism}, Compos.\ Math.\ \textbf{65} (1988), no.~1, 3--32.
+
+\bibitem{Schoen1998}
+C.~Schoen, \emph{Addendum to: ``Hodge classes on self-products of a variety with an automorphism''}, Compos.\ Math.\ \textbf{114} (1998), no.~3, 329--336.
+
+\bibitem{Weil1980}
+A.~Weil, \emph{Abelian varieties and the Hodge ring}, in \emph{Collected Papers}, Vol.~III, Springer-Verlag, New York, 1980, pp.~421--429.
+
+\bibitem{Welters1985}
+G.~E.~Welters, \emph{A theorem of Gieseker--Petri type for Prym varieties}, Ann.\ Sci.\ \'Ecole Norm.\ Sup.\ (4) \textbf{18} (1985), no.~4, 671--683.
+
+\bibitem{Yau1977}
+S.-T.~Yau, \emph{Calabi's conjecture and some new results in algebraic geometry}, Proc.\ Natl.\ Acad.\ Sci.\ USA \textbf{74} (1977), no.~5, 1798--1799.
+
+\end{thebibliography}
+
+\end{document}
