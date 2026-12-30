@@ -32,7 +32,17 @@ This directory collects our Hodge Conjecture work in one place for collaborators
   2. **Quartic Fourfold Positive-Semidefinite Euler Form & Universal Semiregularity Cutoff:** Proves $G_{\mathrm{sym}}$ on $K_{\mathrm{num}}^{\mathrm{amb}}(\mathcal{A}_{X_4})$ is rank-1 positive semidefinite ($\frac{16}{9}(x_1+3x_2)^2$, exact inertia $(1,2,0)$) — killing all ambient cancellation with $\int_{X_4}\alpha_{\mathrm{prim}}^2 \in 2\mathbb{Z}_{>0}$, forcing $[\tau] = -1$ on $H^4_{\mathrm{prim}}(X_4)$, negative virtual dimension $\mathrm{vdim}\,M_\sigma(v) = 1 - \chi(v,v) < 0$, and ruling out Buchweitz–Flenner semiregularity whenever $\mathrm{ext}^1 + \int_{X_4}\alpha^2 \ge 23$ (already exceeded by degree-4 Del Pezzo surfaces at $\chi = 28 > 21$).
   3. **Quintic Cyclotomic Serre Obstruction & Triple Obstruction for $\bigwedge^{n_N} N$ ($d \ge 4$):** Proves $\Phi_5(M_{S_{\mathcal{A}}}) = 0$ on $K_{\mathrm{num}}^{\mathrm{amb}}(\mathcal{A}_{X_5})$ (zero $S_{\mathcal{A}}$-fixed ambient classes), and combines Picard–Lefschetz orientation reflections ($\det R_\delta|_N = -1$), non-Hermitian period domains ($h^{3,1}(X_d) \ge 21 \ge 2$), and Kawatani–Okawa indecomposability ($d \ge 6$) into a triple obstruction against derived-category and Kuga–Satake realizations of the $\mathrm{SO}(N)$ determinant line $\bigwedge^{n_N} N$ for all $d \ge 4$.
 
-*(Additional Hodge research tracks — including our non-hypersurface Fano fourfold escape-hatch atlas and $n = 5$ dual-divisor rank $\le 3$ no-go — will be added to this directory as they are typeset and verified.)*
+### 1.3 Fano Fourfold Ambient Euler-Form Inertia & $n = 5$ Dual-Divisor Rank $\le 3$ No-Go
+
+- **Preprint (PDF, 6 pages):** [fano_inertia_and_n5_jump_divisors.pdf](fano-inertia-and-n5-jump-divisors/paper/fano_inertia_and_n5_jump_divisors.pdf)
+- **LaTeX Source:** [fano_inertia_and_n5_jump_divisors.tex](fano-inertia-and-n5-jump-divisors/paper/fano_inertia_and_n5_jump_divisors.tex)
+- **Exact Verifier (stdlib Python 3, exit `0`):** [track3_verify_all.py](fano-inertia-and-n5-jump-divisors/track3_verify_all.py)
+- **Track README:** [fano-inertia-and-n5-jump-divisors/README.md](fano-inertia-and-n5-jump-divisors/README.md)
+- **Summary of main results (exact rational symbolic verification passing):**
+  1. **Uniqueness of the Quartic Fourfold Wall:** Computes exact Hodge numbers, Serre matrices $M_{S_{\mathcal{A}}}$, and symmetrized Euler-form Sylvester inertias across all 11 smooth Fano hypersurface/complete-intersection fourfolds plus Gushel–Mukai $X_{\mathrm{GM4}}$, proving that **$X_4 \subset \mathbb{P}^5$ is the unique Fano fourfold whose ambient Kuznetsov Euler form has zero negative eigenvalues `(1, 2, 0)`**, while $X_{\mathrm{GM4}}$ has `(0, 0, 2)` (matching $X_3$) and $X_{2,2,2}, X_{2,3}$ have `(1, 0, 2)`.
+  2. **Universal Rank $\le 3$ Smooth-Divisor No-Go at $n = 5$:** Proves the exact closed-form identity $5760\,d^2 r^2 \frac{c_4(G_0)}{\Theta^4} = 16r^3(5r-18) - 40r(6-r)d^5 - (\frac{42}{r} - 5)d^{10}$ for self-dual 2-term complexes on smooth divisors $D \in |m\Theta| \subset \widehat{X}^5$, ruling out all $r \in \{1, 2, 3\}$ for every real $d > 0$ and all $d \in \{1,2,3,4,5,7,9,10,11\}$, and isolating the first surviving integral smooth-divisor targets at $(d=6, m=2, r=18)$ and $(d=8, m=1, r=64)$ (with $\chi(D, \mathcal{E}nd(G_0)) = -3072$ and $-2048$).
+
+*(Additional Hodge research tracks — including higher-order Gauss–Manin / IVHS jets on quartic fourfolds — will be added to this directory as they are verified.)*
 
 ---
 

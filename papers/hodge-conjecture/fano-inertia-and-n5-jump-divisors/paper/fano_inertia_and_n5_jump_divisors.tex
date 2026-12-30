@@ -1,0 +1,242 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\ch}{ch}
+\DeclareMathOperator{\td}{td}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Gr}{Gr}
+\DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\Cone}{Cone}
+
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cEnd}{\mathcal{E}\!nd}
+
+\title{\bfseries Ambient Euler-Form Inertia on Fano Fourfolds and Dual-Divisor Obstructions to Rank-\texorpdfstring{$2$}{2} Secant Bundles on Abelian Fivefolds}
+\author{Xavier Butler}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We investigate the surviving constructive escape hatches in two complementary frontiers of the Hodge conjecture for fourfolds and abelian varieties of Weil type.
+
+First, we compute the exact Hirzebruch $\chi_y$-genus Hodge numbers, Kuznetsov ambient Serre operators $M_{S_{\cA}} = G_\chi^{-1} G_\chi^T$, and Sylvester inertias $(n_+, n_0, n_-)$ of the symmetrized Euler form $G_{\mathrm{sym}}$ on $K_{\mathrm{num}}^{\mathrm{amb}}(\cA_X)$ across all smooth Fano hypersurface and complete intersection fourfolds in projective spaces together with the Gushel--Mukai fourfold $X_{\mathrm{GM4}} = \Gr(2,5) \cap H \cap Q \subset \PP^8$ (Theorem~\ref{thm:fano-atlas}). This proves that the smooth quartic fourfold $X_4 \subset \PP^5$ is the \emph{unique} smooth Fano hypersurface or complete intersection fourfold whose ambient Kuznetsov Euler form has zero negative eigenvalues $(1,2,0)$. By contrast, negative-definite $(0,0,2)$ inertia characterizes the $\mathrm{CY}_2$ K3-type fourfolds $X_3$ and $X_{\mathrm{GM4}}$ (where both Bridgeland moduli spaces and Kuga--Satake Clifford correspondences over the orientation double cover $\widetilde{S}_{\det}$ survive), while two non-$\mathrm{CY}_2$ index-$2$ complete intersections retain two negative eigenvalues $(1,0,2)$: $X_{2,2,2} \subset \PP^7$ (with unipotent Serre operator $(M_S - I_3)^3 = 0$, reflecting the octic double plane of $p_g = 3$) and $X_{2,3} \subset \PP^6$ (with order-$3$ Serre operator $M_S^3 = I_3$).
+
+Second, returning to the sole surviving $n = 5$ Markman--Weil candidate---a slope-stable rank-$2$ vector bundle $F$ on a principally polarized abelian fivefold $(X^5,\Theta)$ with $c_1(F) = 0, c_2(F) = d\Theta^2$, whose Fourier--Mukai transform must carry codimension-$1$ jump divisors $R^1\Phi_{\cP}(F)$ and $R^3\Phi_{\cP}(F)$ of class $\ge d^2\Theta$---we test constructing $F = \Phi_{\cP}^{-1}(\cK)$ directly from a self-dual $2$-term complex $\cK = \Cone(i_* G[-3] \to i_* G^\vee[-1])$ on a smooth ample divisor $D \in |m\Theta| \subset \widehat{X}^5$ ($G = G_0(m\Theta/2)$, rank $r$, $mr = d^2$). We derive an exact closed-form identity for $c_4(G_0)$ (Theorem~\ref{thm:dual-divisor}) proving $c_4(G_0) < 0$ strictly for \emph{every} $d > 0$ and \emph{every} rank $r \in \{1, 2, 3\}$. An exhaustive integrality scan for $d \le 12$ eliminates all $d \le 5$ (as well as prime $d = 7$) and pinpoints the minimal higher-rank smooth-divisor targets at $(d=6, m=2, r=18)$ and $(d=8, m=1, r=64)$, both passing Bogomolov and Schwarzenberger integrality for $G$, $G(\Theta)$, $\bigwedge^2 G$, and $\cEnd(G_0)$ while forcing $\chi(D, \cEnd(G_0)) \le -2048$.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 14C30 (Primary), 14F08, 14J45, 14K22 (Secondary).
+
+\section{Introduction}
+
+Two companion investigations have sharply delineated the boundary of derived-category approaches to the Hodge conjecture:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item For smooth hypersurface fourfolds $X_d \subset \PP^5$ ($d \ge 4$), the smooth quartic fourfold $X_4$ exhibits a rank-$1$ positive-semidefinite ambient Euler form of inertia $(1,2,0)$ on $K_{\mathrm{num}}^{\mathrm{amb}}(\cA_{X_4})$, preventing ambient cancellation against $\int_{X_4}\alpha^2 > 0$, while $d = 5$ satisfies $\Phi_5(M_{S_{\cA}}|_{\mathrm{amb}}) = 0$ and $d \ge 6$ is indecomposable \cite{Kuznetsov2019,KawataniOkawa2015}.
+\item For abelian varieties of Weil type in dimensions $2n \ge 8$ (generalizing Markman's $n = 3$ theorem \cite{Markman2025}), passing to odd dimension $n = 5$ eliminates the $n = 4$ Euler-characteristic obstruction and dominates all Weil sixfolds and eightfolds, leaving a single surviving candidate: a curve-free rank-$2$ vector bundle $F$ on $(X^5,\Theta)$ with $c_1(F) = 0, c_2(F) = d\Theta^2$, whose Mukai Fourier--Mukai transform \cite{Mukai1981} satisfies $\ch(R\Phi_{\cP}(F)) = -2d^2\Theta + \frac{d}{3}\Theta^3 - \frac{1}{60}\Theta^5$ and forces codimension-$1$ jump divisors $D_F \ge d^2\Theta$ in both $R^1\Phi_{\cP}(F)$ and $R^3\Phi_{\cP}(F)$.
+\end{enumerate}
+
+In this paper, we probe the two most direct positive escape hatches left open by those obstructions. Section~\ref{sec:fano-atlas} maps the ambient Euler-form inertia and Serre operator structure across non-hypersurface Fano fourfolds: the Gushel--Mukai fourfold $X_{\mathrm{GM4}}$ \cite{KuznetsovPerry2018,PerryPertusiZhao2022} and all smooth Fano complete intersection fourfolds in projective spaces, identifying exactly where negative eigenvalues survive and isolating $X_4 \subset \PP^5$ as the unique positive-semidefinite exception (Theorem~\ref{thm:fano-atlas}). Section~\ref{sec:dual-divisor} attacks the $n = 5$ Fourier--Mukai jump-divisor problem directly from the dual abelian fivefold $\widehat{X}^5$, proving a universal rank-$\le 3$ smooth-divisor no-go theorem (Theorem~\ref{thm:dual-divisor}) and characterizing the minimal higher-rank integral solutions at $d = 6$ ($r = 18$) and $d = 8$ ($r = 64$) (Proposition~\ref{prop:higher-rank}). Every exact identity is independently verified in exact rational arithmetic by the accompanying standalone script \texttt{track3\_verify\_all.py}.
+
+\section{Ambient Euler-Form Inertia Across Fano Fourfolds}\label{sec:fano-atlas}
+
+Let $X$ be either the Gushel--Mukai fourfold $X_{\mathrm{GM4}} = \Gr(2,5) \cap H \cap Q \subset \PP^8$ (index $2$, degree $10$, $K_X = -2H$) or a smooth Fano complete intersection fourfold $X_{d_1,\dots,d_c} \subset \PP^{4+c}$ of index $\iota = 5 + c - \sum d_i \ge 1$. For $X_{d_1,\dots,d_c}$, the Kuznetsov component is $\cA_X = \langle \cO_X, \dots, \cO_X(\iota - 1)\rangle^\perp \subset D^b(X)$, with ambient numerical Grothendieck rank $\rk_{\mathrm{amb}}(\cA_X) = 5 - \iota$; for $X_{\mathrm{GM4}}$, the Kuznetsov--Perry semiorthogonal decomposition \cite{KuznetsovPerry2018} is
+\[
+D^b(X_{\mathrm{GM4}}) = \bigl\langle \cA_{X_{\mathrm{GM4}}},\; \cO_X,\; \cU^\vee,\; \cO_X(1),\; \cU^\vee(1) \bigr\rangle,
+\]
+where $\cU \subset \cO^{\oplus 5}$ is the rank-$2$ tautological subbundle ($c_1(\cU^\vee) = H$, $c_2(\cU^\vee) = \sigma_{1,1}$), leaving $\rk_{\mathrm{amb}}(\cA_{X_{\mathrm{GM4}}}) = 6 - 4 = 2$.
+
+On $K_{\mathrm{num}}^{\mathrm{amb}}(\cA_X)$ with Euler Gram matrix $G_\chi$, Serre duality $\chi(E, F) = \chi(F, S_{\cA}(E))$ determines the exact Serre operator $M_{S_{\cA}} = G_\chi^{-1} G_\chi^T$, and $G_{\mathrm{sym}} := \frac{1}{2}(G_\chi + G_\chi^T)$ controls whether ambient classes can cancel the strictly positive Hodge--Riemann self-intersection $\int_X \alpha^2 > 0$ of primitive $(2,2)$-classes.
+
+\begin{theorem}[Complete Ambient Euler-Form Classification of Fano Fourfolds]\label{thm:fano-atlas}
+Table~\ref{tab:fano-atlas} gives the exact Hodge numbers $(h^{4,0}, h^{3,1}, h^{2,2})$, ambient Kuznetsov rank $\rk_{\mathrm{amb}}$, Sylvester inertia $(n_+, n_0, n_-)$ of $G_{\mathrm{sym}}$ on $K_{\mathrm{num}}^{\mathrm{amb}}(\cA_X)$, and Serre operator structure $M_{S_{\cA}}$ across $X_{\mathrm{GM4}}$ and all ten smooth Fano hypersurface and complete intersection fourfolds in projective spaces. In particular:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item \emph{(Uniqueness of the quartic fourfold PSD wall)} Among all eleven smooth Fano fourfolds in Table~\ref{tab:fano-atlas}, the quartic hypersurface $X_4 \subset \PP^5$ is the \emph{unique} variety whose ambient Kuznetsov Euler form $G_{\mathrm{sym}}$ has zero negative eigenvalues $(n_- = 0$, inertia $(1,2,0))$.
+\item \emph{($\mathrm{CY}_2$ negative-definite loci and Kuga--Satake survival)} Exactly two prime fourfolds in Table~\ref{tab:fano-atlas} have negative-definite inertia $(0,0,2)$ and $M_{S_{\cA}} = I_2$: the cubic fourfold $X_3 \subset \PP^5$ and the Gushel--Mukai fourfold $X_{\mathrm{GM4}} \subset \PP^8$ (matching also the K3-type Debarre--Voisin fourfold \cite{DebarreVoisin2010}). For both, single-variety Hodge classes are controlled by $\mathrm{CY}_2$ Bridgeland moduli spaces \cite{Perry2022,PerryPertusiZhao2022}, and $h^{3,1} = 1$ ensures that the period domain $\SO(2, n_N - 2)$ is Hermitian symmetric, so the Kuga--Satake Clifford correspondence over the canonical orientation double cover $\widetilde{S}_{\det}$ survives as a potential route to $\bigwedge^{n_N} N$.
+\item \emph{(Non-$\mathrm{CY}_2$ index-$2$ positive escape hatches)} Two non-$\mathrm{CY}_2$ index-$2$ complete intersections retain two negative eigenvalues $(1,0,2)$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item On $X_{2,2,2} \subset \PP^7$ ($h^{3,1} = 3$), $M_{S_{\cA}}$ is unipotent of exact index $3$: $(M_{S_{\cA}} - I_3)^3 = 0$ with $(M_{S_{\cA}} - I_3)^2 \ne 0$. This matches Kuznetsov's equivalence $\cA_{X_{2,2,2}} \simeq D^b(\PP^2, \cB_0)$ \cite{Kuznetsov2008}, whose discriminant is a plane octic curve with double cover $S$ of geometric genus $p_g(S) = 3$ and $K_S = \pi^*\cO(1)$ (so $(-\otimes K_S)[2]$ acts on $K_{\mathrm{num}}(S)$ as $\exp(c_1(K_S))$, unipotent of index $3$), reducing the Hodge conjecture on $X_{2,2,2}$ to Lefschetz $(1,1)$ on $S$.
+\item On $X_{2,3} \subset \PP^6$ ($h^{3,1} = 8$), $M_{S_{\cA}}$ has exact order $3$ ($M_{S_{\cA}}^3 = I_3$, $\Tr(M_{S_{\cA}}) = 0$), and the Hodge conjecture on $X_{2,3}$ holds via conic-bundle geometry \cite{ConteMurre1978}.
+\end{itemize}
+\item \emph{(Index-$1$ non-fCY complete intersections)} Every index-$1$ complete intersection ($X_{2,2,2,2}$, $X_{2,2,3}$, $X_{3,3}$, $X_{2,4}$) has $h^{3,1} \ge 27$, indefinite ambient inertia with $n_- \in \{1,2\}$, and infinite-order Serre operator $M_{S_{\cA}}$ on $K_{\mathrm{num}}^{\mathrm{amb}}(\cA_X)$ (cf.\ \cite{KuznetsovPerry2021}).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\setlength{\tabcolsep}{4.5pt}
+\caption{Exact Hodge numbers, ambient Kuznetsov rank, Sylvester inertia of $G_{\mathrm{sym}}$, and Serre operator $M_{S_{\cA}}$ across smooth Fano fourfolds.}
+\label{tab:fano-atlas}
+\begin{tabular}{@{}lrrlrrcl@{}}
+\toprule
+Fourfold $X$ & $\deg$ & $\iota$ & $(h^{4,0}, h^{3,1}, h^{2,2})$ & $\rk_{\mathrm{amb}}$ & $\Tr(M_S)$ & Inertia & Serre / Category Type \\
+\midrule
+$X_3 \subset \PP^5$ & $3$ & $3$ & $(0, 1, 21)$ & $2$ & $2$ & $(0,0,2)$ & $M_S = I_2$ ($\mathrm{CY}_2$) \\
+$X_{\mathrm{GM4}} \subset \PP^8$ & $10$ & $2$ & $(0, 1, 22)$ & $2$ & $2$ & $(0,0,2)$ & $M_S = I_2$ ($\mathrm{CY}_2$, $e_{\mathrm{top}}=28$) \\
+$X_{2,2} \subset \PP^6$ & $4$ & $3$ & $(0, 0, 8)$ & $2$ & $-2$ & $(0,1,1)$ & Hyperelliptic curve $C_2$ \\
+$X_{2,2,2} \subset \PP^7$ & $8$ & $2$ & $(0, 3, 38)$ & $3$ & $3$ & $(1,0,2)$ & $(M_S - I_3)^3 = 0$ ($D^b(\PP^2,\cB_0)$) \\
+$X_{2,3} \subset \PP^6$ & $6$ & $2$ & $(0, 8, 70)$ & $3$ & $0$ & $(1,0,2)$ & $M_S^3 = I_3$ (order $3$) \\
+$X_4 \subset \PP^5$ & $4$ & $2$ & $(0, 21, 142)$ & $3$ & $-1$ & $(1,2,0)$ & $M_S^2 = I_3$ ($\mathrm{fCY}_3$, \textbf{unique PSD}) \\
+$X_{2,2,2,2} \subset \PP^8$ & $16$ & $1$ & $(0, 27, 166)$ & $4$ & $-4$ & $(2,1,1)$ & Non-fCY (infinite order) \\
+$X_{2,2,3} \subset \PP^7$ & $12$ & $1$ & $(0, 42, 236)$ & $4$ & $-3$ & $(2,1,1)$ & Non-fCY (infinite order) \\
+$X_{3,3} \subset \PP^6$ & $9$ & $1$ & $(0, 49, 267)$ & $4$ & $-2$ & $(2,0,2)$ & Non-fCY (infinite order) \\
+$X_{2,4} \subset \PP^6$ & $8$ & $1$ & $(0, 77, 394)$ & $4$ & $-2$ & $(2,1,1)$ & Non-fCY (infinite order) \\
+$X_5 \subset \PP^5$ & $5$ & $1$ & $(0, 120, 581)$ & $4$ & $-1$ & $(2,0,2)$ & $\Phi_5(M_S) = 0$ ($\mathrm{fCY}_{18/5}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+For $X_{\mathrm{GM4}} = \Gr(2,5) \cap H \cap Q$, Pieri's rule on $\Gr(2,5)$ yields $\sigma_1^6 = 5$, $\sigma_1^4\sigma_{1,1} = 2$, and $\sigma_1^2\sigma_{1,1}^2 = 1$, giving $\int_{X_{\mathrm{GM4}}} H^4 = 10$, $\int H^2\sigma_{1,1} = 4$, $\int \sigma_{1,1}^2 = 2$, and $H\sigma_{1,1} = \frac{2}{5}H^3$. From $T_{X_{\mathrm{GM4}}} = T_{\Gr(2,5)}|_X - \cO(1) - \cO(2)$ we obtain $e_{\mathrm{top}}(X_{\mathrm{GM4}}) = c_4(T_X) = 28$ and $\chi(\cO_X) = 1$, confirm semiorthogonality of $(\cO, \cU^\vee, \cO(1), \cU^\vee(1))$, and compute $G_\chi = \operatorname{diag}(-72, -8)$ in our rational basis of $K_{\mathrm{num}}^{\mathrm{amb}}(\cA_{X_{\mathrm{GM4}}})$, proving $M_{S_{\cA}} = I_2$ and inertia $(0,0,2)$. For all ten smooth Fano complete intersections $X_{d_1,\dots,d_c} \subset \PP^{4+c}$, Hirzebruch's $\chi_y$-genus evaluated at $y \in \{0,1,2\}$ recovers $(h^{4,0}, h^{3,1}, h^{2,2})$ exactly, and exact rational Sylvester reduction of $G_{\mathrm{sym}}$ on $\langle \cO, \dots, \cO(\iota-1)\rangle^\perp$ verifies every row of Table~\ref{tab:fano-atlas} (\texttt{track3\_verify\_all.py}).
+\end{proof}
+
+\section{Universal Dual-Divisor Rank-\texorpdfstring{$\le 3$}{<= 3} Obstruction at \texorpdfstring{$n = 5$}{n = 5}}\label{sec:dual-divisor}
+
+We now turn to the sole surviving $n = 5$ Markman--Weil candidate: a $\Theta$-slope-stable rank-$2$ vector bundle $F$ on a principally polarized abelian fivefold $(X^5,\Theta)$ with $c_1(F) = 0$ and $c_2(F) = d\Theta^2$ ($d > 0$). Under Mukai's Fourier--Mukai transform $\Phi_{\cP} : D^b(X^5) \xrightarrow{\sim} D^b(\widehat{X}^5)$ \cite{Mukai1981} (calibrated by $\Phi_{\cP}(\cO_{X^5}) = k(0)[-5]$ and $\Phi_{\cP}(\cO_{X^5}(\Theta)) = \cO_{\widehat{X}^5}(-\Theta)$),
+\begin{equation}\label{eq:target-fm}
+\ch\bigl(R\Phi_{\cP}(F)\bigr) = -2d^2\Theta + \frac{d}{3}\Theta^3 - \frac{1}{60}\Theta^5,
+\end{equation}
+forcing codimension-$1$ jump divisors $R^1\Phi_{\cP}(F)$ and $R^3\Phi_{\cP}(F)$ of class $\ge d^2\Theta$ (so $F$ is never $\mathrm{IT}_i$ or $\mathrm{GV}_0$).
+
+The most direct constructive approach is to invert $\Phi_{\cP}$ starting from a minimal self-dual $2$-term complex
+\[
+\cK = \Cone\bigl(i_* G[-3] \longrightarrow i_* G^\vee[-1]\bigr) \;\in\; D^b(\widehat{X}^5)
+\]
+supported on a smooth ample divisor $i : D \hookrightarrow \widehat{X}^5$ of class $[D] = m\Theta$, where $G = G_0(m\Theta/2)$ is a rank-$r$ vector bundle on $D$ with $c_1(G_0) = c_3(G_0) = 0$ (so $i_* G$ is Grothendieck self-dual and $\ch(\cK) = -2\ch(i_* G) = -4\sinh(m\Theta/2)\ch(G_0)$).
+
+\begin{theorem}[Exact Dual-Divisor Identity and Universal Rank-$\le 3$ No-Go]\label{thm:dual-divisor}
+Let $d \in \QQ_{>0}$, $r \in \ZZ_{>0}$, and $m = d^2/r$. Writing $c_2(G_0) = a\Theta^2$ and $c_4(G_0) = b\Theta^4$, the Chern-character equation $\ch(\cK) = \ch(R\Phi_{\cP}(F))$ in \eqref{eq:target-fm} uniquely forces
+\begin{equation}\label{eq:c2-dual}
+a = \frac{d}{6m} + \frac{md^2}{24} = \frac{4r^2 + d^5}{24 dr} > 0
+\end{equation}
+and the exact rational closed-form identity
+\begin{equation}\label{eq:c4-master}
+5760\, d^2 r^2\, b = 16 r^3(5r - 18) - 40 r(6 - r)\, d^5 - \left(\frac{42}{r} - 5\right) d^{10}.
+\end{equation}
+Consequently, for \emph{every} real $d > 0$ and \emph{every} rank $r \in \{1, 2, 3\}$, all three terms on the right-hand side of \eqref{eq:c4-master} are strictly negative:
+\begin{align*}
+r = 1: &\quad 5760\, d^2 b = -208 - 200 d^5 - 37 d^{10} < 0, \\
+r = 2: &\quad 5760\, d^2 (4 b) = -16(64 + 20 d^5 + d^{10}) < 0, \\
+r = 3: &\quad 5760\, d^2 (9 b) = -9(144 + 40 d^5 + d^{10}) < 0.
+\end{align*}
+Hence $c_4(G_0) < 0$ strictly, contradicting $c_4(G_0) = 0$ for every vector bundle of rank $r \le 3$.
+\end{theorem}
+
+\begin{proof}
+Expanding $4\sinh(m\Theta/2) = 2m\Theta + \frac{m^3}{12}\Theta^3 + \frac{m^5}{960}\Theta^5$ against $\ch(G_0) = r - a\Theta^2 + \frac{a^2 - 2b}{12}\Theta^4$ and equating coefficients of $\Theta, \Theta^3, \Theta^5$ with \eqref{eq:target-fm} yields:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item $-2mr = -2d^2 \implies m = d^2/r$;
+\item $2ma - \frac{m^3 r}{12} = \frac{d}{3} \implies a = \frac{d}{6m} + \frac{md^2}{24}$, which is \eqref{eq:c2-dual};
+\item $\frac{m^5 r}{960} - \frac{m^3 a}{12} + \frac{m(a^2 - 2b)}{6} = \frac{1}{60}$.
+\end{enumerate}
+Solving (iii) for $b$ and substituting $m = d^2/r$ and $a = (4r^2 + d^5)/(24dr)$ gives \eqref{eq:c4-master} (checked across $r = 1,\dots,10$ in \texttt{track3\_verify\_all.py}). For $r \in \{1,2,3\}$, $5r - 18 \in \{-13, -8, -3\} < 0$, $6 - r \in \{5, 4, 3\} > 0$, and $42/r - 5 \in \{37, 16, 9\} > 0$, forcing $b < 0$ for all $d > 0$.
+\end{proof}
+
+\section{Minimal Higher-Rank Integral Targets and Structural Consequences}\label{sec:higher-rank}
+
+For $r \ge 4$, $c_4(G_0) \ne 0$ is permitted on the $4$-fold $D \in |m\Theta|$. Imposing integrality of $m, r \in \ZZ_{>0}$ ($mr = d^2$), $c_2(G) \in H^4(D, \ZZ)$ (i.e.\ $2c_2(G)/\Theta^2 \in \ZZ$ since $\frac{1}{2}\Theta^2$ is primitive integral), and $\int_D c_4(G_0) = 120mb \in \ZZ$ severely filters the spectrum.
+
+\begin{proposition}[Minimal Integral Smooth-Divisor Targets at $n = 5$]\label{prop:higher-rank}
+Across all integers $1 \le d \le 12$ and all positive divisors $m \mid d^2$ ($r = d^2/m \ge 4$):
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item No integral smooth-divisor $2$-term solution exists for any $d \in \{1, 2, 3, 4, 5, 7, 9, 10, 11\}$. In particular, for the low-discriminant Prym--Weil fields $K = \QQ(\sqrt{-3})$ and $K = \QQ(\sqrt{-7})$, any rank-$2$ secant bundle $F$ on $(X^5,\Theta)$ cannot have a pure smooth-divisor $2$-term transform $R^1\Phi_{\cP}(F) \oplus R^3\Phi_{\cP}(F)$ with $R^2\Phi_{\cP}(F) = 0$; it must carry either a singular/non-reduced jump divisor $D_F$, a non-locally-free sheaf $G$ on $D_F$, or a nontrivial middle cohomology sheaf $R^2\Phi_{\cP}(F) \ne 0$.
+\item Exactly eight integral smooth-divisor solutions exist for $d \le 12$; the six benchmark solutions (at $d = 6, 8, 12$) are listed in Table~\ref{tab:higher-rank}. All six satisfy Bogomolov positivity $\Delta(G_0) = 2ra > 0$ and exact Hirzebruch--Riemann--Roch integrality for $G$, $G(\Theta)$, $\bigwedge^2 G$, and $\cEnd(G_0)$ on $D$ (using $\td(D) = (1 - e^{-m\Theta})/(m\Theta)$), while forcing large negative endomorphism Euler characteristic $\chi(D, \cEnd(G_0)) \le -2048$ (hence $\operatorname{ext}^1_D(G_0,G_0) + \operatorname{ext}^3_D(G_0,G_0) \ge 2049$).
+\end{enumerate}
+\end{proposition}
+
+\begin{table}[htbp]
+\centering
+\caption{Benchmark integral higher-rank smooth-divisor targets $(d, m, r)$ for $\cK = \Cone(i_* G[-3] \to i_* G^\vee[-1])$ on $D \in |m\Theta| \subset \widehat{X}^5$.}
+\label{tab:higher-rank}
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$d$ & $m$ & $r$ & $c_2(G_0)/\Theta^2$ & $c_4(G_0)/\Theta^4$ & $\int_D c_4(G_0)$ & $\chi(D,\cEnd(G_0))$ & $\chi(D,\bigwedge^2 G)$ & $\Delta(G_0)$ \\
+\midrule
+$6$ & $2$ & $18$ & $7/2$ & $7/2$ & $840$ & $-3072$ & $-1544$ & $126$ \\
+$8$ & $1$ & $64$ & $4$ & $143/20$ & $858$ & $-2048$ & $-1032$ & $512$ \\
+$8$ & $2$ & $32$ & $6$ & $543/40$ & $3258$ & $-8704$ & $-4360$ & $384$ \\
+$8$ & $4$ & $16$ & $11$ & $2343/80$ & $14058$ & $-50432$ & $-25224$ & $352$ \\
+$8$ & $8$ & $8$ & $43/2$ & $-1677/160$ & $-10062$ & $-363136$ & $-181576$ & $344$ \\
+$12$ & $1$ & $144$ & $8$ & $152/5$ & $3648$ & $-8448$ & $-4232$ & $2304$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Role of $R^2\Phi_{\cP}(F) \ne 0$]
+By Grothendieck--Mukai self-duality on $X^5$, pure codimension-$p$ support in $R^q\Phi_{\cP}(F)$ pairs with $q' = 5 - p - q$. Thus $R^2\Phi_{\cP}(F)$ is self-paired ($q = q' = 2$) exclusively in codimension $p = 1$, where a nonzero divisor class $m_2\Theta$ shifts $m_1 r_1 = d^2 + \frac{1}{2} m_2 r_2$ and contributes positively to $\ch_3(R\Phi_{\cP}(F))$ via $+m_2^3 r_2/24$, lifting the rigid $2$-term obstruction of Theorem~\ref{thm:dual-divisor} at the cost of a genuinely $3$-term Fourier--Mukai complex.
+\end{remark}
+
+\section*{Acknowledgments}
+This manuscript was prepared with AI-assisted mathematical exploration, symbolic verification, and manuscript drafting. All exact rational identities, inertias, and integrality scans were independently verified by the accompanying standalone script \texttt{track3\_verify\_all.py}.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{ConteMurre1978}
+A.~Conte and J.~P.~Murre, \emph{The Hodge conjecture for fourfolds admitting a covering by rational curves}, Math.\ Ann.\ \textbf{238} (1978), 79--88.
+
+\bibitem{DebarreVoisin2010}
+O.~Debarre and C.~Voisin, \emph{Hyper-K\"ahler fourfolds and Grassmann geometry}, J.\ Reine Angew.\ Math.\ \textbf{649} (2010), 63--87.
+
+\bibitem{KawataniOkawa2015}
+K.~Kawatani and S.~Okawa, \emph{Nonexistence of semiorthogonal decompositions and sections of the canonical bundle}, preprint, \href{https://arxiv.org/abs/1508.00682}{arXiv:1508.00682} (2015).
+
+\bibitem{Kuznetsov2008}
+A.~Kuznetsov, \emph{Derived categories of quadric fibrations and intersections of quadrics}, Adv.\ Math.\ \textbf{218} (2008), no.~5, 1340--1369.
+
+\bibitem{Kuznetsov2019}
+A.~Kuznetsov, \emph{Calabi--Yau and fractional Calabi--Yau categories}, J.\ Reine Angew.\ Math.\ \textbf{753} (2019), 239--267.
+
+\bibitem{KuznetsovPerry2018}
+A.~Kuznetsov and A.~Perry, \emph{Derived categories of Gushel--Mukai varieties}, Compos.\ Math.\ \textbf{154} (2018), no.~7, 1362--1406.
+
+\bibitem{KuznetsovPerry2021}
+A.~Kuznetsov and A.~Perry, \emph{Serre functors and dimensions of residual categories}, preprint, \href{https://arxiv.org/abs/2109.02026}{arXiv:2109.02026} (2021), 53~pp.
+
+\bibitem{Markman2025}
+E.~Markman, \emph{Cycles on abelian $2n$-folds of Weil type from secant sheaves on abelian $n$-folds}, preprint, \href{https://arxiv.org/abs/2502.03415}{arXiv:2502.03415v2} (2025), 96~pp.
+
+\bibitem{Mukai1981}
+S.~Mukai, \emph{Duality between $D(X)$ and $D(\widehat{X})$ with its application to Picard sheaves}, Nagoya Math.\ J.\ \textbf{81} (1981), 153--175.
+
+\bibitem{Perry2022}
+A.~Perry, \emph{The integral Hodge conjecture for two-dimensional Calabi--Yau categories}, Compos.\ Math.\ \textbf{158} (2022), no.~2, 287--333.
+
+\bibitem{PerryPertusiZhao2022}
+A.~Perry, L.~Pertusi, and X.~Zhao, \emph{Stability conditions and moduli spaces for Kuznetsov components of Gushel--Mukai varieties}, Geom.\ Topol.\ \textbf{26} (2022), no.~7, 3055--3121.
+
+\end{thebibliography}
+
+\end{document}
