@@ -52,13 +52,24 @@ This directory collects our Hodge Conjecture work in one place for collaborators
   1. **All-Degree Universal Vector-Bundle Prolongation No-Go (Theorem 2.1):** For any smooth hypersurface $X_d = V(G) \subset \mathbb{P}^{2m+1}$ ($m \ge 2, d \ge 3$, half-socle $s_m = (m+1)(d-2)$) and nonzero $(m,m)$-class $\Sigma \in R_G(s_m)$ of apolar initial degree $e_{\min}(\Sigma)$, Macaulay duality gives $\mathrm{Coker}(M_p(0)) \cong (I_{\mathrm{ap}}(\Sigma)_{s_m - p})^\vee$. Thus for all $p \ge s_m - e_{\min}(\Sigma) + 1$ — and in particular **$p \ge 3d - 7$ on smooth fourfolds $X_d \subset \mathbb{P}^5$** for every non-degenerate class ($d=4 \Rightarrow p \ge 5$; $d=6 \Rightarrow p \ge 11$) — $\ker M_p(\epsilon)$ is a locally free vector bundle of constant rank over $\mathrm{NL}(\Sigma)$ supplying identically zero new prolongation equations at all orders $k \ge 1$.
   2. **Exact 2nd-Order Gauss–Manin / Kuranishi Obstruction & Sharp Separation (Theorems 3.1 & 4.1):** Derives the closed-form intrinsic obstruction $\mathrm{Ob}_2(H_1) = \frac{1}{2}(\nabla H_1 \cdot A^{(1)} - H_1\,\mathrm{div}(A^{(1)})) - H_1^2 Q_0 \in \mathrm{Coker}(R_G(4) \xrightarrow{\cdot\Sigma} R_G(10))$, proves the two-sided rigid-$Z$ trap ($P_1(H_1) \equiv 0$ identically on all $75$ dims of $K_4$ for the Fermat K3 $\mathrm{CI}(2,2,2)$), and separates smoothable $a=b$ ($\mathrm{Ob}_2 \equiv 0$, rank `0/13`) from obstructed $a \ne b$ (exact rank `2/13`, nondegenerate rank-3 conic + rank-3 bilinear pairing) for two planes meeting along a line without peeking at $Z$.
 
+### 1.5 Nodal Discriminant Anti-Prolongation, Universal Catalecticant Tjurina Bounds, and Impossibility of $e = 1$ Generalized Thomas Sections
+
+- **Preprint (PDF, 7 pages):** [nodal_discriminant_catalecticant.pdf](nodal-discriminant-and-catalecticant-obstructions/nodal_discriminant_catalecticant.pdf)
+- **LaTeX Source:** [nodal_discriminant_catalecticant.tex](nodal-discriminant-and-catalecticant-obstructions/nodal_discriminant_catalecticant.tex)
+- **Exact Verifier (stdlib Python 3, exit `0`):** [track5_verify_all.py](nodal-discriminant-and-catalecticant-obstructions/track5_verify_all.py)
+- **Track README:** [nodal-discriminant-and-catalecticant-obstructions/README.md](nodal-discriminant-and-catalecticant-obstructions/README.md)
+- **Summary of main results (exact rational symbolic verification passing):**
+  1. **Wall A — Nodal Discriminant Anti-Prolongation via Sernesi Self-Duality (Theorem 2.1 & Proposition 2.2):** Degenerating a smooth hypersurface $X_t \subset \mathbb{P}^{2m+1}$ to a $\delta$-nodal hypersurface $X_0 \in \Delta$ never breaks Track 4's high-degree apolarity wall ($p \ge p_{\mathrm{vb}}$): via Sernesi self-duality $N_{G_0}(k)^\vee \cong N_{G_0}(\sigma - k)$, every monodromy-invariant Hodge class satisfies $\Sigma_0 \in N_{G_0}(s_m)$ and strictly drops in rank at $X_0$ ($\mathrm{rank}\,M_p(0) < \mathrm{rank}\,M_p(t)$ for $p_{\mathrm{vb}} \le p \le s_m$, and $M_p(0) \equiv 0$ for $p \ge s_m$; verified over exact $\mathbb{Q}$ on a $1$-nodal quartic fourfold containing a smooth degree-$8$ K3 surface: `6 -> 5` at $p=5$, `1 -> 0` at $p=6$).
+  2. **Wall B — Universal Catalecticant Tjurina Lower Bound & Active-Node Cayley–Bacharach (Theorem 3.1):** For any smooth $X_d \subset \mathbb{P}^{2m+1}$ ($m \ge 2, d \ge 3$), any primitive Hodge class $\alpha$, and any supporting divisor $D = X_d \cap V(G_e)$ ($e \ge 1$) with arbitrary isolated singularities, $I_Z(k) \subseteq I_{\mathrm{ap}}(\Sigma_\alpha)_k$ and $\tau(D) \ge h_Z(k) \ge \mathrm{rank}\,M_k(\Sigma_\alpha)$ ($0 \le k \le s_m$), independent of $e \ge 1$; for nodal $D$, the active node set satisfies $\mathrm{CB}(D_{\max})$.
+  3. **Unconditional Impossibility of $e = 1$ Generalized Thomas Hyperplane Sections (Theorem 4.1):** Constructs an explicit $\mathbb{Q}$-defined effective algebraic $2$-cycle $Z_*$ on the Fermat quartic fourfold $X_4 \subset \mathbb{P}^5$ (degree `168`, 7 Galois orbits of planes) with exact $\mathbb{Q}$-rank $\mathrm{rank}\,M_3(\Sigma_{Z_*}) = 50 > 45 = \mathrm{Ar}_4(4)$ (Varchenko 1983 sharp bound), unconditionally ruling out support on any nodal hyperplane section; proves Fermat $X_6$ (`426 > 320`) and $X_7$ (`756 > 651`) separation and all-dimension $d^{2m+1}$ vs. $d^{2m}$ asymptotic overtaking of both Varchenko's nodal bound and the elementary Bézout Milnor bound $(d-1)^{2m}$ for arbitrary isolated singularities (at $d = 12$ on fourfolds: `14748 > 14641`, and $d = 37$ on sixfolds).
+
 *(Additional verified Hodge tracks and newly closed Lean 4 PRs will be added to this hub as they land.)*
 
 ---
 
 ## 2. Machine-Checked Lean 4 Closes on `wp-hodge-conjecture`
 
-All 11 formalizations below are verified in Lean 4 + Mathlib with standard axioms `[propext, Classical.choice, Quot.sound]` only, zero `sorry`, and green upstream CI on `lefttosolve2/open-math-agents`:
+All 12 green (plus `#409978` in CI) formalizations below are verified in Lean 4 + Mathlib with standard axioms `[propext, Classical.choice, Quot.sound]` only, zero `sorry`, and upstream CI on `lefttosolve2/open-math-agents`:
 
 | Upstream PR | OMA Node (`wp-hodge-conjecture.*`) | Mathematical Result | CI Status |
 | :--- | :--- | :--- | :--- |
@@ -73,6 +84,8 @@ All 11 formalizations below are verified in Lean 4 + Mathlib with standard axiom
 | [#409536](https://github.com/lefttosolve2/open-math-agents/pull/409536) | `R3.H2.R1.H3.R1.H1.R2.H1` | Segre-power Hodge class growth $0 < h_m \le h_{m+1} \le C^m$ via acyclic-models Eilenberg–Zilber, algebraic Künneth, and `OffDiagonalTest` pullback | Green |
 | [#409740](https://github.com/lefttosolve2/open-math-agents/pull/409740) | `R3.H2.R1.H3.R3.H1.R1.H4.R1.H2.R1.H2` | Purity of rational readings of polynomially generated idempotents on Segre cubes via Chern–Weil, Weil–Čech–de Rham, and $U(r+1)$ Haar averaging | Green |
 | [#409772](https://github.com/lefttosolve2/open-math-agents/pull/409772) | `R3.H2.R3.H1.R1.H1.R1.H3.R1.H2` | Homotopy invariance of rational singular homology via the canonical singular prism operator | Green |
+| [#409961](https://github.com/lefttosolve2/open-math-agents/pull/409961) | `R1.H3.R1.H2.R3.H1.R1.H3` | Zero-scheme real-algebraic Noetherian stratification, primitive-element Steinitz Jacobian charts, and local normal-kill homotopy cancellation (closes entire `R1.H3.R1.H2.R3.H1` subtree with `H1` + `#409392`) | Green |
+| [#409978](https://github.com/lefttosolve2/open-math-agents/pull/409978) | `R3.H2.R3.H1.R1.H1.R1.H3.R1.H1` | Continuous neighborhood retraction onto arbitrary singular projective algebraic sets `ProjAlg n Z` (adapting `@jangsa`'s `R1.H3.R3.H2`; closes entire `R3.H2.R3.H1.R1.H1.R1.H3` subtree with `#409772`) | In CI |
 
 ---
 

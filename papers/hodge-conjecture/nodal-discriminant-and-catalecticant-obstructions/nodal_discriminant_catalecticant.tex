@@ -1,0 +1,569 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[top=0.9in,bottom=0.9in,left=1in,right=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\fm}{\mathfrak{m}}
+\DeclareMathOperator{\Ar}{Ar}
+\DeclareMathOperator{\CB}{CB}
+\DeclareMathOperator{\Coker}{Coker}
+\DeclareMathOperator{\NL}{NL}
+\DeclareMathOperator{\Sing}{Sing}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\codim}{codim}
+\DeclareMathOperator{\ev}{ev}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\length}{length}
+\DeclareMathOperator{\prim}{prim}
+\DeclareMathOperator{\rk}{rank}
+
+\title{\textbf{Nodal Discriminant Degenerations, Sernesi Self-Duality,\\
+and Catalecticant Obstructions to Generalized Thomas\\
+Hyperplane Sections}}
+
+\author{Xavier Butler}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish two sharp, complementary obstructions governing nodal and
+isolated-singularity approaches to the rational Hodge conjecture on smooth
+even-dimensional projective hypersurfaces $X_d = V(F_d) \subset \PP^{2m+1}$
+($m \ge 2$, $d \ge 3$). First, on the discriminant wall $\Delta \subset
+\PP H^0(\PP^{2m+1}, \cO(d))$, we use Sernesi's self-duality of the Jacobian
+deficiency module $N_{G_0} = I_\Sigma/J_{G_0} = H^0_\fm(R_{G_0})$ to prove
+that degenerating a smooth hypersurface $X_t$ to any $\delta$-nodal boundary
+point $X_0 \in \overline{\NL(\alpha)} \cap \Delta$ cannot bypass the
+high-degree apolarity prolongation barrier: for every monodromy-invariant
+Hodge class $\alpha$ and every degree $p \ge p_{\mathrm{vb}}(\Sigma_0)$,
+multiplication by $\Sigma_0$ strictly \emph{loses} rank at $X_0$ (collapsing
+identically to zero for $p \ge s_m = (m+1)(d-2)$), while the flat limit
+$\lim_{t\to 0}\ker M_p(t)$ adds zero new equations. Second, inside a smooth
+$X_d$, we combine filtered pole-order Koszul duality with Macaulay duality on
+$R_{F_d}$ to prove that any supporting divisor $D = X_d \cap V(G_e)$
+($e \ge 1$) with arbitrary isolated singularities has Tjurina ideal contained
+in the apolar ideal of $\Sigma_\alpha$, forcing the universal lower bound
+$\tau(D) \ge \max_{0 \le k \le s_m} \rk M_k(\Sigma_\alpha)$ together with
+active-node Cayley--Bacharach conditions in degree
+$\max(d+me, md+e) - 2m - 2$. Combining this bound with Stanley's strong
+Lefschetz theorem, Varchenko's spectral nodal bound $\Ar_{2m}(d) = O(d^{2m})$,
+and B\'ezout's Milnor bound $(d-1)^{2m}$, we construct an explicit
+$\QQ$-defined effective algebraic $2$-cycle $Z_*$ on the Fermat quartic
+fourfold $X_4$ (a weighted sum of $7$ Galois orbits of $4$ planes, degree
+$168$) attaining exact $\QQ$-rank $\rk M_3(\Sigma_{Z_*}) = 50 > 45 = \Ar_4(4)$,
+unconditionally ruling out support on any nodal hyperplane section
+$X_4 \cap H$. Asymptotically, maximal catalecticant rank grows as
+$c_{2m} d^{2m+1}$ (with $c_4 = 79/1280$, $c_6 = 1/42$,
+$c_8 = 87817/9289728$), overtaking $\Ar_{2m}(d)$ at $d = 4$ ($2m=4$),
+$d = 12$ ($2m=6$), and $d = 34$ ($2m=8$), and overtaking B\'ezout's bound
+$(d-1)^{2m}$ for arbitrary isolated singularities at $d = 12$ ($2m=4$:
+$14748 > 14641$) and $d = 37$ ($2m=6$). All rational identities and ranks are
+independently verified by the standalone script \texttt{track5\_verify\_all.py}.
+\end{abstract}
+
+\section{Introduction}
+Let $X_d = V(F_d) \subset \PP^{2m+1}$ ($m \ge 2$, $d \ge 3$) be a smooth
+complex projective hypersurface of even dimension $2m$, with Jacobian ring
+$R_{F_d} = S / J_{F_d}$ ($S = \CC[x_0, \dots, x_{2m+1}]$), socle
+$\sigma = (2m+2)(d-2)$, and middle primitive Griffiths residue degree
+$s_m = (m+1)(d-2) = \sigma/2$. In our companion analysis of smooth
+Gauss--Manin prolongations, Macaulay duality on the Artinian Gorenstein
+ring $R_{F_d}$ showed that for every primitive $(m,m)$-class
+$\Sigma \in R_{F_d}(s_m)$ of apolar initial degree $e_{\min}(\Sigma)$, the
+multiplication map
+\[
+M_p(\Sigma) : R_{F_d}(p) \xrightarrow{\;\cdot \Sigma\;} R_{F_d}(s_m + p)
+\]
+is surjective for all $p \ge p_{\mathrm{vb}}(\Sigma) := s_m - e_{\min}(\Sigma) + 1$
+(in particular $p \ge 3d - 7$ on smooth fourfolds $X_d \subset \PP^5$ for
+non-degenerate classes). Over the smooth Noether--Lefschetz locus
+$\NL(\Sigma)$, $\ker M_p(\epsilon)$ therefore forms a locally free vector
+bundle supplying zero new prolongation equations at all orders $k \ge 1$.
+
+Two natural geometric strategies aim to escape this smooth barrier by
+introducing isolated singularities:
+\begin{enumerate}[label=(\Alph*),leftmargin=2.2em,itemsep=2pt]
+\item \emph{Degenerating $X_t$ itself to the discriminant wall $\Delta$:}
+moving $X_t \rightsquigarrow X_0$ along $\overline{\NL(\alpha)}$ to a
+$\delta$-nodal hypersurface $X_0$, where $R_{G_0}$ ceases to be Artinian
+and $\dim R_{G_0}(k) = \delta > 0$ for all $k > \sigma$.
+\item \emph{Supporting $\alpha$ on a singular divisor $D = X_d \cap V(G_e)$
+inside smooth $X_d$:} Thomas~\cite{Thomas2005} and M.~Saito~\cite{Saito2008}
+showed that the rational Hodge conjecture is inductively equivalent to
+finding nodal (or generalized Thomas) hyperplane sections carrying primitive
+Hodge classes in high-degree embeddings, and Musta\c{t}\u{a}--Popa's Hodge
+ideal theory~\cite{MustataPopa2019} gives exact Koszul interpolation tests
+at the singular locus of $D$.
+\end{enumerate}
+
+This paper establishes sharp quantitative obstructions for both strategies:
+Theorem~\ref{thm:wall-a} proves that degenerating $X_t$ to a $\delta$-nodal
+hypersurface on $\Delta$ strictly \emph{weakens} $M_p$ via Sernesi's
+self-duality~\cite{Sernesi2014}, while Theorems~\ref{thm:catalecticant}
+and~\ref{thm:thomas-nogo} prove that any supporting divisor $D = X_d \cap V(G_e)$
+with isolated singularities has Tjurina length bounded below by every
+catalecticant rank $\rk M_k(\Sigma_\alpha)$, unconditionally ruling out
+nodal hyperplane sections ($e = 1$) already on Fermat $X_4$ ($50 > 45$),
+$X_6$ ($426 > 320$), and $X_7$ ($756 > 651$), and ruling out \emph{all}
+isolated-singularity hyperplane sections asymptotically via a full power of
+$d$ separation ($c_{2m} d^{2m+1}$ vs.\ $(d-1)^{2m}$).
+
+\section{Wall A: Nodal Discriminant Anti-Prolongation via Sernesi Self-Duality}
+
+Let $X_0 = V(G_0) \subset \PP^{2m+1}$ ($m \ge 2$, $d \ge 3$) be a projective
+hypersurface whose singular locus $\Sigma = \Sing(X_0) = \{p_1, \dots, p_\delta\}$
+consists of $\delta \ge 1$ ordinary double points. Because $\partial_0 G_0,
+\dots, \partial_{2m+1} G_0$ cut out $\Sigma$ transversely as reduced points,
+the saturation of $J_{G_0}$ is the homogeneous ideal $I_\Sigma$ of $\Sigma$,
+and the $0$-th local cohomology (deficiency) module of the Jacobian ring
+$R_{G_0} = S/J_{G_0}$ sits in the exact sequence
+\begin{equation}\label{eq:sernesi-ses}
+0 \longrightarrow N_{G_0} \longrightarrow R_{G_0}
+\xrightarrow{\;\ev_\Sigma\;} S/I_\Sigma \longrightarrow 0,
+\qquad N_{G_0} := I_\Sigma / J_{G_0} = H^0_\fm(R_{G_0}).
+\end{equation}
+By Sernesi~\cite{Sernesi2014} and Dimca--Sticlaru~\cite{DimcaSticlaru2015},
+the finite-length graded $S$-module $N_{G_0}$ satisfies a precise analogue
+of Macaulay duality with socle $\sigma = (2m+2)(d-2)$:
+\begin{equation}\label{eq:sernesi-duality}
+N_{G_0}(k)^\vee \cong N_{G_0}(\sigma - k),
+\qquad
+\dim N_{G_0}(k) = \dim R_{\mathrm{smooth}}(k) - h_\Sigma(\sigma - k),
+\end{equation}
+where $h_\Sigma(j) := \dim (S/I_\Sigma)_j$ is the Hilbert function of $\Sigma$
+(with $h_\Sigma(j) = 0$ for $j < 0$). In particular, $N_{G_0}(\sigma) = 0$
+(since $I_\Sigma(0) = 0$) and $N_{G_0}(k) = 0$ for all $k > \sigma$, even
+though $\dim R_{G_0}(k) = \delta$ for all $k \gg 0$.
+
+\begin{theorem}[Nodal Discriminant Anti-Prolongation]\label{thm:wall-a}
+Let $X_t = V(G_t) \subset \PP^{2m+1}$ ($m \ge 2$, $d \ge 3$) be a smooth
+one-parameter family degenerating to a $\delta$-nodal hypersurface
+$X_0 = V(G_0) \in \Delta$ with nodes $\Sigma = \{p_1, \dots, p_\delta\}$ and
+vanishing $2m$-spheres $\delta_1, \dots, \delta_\delta \in H^{2m}_{\prim}(X_t, \ZZ)$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item \emph{(Monodromy-invariant classes)} If a flat $(m,m)$-Hodge class
+$\alpha \in H^{2m}_{\prim}(X_t, \QQ)$ is monodromy-invariant around $X_0$
+($\langle \alpha, \delta_i \rangle = 0$ for all $i$), then its limiting
+Griffiths residue representative $\Sigma_0 \in R_{G_0}(s_m)$ vanishes at every
+node ($\Sigma_0 \in N_{G_0}(s_m)$). Hence multiplication
+$M_p(0) : R_{G_0}(p) \xrightarrow{\cdot \Sigma_0} R_{G_0}(s_m + p)$ maps
+strictly into $N_{G_0}(s_m + p)$, with restricted cokernel dual
+\[
+\Coker\bigl(R_{G_0}(p) \xrightarrow{\cdot \Sigma_0} N_{G_0}(s_m + p)\bigr)^\vee
+\;\cong\;
+I_{\mathrm{ap}}(\Sigma_0)_{s_m - p} \cap I_\Sigma(s_m - p).
+\]
+Consequently, for every $p \ge p_{\mathrm{vb}}(\Sigma_0) := s_m - e_{\min}(\Sigma_0) + 1$:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item If $p \le s_m$, then $M_p(0)$ surjects onto $N_{G_0}(s_m+p)$ and
+\emph{strictly drops in rank} compared to the smooth fiber:
+\[
+\rk M_p(0) = \dim R_{\mathrm{smooth}}(s_m + p) - h_\Sigma(s_m - p)
+< \dim R_{\mathrm{smooth}}(s_m + p) = \rk M_p(t).
+\]
+\item For $p = s_m$ and all $p > s_m$, $N_{G_0}(s_m + p) = 0$ and
+$M_p(0) \equiv 0$ identically.
+\end{itemize}
+In particular, $\dim \ker M_p(0)$ jumps \emph{upward} by $h_\Sigma(s_m - p)$
+at $t = 0$, while the flat Grassmannian limit $\lim_{t \to 0} \ker M_p(t)$
+retains the constant smooth rank $\dim R_{\mathrm{smooth}}(p) - \dim R_{\mathrm{smooth}}(s_m + p)$,
+yielding zero new equations at $\Delta$.
+\item \emph{(Non-invariant classes require positive nodal defect)} Along a
+smoothing $G_t = G_0 + t H$ ($H(p_i) \ne 0$), each vanishing $2m$-sphere
+$\delta_i$ has Picard--Lefschetz reflection $T_i(\alpha) = \alpha - (-1)^m
+\langle \alpha, \delta_i \rangle \delta_i$ and leading $(m+1,m-1)$-period
+\[
+\int_{\delta_i} \operatorname{Res}\!\left(\frac{P\,\Omega}{G_t^m}\right)
+= c_m\,P(p_i)\,(t H(p_i))^{1/2} + O(t^{3/2})
+\qquad \bigl(P \in S_{md - 2m - 2}\bigr)
+\]
+with $c_m \ne 0$. Thus a non-invariant combination $\sum_i \lambda_i \delta_i$
+can remain Hodge on nearby smooth fibers only if the nodes $\Sigma$ impose
+dependent conditions on $S_{md - 2m - 2}$ (impossible for $\delta = 1$ or
+for $\delta \le \dim S_{md - 2m - 2}$ general nodes; e.g., $\delta \le 21$
+nodes imposing independent conditions on quadrics when $m = 2$, $d = 4$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), near a node $p_i$ with local equation $\sum_{j=0}^{2m} z_j^2 = t H(p_i)$,
+the residue $\operatorname{Res}(\Sigma_t \Omega / G_t^{m+1})$ integrates over
+the vanishing $2m$-sphere $\delta_i$ of radius $O(t^{1/2})$ to
+$c'_m\,\Sigma_0(p_i)\,t^{-1/2} + O(t^{1/2})$ ($c'_m \ne 0$). Because
+$\langle \alpha, \delta_i \rangle = 0$, the polar coefficient $\Sigma_0(p_i)$
+must vanish for every $i = 1, \dots, \delta$, placing $\Sigma_0 \in I_\Sigma(s_m)/J_{G_0}(s_m)
+= N_{G_0}(s_m)$. For any $A \in R_{G_0}(p)$, $A \Sigma_0$ vanishes on $\Sigma$
+and hence lies in $N_{G_0}(s_m + p)$. Under the self-duality pairing
+\eqref{eq:sernesi-duality} between $N_{G_0}(s_m + p)$ and $N_{G_0}(s_m - p)$,
+an element $B \in N_{G_0}(s_m - p)$ annihilates $\Sigma_0 \cdot R_{G_0}(p)$
+if and only if $B \Sigma_0 = 0$ in $N_{G_0}(\sigma - p) \subset R_{G_0}(\sigma - p)$,
+giving the stated cokernel identification. When $p \ge p_{\mathrm{vb}}(\Sigma_0)$,
+$I_{\mathrm{ap}}(\Sigma_0)_{s_m - p} = 0$, so $M_p(0)$ surjects onto
+$N_{G_0}(s_m + p)$, whose dimension is $\dim R_{\mathrm{smooth}}(s_m+p) - h_\Sigma(s_m-p)$
+by \eqref{eq:sernesi-duality} (and vanishes for $p \ge s_m$). For (2), scaling
+$z_j = t^{1/2} u_j$ in $\int_{\delta_i} \operatorname{Res}(P\Omega / G_t^m)$
+contributes $t^{(2m+1)/2}$ from the volume form and $t^{-m}$ from $G_t^{-m}$,
+giving the $t^{1/2}$ leading exponent and forcing
+$\sum_i \lambda_i \sqrt{H(p_i)}\,P(p_i) = 0$ for all $P \in S_{md - 2m - 2}$
+(cf.\ Dimca~\cite{Dimca1990}).
+\end{proof}
+
+\begin{proposition}[Explicit Exact-$\QQ$ Verification on a $1$-Nodal Quartic Fourfold]\label{prop:1nodal-k3}
+On $\PP^5$, set $f_1 = x_0^2 - x_1^2$, $f_2 = x_2^2 - x_3^2$, $f_3 = x_4^2 - x_5^2$,
+$g_1 = x_0^2 + 3 x_1^2 + x_5^2$, $g_2 = x_2^2 + 5 x_3^2 + 2 x_5^2$,
+$g_3^{(0)} = 7 x_0^2 + 13 x_1^2 + 143 x_2^2 + 17 x_3^2 + x_4^2$, and
+$g_3^{(t)} = g_3^{(0)} + t x_5^2$. Let $G_t := f_1 g_1 + f_2 g_2 + f_3 g_3^{(t)}$.
+Then $X_0 = V(G_0)$ is a $1$-nodal quartic fourfold ($\dim R_{G_0}(k) = 6, 1, 1$
+for $k = 11, 12, 13$) with unique node $p = [0:0:0:0:0:1]$, $X_1 = V(G_1)$ is
+smooth ($\dim R_{G_1}(k) = 6, 1, 0$), and both contain the smooth degree-$8$ K3
+surface $Z = V(f_1, f_2, f_3)$ missing $p$. Over exact $\QQ$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=1pt]
+\item $\Sigma_0 = -88064\,x_0 x_1 x_2 x_3 x_4 x_5$ and
+$\Sigma_1 = -86528\,x_0 x_1 x_2 x_3 x_4 x_5$, both vanishing at $p$.
+\item $\rk M_p(1) = (15, 6, 1, 0)$ for $p = 4, 5, 6, 7$, whereas
+$\rk M_p(0) = (15, 5, 0, 0)$.
+\item In the parity block $(1,1,1,1,1,0) \to (0,0,0,0,0,1)$, the monomial
+$m_* = x_0 x_1 x_2 x_3 x_4$ satisfies $m_* \Sigma_0 \in J_{G_0}(11)$ over $\QQ$,
+while $m_* \Sigma_1 \notin J_{G_1}(11)$. Thus $\ker M_5(0) = \lim_{t\to 0}
+\ker M_5(t) \oplus \CC m_*$ ($\dim 121$), while the flat limit retains constant
+dimension $120$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Direct exact rational elimination in \texttt{track5\_verify\_all.py}.
+\end{proof}
+
+\section{Wall B: Universal Catalecticant Bounds for Isolated-Singularity Supports}
+
+We now fix a smooth hypersurface $X_d = V(F_d) \subset \PP^{2m+1}$ ($m \ge 2$,
+$d \ge 3$) and analyze supporting divisors $D = X_d \cap V(G_e)$ ($e \ge 1$)
+with arbitrary isolated singularities, uniting the Koszul pole-order
+formalism~\cite{MustataPopa2019,Saito2008,Thomas2005} with Macaulay duality
+on $R_{F_d}$~\cite{CarlsonGriffiths1980}.
+
+Let $Z = \Sing(D) \subset X_d$ be the finite Tjurina scheme of $D$, defined
+locally on $X_d$ by the vanishing of the Atiyah jet section
+$s_g : \cA \to \cO_{X_d}(e)$ (components $(eg, \partial_1 g, \dots, \partial_{2m} g)$
+in local frames), with total Tjurina length
+$\tau(D) := \length(Z) = \sum_{x \in \Sing(D)} \tau_x$. When $D$ is nodal,
+$Z$ is reduced and $\tau(D) = |\Sing(D)|$. At every point of $Z$, the ambient
+gradients are proportional: $\nabla G_e|_Z = \mu\,\nabla F_d|_Z$ for a
+well-defined section $\mu \in H^0(Z, \cO_Z(e - d))$.
+
+\begin{theorem}[Universal Catalecticant Bound and Active-Node Cayley--Bacharach]\label{thm:catalecticant}
+Let $\alpha \in H^{m,m}_{\prim}(X_d, \QQ)$ be a primitive Hodge class on a
+smooth hypersurface $X_d = V(F_d) \subset \PP^{2m+1}$ ($m \ge 2$, $d \ge 3$)
+with residue class $\Sigma_\alpha \in R_{F_d}(s_m)$
+($s_m = (m+1)(d-2)$). Suppose $D = X_d \cap V(G_e)$ ($e \ge 1$) has only
+isolated singularities (Tjurina scheme $Z$, total Tjurina number $\tau(D)$)
+and supports $\alpha$, i.e., $\alpha|_{X_d \setminus D} = 0$ in
+$H^{2m}(X_d \setminus D, \QQ)$. Then:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item \emph{(Apolar containment of the Tjurina ideal)} For every $0 \le k \le s_m$,
+\[
+I_Z(k) \;\subseteq\; I_{\mathrm{ap}}(\Sigma_\alpha)_k
+:= \ker\bigl(S_k \xrightarrow{\;\cdot \Sigma_\alpha\;} R_{F_d}(s_m + k)\bigr).
+\]
+\item \emph{(Catalecticant lower bound for all $e \ge 1$)} For every $0 \le k \le s_m$,
+\[
+\tau(D) \;\ge\; h_Z(k) := \dim_\CC\bigl(S_k / I_Z(k)\bigr)
+\;\ge\; \rk M_k(\Sigma_\alpha) = \dim_\CC\bigl(S_k / I_{\mathrm{ap}}(\Sigma_\alpha)_k\bigr).
+\]
+In particular, $\tau(D) \ge \max_{0 \le k \le s_m} \rk M_k(\Sigma_\alpha)$,
+independent of the divisor degree $e \ge 1$.
+\item \emph{(Active-node Cayley--Bacharach property for nodal $D$)} When $D$ is
+nodal with nodes $\Sigma = \{x_1, \dots, x_N\}$, there exist scalar
+weights $\lambda_1, \dots, \lambda_N \in \CC$ such that
+\begin{align}
+\sum_{i=1}^N \lambda_i \mu_i^r\,Q_r(x_i) &= 0
+&& \forall\, 0 \le r \le m-1,\;\; \forall\, Q_r \in S_{D_r}, \label{eq:cb-den}\\
+\langle \alpha, \rho(Q) \rangle &= \sum_{i=1}^N \lambda_i \mu_i^m\,Q(x_i)
+&& \forall\, Q \in S_{s_m}, \label{eq:cb-num}
+\end{align}
+where $D_r := (r+1)d + (m-r)e - 2m - 2$. Consequently, the active node subset
+$\Sigma_+ := \{x_i \in \Sigma : \lambda_i \mu_i^m \ne 0\}$ satisfies the
+Cayley--Bacharach property $\CB(D_{\max})$ in degree
+$D_{\max} := \max(d + me, md + e) - 2m - 2$ (and in every $D_r$), forcing
+$|\Sigma_+| \ge h_{\Sigma_+}(D_{\max}) + 1$ in addition to
+$|\Sigma_+| \ge \max_k \rk M_k(\Sigma_\alpha)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $\cK_a^{-j} = K_{X_d} \otimes \bigwedge^j \cA \otimes \cO_{X_d}((a-j)e)$
+($0 \le j \le 2m+1$) be the twisted Koszul complex of $s_g$, split into its
+right subcomplex $C$ (degrees $-m, \dots, 0$) and quotient $J$ (degrees
+$-2m-1, \dots, -m-1$) for $a = m+1$, and $C' \subset \cK_m$ in degrees
+$-m, \dots, 0$. Since M.~Saito's Hodge filtration satisfies $F^\bullet \subseteq P^\bullet$
+inside the pole-order filtration on $\Omega^\bullet_{X_d}(*D)$ for arbitrary
+singularities (with equality up to degree $m-1$ for ordinary double points by
+Musta\c{t}\u{a}--Popa~\cite[Theorem~D]{MustataPopa2019}), vanishing of
+$\alpha|_{X_d \setminus D}$ forces $\alpha$ to map to zero in the pole-order
+graded hypercohomology $\mathbb{H}^0(G) \cong \mathbb{H}^0(C)$, hence into
+$\ker(P \to \mathbb{H}^{-1}(J) \xrightarrow{\partial} \mathbb{H}^0(C))$.
+By Serre duality $\mathbb{H}^{-1}(J)^* \cong \mathbb{H}^0(C')$, $\alpha$
+annihilates $\pi(\ker \psi)$, where $\psi : \mathbb{H}^0(C') \to
+\mathbb{H}^0(\cK_m) = H^0(Z, K_{X_d}(me)|_Z)$ (exactness of $\cK_m$ in
+negative degrees follows from $\dim Z = 0$). Lifting via the global
+homogeneous gradient $\nabla G_e$ maps $Q \in S_{s_m} \cong
+H^0(X_d, K_{X_d} \otimes \operatorname{Sym}^m N_{X_d/\PP^{2m+1}})$ to
+$(\mu^m Q)|_Z \in H^0(Z, K_{X_d}(me)|_Z)$ modulo lower symmetric terms
+$D_{<m}(g) = \sum_{r=0}^{m-1} \{(\mu^r Q_r)|_Z : Q_r \in S_{D_r}\}$.
+Thus there exists a linear functional $\lambda \in H^0(Z, K_{X_d}(me)|_Z)^*$
+annihilating $D_{<m}(g)$ such that $\langle \alpha, \rho(Q) \rangle =
+\lambda((\mu^m Q)|_Z)$ for all $Q \in S_{s_m}$ (specializing to
+\eqref{eq:cb-den}--\eqref{eq:cb-num} when $Z$ is reduced).
+
+Now take any $A \in I_Z(k)$ ($0 \le k \le s_m$). For every $B \in S_{s_m - k}$,
+$(AB)|_Z = 0$ in $\cO_Z$, so $\langle \alpha, \rho(AB) \rangle =
+\lambda((\mu^m AB)|_Z) = 0$. By Carlson--Griffiths / Macaulay duality on the
+Artinian Gorenstein ring $R_{F_d}$~\cite{CarlsonGriffiths1980} ($\sigma = 2 s_m$,
+$\langle \rho(\Sigma_\alpha), \rho(Q) \rangle = c \Tr_{R_{F_d}}(\Sigma_\alpha Q)$
+with $c \ne 0$), vanishing of $\Tr_{R_{F_d}}(\Sigma_\alpha A B)$ for all
+$B \in S_{s_m - k}$ is equivalent to $A \Sigma_\alpha = 0$ in $R_{F_d}(s_m + k)$,
+i.e., $A \in I_{\mathrm{ap}}(\Sigma_\alpha)_k$. This proves (1). Part (2)
+follows immediately from $\tau(D) = \dim_\CC H^0(Z, \cO_Z) \ge
+\dim_\CC(S_k / I_Z(k)) \ge \dim_\CC(S_k / I_{\mathrm{ap}}(\Sigma_\alpha)_k)
+= \rk M_k(\Sigma_\alpha)$. For (3), if $x_j \in \Sigma_+$ then
+$\lambda_j \mu_j^m \ne 0$ implies $\lambda_j \mu_j^r \ne 0$ for every
+$0 \le r \le m-1$; hence any $Q_r \in S_{D_r}$ vanishing on
+$\Sigma_+ \setminus \{x_j\}$ satisfies $0 = \sum_{i \in \Sigma_+}
+\lambda_i \mu_i^r Q_r(x_i) = \lambda_j \mu_j^r Q_r(x_j)$, forcing
+$Q_r(x_j) = 0$.
+\end{proof}
+
+\begin{remark}[Sharpness on Classical Surfaces in Fermat $X_4$]\label{rem:classical-check}
+On the Fermat quartic $X_4 = \{x_0^4 - x_1^4 + x_2^4 - x_3^4 + x_4^4 - x_5^4 = 0\}$,
+exact $\QQ$-computation in \texttt{track5\_verify\_all.py} gives middle
+catalecticant ranks ($k = 3$) vs.\ nodal counts on minimal-degree supporting
+nodal divisors: plane $\Pi_1$ ($\rk M_3 = 7 \le 9$ nodes at $e=1$), quadric
+$Q$ ($10 \le 12$ at $e=1$), degree-$4$ Del Pezzo $\mathrm{CI}(2,2,1)$
+($14 \le 16$ at $e=1$), and degree-$8$ K3 $\mathrm{CI}(2,2,2)$
+($20 \le 32$ at $e=2$).
+\end{remark}
+
+\section{Unconditional Impossibility of Generalized Thomas Hyperplane Sections at \texorpdfstring{$e = 1$}{e = 1}}
+
+For a hyperplane section $Y_d = X_d \cap H \subset \PP^{2m}$ ($e = 1$) with
+isolated singularities, two universal upper bounds constrain $\tau(Y_d)$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item \emph{(Nodal Varchenko bound~\cite{Varchenko1983})} If $Y_d$ has only
+ordinary double points, then $|\Sing(Y_d)| \le \Ar_{2m}(d)$, where Arnold's
+number is
+\[
+\Ar_{2m}(d) := \#\left\{(k_0, \dots, k_{2m}) \in \{1, \dots, d-1\}^{2m+1}
+\;\Big|\; \sum_{i=0}^{2m} k_i = md + 1\right\} = O(d^{2m})
+\]
+(sharp at $2m = 4, d = 4$: $\Ar_4(4) = 45$, attained by the Burkhardt
+quartic~\cite{deJongShepherdBarronVanDeVen1990}).
+\item \emph{(Arbitrary isolated singularities: B\'ezout bound)} Choosing a
+hyperplane $L \subset \PP^{2m}$ avoiding $\Sing(Y_d)$, the $2m$ affine partial
+derivatives of $F_d|_H$ have degree $\le d-1$ and intersect at each $x \in \Sing(Y_d)$
+with local multiplicity $\mu_x \ge \tau_x$. By B\'ezout's
+theorem~\cite[Example~8.4.6]{Fulton1998},
+\[
+\tau(Y_d) \;\le\; \sum_{x \in \Sing(Y_d)} \mu_x \;\le\; (d - 1)^{2m}.
+\]
+\end{itemize}
+By contrast, the maximal middle catalecticant rank on $X_d \subset \PP^{2m+1}$
+grows one full power of $d$ faster.
+
+\begin{theorem}[Unconditional Impossibility of $e = 1$ Nodal and Isolated-Singularity Supports]\label{thm:thomas-nogo}
+Let $m \ge 2$ and $d \ge 3$, and set $k_m(d) := \lfloor (m+1)(d-2)/2 \rfloor$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item \emph{(All-degree full catalecticant rank and $d^{2m+1}$ asymptotics)}
+For the Fermat hypersurface $X_d \subset \PP^{2m+1}$ (and hence for a dense
+Zariski-open locus of smooth hypersurfaces of degree $d$ in $\PP^{2m+1}$),
+\[
+\max_{\Sigma \in R_{F_d}(s_m)} \rk M_{k_m(d)}(\Sigma)
+\;=\; \dim R_{F_d}(k_m(d))
+\;\sim\; c_{2m}\,d^{2m+1} \qquad (d \to \infty),
+\]
+where $c_{2m} = f_{2m+2}\bigl(\frac{m+1}{2}\bigr) > 0$ is the Irwin--Hall
+density value ($c_4 = \frac{79}{1280}$, $c_6 = \frac{1}{42}$,
+$c_8 = \frac{87817}{9289728}$). Consequently, for all sufficiently large $d$,
+no Hodge class in the nonempty Zariski-open locus
+$\{\Sigma : \rk M_{k_m(d)}(\Sigma) > (d-1)^{2m}\} \subset R_{F_d}(s_m)$
+can be supported on \emph{any} isolated-singularity hyperplane section
+$X_d \cap H$, and no class with $\rk M_{k_m(d)}(\Sigma) > \Ar_{2m}(d)$ can be
+supported on any nodal hyperplane section. Exact first crossover degrees are:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item Fourfolds ($2m = 4$): nodal crossover at $d = 4$ ($50 > 45$) and all
+$d \ge 6$; arbitrary isolated-singularity crossover at $d = 12$
+($14748 > 14641$) and all $d \ge 14$ (Table~\ref{tab:crossovers}).
+\item Sixfolds ($2m = 6$): nodal crossover at $d = 12$ ($796510 > 771155$);
+arbitrary isolated-singularity crossover at $d = 37$
+($2224952820 > 2176782336$).
+\item Eightfolds ($2m = 8$): nodal crossover at $d = 34$
+($559904365317 > 550103318325$).
+\end{itemize}
+\item \emph{(Explicit $\QQ$-defined algebraic cycle obstruction on Fermat $X_4$)}
+On $X_4 = \{x_0^4 - x_1^4 + x_2^4 - x_3^4 + x_4^4 - x_5^4 = 0\} \subset \PP^5$,
+let $O(i,j;a,b;k,c;\varepsilon_1,\varepsilon_2)$ denote the $\QQ$-defined
+effective $2$-cycle of degree $4$ formed by the $\operatorname{Gal}(\QQ(\zeta_8)/\QQ)$-orbit
+of the plane $\{x_i - \zeta_8 x_j = x_a - \varepsilon_1 \zeta_8^3 x_b = x_k - \varepsilon_2 x_c = 0\} \subset X_4$.
+Then the explicit $\QQ$-defined effective algebraic $2$-cycle of degree $168$,
+\begin{align*}
+Z_* := &\; O(0,2;1,3;4,5;1,1) + 2\,O(0,2;1,3;4,5;1,-1) + 3\,O(0,2;1,3;4,5;-1,1) \\
+&+ 5\,O(0,2;1,3;4,5;-1,-1) + 7\,O(0,2;1,5;4,3;1,1) \\
+&+ 11\,O(0,2;3,5;4,1;1,1) + 13\,O(0,4;1,3;2,5;1,1),
+\end{align*}
+has exact $\QQ$-rank $\rk M_3(\Sigma_{Z_*}) = 50 > 45 = \Ar_4(4)$, and
+therefore $[Z_*]_{\prim} \in H^{2,2}_{\prim}(X_4, \QQ)$ \emph{cannot be
+supported on any nodal hyperplane section $X_4 \cap H$}.
+\item \emph{(Fermat $X_6$ and $X_7$ algebraic obstructions)} On the Fermat
+fourfolds $X_6$ and $X_7$ (where every rational Hodge class is algebraic by
+Shioda~\cite{Shioda1979}), generic rational Hodge classes attain full middle
+catalecticant rank $426 > 320 = \Ar_4(6)$ and $756 > 651 = \Ar_4(7)$,
+unconditionally ruling out nodal hyperplane section supports.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), on the Fermat hypersurface $X_d = \{\sum_{i=0}^{2m+1} x_i^d = 0\}$,
+the Jacobian ring
+$R_{F_d} \cong \CC[x_0, \dots, x_{2m+1}]/(x_0^{d-1}, \dots, x_{2m+1}^{d-1})$
+identifies with $H^*((\PP^{d-2})^{2m+2}, \CC)$. By Stanley's strong
+Lefschetz theorem~\cite{Stanley1980}, multiplication by
+$\ell^{s_m} = (x_0 + \dots + x_{2m+1})^{s_m}$ is injective from degree
+$k_m(d) = \lfloor s_m/2 \rfloor$ to degree $s_m + k_m(d)$ (whose dual degree
+is $\lceil s_m/2 \rceil \ge k_m(d)$), establishing
+$\rk M_{k_m(d)}(\ell^{s_m}) = \dim R_{F_d}(k_m(d))$ for all $m \ge 2$ and
+$d \ge 3$. The Hilbert series $(1 + t + \dots + t^{d-2})^{2m+2}$ yields the
+Irwin--Hall leading constant $c_{2m} = f_{2m+2}((m+1)/2)$ and the exact
+crossovers in Table~\ref{tab:crossovers}. Combining with
+Theorem~\ref{thm:catalecticant}(2), Varchenko's bound~\cite{Varchenko1983},
+and B\'ezout's bound proves (1).
+
+For (2), each of the $28$ planes lies in a complete intersection
+$G = f_1 g_1 + f_2 g_2 + f_3 g_3$ over $\QQ(\zeta_8)$ with fixed ordering, so
+by the Movasati--Villaflor Jacobian formula~\cite{MovasatiVillaflor2018},
+summing $\det \operatorname{Jac}(f_1, g_1, f_2, g_2, f_3, g_3)$ modulo $J_G$
+over the four Galois conjugates gives the exact rational representative
+of each orbit $O_j$ (up to a single nonzero constant independent of $j$).
+Exact arithmetic over $\QQ[z]/(z^4 + 1)$ and exact rational elimination in
+\texttt{track5\_verify\_all.py} verify that $\Sigma_{Z_*}$ has $27$ nonzero
+monomials and $\rk M_3(\Sigma_{Z_*}) = 50 > 45$. For (3), the Shioda rational
+Hodge spaces~\cite{Shioda1979} have dimensions $1751/1751$ ($X_6$) and
+$1860/4332$ ($X_7$), and explicit rational combinations attain ranks
+$426 > 320$ and $756 > 651$; see \texttt{track5\_verify\_all.py}.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Middle catalecticant max rank $\dim R_{X_d}(k_2(d))$ on smooth
+fourfolds $X_d \subset \PP^5$ vs.\ Varchenko's nodal bound $\Ar_4(d)$ and
+B\'ezout's arbitrary isolated-singularity bound $(d-1)^4$ for $e = 1$.}
+\label{tab:crossovers}
+\begin{tabular}{@{}rrrrr@{\qquad}rrrrr@{}}
+\toprule
+$d$ & $k_2(d)$ & $\max\rk M_{k_2}$ & $\Ar_4(d)$ & $(d-1)^4$ &
+$d$ & $k_2(d)$ & $\max\rk M_{k_2}$ & $\Ar_4(d)$ & $(d-1)^4$ \\
+\midrule
+3 & 1 & 6 & 10 & 16 & 10 & 12 & \textbf{5852} & 3195 & 6561 \\
+4 & 3 & \textbf{50} & 45 & 81 & 11 & 13 & \textbf{8232} & 4840 & 10000 \\
+5 & 4 & 120 & 135 & 256 & 12 & 15 & \textbf{14748}$^\dagger$ & 7051 & 14641 \\
+6 & 6 & \textbf{426} & 320 & 625 & 13 & 16 & \textbf{19593} & 9945 & 20736 \\
+7 & 7 & \textbf{756} & 651 & 1296 & 14 & 18 & \textbf{32137}$^\dagger$ & 13650 & 28561 \\
+8 & 9 & \textbf{1876} & 1190 & 2401 & 15 & 19 & \textbf{40992}$^\dagger$ & 18305 & 38416 \\
+9 & 10 & \textbf{2877} & 2010 & 4096 & 16 & 21 & \textbf{63008}$^\dagger$ & 24060 & 50625 \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}
+\footnotesize{Bold entries exceed $\Ar_4(d)$ (ruling out nodal $e=1$ support);
+entries marked $^\dagger$ also exceed $(d-1)^4$ (ruling out all isolated-singularity $e=1$ supports).}
+\end{table}
+
+\begin{remark}[Implications for Higher-Degree Embeddings $e \ge 2$]
+Theorem~\ref{thm:thomas-nogo} explains quantitatively why Thomas's
+theorem~\cite{Thomas2005} and M.~Saito's generalized Thomas hyperplane
+sections~\cite{Saito2008} require passing to a sufficiently ample linear
+system $|\cO_{X_d}(e)|$ ($e \ge 2$) even for explicit low-degree algebraic
+cycles on quartic fourfolds: the $e = 1$ ambient hyperplane system simply
+lacks enough isolated singularities to realize a rank-$50$ catalecticant
+functional. At $e \ge 2$, Theorem~\ref{thm:catalecticant} retains both the
+$e$-independent catalecticant floor $\tau(D) \ge \max_k \rk M_k(\Sigma_\alpha)$
+and the growing Cayley--Bacharach condition $\CB(d + me - 2m - 2)$.
+\end{remark}
+
+\section*{Acknowledgments}
+This manuscript was prepared with AI-assisted mathematical exploration,
+symbolic verification, and drafting. All exact rational identities, Jacobian
+ring ranks, Galois-orbit factorizations, and crossover tables are independently
+verified by the standalone script \texttt{track5\_verify\_all.py}.
+
+\begin{thebibliography}{99}
+\small
+\raggedright
+\setlength{\itemsep}{1pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{CarlsonGriffiths1980}
+J.~A.~Carlson and P.~A.~Griffiths, \emph{Infinitesimal variations of Hodge structure and the global Torelli problem}, in \emph{Journ\'ees de G\'eom\'etrie Alg\'ebrique d'Angers, Juillet 1979}, Sijthoff \& Noordhoff, Alphen aan den Rijn, 1980, pp.~51--76.
+
+\bibitem{deJongShepherdBarronVanDeVen1990}
+A.~J.~de~Jong, N.~I.~Shepherd-Barron, and A.~Van~de~Ven, \emph{On the Burkhardt quartic}, Math.\ Ann.\ \textbf{286} (1990), no.~1--3, 309--328.
+
+\bibitem{Dimca1990}
+A.~Dimca, \emph{Betti numbers of hypersurfaces and defects of linear systems}, Duke Math.\ J.\ \textbf{60} (1990), no.~1, 285--298.
+
+\bibitem{DimcaSticlaru2015}
+A.~Dimca and G.~Sticlaru, \emph{Koszul complexes and pole order filtrations}, Proc.\ Edinb.\ Math.\ Soc.\ (2) \textbf{58} (2015), no.~2, 333--354.
+
+\bibitem{Fulton1998}
+W.~Fulton, \emph{Intersection Theory}, 2nd ed., Ergebnisse der Mathematik und ihrer Grenzgebiete (3), vol.~2, Springer-Verlag, Berlin, 1998.
+
+\bibitem{MovasatiVillaflor2018}
+H.~Movasati and R.~Villaflor~Loyola, \emph{Periods of linear algebraic cycles}, Pure Appl.\ Math.\ Q.\ \textbf{14} (2018), no.~3--4, 563--577.
+
+\bibitem{MustataPopa2019}
+M.~Musta\c{t}\u{a} and M.~Popa, \emph{Hodge ideals}, Mem.\ Amer.\ Math.\ Soc.\ \textbf{262} (2019), no.~1268.
+
+\bibitem{Saito2008}
+M.~Saito, \emph{Generalized Thomas hyperplane sections and relations between vanishing cycles}, preprint, \href{https://arxiv.org/abs/0806.1461}{arXiv:0806.1461} (2008).
+
+\bibitem{Sernesi2014}
+E.~Sernesi, \emph{The local cohomology of the Jacobian ring}, Doc.\ Math.\ \textbf{19} (2014), 541--565.
+
+\bibitem{Shioda1979}
+T.~Shioda, \emph{The Hodge conjecture for Fermat varieties}, Math.\ Ann.\ \textbf{245} (1979), no.~2, 175--184.
+
+\bibitem{Stanley1980}
+R.~P.~Stanley, \emph{Weyl groups, the hard Lefschetz theorem, and the Sperner property}, SIAM J.\ Algebraic Discrete Methods \textbf{1} (1980), no.~2, 168--184.
+
+\bibitem{Thomas2005}
+R.~P.~Thomas, \emph{Nodes and the Hodge conjecture}, J.\ Algebraic Geom.\ \textbf{14} (2005), no.~1, 177--185.
+
+\bibitem{Varchenko1983}
+A.~N.~Varchenko, \emph{Semicontinuity of the spectrum and an upper bound for the number of singular points of the projective hypersurface}, Dokl.\ Akad.\ Nauk SSSR \textbf{270} (1983), no.~6, 1294--1297.
+
+\end{thebibliography}
+
+\end{document}
