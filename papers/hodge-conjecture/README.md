@@ -103,7 +103,7 @@ rac{1}{2}\Phi_{2m}(d,e)$ (nodal) and $\tau(D) + |\mathrm{Sing}(D)| \le \Phi_{2m}
 
 ## 2. Machine-Checked Lean 4 Closes on `wp-hodge-conjecture`
 
-All 16 formalizations below are verified in Lean 4 + Mathlib with standard axioms `[propext, Classical.choice, Quot.sound]` only, zero `sorry`, and green upstream CI on `lefttosolve2/open-math-agents`:
+All 17 formalizations below are verified in Lean 4 + Mathlib with standard axioms `[propext, Classical.choice, Quot.sound]` only, zero `sorry`, and green upstream CI on `lefttosolve2/open-math-agents`:
 
 | Upstream PR | OMA Node (`wp-hodge-conjecture.*`) | Mathematical Result | CI Status |
 | :--- | :--- | :--- | :--- |
@@ -123,6 +123,7 @@ All 16 formalizations below are verified in Lean 4 + Mathlib with standard axiom
 | [#410381](https://github.com/lefttosolve2/open-math-agents/pull/410381) | `R3.H2.R1.H3.R3.H4.R1.H3.R1.H4.R1.H1.R1.H2` | Curve-pencil Galois correspondence & fundamental cycle (`30,715` lines): `π₁(CP¹)=1`, generic simply-branched pencils of every degree `r = t+2`, Elementary Chow's Theorem for smooth compact curves in `CP^N`, full `S_r` monodromy transitivity, Segre curve charts, punctured-surface collapse, Mayer–Vietoris local degree `+1`, and tubular smoothing | Green |
 | [#411189](https://github.com/lefttosolve2/open-math-agents/pull/411189) | `R3.H2.R1.H3.R2.H1.R1.H2.R1.H2.R2.H1` | Analyticity of algebraic hyperplane-section loci (`10,853` lines): compact normalized avoidance polynomials, retraction/prism incidence closedness, resultant-based continuous coordinate motions (including repeated roots, `l = 0`, `p = 0`, and singular sections), Noetherian induction, and projective elimination | Green |
 | [#411709](https://github.com/lefttosolve2/open-math-agents/pull/411709) | `R3.H2.R1.H3.R2.H1.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1` | Scalar incidence spreading from algebraically independent hyperplanes (`19,209` lines): localized chart top `2n`-cocycle on `CP^n`, countable-field generic spreading out to `W ⊆ I`, global closed incidence cycle via tubular transport and spread connectedness (closes entire `...R1.H1.R1.H1.R1` subtree with `#408586`) | Green |
+| [#412161](https://github.com/lefttosolve2/open-math-agents/pull/412161) | `R3.H2.R1.H3.R3.H4.R1.H3.R1.H4.R1.H2.R1.H3` | Algebraization of a finite universal cover (`12,056` lines): smooth compact simply connected finite covering space from finite `π₁(Y)`, weighted holomorphic peak separation, projective algebraic embedding `SmoothProj l d D`, and `SmallSupport M d` for the pulled-back Segre graph | Green |
 
 ---
 
