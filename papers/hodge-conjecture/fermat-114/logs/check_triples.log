@@ -1,0 +1,32 @@
+0 012 unit 1 height 86
+0 013 unit 35 height 81
+0 014 unit 7 height 88
+0 015 unit 49 height 63
+0 023 unit 25 height 74
+0 024 unit 31 height 99
+0 025 unit 79 height 92
+0 034 unit 65 height 74
+0 035 unit 13 height 57
+0 045 unit 23 height 104
+1 012 unit 1 height 57
+1 013 unit 1 height 86
+1 014 unit 29 height 87
+1 015 unit 53 height 74
+1 023 unit 35 height 70
+1 024 unit 61 height 75
+1 025 unit 25 height 88
+1 034 unit 5 height 82
+1 035 unit 13 height 99
+1 045 unit 17 height 104
+2 012 unit 1 height 57
+2 013 unit 53 height 80
+2 014 unit 37 height 74
+2 015 unit 29 height 87
+2 023 unit 77 height 86
+2 024 unit 17 height 88
+2 025 unit 61 height 75
+2 034 unit 13 height 99
+2 035 unit 29 height 92
+2 045 unit 7 height 74
+All 62 cuts and 20 triples checked per word, gcd and adjunction passed.
+rho rho' = -12 and (19-sqrt(57)) |2 sqrt(-3)/rho|^2 = 19+sqrt(57)

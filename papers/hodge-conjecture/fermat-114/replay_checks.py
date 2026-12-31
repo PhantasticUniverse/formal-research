@@ -37,6 +37,13 @@ checks = [
     ("surface/lead/divisors.py", "logs/divisors.log"),
     ("surface/lead/tbi_transfer.py", "logs/tbi-transfer.log"),
     ("surface/lead/plane_maps.py", "logs/plane_maps.log"),
+    ("ruled/geometry/check_alpha.py", "logs/check_alpha.log"),
+    ("ruled/geometry/check_cubic.py", "logs/check_cubic.log"),
+    ("ruled/lead/check_support.py", "logs/check_support.log"),
+    ("ruled/lead/simultaneous.py", "logs/simultaneous.log"),
+    ("ruled/lead/verify_source.py", "logs/verify_source.log"),
+    ("ruled/period/check_fourier.py", "logs/check_fourier.log"),
+    ("ruled/sparse/check_triples.py", "logs/check_triples.log"),
 ]
 
 

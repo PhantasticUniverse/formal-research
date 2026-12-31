@@ -1,0 +1,10 @@
+k 1 placements tested 18
+k 2 placements tested 5059
+k 3 placements tested 40834
+k 4 placements tested 27441
+k 5 placements tested 2144
+k 6 placements tested 0
+orbit (-4, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0) norm to Q from K+ 6310554721
+orbit (-2, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0) norm to Q from K+ 361
+Only the two symmetric orbits remain. See FOURIER.md for the ideal obstructions.
+Rotation traces verified for exponents 0, 1 and 57.

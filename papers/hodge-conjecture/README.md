@@ -104,7 +104,7 @@ The [cap-action calculation](rank-nine-kuga-satake/RESPONSE.md) gives the rank-4
 
 ### 1.10 [Fermat degree 114 and exceptional character packets](fermat-114/)
 
-The [carrier argument](fermat-114/FERMAT_114.md) supplies replacement incidence data and three short transfers. The [period audit](fermat-114/audit/period/AUDIT.md) computes 108 normalized periods in a fixed Pham marking. The [surface search](fermat-114/SURFACE.md) gives exact diagonal twists over a degree-18 field and a test using 18 intersections. The [follow-up](fermat-114/surface/README.md) gives a quadratic model, an explicit trace evaluator and bounds for full lifts. The classical argument remains under review. An explicit exceptional surface with evaluated periods remains open.
+The [carrier argument](fermat-114/FERMAT_114.md) supplies replacement incidence data and three short transfers. The [period audit](fermat-114/audit/period/AUDIT.md) computes 108 normalized periods in a fixed Pham marking. The [surface search](fermat-114/SURFACE.md) gives exact diagonal twists over a degree-18 field and a test using 18 intersections. The [follow-up](fermat-114/surface/README.md) gives a quadratic model, an explicit trace evaluator and bounds for full lifts. The [ruled-source construction](fermat-114/ruled/README.md) gives an explicit rational-curve family for the first quotient, combines it with TBI’s second family and provides a one-intersection test for full lifts. The classical argument remains under review. An explicit exceptional surface with evaluated periods remains open.
 
 ---
 
