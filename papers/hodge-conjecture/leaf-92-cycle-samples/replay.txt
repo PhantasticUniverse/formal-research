@@ -1,0 +1,16 @@
+Lean 4.33.1
+OK OMAStatements/S_wp_hodge_conjecture.lean
+OK Reductions.lean
+OK Prune.lean
+'LeafBridge.Prune' depends on axioms: [propext, Classical.choice, Quot.sound]
+OK Grid.lean
+'LeafBridge.Grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+OK Finite.lean
+'LeafBridge.avg_of_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeafBridge.avg_of_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeafBridge.exists_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+OK Bridge.lean
+'LeafBridge.robust_of_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+OK Assemble.lean
+'LeafBridge.finite_obstruction_of_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Conditional implication only. CycleSamples is a hypothesis.

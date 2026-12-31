@@ -106,6 +106,10 @@ The [cap-action calculation](rank-nine-kuga-satake/RESPONSE.md) gives the rank-4
 
 The [carrier argument](fermat-114/FERMAT_114.md) supplies replacement incidence data and three short transfers. The [period audit](fermat-114/audit/period/AUDIT.md) computes 108 normalized periods in a fixed Pham marking. The [surface search](fermat-114/SURFACE.md) gives exact diagonal twists over a degree-18 field and a test using 18 intersections. The [follow-up](fermat-114/surface/README.md) gives a quadratic model, an explicit trace evaluator and bounds for full lifts. The [ruled-source construction](fermat-114/ruled/README.md) gives an explicit rational-curve family for the first quotient, combines it with TBI’s second family and provides a one-intersection test for full lifts. The [join calculation](fermat-114/join/README.md) gives signed Betti matrices and a rational input tensor for the mixed divisor. The [curve of 27 lines](fermat-114/pencil/README.md) gives the second threefold packet a split incidence map and a supported projector. The [integral mixed class](fermat-114/mixed/README.md) uses both curve correspondences and gives a test for a candidate divisor. The classical argument remains under review. An explicit exceptional surface with evaluated periods remains open.
 
+### 1.11 [Conditional implication for Leaf 92](leaf-92-cycle-samples/)
+
+The [local Lean replay](leaf-92-cycle-samples/replay.txt) checks that rational detecting cycles with a uniform evaluation-rank bound at every mesh would imply the original finite-obstruction statement. The geometric input remains open. This is a conditional extension of work by Hennyrick, William7743, Zihanbubu and collaborators.
+
 ---
 
 ## 2. Machine-Checked Lean 4 Closes on `wp-hodge-conjecture`
