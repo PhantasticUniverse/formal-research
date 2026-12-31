@@ -1,0 +1,7 @@
+unit rotation 0 terms 1 passed
+minus rotation 0 terms 1 passed
+imaginary rotation 1 terms 17 passed
+mixed rotation 0 terms 18 passed
+larger fractions passed
+zero refused
+independent elimination only

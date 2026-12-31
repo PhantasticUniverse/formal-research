@@ -16,6 +16,10 @@ steps = [
     ("Finite", ["avg_of_rank", "avg_of_factor", "exists_loss"]),
     ("Bridge", ["robust_of_cycle"]),
     ("Assemble", ["finite_obstruction_of_cycle"]),
+    ("Transport", []),
+    ("Variation", []),
+    ("Path", ["period_move"]),
+    ("Witness", ["samples_of_fine", "finite_obstruction_of_fine"]),
 ]
 
 with tempfile.TemporaryDirectory() as d:
@@ -52,4 +56,4 @@ with tempfile.TemporaryDirectory() as d:
         print("OK", source)
         for line in expected:
             print(line)
-print("Conditional implication only. CycleSamples is a hypothesis.")
+print("Conditional implication only. FineWitness is a hypothesis.")

@@ -1,0 +1,12 @@
+Hadamard bound bits 264 modulus bits 270 primes 9
+unit rotation 0 terms 1 passed
+Hadamard bound bits 264 modulus bits 270 primes 9
+minus rotation 0 terms 1 passed
+Hadamard bound bits 272 modulus bits 299 primes 10
+imaginary rotation 1 terms 17 passed
+Hadamard bound bits 276 modulus bits 299 primes 10
+mixed rotation 0 terms 18 passed
+Hadamard bound bits 464 modulus bits 479 primes 16
+larger fractions passed
+zero refused
+WASM checked

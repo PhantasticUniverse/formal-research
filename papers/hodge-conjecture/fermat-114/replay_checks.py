@@ -58,6 +58,17 @@ checks = [
     ("pencil/lines/check_monodromy.py", "logs/check_monodromy.log"),
     ("pencil/check_forms.py", "pencil/forms.csv"),
     ("mixed/check_integral.py", "logs/check_integral.log"),
+    ("centres/check_curves.py", "centres/checks.txt"),
+    ("centres/check_scalar.py", "centres/scalar.txt"),
+    ("centres/curve_jets.py", "centres/curve_jets.txt"),
+    ("centres/differential.py", "centres/differential.txt"),
+    ("readout/mixed_probe.py", "readout/standalone.log"),
+    ("readout/normalize.py", "readout/normalize.log"),
+    ("readout/check_theta.py", "readout/theta.log"),
+    ("readout/bound.py", "readout/bound.txt"),
+    ("centres/points.py", "centres/points.txt"),
+    ("readout/solve.py", "readout/solve.txt"),
+    ("readout/phase.py", "readout/phase.txt"),
 ]
 
 

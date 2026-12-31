@@ -1,0 +1,6 @@
+normal recurrence and positive period 2189 controls
+Hilbert bounds 1111 controls
+X_114 fourfold self-intersection 12657 period 1442897
+no complementary pair (1, 7, 78, 79, 86, 91)
+no complementary pair (1, 13, 43, 72, 103, 110)
+no complementary pair (1, 13, 43, 80, 102, 103)

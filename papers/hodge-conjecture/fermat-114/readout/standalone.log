@@ -1,0 +1,8 @@
+pairs scanned 5940 allowed 54 coupled 36 extra 18
+D0 per m: row 76 -42 row 38 42 square -9576
+case 0 coefficients recovered 36 nonzero 1 constant 0 114 pairings matched
+case 1 coefficients recovered 36 nonzero 0 constant 18 114 pairings matched
+case 2 coefficients recovered 36 nonzero 36 constant 126 114 pairings matched
+readout determinant 111834203275570868075582374590027606040245984304854281263889449704002420736
+solver exact elimination only
+No independent geometric measurement supplied.

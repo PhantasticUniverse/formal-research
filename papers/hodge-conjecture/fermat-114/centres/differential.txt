@@ -1,0 +1,7 @@
+Euler-contracted logarithmic multiplier -1/1481544
+labels [1, 3, 5, 7, 9, 11, 15, 17, 23, 25, 27, 33, 35, 37, 43, 47, 51, 55, 61, 65, 69, 73, 75, 83, 85, 93, 101]
+initial scalar values [1, 4, 2, 1, 3, 1, 3, 4, 4, 2, 3, 1, 1, 0, 1, 0, 0, 0, 3, 2, 2, 3, 2, 0, 3, 4, 1]
+rank and pivots 1 [0]
+modulus 5 first Cech coefficient 4 all 27 ratios agree mod 5
+modulus 25 first Cech coefficient 9 all 27 ratios agree mod 5
+modulus 125 first Cech coefficient 9 all 27 ratios agree mod 5

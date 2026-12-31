@@ -13,4 +13,11 @@ OK Bridge.lean
 'LeafBridge.robust_of_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
 OK Assemble.lean
 'LeafBridge.finite_obstruction_of_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
-Conditional implication only. CycleSamples is a hypothesis.
+OK Transport.lean
+OK Variation.lean
+OK Path.lean
+'LeafBridge.period_move' depends on axioms: [propext, Classical.choice, Quot.sound]
+OK Witness.lean
+'LeafBridge.samples_of_fine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeafBridge.finite_obstruction_of_fine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Conditional implication only. FineWitness is a hypothesis.

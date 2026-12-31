@@ -1,0 +1,5 @@
+Starting fibres [113, 96, 55, 55, 15]
+unit pairs [(1, 97), (5, 29), (7, 109), (11, 41), (17, 53), (23, 65), (25, 31), (35, 89), (37, 55), (43, 67), (47, 113), (55, 91), (61, 103), (65, 35), (73, 13), (83, 71), (85, 37), (101, 107)]
+image matrix 334 by 18 nonzero rows 54
+control recovered 18 directions exact
+control recovered 1 directions exact
