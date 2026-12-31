@@ -1,0 +1,8 @@
+Generic degree upper bound on the weight-one slice: 21416915520
+First quotient: 54 lines, 3 per nontrivial order-19 character.
+Second quotient: 110 lines. Coupled difference: 36 unit lines of type (3,3).
+Predicted pairings divided by m, indexed by p+q mod 114
+0 24 -24 18 -12 0 24 -18 -6 12 -12 18 -6 -18 18 -6 -6 12 -30 42 -6 -12 12 -18 18 6 -24 12 0 0 12 -24 6 18 -18 12 -12 -6 42 -30 12 -6 -6 18 -18 -6 18 -12 12 -6 -18 24 0 -12 18 -24 24 0 -24 24 -18 12 0 -24 18 6 -12 12 -18 6 18 -18 6 6 -12 30 -42 6 12 -12 18 -18 -6 24 -12 0 0 -12 24 -6 -18 18 -12 12 6 -42 30 -12 6 6 -18 18 6 -18 12 -12 6 18 -24 0 12 -18 24 -24
+36 by 36 Gram = -18 m G. Square = -9576 m.
+Sorted marked image multiplier = 171155185324033536 times m.
+These are predictions. No resolved curve or measured period is an input.

@@ -57,6 +57,7 @@ checks = [
     ("pencil/lines/check_lines.py", "logs/check_lines.log"),
     ("pencil/lines/check_monodromy.py", "logs/check_monodromy.log"),
     ("pencil/check_forms.py", "pencil/forms.csv"),
+    ("mixed/check_integral.py", "logs/check_integral.log"),
 ]
 
 
