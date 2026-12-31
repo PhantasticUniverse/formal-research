@@ -1,0 +1,7 @@
+packet 0 dual row basis [[38/3, 19/3], [0, 19]] sign 1 minimum product bound 160
+necessary (bound,x,y) up to overall sign [(160, 1, 0)]
+packet 1 dual row basis [[76, 38], [0, 114]] sign 1 minimum product bound 160
+necessary (bound,x,y) up to overall sign [(160, 1, 0)]
+packet 2 dual row basis [[76, 38], [0, 38]] sign -1 minimum product bound 160
+necessary (bound,x,y) up to overall sign [(160, 1, 0)]
+All three lattices verified. Bounds 48 over C and 160 over Q(sqrt(57)).

@@ -8,6 +8,8 @@ Xavier Butler · 31 December 2026 · AI-assisted research notes
 
 ## For TBI
 
+**Surface search update.** The [follow-up package](surface/README.md) gives a quadratic model, an exact [trace evaluator](surface/geometry/evaluate_trace.py) and [108 signed target periods](surface/period/periods.csv) computed independently. The [degree bounds](surface/lead/DIVISORS.md) apply to full lifts of geometrically integral quotient surfaces with nonzero projection. Under the [single-binomial obstruction](surface/sparse/ONE_BINOMIAL.md) the full lift has degree at least 129,960 over the complex numbers and 194,940 in the quadratic-period case. The [plane search](surface/lead/PLANE_MAPS.md) excludes parametrizations through common form degree eight in the indicated coordinates.
+
 * [Replacement certificate](carrier_review/README.md) gives four rational functions, every multiplicity on 287 disjoint points, and a deformation with dominant evaluation. The canonical degree bound is $-114$. The original unpublished supplement is unnecessary for this witness.
 * [Comparison](TBI_NOTE.md) reconciles the signed profiles and identifies the literature tuple by the unit 71. The twisted sum vanishes in the signed quotient even though its pairing is nonzero.
 * [Surface construction and search](SURFACE.md) gives an exact field of definition for the marked projection conditional on algebraicity, explicit twists over a degree-18 field, an intersection test and a smooth determinantal construction from a Chow lift. [twists.csv](twists.csv) is the coefficient table. [moments.py](moments.py) takes projected intersection data.
@@ -34,6 +36,6 @@ export PYTHONDONTWRITEBYTECODE=1
 python3 -IB replay_checks.py
 ~~~
 
-The [driver](replay_checks.py) verifies [SHA256SUMS](SHA256SUMS) and compares 19 outputs byte for byte. The optional [integer programming search](search_lifts.py) uses PuLP with CBC. Its solutions are checked separately and the replay needs no solver. The checks were run locally. Independent server receipts and evaluation on a geometric witness would be additional evidence.
+The [driver](replay_checks.py) verifies [SHA256SUMS](SHA256SUMS) and compares 31 outputs byte for byte. The optional [integer programming search](search_lifts.py) uses PuLP with CBC. Its solutions are checked separately and the replay needs no solver. The checks were run locally. Independent server receipts and evaluation on a geometric witness would be additional evidence.
 
 The period-field calculation has two finite checks. The [sine method](audit/period/check_field.py) covers all 108 rows. [field_check.py](field_check.py) checks the three representatives another way. For the latter write $T_j=s_j$ for odd $j$ and $T_j=i s_j$ for even $j$. The program verifies $B(\zeta)^2=-57\prod_{j\in J}T_j$ by polynomial divisibility. Here $B$ is its displayed integer polynomial and $J$ consists of the odd sine exponents in $H_a^{228}$. Exactly eight indices in $J$ are even. After taking the square root, the integral sine exponents left over have odd total on even slots. Their product belongs to $iK$, as does $\sqrt{57\prod_{j\in J}s_j}$. Thus $H_a^{114}$ is in $K$ in agreement with the first check.

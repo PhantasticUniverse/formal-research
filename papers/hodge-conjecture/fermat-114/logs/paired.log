@@ -1,0 +1,6 @@
+packet 0 kappa 57 1121 -1178 -57 2299 -2185 57 1178 -1007 57 1121 -1064 57 2356 -3477 -57 1064 -1121 -849 -584
+packet 1 kappa 57 1121 -1064 57 2299 -2185 -57 1178 -1121 57 1235 -1178 57 2356 -3363 57 1064 -1121 -981 -662
+packet 2 kappa 57 1121 -1064 57 2299 -2185 -57 1178 -1121 57 1235 -1178 57 2356 -3363 57 1178 -1121 -891 -662
+108 signed periods, all conjugate signs, 54 complementary pairs verified.
+114 local degrees checked in 228 directions each.
+All 108 frozen radicals and 3 frozen twists agree exactly.

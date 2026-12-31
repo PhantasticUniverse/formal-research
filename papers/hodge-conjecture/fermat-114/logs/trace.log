@@ -1,0 +1,6 @@
+packet 0 sign -1 P only [3, 9, 19, 27] Q only [21, 105]
+packet 1 sign 1 P only [9, 19, 27] Q only [33, 63, 87]
+packet 2 sign 1 P only [3, 9, 19, 27] Q only [21, 105]
+paired plane normalization 6 1 primitive triples
+paired plane normalization 18 27 primitive triples
+paired plane normalization 114 1386 primitive triples

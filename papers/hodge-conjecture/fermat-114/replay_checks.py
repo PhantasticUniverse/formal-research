@@ -25,6 +25,18 @@ checks = [
     ("check_twist.py", "twists.csv", "--csv"),
     ("check_index.py", "logs/index.log"),
     ("moments.py", "logs/moments.log"),
+    ("surface/period/verify.py", "logs/paired.log", "--release", "."),
+    ("surface/period/verify.py", "surface/period/periods.csv", "--csv"),
+    ("surface/geometry/verify_trace.py", "logs/trace.log"),
+    ("surface/geometry/evaluate_trace.py", "logs/evaluate.log"),
+    ("surface/sparse/check_sparse.py", "logs/sparse.log"),
+    ("surface/sparse/check_valuation.py", "logs/valuation.log"),
+    ("surface/lead/verify_quadratic.py", "logs/quadratic.log"),
+    ("surface/lead/check_bound.py", "logs/bound.log", "341"),
+    ("surface/period/check_extra.py", "logs/extra.log"),
+    ("surface/lead/divisors.py", "logs/divisors.log"),
+    ("surface/lead/tbi_transfer.py", "logs/tbi-transfer.log"),
+    ("surface/lead/plane_maps.py", "logs/plane_maps.log"),
 ]
 
 

@@ -1,0 +1,6 @@
+family 2 coefficients 112 opposite pairing -57
+family 3 coefficients 111 opposite pairing -38
+packet 0 length 26 right slots for left, zero based [0, 18, 17, 15, 13, 11, 1, 5, 23, 2, 24, 19, 9, 16, 10, 7, 6, 4, 14, 8, 22, 21, 3, 20, 12, 25]
+packet 1 length 18 right slots for left, zero based [0, 12, 3, 15, 11, 16, 17, 9, 14, 7, 1, 5, 13, 2, 10, 6, 8, 4]
+packet 2 length 14 right slots for left, zero based [0, 12, 3, 7, 9, 11, 1, 5, 13, 2, 10, 6, 8, 4]
+Three identities checked at all 36 units.

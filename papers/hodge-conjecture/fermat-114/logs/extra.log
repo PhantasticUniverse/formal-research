@@ -1,0 +1,4 @@
+degree 7 surviving (packet, n_u, n_v) []
+degree 8 surviving (packet, n_u, n_v) [(1, 6, 8)]
+degree 13 surviving (packet, n_u, n_v) []
+The exceptional (1, 6, 8) case is excluded by the moving divisors.
