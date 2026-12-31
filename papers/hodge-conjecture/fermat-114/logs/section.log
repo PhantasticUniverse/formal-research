@@ -1,0 +1,4 @@
+Pre-lift tensor rank 36 common denominator 2166 nonzero entries 235
+Integer tensor determinant 361. Smith factors 34 ones and two 19s.
+Source square -1596/d^10. Sorted target square 1596/d^9.
+Two redundant model surjections recover all 1296 entries. No actual support matrices used.

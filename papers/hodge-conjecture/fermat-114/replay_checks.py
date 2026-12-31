@@ -44,6 +44,14 @@ checks = [
     ("ruled/lead/verify_source.py", "logs/verify_source.log"),
     ("ruled/period/check_fourier.py", "logs/check_fourier.log"),
     ("ruled/sparse/check_triples.py", "logs/check_triples.log"),
+    ("join/period/check_join.py", "logs/check_join.log"),
+    ("join/period/check_join.py", "join/period/gram.csv", "--csv"),
+    ("join/topology/check_angles.py", "logs/check_angles.log"),
+    ("join/profile/profile_witness.py", "logs/profile_witness.log"),
+    ("join/profile/profile_witness.py", "join/profile/witness.csv", "--csv"),
+    ("join/check_transfers.py", "logs/marked_transfers.log"),
+    ("join/check_section.py", "logs/section.log"),
+    ("join/check_section.py", "join/tensor.csv", "--csv"),
 ]
 
 
