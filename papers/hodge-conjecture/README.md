@@ -1,7 +1,7 @@
 # Hodge Conjecture Research & Machine-Checked Formalizations
 
 **Author:** Xavier Butler  
-**Last Updated:** December 31, 2026
+**Last Updated:** January 1, 2027
 
 This directory collects our Hodge Conjecture work in one place for collaborators: our open-research preprints and exact symbolic verifiers on the algebraic-cycle frontier alongside direct links to our machine-checked Lean 4 closes on `lefttosolve2/open-math-agents` (`wp-hodge-conjecture`).
 
@@ -109,6 +109,12 @@ The [carrier argument](fermat-114/FERMAT_114.md) supplies replacement incidence 
 ### 1.11 [Conditional implication for Leaf 92](leaf-92-cycle-samples/)
 
 The [local Lean replay](leaf-92-cycle-samples/replay.txt) checks that rational detecting cycles with a uniform evaluation-rank bound at every mesh would imply the original finite-obstruction statement. The [interpolation proof](leaf-92-cycle-samples/Path.lean) now uses continuity and rationality of the real period. The [geometry note](leaf-92-cycle-samples/geometry/GEOMETRIC.md) explains the open input. The [nodal criterion](leaf-92-cycle-samples/geometry/UNIFORM.md) gives an alternative classical formulation on fourfolds. This is a conditional extension of work by Hennyrick, William7743, Zihanbubu and collaborators.
+
+### 1.12 [Split Weil abelian eightfold smoothing, order-$t^2$ cancellation & higher-dimensional obstructions](split-weil-eightfold-smoothing/)
+
+- **Track README:** [`split-weil-eightfold-smoothing/README.md`](split-weil-eightfold-smoothing/README.md)
+- **Self-Contained Verifiers (Python 3 + NumPy, exit `0`):** [`verify_eightfold_lci.py`](split-weil-eightfold-smoothing/verify_eightfold_lci.py), [`verify_order2_and_spin.py`](split-weil-eightfold-smoothing/verify_order2_and_spin.py), [`verify_higher_dim_obstructions.py`](split-weil-eightfold-smoothing/verify_higher_dim_obstructions.py)
+- **Summary of verified results:** Constructs the 262-component 3-tier effective Weil 4-cycle $W_8^{\mathrm{LCI}}$ on $A_0 = E_i^8$ ($[W_8^{\mathrm{LCI}}] = 64H + 64R$, $\Delta = 73{,}728 \ne 0$) with 3,264 codimension-1 LCI intersections; verifies that all 4,192 first-order normal-bundle obstruction equations collapse to machine zero across the full 16-dimensional $\mathrm{SU}(4,4)$ tangent space strictly at exact Weil weights `(1,4,64)` (with pure Gaussian-integer residues on $b_{01}$ and wrong-weight control failure); establishes universal order-$t^2$ bulk PDE intersection-shift cancellation on both Tier-0 $S_I$ and Tier-1 hybrids $H^{(2)}$, the 4D unique odd-spin ramified double cover, the global $2\Theta/\wp'$ cone structure, the universal sharp GCD-48 arithmetic law over all $(a,b)\in\mathbb{Z}^2$, and the higher-dimensional rank-0 / Cayley–Bacharach / $\mathfrak{sp}(2)$ rank-6/8 curvature threshold. Multiple-crossing strata gluing and higher-multiplicity ramified covers remain open.
 
 ---
 
