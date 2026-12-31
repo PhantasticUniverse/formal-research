@@ -18,11 +18,11 @@ Verifies:
       conic fiber dim 10 - 2d, Hodge numbers (h^{4,0}, h^{3,1}, h^{2,2}_prim),
       moduli-vs-obstruction excess dim R_G(d) - h^{3,1}(X_d), max catalecticant
       rank vs Phi_4(d,1)/2, and Track 4 vector-bundle cutoff p_vb = 3d - 7.
-    - Direct verification that the Stanley strong-Lefschetz algebraic class
+    - Direct verification that the Stanley strong-Lefschetz polynomial
       Sigma_SL = (x_0 + ... + x_5)^{3d-6} on Fermat X_4 (exact Q-rank 50/50)
       and Fermat X_6 (rank 426/426 across two distinct large primes, confirming
-      K_6(Sigma_SL) = 0, rigid isolated Hodge locus, h_{supp(Z)}(6) >= 426,
-      and 426 > 375 = Phi_4(6,1)/2 forcing e_min^{nodal}(X_6) >= 2).
+      K_6(Sigma_SL) = 0 in the complex Jacobian ring,
+      and 426 > 375 = Phi_4(6,1)/2). Betti rationality is separate.
     - Exact (6, e) complete intersection invariants on X_6 for e = 1..5.
 
   Section 4 (Linear-in-Degree Thomas Degree Lower Bounds e_min(d) = Omega(d)):
@@ -197,7 +197,7 @@ def verify_section3_sextic_frontier():
         got = (conic_dim, h40, h31, h22p, excess, mc, phi1_half, p_vb)
         assert got == exp, f"d={d}: got {got}, expected {exp}"
 
-    # Verify Stanley strong-Lefschetz algebraic class Sigma_SL = (x_0 + ... + x_5)^6 on Fermat X_4 over exact Q
+    # Verify Stanley strong-Lefschetz polynomial Sigma_SL = (x_0 + ... + x_5)^6 on Fermat X_4 over exact Q
     src4 = rg_monoms(3, 4)
     tgt4 = rg_monoms(9, 4)
     tidx4 = {m: i for i, m in enumerate(tgt4)}
@@ -212,9 +212,9 @@ def verify_section3_sextic_frontier():
         rows4.append(row)
     rk4 = rref_sparse_q(rows4)
     assert rk4 == 50
-    print("  Fermat X_4 Stanley class (x0+...+x5)^6: exact Q-rank M_3 = 50 / 50 verified.")
+    print("  Fermat X_4 Stanley polynomial (x0+...+x5)^6: exact Q-rank M_3 = 50 / 50 verified.")
 
-    # Verify Stanley strong-Lefschetz algebraic class Sigma_SL = (x_0 + ... + x_5)^12 on Fermat X_6
+    # Verify Stanley strong-Lefschetz polynomial Sigma_SL = (x_0 + ... + x_5)^12 on Fermat X_6
     # Full rank mod P implies full rank over Q (nonvanishing integer determinant!)
     src6 = rg_monoms(6, 6)
     tgt6 = rg_monoms(18, 6)
@@ -238,7 +238,13 @@ def verify_section3_sextic_frontier():
         assert rk6 == 426, f"Expected 426 mod {prime}, got {rk6}"
     # Because M_6(Sigma_SL) is a 426x426 integer matrix with det != 0 mod 1000003,
     # its determinant in Z is nonzero, hence rank over Q is EXACTLY 426/426!
-    print("  Fermat X_6 Stanley algebraic class (x0+...+x5)^12: exact Z-determinant != 0 (rank 426/426 over Q, K_6 = 0) verified.")
+    print("  Fermat X_6 Stanley polynomial (x0+...+x5)^12: exact Z-determinant != 0 (rank 426/426 over Q, K_6 = 0) verified.")
+
+    # Conjugate coefficient ratio. Gamma duplication contributes 2^(2/3).
+    ratio = Fraction(factorial(4)**2, factorial(3)**4)
+    assert ratio == Fraction(4, 9)
+    assert ratio**3 * 4 == Fraction(256, 729) < 1
+    print("  Cubed absolute period ratio after duplication: 256/729.")
 
     # Verify Table 2: Calabi-Yau sextic (6, e) complete intersection invariants (e = 1..5)
     expected_x6 = {
@@ -254,7 +260,7 @@ def verify_section3_sextic_frontier():
         phi_v = phi_closed(2, 6, e)
         dmax = max(6 + 2 * e, 12 + e) - 6
         assert (chi_d, b3, phi_v // 2, phi_v, dmax) == exp
-    print("[OK] Section 3: Triple phase transition at d=6, rigid Stanley class on X_6, and (6,e) table verified.")
+    print("[OK] Section 3: Triple phase transition at d=6, Stanley multiplication rank on X_6, and (6,e) table verified.")
 
 
 # =============================================================================

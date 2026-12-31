@@ -3,6 +3,8 @@
 **Author:** Xavier Butler (with AI research assistance)  
 **Date:** December 30, 2026
 
+**Correction, 31 December 2026.** The [Track 6 erratum](../sextic-thomas-degree-bounds/ERRATUM.md) also qualifies the references to a rational Stanley class in this earlier PDF and source. For the Fermat sextic use a rational class in the full-rank open set. In other degrees require a rational class with the stated injectivity. The polynomial calculation alone gives no rationality result.
+
 ## Overview
 
 Track 6 proved linear-in-degree lower bounds $e_{\min}(d) = \Omega(d)$ for isolated-singularity supporting divisors $D = X_d \cap V(G_e)$ on smooth even-dimensional hypersurfaces $X_d = V(F_d) \subset \mathbb{P}^{2m+1}$ ($m \ge 2$, $d \ge 3$), leaving divisors with **non-isolated singularities** ($\dim \mathrm{Sing}(D) \ge 1$) as the sole remaining low-degree escape hatch. This companion research package closes that escape hatch across all singularity regimes:

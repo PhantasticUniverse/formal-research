@@ -4,7 +4,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{microtype}
-\usepackage[top=0.9in,bottom=0.9in,left=1in,right=1in]{geometry}
+\usepackage[top=0.82in,bottom=0.82in,left=1in,right=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs,array}
 \usepackage{enumitem}
@@ -42,7 +42,7 @@ Polar--Euler Bounds, Linear-in-Degree Thomas\\
 Obstructions, and Rigid Hodge Loci}}
 
 \author{Xavier Butler}
-\date{December 30, 2026}
+\date{December 30, 2026 \quad (corrected December 31, 2026)}
 
 \begin{document}
 \maketitle
@@ -71,11 +71,11 @@ uniruledness ($10 - 2d$) turns negative, moduli-vs.-obstruction excess
 $\dim R_G(d) - h^{3,1}(X_d)$ hits exact zero ($426 - 426 = 0$), and the
 elementary polar--Euler nodal bound crosses maximal catalecticant rank for
 the first time ($426 > 375 = \frac{1}{2}\Phi_4(6,1)$). Explicitly, on the
-Fermat sextic $X_6$, the Shioda-algebraic Stanley class
-$\Sigma_{\mathrm{SL}} = (x_0 + \dots + x_5)^{12} \in H^{2,2}_{\prim}(X_6, \QQ)$
-attains full $\QQ$-rank $\rk M_6(\Sigma_{\mathrm{SL}}) = 426/426$, forcing a
-$0$-dimensional rigid Hodge locus ($K_6(\Sigma_{\mathrm{SL}}) = 0$, killing
-all Gauss--Manin prolongations), support Hilbert floor
+Fermat sextic $X_6$, the polynomial
+$\Sigma_{\mathrm{SL}}=(x_0+\dots+x_5)^{12}$ has multiplication rank 426.
+By rational density there is a primitive algebraic class $\alpha_*$ of
+this rank. For $\alpha_*$ we obtain a rigid Hodge locus,
+support Hilbert floor
 $h_{\supp(Z)}(6) \ge 426$ (no nontrivial moduli deformation fixing $\supp(Z)$),
 and minimal nodal Thomas degree $e_{\min}^{\mathrm{nodal}} \ge 2$. Second,
 for general $d \to \infty$ and all $m \ge 2$, minimal supporting divisor
@@ -133,7 +133,7 @@ residual-free upper bound on $\sum_{x \in \Sing(D)} \mu_x$ valid for all
 $(m, d, e)$. Section~\ref{sec:polar-euler} proves a five-line
 Lefschetz-pencil Euler-characteristic identity supplying this exact bound in
 closed form. Section~\ref{sec:sextic} analyzes the triple phase transition at
-the Calabi--Yau sextic $X_6$, proving rigidity of $\NL(\Sigma_{\mathrm{SL}})$
+the Calabi--Yau sextic $X_6$, proving rigidity of $\NL(\alpha_*)$
 and $e_{\min}^{\mathrm{nodal}} \ge 2$. Section~\ref{sec:linear-bounds}
 establishes the universal linear-in-$d$ lower bound $e_{\min}(d) = \Omega(d)$
 for both nodal and arbitrary isolated-singularity divisors, together with its
@@ -280,61 +280,64 @@ Lefschetz element
 \]
 Then:
 \begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
-\item \emph{(Algebraicity and full square rank)} Every monomial in $R_{F_6}(12)$
-is rational Hodge (since $(\ZZ/6\ZZ)^\times = \{\pm 1\}$) and algebraic by
-Shioda's theorem~\cite{Shioda1979}; hence $\Sigma_{\mathrm{SL}}$ represents
-an algebraic class $\alpha_{\mathrm{SL}} \in H^{2,2}_{\prim}(X_6, \QQ)$. The
-$426 \times 426$ multiplication matrix
-$M_6(\Sigma_{\mathrm{SL}}) : R_{F_6}(6) \to R_{F_6}(18)$ is invertible over
-$\QQ$ ($\rk M_6(\Sigma_{\mathrm{SL}}) = 426/426$).
+\item \emph{(Full rank and rational existence, corrected)} The integral
+matrix $M_6(\Sigma_{\mathrm{SL}})$ has rank 426 over $\QQ$. There exists
+a primitive rational algebraic class $\alpha_*$ whose residue polynomial
+$\Sigma_*$ has the same rank. Fix any such class for parts (2)--(4).
 \item \emph{(Zero-dimensional rigid Hodge locus and prolongation collapse)}
 The first-order Hodge-locus tangent space satisfies
 \[
-T_{[X_6]} \NL(\alpha_{\mathrm{SL}}) = K_6(\Sigma_{\mathrm{SL}})
-:= \ker\bigl(M_6(\Sigma_{\mathrm{SL}}) : R_{F_6}(6) \to R_{F_6}(18)\bigr) = 0.
+T_{[X_6]} \NL(\alpha_*) = K_6(\Sigma_*)
+:= \ker\bigl(M_6(\Sigma_*) : R_{F_6}(6) \to R_{F_6}(18)\bigr) = 0.
 \]
-Hence $\NL(\alpha_{\mathrm{SL}})$ is an isolated reduced point in the
+Hence $\NL(\alpha_*)$ is an isolated reduced point in the
 $426$-dimensional Calabi--Yau moduli space $\cM_6$, and all higher-order
 Gauss--Manin / IVHS prolongations vanish identically.
 \item \emph{(Fixed-support Hilbert floor)} Every algebraic $2$-cycle
-$Z = \sum c_j Z_j$ on $X_6$ representing $\alpha_{\mathrm{SL}}$ satisfies
+$Z = \sum c_j Z_j$ on $X_6$ representing $\alpha_*$ satisfies
 $h_{\supp(Z)}(6) \ge 426$ (out of $h^0(\PP^5, \cO(6)) = 462$), leaving at most
-$36 = \dim \GL_6$ defining sextic equations; in particular, no nontrivial
+$36 = \dim \GL_6$ defining sextic equations. Thus no nontrivial
 moduli deformation of $X_6$ holds $\supp(Z)$ fixed.
 \item \emph{(Elementary $e \ge 2$ nodal Thomas bound)} No nodal hyperplane
-section $X_6 \cap H$ ($e = 1$) can support $\alpha_{\mathrm{SL}}$, since
-$\rk M_6(\Sigma_{\mathrm{SL}}) = 426 > 375 = \frac{1}{2}\Phi_4(6, 1)$
-(and $426 > 320 = \Ar_4(6)$). Thus $e_{\min}^{\mathrm{nodal}}(\alpha_{\mathrm{SL}}) \ge 2$.
+section $X_6 \cap H$ ($e = 1$) can support $\alpha_*$, since
+$\rk M_6(\Sigma_*) = 426 > 375 = \frac{1}{2}\Phi_4(6, 1)$
+(and $426 > 320 = \Ar_4(6)$). Thus $e_{\min}^{\mathrm{nodal}}(\alpha_*) \ge 2$.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-For (1), because $(\ZZ/6\ZZ)^\times = \{1, 5\}$, every $(2,2)$-monomial
-$x^{\mathbf{a}} \in R_{F_6}(12)$ satisfies $\sum_i \langle t(a_i + 1) \rangle_6 = 18$
-for all $t \in (\ZZ/6\ZZ)^\times$, so $H^{2,2}_{\prim}(X_6, \QQ) \otimes \CC
-= R_{F_6}(12)$ ($\dim = 1751$), and every class is algebraic by
-Shioda~\cite{Shioda1979}. Invertibility of the integer $426 \times 426$ matrix
-$M_6(\Sigma_{\mathrm{SL}})$ follows both from Stanley's strong Lefschetz
-theorem~\cite{Stanley1980} and directly by verifying $\rk M_6(\Sigma_{\mathrm{SL}})
-= 426$ modulo two distinct primes ($1000003$ and $1000033$, certifying
-$\det M_6(\Sigma_{\mathrm{SL}}) \ne 0$ in $\ZZ$) in \texttt{track6\_verify\_all.py}.
+The strong Lefschetz theorem~\cite{Stanley1980} gives the first rank.
+The verifier also checks it modulo $1000003$ and $1000033$. Thus the
+determinant defines a nonempty open set in the complex residue space.
+The primitive rational Hodge space complexifies to this whole space:
+both units modulo six preserve the middle character condition.
+Its rational points are Zariski dense, and are algebraic by
+Shioda~\cite{Shioda1979}. This proves existence.
 For (2), by Carlson--Griffiths~\cite{CarlsonGriffiths1980}, the Zariski
-tangent space to $\NL(\alpha_{\mathrm{SL}}) \subset \cM_6$ is
-$K_6(\Sigma_{\mathrm{SL}}) = \ker M_6(\Sigma_{\mathrm{SL}}) = 0$.
-For (3), any $H \in I(\supp(Z))_6$ lies in $I_{\mathrm{ap}}(\Sigma_{\mathrm{SL}})_6$
-modulo $J_{F_6}(6)$ (a $36$-dimensional space in $S_6$); since
-$M_6(\Sigma_{\mathrm{SL}})$ is injective on $R_{F_6}(6)$, we have
+tangent space to $\NL(\alpha_*) \subset \cM_6$ is
+$K_6(\Sigma_*) = \ker M_6(\Sigma_*) = 0$.
+For (3), any $H \in I(\supp(Z))_6$ lies in $I_{\mathrm{ap}}(\Sigma_*)_6$
+modulo $J_{F_6}(6)$ (a $36$-dimensional space in $S_6$). Since
+$M_6(\Sigma_*)$ is injective on $R_{F_6}(6)$, we have
 $I(\supp(Z))_6 \subseteq J_{F_6}(6)$, so
 $h_{\supp(Z)}(6) = \dim S_6 - \dim I(\supp(Z))_6 \ge 462 - 36 = 426$.
 Part (4) combines \eqref{eq:cat-floor} with Theorem~\ref{thm:polar-euler}(1).
 \end{proof}
 
-\begin{remark}[The Open $e = 2$ Window on $X_6$]\label{rem:sextic-window}
+\noindent\begin{minipage}{\linewidth}\small\textbf{Erratum to the original Theorem 3.1(1).}
+Rational monomial coefficients do not give rational Betti coordinates.
+In the standard unscaled residue basis the conjugate characters
+$(1,1,4,4,4,4)$ and $(5,5,2,2,2,2)$ of $\Sigma_{\mathrm{SL}}$ have
+absolute weighted Pham period ratio $(4/9)2^{2/3}\ne1$. Thus even a
+common rescaling cannot make the class real. See the companion
+\texttt{ERRATUM.md} for the calculation and attribution.\end{minipage}\par
+
+\begin{remark}[Numerical Test for $e = 2$ on $X_6$]\label{rem:sextic-window}
 For higher-degree hypersurface sections $D = X_6 \cap V(G_e)$ ($e = 1, \dots, 5$),
 \texttt{track6\_verify\_all.py} gives the exact complete-intersection
 invariants in Table~\ref{tab:sextic-ci}. At $e = 2$ ($D = X_6 \cap Q$), the
 polar--Euler nodal bound $\frac{1}{2}\Phi_4(6, 2) = 936$ clears $426$, leaving
-the sharp window $426 \le |\Sing(X_6 \cap Q)| \le 936$ with active-node
+the necessary range $426 \le |\Sing(X_6 \cap Q)| \le 936$ with active-node
 Cayley--Bacharach degree $\CB(8)$.
 \end{remark}
 
@@ -387,7 +390,7 @@ $0.01855 < \alpha_8^{\mathrm{nodal}} < 0.01856$,
 $0.00936 < \alpha_8^{\mathrm{iso}} < 0.00937$).
 Then on a dense Zariski-open locus of smooth hypersurfaces
 $X_d \subset \PP^{2m+1}$ (and on Fermat $X_d$), every primitive Hodge class
-$\alpha$ in the nonempty Zariski-open full-catalecticant-rank locus
+$\alpha$ lying in the complex full-rank open locus
 $\{\Sigma : \rk M_{k_m(d)}(\Sigma) = \dim R_{F_d}(k_m(d))\}$ obeys:
 \begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
 \item Any supporting \emph{nodal} divisor $D = X_d \cap V(G_e)$ satisfies
@@ -411,7 +414,8 @@ Table~\ref{tab:forcing}.
 \end{theorem}
 
 \begin{proof}
-By Stanley's strong Lefschetz theorem~\cite{Stanley1980}, the Fermat
+No existence of rational points in this open set is assumed for general
+degree. By Stanley's strong Lefschetz theorem~\cite{Stanley1980}, the Fermat
 hypersurface $X_d$ admits $\Sigma_{\mathrm{SL}} = (\sum x_i)^{s_m}$ of full
 rank $\rk M_{k_m(d)}(\Sigma_{\mathrm{SL}}) = \dim R_{F_d}(k_m(d))
 = c_{2m}\,d^{2m+1} + O(d^{2m})$. Substituting $e = \alpha d$ into
@@ -471,7 +475,7 @@ This manuscript was prepared with AI-assisted mathematical exploration,
 symbolic verification, and drafting. All exact rational identities,
 complete-intersection Euler characteristics, Stanley strong-Lefschetz matrix
 ranks, rational slope brackets, and degree-forcing thresholds are
-independently verified by the standalone script \texttt{track6\_verify\_all.py}.
+checked in the indicated finite cases by \texttt{track6\_verify\_all.py}.
 
 \begin{thebibliography}{99}
 \small
