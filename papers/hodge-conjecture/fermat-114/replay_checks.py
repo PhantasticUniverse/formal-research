@@ -69,6 +69,17 @@ checks = [
     ("centres/points.py", "centres/points.txt"),
     ("readout/solve.py", "readout/solve.txt"),
     ("readout/phase.py", "readout/phase.txt"),
+    ("centres/secants.py", "centres/secants.txt"),
+    ("marked/scale.py", "marked/scale.log"),
+    ("marked/audit_scale.py", "marked/audit_scale.txt", ".", "marked/scale.log"),
+    ("marked/radicals.py", "marked/h.csv"),
+    ("marked/cartier.py", "marked/local.log"),
+    ("marked/gamma5.py", "marked/gamma5.log", "marked/h.csv", "marked/local.log"),
+    ("marked/control.py", "marked/control.txt"),
+    ("marked/transfer.py", "marked/transfer.txt"),
+    ("marked/census.py", "marked/census.log"),
+    ("marked/cm_types.py", "marked/cm_types.csv"),
+    ("marked/sheets.py", "marked/sheets.txt"),
 ]
 
 

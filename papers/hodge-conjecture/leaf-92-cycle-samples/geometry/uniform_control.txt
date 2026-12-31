@@ -1,0 +1,8 @@
+rational parameters 36
+normal coefficients -111 12657
+nodes on each plane 12999 total 25998
+primitive pairings (scaled classes against planes) 1442897 -1 -1 1442897
+determinant 2081951752608
+bad polynomial degree at most 14366355507264
+64-bit bad fraction at most 224474304801/288230376151711744
+Kronecker base 14366355507265 algebraic degree digits 474

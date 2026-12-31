@@ -1,0 +1,15 @@
+1 23 H_l^5/H_k 3 r_l^5/r_k 4 predicted 2
+5 1 H_l^5/H_k 2 r_l^5/r_k 4 predicted 3
+7 47 H_l^5/H_k 4 r_l^5/r_k 1 predicted 4
+11 25 H_l^5/H_k 3 r_l^5/r_k 2 predicted 1
+23 73 H_l^5/H_k 2 r_l^5/r_k 1 predicted 2
+25 5 H_l^5/H_k 2 r_l^5/r_k 1 predicted 2
+35 7 H_l^5/H_k 1 r_l^5/r_k 4 predicted 4
+47 55 H_l^5/H_k 2 r_l^5/r_k 4 predicted 3
+55 11 H_l^5/H_k 2 r_l^5/r_k 2 predicted 4
+61 35 H_l^5/H_k 1 r_l^5/r_k 4 predicted 4
+73 83 H_l^5/H_k 1 r_l^5/r_k 1 predicted 1
+83 85 H_l^5/H_k 4 r_l^5/r_k 1 predicted 4
+85 17 H_l^5/H_k 1 r_l^5/r_k 1 predicted 1
+101 43 H_l^5/H_k 2 r_l^5/r_k 1 predicted 2
+All 18 Gamma expansions and 14 directed Cartier ratios match.

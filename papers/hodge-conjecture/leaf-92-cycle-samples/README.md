@@ -10,6 +10,8 @@ LeafBridge.finite_obstruction_of_fine :
 
 **The antecedent is open.** It quantifies over the full geometric input of William7743's [original reduction](https://github.com/lefttosolve2/open-math-agents/blob/152b95b9506ec0e0765c7728cd88c4e9d2250955/reductions/wp-hodge-conjecture.R3.H2.R3.H1.R1.H1.R1.lean). This is a local conditional check. It does not supply the geometric hypothesis, a proof of the step, or a submission. The [degree-114 construction](../fermat-114/mixed/README.md) concerns one family.
 
+The [classical nodal image argument](geometry/UNIFORM.md) describes the part of middle homology detected by one sufficiently ample section through prescribed centers. The Fermat cubic-section control detects two primitive directions and misses the exceptional packets. A separate [integral count](../fermat-114/marked/SHEETS.md) identifies the required test in those packets. No new Lean result is claimed for these two arguments.
+
 ## From fine cycles to the sample statement
 
 [FineWitness](Witness.lean) asks for one set of allowed vertices $Z$ with a uniform bound $C(e+1)^s$ for the ranks of degree-$e$ evaluations on **every finite list** of unit lifts from $Z$. At each positive mesh it asks for a smooth rational cycle in $X$ with simplex diameters below that mesh, vertices in $Z$, and nonzero real period. This condition does not require the whole cycle to lie in $Z$. Neither $Z$ nor these cycles depend on a cover, retraction or interpolation rule.

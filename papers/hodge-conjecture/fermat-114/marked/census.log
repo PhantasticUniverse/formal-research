@@ -1,0 +1,20 @@
+Signed age rank 18 via complementary minor 218859248734482345258813356743302561398784
+Kernel row minors +1 and -1, integral kernel rank 38
+Pair signatures 6003 all balanced four-words have beta coefficient 0
+Triples 246905 distinct signatures 196951 largest bucket 113
+coefficient  lambda  sorted   ordered
+-1 -2 54 38880
+0 0 43569 28649291
+1 2 54 38880
+totals 43677 28727051
+Sorted counts by gcd with 114 [(1, 37050), (2, 4416), (3, 2028), (6, 165), (19, 16), (38, 1), (57, 1)]
+Ordered counts by gcd with 114 [(1, 24711840), (2, 2771640), (3, 1168200), (6, 73620), (19, 1730), (38, 20), (57, 1)]
+All sorted words reconstructed. Maxima by coefficient
+coefficient, number of generators, appended pairs, temporary word length
+-1 33 0 138
+0 28 3 112
+1 33 0 138
+Sorted nonzero-coefficient orbits under units, with sizes
+(1, 7, 78, 79, 86, 91) 36
+(1, 13, 43, 72, 103, 110) 36
+(1, 13, 43, 80, 102, 103) 36

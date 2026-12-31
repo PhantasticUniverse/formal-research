@@ -1,0 +1,9 @@
+filter [(0, 1), (6, -1), (38, -1), (44, 1), (57, -1), (63, 1), (95, 1), (101, -1)]
+delta vs B 1 first 36 by 36 determinant 1
+all 114 basis inputs, sheet formula equals inverse matrix
+3 words, 108 reductions at 229, face sums and paired-plane exclusions checked
+target 36 readings 1 0 0 0 0 0 0 0 0 0 0 0 -1 1 0 0 0 0 1 -1 0 0 0 0 0 0 0 0 0 0 0 -2 2 0 0 0
+SEGFAULT WASM matched all 36 target coordinates in the noisy control
+Gram (1, 7, 78, 79, 86, 91) 58100229504 337792032 {2: 180, 3: 162, 19: 144}
+Gram (1, 13, 43, 72, 103, 110) 9458176896 337792032 {2: 180, 3: 162, 19: 144}
+Gram (1, 13, 43, 80, 102, 103) 7431424704 337792032 {2: 180, 3: 162, 19: 144}
