@@ -1,0 +1,8 @@
+Support filter: both pair-sum lists verified.
+normals (3, 1, 2, 0, 0) (0, 6, 0, 0, 3) force direction (3, -1, -4, 0, 2)
+normals (3, 1, 2, 0, 0) (1, 5, 0, 0, 1) force direction (3, -1, -4, 0, 2)
+normals (0, 1, 5, 0, 1) (1, 5, 0, 0, 1) force direction (16, 1, 4, 0, -21)
+normals (0, 1, 5, 0, 1) (3, 1, 2, 0, 0) force direction (4, -14, 1, 0, 9)
+normals (1, 5, 0, 0, 1) (0, 1, 5, 0, 1) force direction (16, 1, 4, 0, -21)
+normals (1, 5, 0, 0, 1) (3, 1, 2, 0, 0) force direction (3, -1, -4, 0, 2)
+All directions covered. Strict inequalities for d_3 nonzero.

@@ -8,6 +8,8 @@ Xavier Butler · 31 December 2026 · AI-assisted research notes
 
 ## For TBI
 
+**Explicit second support.** The [27-line curve](pencil/README.md) of genus 334 gives a specified right inverse and a supported projector for the second threefold packet. The [table](pencil/forms.csv) gives the holomorphic incidence projectors. The first support map still needs explicit coordinates.
+
 **Signed join and mixed tensor.** The [join package](join/README.md) gives the sorted cohomological matrix $114I$ and adjoint $-I$ on the coupled packet, two orientation arguments, a [rational mixed tensor](join/MIXED.md) ready for the support maps, an [integral profile audit](join/profile/PROFILE.md) and [signed ordered transfers](join/TRANSFERS.md) to all three fourfold targets. The geometric arguments need review. The actual surface restriction matrices and an independent period measurement remain open.
 
 **Two ruled sources.** The [new family](ruled/SOURCE.md) supplies the first threefold quotient in TBI's construction. [Projective support](ruled/SUPPORT.md) combines it with TBI's second family. The next step is to select a mixed divisor and check its pushforward. The parameter surface here does not solve the exceptional fourfold surface problem.
@@ -40,7 +42,7 @@ export PYTHONDONTWRITEBYTECODE=1
 python3 -IB replay_checks.py
 ~~~
 
-The [driver](replay_checks.py) verifies [SHA256SUMS](SHA256SUMS) and compares 46 outputs byte for byte. The optional [integer programming search](search_lifts.py) uses PuLP with CBC. Its solutions are checked separately and the replay needs no solver. The checks were run locally. Independent server receipts and evaluation on a geometric witness would be additional evidence.
+The [driver](replay_checks.py) verifies [SHA256SUMS](SHA256SUMS) and compares 51 outputs byte for byte. The optional [integer programming search](search_lifts.py) uses PuLP with CBC. Its solutions are checked separately and the replay needs no solver. The checks were run locally. Independent server receipts and evaluation on a geometric witness would be additional evidence.
 
 **Compatibility.** [TBI's intake of the earlier commit](https://github.com/theblobinc/Witness-State-Theory/blob/7f41d4ebfef28b34d1125138e59cd7355da70792/labs/wst-hodge-lab/docs/OMA_DEC31B_INTAKE.md) identified a failed modular check and two timeouts on SymPy 1.12. The replay now performs modular products and Euclidean division directly in [check_maps.py](check_maps.py). The profile and moment checks use explicit rational field elimination. The original 31 expected outputs are unchanged. [TBI recorded a successful recheck of those three repairs](https://github.com/theblobinc/Witness-State-Theory/blob/8899a7b6276097d487eda85be5a8a9641e87622b/labs/wst-hodge-lab/docs/OMA_DEC31C_INTAKE.md). Run the three programs separately with `python3 -IB check_maps.py`, `python3 -IB check_profiles.py` and `python3 -IB moments.py` to check those cases.
 

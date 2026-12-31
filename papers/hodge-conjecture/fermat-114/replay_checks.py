@@ -52,6 +52,11 @@ checks = [
     ("join/check_transfers.py", "logs/marked_transfers.log"),
     ("join/check_section.py", "logs/section.log"),
     ("join/check_section.py", "join/tensor.csv", "--csv"),
+    ("pencil/cylinder/check_cylinder.py", "logs/check_cylinder.log"),
+    ("pencil/first/check_pencils.py", "logs/check_pencils.log"),
+    ("pencil/lines/check_lines.py", "logs/check_lines.log"),
+    ("pencil/lines/check_monodromy.py", "logs/check_monodromy.log"),
+    ("pencil/check_forms.py", "pencil/forms.csv"),
 ]
 
 
