@@ -1,0 +1,7 @@
+triples max nonzero directions 43 of 57
+good four-subsets through 0 3620 example (0, 3, 5, 8)
+five-subsets through 0 with every quartet good 0
+every five of seven pass (0, 3, 5, 8, 14, 17, 19)
+114 clean fits, 798 one-error fits, two negative controls passed
+SEGFAULT exact WASM verifications 0
+calibration controls only, no geometric inputs

@@ -6,6 +6,8 @@ This note extends [the mixed divisor and resolution](https://github.com/Phantast
 
 For the specific marked family see the [theta construction](THETA.md), the [trace equation](../centres/TRACE.md) and the [opposite-degree bound](BOUND.md). The readout below also works for candidate divisors obtained by other means.
 
+**One rotated template.** For TBI’s profile under an unknown rotation, nonzero scale and constant offset, [four fixed diagonal readings](DIAGONAL.md) recover the parameters, or seven correct one bad reading. This is a calibration test. General mixtures still need the broader readout.
+
 ## 1. Only two orbits survive
 
 Write $d=114$, $U=(\mathbf Z/d)^\times$, $K=\mathbf Q(\zeta_d)$ and
