@@ -8,7 +8,7 @@ It suffices to find a proper algebraic subset of $X$ carrying an integral singul
 $$
  \boxed{m_0-m_6-m_{38}+m_{44}-m_{57}+m_{63}+m_{95}-m_{101}\ne0.}
 $$
-The $m_j$ are signed intersection counts grouped by an angle index below. A hit implies a nonzero algebraic projection into this packet and hence the [product implication](PRODUCTS.md). The converse holds **existentially**. For an individual candidate there are 36 tests. The [checker](sheets.py) handles the arithmetic once the counts are supplied. The search for such a geometric input remains open here.
+The $m_j$ are signed intersection counts grouped by an angle index below. A hit implies a nonzero algebraic projection into this packet and hence the [product implication](PRODUCTS.md). The converse holds **existentially**. For an individual candidate there are 36 tests. The [checker](sheets.py) handles the arithmetic once the counts are supplied. The [supported construction](../detector/README.md) derives a positive reading for the third packet under the stated geometric comparisons. It leaves an independent count open.
 
 ## 1. The sheets and their boundaries
 

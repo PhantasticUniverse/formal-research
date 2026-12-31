@@ -1,0 +1,5 @@
+Euler-contracted logarithmic multiplier -1/1481544
+First surface mod 5, det J 4 powers [4, 4, 1, 4, 2]
+dlog columns [[1, 4], [4, 0]] det 4
+Second surface, degree 11, 141 terms, 2025 exact integer evaluations
+H(0,-Y,-Z,Y+Z) = -Y^2 Z^3 (Y+Z)^6 by homogeneous interpolation

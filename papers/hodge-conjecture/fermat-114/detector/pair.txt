@@ -1,0 +1,6 @@
+72 matches on the target slots, 36 after type-three symmetry
+Auxiliary block sums force both point modes for all 36 translates
+B squared 7431424704 B paired with the normalized Betti target 1
+Gamma Gamma^t per m -42262322980951656843264 B paired with -Gamma Gamma^t B per m 314069271049071064094762745593856
+Packet diagonal trace per m 1521443627314259646357504
+Small interpolation controls through 8. No enumeration of geometric degrees.

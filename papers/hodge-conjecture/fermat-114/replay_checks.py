@@ -80,6 +80,12 @@ checks = [
     ("marked/census.py", "marked/census.log"),
     ("marked/cm_types.py", "marked/cm_types.csv"),
     ("marked/sheets.py", "marked/sheets.txt"),
+    ("marked/bridge.py", "marked/bridge.txt", "--root", "."),
+    ("centres/sweep.py", "centres/sweep.txt"),
+    ("centres/local_count.py", "centres/local_count.txt"),
+    ("detector/check_locus.py", "detector/locus.txt"),
+    ("detector/check_pair.py", "detector/pair.txt"),
+    ("detector/point.py", "detector/point.log"),
 ]
 
 

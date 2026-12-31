@@ -1,0 +1,13 @@
+5 and -1 generate the full group of 36 units
+integral probes at 12,20 [(1, 0), (0, 1)]
+shift 1 multipliers -1 1
+shift 3 multipliers 2 1
+shift 19 multipliers 18 -18
+shift 38 multipliers -18 18
+shift 39 multipliers 2 1
+shift 57 multipliers -36 -18
+degree cap ratio 1846757322198614016/5764801
+b cap 242530945609699581493248/5764801
+m cap 6178067646112040 e cap 29580587889584447520 g1 cap 91780440089763
+sufficient precision 118322443338777879844
+required count divisor 80003376

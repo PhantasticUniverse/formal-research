@@ -8,7 +8,7 @@ LeafBridge.finite_obstruction_of_fine :
   LeafBridge.FineWitness → OMA.R_wp_hodge_conjecture_R3_H2_R3_H1_R1_H1_R1.H1
 ~~~
 
-**The antecedent is open.** It quantifies over the full geometric input of William7743's [original reduction](https://github.com/lefttosolve2/open-math-agents/blob/152b95b9506ec0e0765c7728cd88c4e9d2250955/reductions/wp-hodge-conjecture.R3.H2.R3.H1.R1.H1.R1.lean). This is a local conditional check. It does not supply the geometric hypothesis, a proof of the step, or a submission. The [degree-114 construction](../fermat-114/mixed/README.md) concerns one family.
+**The antecedent is open.** It quantifies over the full geometric input of William7743's [original reduction](https://github.com/lefttosolve2/open-math-agents/blob/152b95b9506ec0e0765c7728cd88c4e9d2250955/reductions/wp-hodge-conjecture.R3.H2.R3.H1.R1.H1.R1.lean). This is a local conditional check. It does not supply the geometric hypothesis, a proof of the step, or a submission. The [degree-114 construction](../fermat-114/detector/README.md) gives a proper detector under its geometric comparisons for one 36-dimensional packet, with an [explicit evaluation-rank bound](../fermat-114/detector/LOCUS.md#5-an-explicit-uniform-bound-for-the-vertices).
 
 The [classical nodal image argument](geometry/UNIFORM.md) describes the part of middle homology detected by one sufficiently ample section through prescribed centers. The Fermat cubic-section control detects two primitive directions and misses the exceptional packets. A separate [integral count](../fermat-114/marked/SHEETS.md) identifies the required test in those packets. No new Lean result is claimed for these two arguments.
 
