@@ -102,6 +102,10 @@ This directory collects our Hodge Conjecture work in one place for collaborators
 
 The [cap-action calculation](rank-nine-kuga-satake/RESPONSE.md) gives the rank-426 equality case for formal characters. The [mixed calculation](rank-nine-kuga-satake/MIXED.md) explains why 268 ordinary directions are insufficient. The [two Wick constructions](rank-nine-kuga-satake/SEEDS.md) separate a locally split sum from a connected replacement. The [quadratic smoothing test](rank-nine-kuga-satake/SMOOTHING.md) gives sufficient conditions for stability. A stable seed for the exceptional class remains open.
 
+### 1.10 [Fermat degree 114 and exceptional character packets](fermat-114/)
+
+The [carrier argument](fermat-114/FERMAT_114.md) supplies replacement incidence data and three short transfers. The [period audit](fermat-114/audit/period/AUDIT.md) computes 108 normalized periods in a fixed Pham marking. The [surface search](fermat-114/SURFACE.md) gives exact diagonal twists over a degree-18 field and a test using 18 intersections. The classical argument remains under review. An explicit exceptional surface with evaluated periods remains open.
+
 ---
 
 ## 2. Machine-Checked Lean 4 Closes on `wp-hodge-conjecture`

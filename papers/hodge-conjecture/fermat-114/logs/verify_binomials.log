@@ -1,0 +1,4 @@
+(1, 7, 78, 79, 86, 91) 720 permutations x 7140 pairs: 7131 direct + 9 disjoint per order
+(1, 13, 43, 72, 103, 110) 720 permutations x 7140 pairs: 7131 direct + 9 disjoint per order
+(1, 13, 43, 80, 102, 103) 720 permutations x 7140 pairs: 7131 direct + 9 disjoint per order
+All 15,422,400 checks passed. Unit multiplication preserves each test.

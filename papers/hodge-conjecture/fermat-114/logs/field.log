@@ -1,0 +1,5 @@
+Shared square root verified in Q(zeta_114).
+packet 0 v2(H),v3(H) 50/57 59/76 relative indices 57 38
+packet 1 v2(H),v3(H) 11/57 15/76 relative indices 57 38
+packet 2 v2(H),v3(H) 11/57 45/76 relative indices 57 38
+All three fields have degree 114 over K. Required absolute degree multiple 228.

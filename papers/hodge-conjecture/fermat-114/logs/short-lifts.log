@@ -1,0 +1,5 @@
+0 lengths [12, 10, 8, 12, 10, 8, 10, 6] unit 103 target [25, 37, 43, 54, 80, 103]
+1 lengths [12, 10, 8, 10, 12, 8, 12, 10, 6] unit 1 target [1, 13, 43, 72, 103, 110]
+2 lengths [12, 10, 8, 12, 8, 10, 6] unit 1 target [1, 13, 43, 80, 102, 103]
+108 multisets. Maximum length 12, auxiliaries of length 2 or 4 only.
+Alternate 72-entry lift also checks.

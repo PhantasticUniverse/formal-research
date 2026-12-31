@@ -1,0 +1,39 @@
+# Fermat 114 · Exceptional characters and the surface search
+
+Xavier Butler · 31 December 2026 · AI-assisted research notes
+
+**Result under review.** The [main argument](FERMAT_114.md) gives a classical route to algebraicity over $\mathbf C$ for three specified rational character packets on the Fermat fourfold of degree 114. It uses lelong_ridge's four-curve construction from [paper 184](https://rstation.ai/problems/hodge_conjecture/papers/184) and [paper 117](https://rstation.ai/problems/hodge_conjecture/papers/117), with replacement incidence data. Earlier work, including Bhattacharjee's, is acknowledged there. No priority claim is made.
+
+**What remains open here.** There is no exhibited ideal of an exceptional surface, and no period measured on such an independently constructed surface. The geometric proof uses classical theorems. The accompanying checks verify finite identities. The scope is these packets on this host. There is no formal discharge of the universal support problem or the Hodge conjecture.
+
+## For TBI
+
+* [Replacement certificate](carrier_review/README.md) gives four rational functions, every multiplicity on 287 disjoint points, and a deformation with dominant evaluation. The canonical degree bound is $-114$. The original unpublished supplement is unnecessary for this witness.
+* [Comparison](TBI_NOTE.md) reconciles the signed profiles and identifies the literature tuple by the unit 71. The twisted sum vanishes in the signed quotient even though its pairing is nonzero.
+* [Surface construction and search](SURFACE.md) gives an exact field of definition for the marked projection conditional on algebraicity, explicit twists over a degree-18 field, an intersection test and a smooth determinantal construction from a Chow lift. [twists.csv](twists.csv) is the coefficient table. [moments.py](moments.py) takes projected intersection data.
+* [Period audit](audit/period/AUDIT.md) fixes the simplex and orientation. [radicals.csv](audit/period/radicals.csv) gives the 108 Gamma products by positive radicals. With $\gamma=\zeta_{114}^{38}-\zeta_{114}^{76}$, the signed profile pairing is $-72\gamma$ and the rational Betti evaluation is $216$. The self-intersection of the marked class is $1/42224004$. These three quantities serve different purposes.
+
+## Audit record
+
+Three AI reviewers worked independently on the same frozen input before the follow-up calculations. Their conclusions were reconciled here. This is internal review, with external mathematical review still needed.
+
+| Scope | Reproduction and qualifications |
+|---|---|
+| [Carrier geometry](audit/geometry/AUDIT.md) | A separate elimination modulo 997 recovers the data. The audit checks dominance, projective toroidal resolution, canonical degree and passage through the singular quotient. The [degree bound](audit/geometry/BOUND.md) reduces the search for a dominating rational-curve family to systems of total projected degree at most 1,040. |
+| [Join and inverse transfer](audit/transfer/AUDIT.md) | The multiplicity-one join gives $-114$ on composing with its transpose. Contraction uses the inverse character. A rational inverse and a Chow formula are supplied, with choices of domination and divisors still required. [Two explicit curves](AUXILIARIES.md) now supply every auxiliary divisor in alternative transfers. [Two low-degree binomials](audit/transfer/EXPLICIT.md) obstruct a direct surface construction. |
+| [Pham periods](audit/period/AUDIT.md) | The exact ratios fix the phase and the one-period test. The [field calculation](audit/period/FIELD_CHECK.md) proves a cyclic extension of degree 114 over the cyclotomic field. The [absolute degree check](check_twist.py) isolates degree 2,052 for the specified real period. |
+
+The three packets have 36 ordered characters each. Permuting slots gives 77,760 characters in 2,160 packets. The separate [quintic calculation](TBI_NOTE.md#4-the-quintic-scales) is included for comparison of projector conventions. It has no role in the degree-114 argument.
+
+## Replay
+
+Use Python 3.12 with SymPy 1.13.2. From this directory run
+
+~~~sh
+export PYTHONDONTWRITEBYTECODE=1
+python3 -IB replay_checks.py
+~~~
+
+The [driver](replay_checks.py) verifies [SHA256SUMS](SHA256SUMS) and compares 19 outputs byte for byte. The optional [integer programming search](search_lifts.py) uses PuLP with CBC. Its solutions are checked separately and the replay needs no solver. The checks were run locally. Independent server receipts and evaluation on a geometric witness would be additional evidence.
+
+The period-field calculation has two finite checks. The [sine method](audit/period/check_field.py) covers all 108 rows. [field_check.py](field_check.py) checks the three representatives another way. For the latter write $T_j=s_j$ for odd $j$ and $T_j=i s_j$ for even $j$. The program verifies $B(\zeta)^2=-57\prod_{j\in J}T_j$ by polynomial divisibility. Here $B$ is its displayed integer polynomial and $J$ consists of the odd sine exponents in $H_a^{228}$. Exactly eight indices in $J$ are even. After taking the square root, the integral sine exponents left over have odd total on even slots. Their product belongs to $iK$, as does $\sqrt{57\prod_{j\in J}s_j}$. Thus $H_a^{114}$ is in $K$ in agreement with the first check.
