@@ -10,6 +10,16 @@ from itertools import combinations, combinations_with_replacement
 from math import gcd
 from sympy import Matrix, Rational, zeros
 from sympy.matrices.normalforms import hermite_normal_form
+from sympy.polys.matrices import DomainMatrix
+
+if not __debug__:
+    raise RuntimeError("Run with assertions enabled")
+
+
+def exact(A):
+    # Use sparse elimination over QQ explicitly for SymPy 1.12 as well.
+    return DomainMatrix.from_Matrix(A).to_field()
+
 
 M = 114
 U = [u for u in range(1, M) if gcd(M, u) == 1]
@@ -35,12 +45,16 @@ for x, y in combinations_with_replacement(range(1, 114), 2):
     if (a, b) != (x, y):
         diff.add(tuple(profile([x, y, -a, -b])))
 Q = Matrix(sorted(diff))
-assert Q.rank() == 37 and S.rank() == 18 and (S * Q.T).is_zero_matrix
-(z,) = S.col_join(Q).nullspace()
+rq, rs = exact(Q).rank(), exact(S).rank()
+assert rq == 37 and rs == 18 and (S * Q.T).is_zero_matrix
+basis = exact(S.col_join(Q)).nullspace().to_Matrix()
+assert basis.shape == (1, 56)
+z = basis.T
+assert (S.col_join(Q) * z).is_zero_matrix
 reps = [(1, 7, 78, 79, 86, 91), (1, 13, 43, 72, 103, 110), (1, 13, 43, 80, 102, 103)]
 z = z * 2 / z.dot(profile(reps[0]))
 assert z.dot(z) == Rational(40, 9)
-print("ranks S,Q", S.rank(), Q.rank(), "norm squared", z.dot(z))
+print("ranks S,Q", rs, rq, "norm squared", z.dot(z))
 carriers = []
 for p in (2, 3, 19):
     vals = {}
@@ -67,7 +81,9 @@ print("profile rank of 200 carriers", B.cols)
 
 
 def coordinates(v):
-    c = B.gauss_jordan_solve(v)[0]
+    reduced, pivots = exact(B.row_join(v)).rref()
+    assert pivots == tuple(range(B.cols))
+    c = reduced.to_Matrix()[:B.cols, -1]
     assert B * c == v
     return c
 
@@ -98,7 +114,7 @@ for rep in reps:
     assert V == 8 * standard(19, 1) + 2 * standard(19, 2)
     assert 9 * z == 4 * standard(19, 1) + 2 * standard(19, 2)
     assert V - 18 * standard(19, 2) == 8 * (standard(19, 1) - 2 * standard(19, 2))
-    assert Q.col_join((V - 18 * standard(19, 2)).T).rank() == 37
+    assert exact(Q.col_join((V - 18 * standard(19, 2)).T)).rank() == 37
     assert all(sum(u * x % 114 for x in rep) == 342 for u in U)
     widths = []
     for i in range(1, 6):

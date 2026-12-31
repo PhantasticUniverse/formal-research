@@ -3,7 +3,45 @@
 from math import gcd
 from sympy import Poly, QQ, symbols, prod
 
+if not __debug__:
+    raise RuntimeError("Run with assertions enabled")
+
 t = symbols("t")
+
+
+def derivative_gcd(factors, p):
+    """Euclidean algorithm mod p with coefficients in increasing order.
+
+    Specialize integer coefficients before multiplying. This avoids a
+    version-dependent finite-field polynomial operation in SymPy 1.12.
+    """
+    def trim(a):
+        while a and a[-1] == 0:
+            a.pop()
+        return a
+
+    a = [1]
+    for g in factors:
+        integer = g.clear_denoms(convert=True)[1]
+        b = [int(c) % p for c in reversed(integer.all_coeffs())]
+        out = [0] * (len(a) + len(b) - 1)
+        for i, x in enumerate(a):
+            for j, y in enumerate(b):
+                out[i+j] += x*y
+        a = trim([x % p for x in out])
+        assert a
+    degree = len(a)-1
+    b = trim([(i*a[i]) % p for i in range(1, len(a))])
+    while b:
+        inv = pow(b[-1], -1, p)
+        while len(a) >= len(b):
+            offset = len(a)-len(b)
+            lead = a[-1]*inv % p
+            for j, c in enumerate(b):
+                a[offset+j] = (a[offset+j] - lead*c) % p
+            trim(a)
+        a, b = b, a
+    return degree, len(a)-1
 
 
 def poly(x):
@@ -26,11 +64,10 @@ H = 2 * A * R**3 - M * B * G
 factors = (F, A, R, H, M, B, C, G, D)
 assert [g.degree() for g in factors] == [21, 20, 24, 92, 57, 16, 19, 19, 19]
 for prime in [1009, 1013, 1019, 1021, 1031, 1033]:
-    total = prod(g.clear_denoms(convert=True)[1].set_modulus(prime) for g in factors)
-    deg = total.gcd(total.diff()).degree()
-    assert total.degree() == 287 and deg == int(prime in [1019, 1031])
+    degree, deg = derivative_gcd(factors, prime)
+    assert degree == 287 and deg == int(prime in [1019, 1031])
     print(
-        "mod", prime, "degree", total.degree(), "common derivative divisor degree", deg
+        "mod", prime, "degree", degree, "common derivative divisor degree", deg
     )
 nd = [(2 * C, D), (2 * A * R**3, M * B * G), (B * R, A * A), (2 * F * A * B, G**3)]
 orders = [

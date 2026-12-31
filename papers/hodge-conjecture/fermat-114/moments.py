@@ -8,6 +8,15 @@ from itertools import product
 from math import comb, prod
 import sys
 from sympy import Matrix, Rational
+from sympy.polys.matrices import DomainMatrix
+
+
+def inverse(M):
+    # Force exact field elimination, including on SymPy 1.12.
+    result = DomainMatrix.from_Matrix(M).to_field().inv().to_Matrix()
+    assert result * M == Matrix.eye(M.rows)
+    return result
+
 
 d = 114
 N = d**5
@@ -40,7 +49,7 @@ def recover(i, moments):
         raise ValueError("Supply packet 0, 1 or 2 and 18 projected intersections")
     if not all(v.is_Rational for v in moments):
         raise ValueError("Finite rational moments required")
-    col = system(reps[i]).inv() * Matrix(moments)
+    col = inverse(system(reps[i])) * Matrix(moments)
     print("q^2 in ascending powers of zeta+zeta^-1:", *col)
     if col.is_zero_matrix:
         print("Zero projection.")
@@ -53,8 +62,7 @@ def recover(i, moments):
 def check():
     for i, a in enumerate(reps):
         M = system(a)
-        inv = M.inv()
-        assert inv * M == Matrix.eye(18)
+        inv = inverse(M)
         target = M[:, 0]
         assert target[0] == Rational(1, 42224004)
         print("packet", i, "rank 18, target moments", *target)

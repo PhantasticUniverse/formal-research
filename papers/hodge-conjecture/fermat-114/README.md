@@ -29,7 +29,7 @@ The three packets have 36 ordered characters each. Permuting slots gives 77,760 
 
 ## Replay
 
-Use Python 3.12 with SymPy 1.13.2. From this directory run
+Use Python 3.12 with SymPy 1.12 or 1.13.2. From this directory run
 
 ~~~sh
 export PYTHONDONTWRITEBYTECODE=1
@@ -37,5 +37,7 @@ python3 -IB replay_checks.py
 ~~~
 
 The [driver](replay_checks.py) verifies [SHA256SUMS](SHA256SUMS) and compares 31 outputs byte for byte. The optional [integer programming search](search_lifts.py) uses PuLP with CBC. Its solutions are checked separately and the replay needs no solver. The checks were run locally. Independent server receipts and evaluation on a geometric witness would be additional evidence.
+
+**Compatibility.** [TBI's intake of the earlier commit](https://github.com/theblobinc/Witness-State-Theory/blob/7f41d4ebfef28b34d1125138e59cd7355da70792/labs/wst-hodge-lab/docs/OMA_DEC31B_INTAKE.md) identified a failed modular check and two timeouts on SymPy 1.12. The replay now performs modular products and Euclidean division directly in [check_maps.py](check_maps.py). The profile and moment checks use explicit rational field elimination. All expected outputs are unchanged. Run the three programs separately with `python3 -IB check_maps.py`, `python3 -IB check_profiles.py` and `python3 -IB moments.py` to check those cases.
 
 The period-field calculation has two finite checks. The [sine method](audit/period/check_field.py) covers all 108 rows. [field_check.py](field_check.py) checks the three representatives another way. For the latter write $T_j=s_j$ for odd $j$ and $T_j=i s_j$ for even $j$. The program verifies $B(\zeta)^2=-57\prod_{j\in J}T_j$ by polynomial divisibility. Here $B$ is its displayed integer polynomial and $J$ consists of the odd sine exponents in $H_a^{228}$. Exactly eight indices in $J$ are even. After taking the square root, the integral sine exponents left over have odd total on even slots. Their product belongs to $iK$, as does $\sqrt{57\prod_{j\in J}s_j}$. Thus $H_a^{114}$ is in $K$ in agreement with the first check.
