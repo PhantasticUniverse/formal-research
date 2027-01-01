@@ -14,3 +14,5 @@ python3 -B verify_scaled.py
 python3 -B verify_strict.py
 python3 -B verify_axes.py
 python3 -B verify_crossed.py
+python3 -B verify_pairs.py
+python3 -B verify_coupling.py

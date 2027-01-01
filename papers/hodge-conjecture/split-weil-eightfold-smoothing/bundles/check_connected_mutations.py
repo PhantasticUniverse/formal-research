@@ -1,4 +1,4 @@
-"""Run six baselines and deliberate negative controls on isolated source copies."""
+"""Run eight baselines and deliberate negative controls on isolated source copies."""
 
 from pathlib import Path
 import shutil
@@ -13,7 +13,9 @@ scaled = "verify_scaled.py"
 strict = "verify_strict.py"
 axes = "verify_axes.py"
 crossed = "verify_crossed.py"
-baselines = (connected, curvature, scaled, strict, axes, crossed)
+pairs = "verify_pairs.py"
+coupling = "verify_coupling.py"
+baselines = (connected, curvature, scaled, strict, axes, crossed, pairs, coupling)
 
 # File, fault, unique replacement, expected failing assertion fragment.
 faults = [
@@ -202,6 +204,76 @@ faults = [
         "ys[0]), poincare(2)",
         "assert h.get(key)",
     ),
+    (
+        pairs,
+        "erase signed phase parity",
+        "2 if a != b else 0",
+        "0 if a != b else 0",
+        "assert h ==",
+    ),
+    (
+        pairs,
+        "drop a cycle determinant term",
+        "minors(4) + det[0] ** 2",
+        "minors(4) + 0 * det[0] ** 2",
+        "assert es[4] ==",
+    ),
+    (
+        pairs,
+        "swap census indices",
+        "dims[0], dims[1], dims[8], dims[7]",
+        "dims[1], dims[0], dims[7], dims[8]",
+        "assert val == PIN",
+    ),
+    (
+        coupling,
+        "restrict joint contraction test",
+        "for e in DISK for w, z",
+        "for e in BLOCK for w, z",
+        "assert len(rows) - rk",
+    ),
+    (
+        coupling,
+        "collapse third splitting",
+        "((3, 4), (-4, 3))",
+        "((5, 0), (0, 5))",
+        "assert RANK(a + b)",
+    ),
+    (
+        coupling,
+        "repeat first matching",
+        "results[1]]",
+        "results[0]]",
+        "assert RANK(columns(combined",
+    ),
+    (
+        coupling,
+        "reverse free-flow sign",
+        "add(x, times(y, -1))",
+        "add(x, times(y, 1))",
+        "assert all(not add(b[j]",
+    ),
+    (
+        coupling,
+        "reuse the same Hessian",
+        "zip(x, y)",
+        "zip(x, x)",
+        "assert RANK(joint)",
+    ),
+    (
+        coupling,
+        "lose quotient correction",
+        "add(u, xx)",
+        "add(u, yy)",
+        "assert mul(add(u, yy)",
+    ),
+    (
+        coupling,
+        "suppress mixed component of period",
+        "(0, 10): one",
+        "(0, 10): q(0)",
+        "assert all(ms)",
+    ),
 ]
 
 
@@ -234,7 +306,7 @@ def main():
             result = run(name)
             if result.returncode:
                 raise RuntimeError(result.stderr)
-        print("all six baselines passed")
+        print("all eight baselines passed")
         for name, description, old, new, needle in faults:
             file = target / name
             source = file.read_text(encoding="utf-8")
