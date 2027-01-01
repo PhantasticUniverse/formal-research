@@ -223,8 +223,38 @@ def test_pair(corners, tau, k, edges):
     )
 
 
+def matrix_test(edges):
+    # Flatten H^1(O_X) tensor H^1(O_Y) and compare with the two period blocks.
+    # Include every zero-one support and one dense Gaussian rational case.
+    arrays = list(product((g.Q0, one), repeat=8))
+    arrays.append([q(i * i - 2, i + 1) for i in range(8)])
+    ranks = set()
+    for coeffs in arrays:
+        coords = dict(zip(edges, coeffs))
+        variation = add(*(scale(deriv(theta(X), e), v) for e, v in coords.items()))
+        assert variation == {
+            (x + 4, y + 4): g.qneg(v) for (x, y), v in coords.items() if v != g.Q0
+        }
+        cols = [
+            {x: variation[x, y] for x in range(4, 8) if (x, y) in variation}
+            for y in range(12, 16)
+        ]
+        r = g.rank_sparse_cols_qi(cols)
+        block = sum(
+            g.rank_dense_qi(
+                [[coords[x, y] for y in range(10 - i, 12 - i)] for x in range(i, i + 2)]
+            )
+            for i in (0, 2)
+        )
+        assert r == block
+        ranks.add(r)
+    assert ranks == set(range(5))
+    print("determinant matrix ranks 0..4, coupled periods", len(arrays))
+
+
 if __name__ == "__main__":
     mixed = [(i, Y + j) for i, j in product(range(4), repeat=2) if i // 2 != j // 2]
+    matrix_test(mixed)
     for shift in (0, 1):
         cs = characters(shift)
         for label in (0, 1):

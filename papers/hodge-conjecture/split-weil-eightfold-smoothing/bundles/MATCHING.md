@@ -115,8 +115,38 @@ To see the separation, take the component with three legs on $X$ and one on $Y$.
 
 For a quadratic solution the same partial-character conditions follow by tracing the equation on the subset against the identity and the ordinary Atiyah class. The latter commutes cohomologically with degree-one morphisms in total exterior grading, by naturality with shifts (equivalently take the covariant derivative of a closed Dolbeault representative). Thus the traced square vanishes by graded cyclicity, and the remaining term is the derivative of the second character. This proves the claim for the full equation, even allowing arbitrary higher corrections at order two.
 
+## Which changes might help?
+
+**A common tensor factor cannot repair this failure.** Let $C$ denote the total character above, $C_S$ a partial one and $B$ any common twisting bundle of nonzero rank, even one that is not an external product. If $C\,\mathrm{ch}(B)$ is still invariant then $\mathrm{ch}(B)$ is invariant, since $C$ is a unit in rational cohomology by its nonzero constant term. Consequently
+$$
+ \delta_\xi(C_S\,\mathrm{ch}(B))=(\delta_\xi C_S)\,\mathrm{ch}(B)\ne 0
+$$
+whenever $\delta_\xi C_S\ne 0$. This applies to positive-rank semi-homogeneous twists in particular. It also works with just the vanishing of the total derivative before and after twisting in the tested direction. Distinct twists of different corners are outside this argument.
+
+A Fourier–Mukai equivalence that extends together with its inverse over the tested base cannot create a lift of an obstructed object. Applying the relative inverse would give a perfect lift of the original bundle. A perfect complex with special fibre a bundle in degree zero stays a bundle locally on nilpotent thickenings, by canceling invertible blocks of the local differential and using Nakayama. This argument includes the relative principal transform under the polarization identification. It does not apply to a kernel defined only at the split point, or to a transform changing the tested period problem.
+
+### If the fourfold factors are stable
+
+Suppose the two plane vectors on each opposite pair point in opposite directions, with the two pair directions independent on each side, as in the question. Keep strict positivity and invariance. The identities of Step 1 then give constant $x$ and $y$ on each pair, without assuming any lift. Indeed the weighted vectors cancel separately in each pair, and the weighted slope identities force equality of the two slopes on each given factor.
+
+Regard the four indices as a probability space with weights proportional to $w_i$. Invariance gives equal means of $x,y$, and
+$$
+ \mathbb E P=\mathbb E Q=\mathbb E(xy).
+$$
+Thus both variances strictly exceed the covariance. Neither slope is constant. Since each is constant on two groups, their correlation must be $-1$. Positive correlation would give covariance equal to the geometric mean of the two variances. In particular $x_i-y_i$ is nonzero on every vertex.
+
+For slope-stable factors the opposite-pair Hom groups now vanish. All off-vertex degree-one arrows must cross between the groups. In the direction of increasing $x$ they are sums of $\mathrm{Hom}_X\otimes\mathrm{Ext}^1_Y$ terms, and in reverse they are sums of $\mathrm{Ext}^1_X\otimes\mathrm{Hom}_Y$ terms. This follows from the slope inequality for maps and Künneth. The graph of possible returns is contained in the complete bipartite graph with two vertices on either side.
+
+There is a concrete size test for a future search. Write $p_{ij},q_{ij}$ for the tensor ranks of the two arrows across an edge, taking zero for a missing arrow. At each vertex $i$ it is necessary that
+$$
+ \sum_{j}p_{ij}q_{ij}\ \ge\
+ \mathrm{rank}(B_{12})+\mathrm{rank}(B_{21}).
+$$
+Indeed the determinant equation on that vertex has a nonzero multiple of $\delta_\xi\theta_X$ on one side. Its matrix in $H^1(\mathcal O_X)\otimes H^1(\mathcal O_Y)$ has the displayed rank because its two off-block arrays use disjoint rows and columns. Each return contributes at most $p_{ij}q_{ij}$ simple tensors, obtained by tracing the two compositions on the separate factors. Loop squares have zero trace. Thus even with every available edge, a single decomposable arrow in each direction cannot handle a generic mixed period, whose rank is four. One needs a total budget $\sum_{\mathrm{edges}}p_{ij}q_{ij}\ge 8$ for such a period by summing the four inequalities. These are only necessary tests.
+
+
 ## Scope and replay
 
-[Exact replay](verify_matching.py) uses [RoyceKB0's Gaussian rational arithmetic](../verify_eightfold_lci.py). It checks both phase choices, constructs the simultaneous products on the eight basis directions and a dense combination, and checks the residual ranks and primitive separation. The general rank and deformation arguments are mathematical proofs. Run `sh replay.sh` in this directory.
+[Exact replay](verify_matching.py) uses [RoyceKB0's Gaussian rational arithmetic](../verify_eightfold_lci.py). It checks both phase choices, constructs the simultaneous products on the eight basis directions and a dense combination, and checks the residual ranks, primitive separation and the four-by-four determinant matrices. The general rank and deformation arguments are mathematical proofs. Run `sh replay.sh` in this directory.
 
 Connecting all four corners is necessary here. A non-product or Fourier–Mukai modification is **not** shown necessary. Cross-pair arrows are another possibility. In the displayed split example every corner itself splits as lines, and the line construction only serves to test the projections. The question of a simple, connected object with genuine transverse motion remains open.
