@@ -2,6 +2,8 @@
 
 On the central product we construct locally free, simple rank-eight bundles of trivial determinant. Their full Chern characters stay Hodge on the polarized Weil disk. **The bundles themselves move in only four of sixteen directions in the rotation model and none in the diagonal model.** This remains true for formal lifts, even after ramification. Simplicity, negative endomorphism Euler characteristic and the desired nonzero slice difference together are insufficient here. Stability is not asserted.
 
+**[Opposite-phase matching](MATCHING.md).** Rank-80 fourfold factors with positive paired discriminant give both Hom and reverse degree-one maps. The primitive traces can be matched simultaneously, while the full obstruction has rank eight. A partial-character argument excludes every disconnected partition of four corners under the stated positivity and invariance hypotheses.
+
 **[Eight moving directions](EIGHT.md).** Assuming Markman's fourfold algebraicity result, spreading the phase cycles and taking a one-line quotient gives simple bundles moving in exactly eight tangent directions. The construction permits an integral multiple of the primitive term and an invariant polar correction. The rank and multiplier are unspecified.
 
 **[Fourfold products and extensions](GLUING.md).** Four corners, eight bridges and a hub yield simple rank-1153 bundles with either primitive correction $2R$ or $-2I$ in the diagonal model. These examples have fixed period. The [mixed obstruction](YONEDA.md) gives an eight-direction upper bound for a wider class of gluings and an all-orders restriction for filtered products of mutually Hom-orthogonal simple factors.

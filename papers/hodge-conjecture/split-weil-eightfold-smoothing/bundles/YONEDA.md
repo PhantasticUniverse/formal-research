@@ -55,6 +55,8 @@ The opposite-factor curvature drops out by the trace-zero normalization. Wheneve
 This criterion concerns the square at the split point. The next two arguments concern deformations **after** gluing.
 
 
+**[Opposite-pair test with positive discriminants](MATCHING.md).** Changing the polar terms changes the detector. The minimal matching can hit both primitive targets, yet a separate obstruction rules out every disconnected support under the hypotheses there.
+
 ## I. A closed partial Atiyah class on the actual thirteen-vertex diagram
 
 **Hypotheses.** Label the hub by $(0,0)$ and the four arms by $j=1,\ldots,4$ (phase $j-1$). On the smooth direct sum put an integrable Dolbeault operator $D$ with the original diagonal operators. Its off-diagonal forms are on the sixteen undirected square edges
