@@ -29,7 +29,7 @@ For **nonvanishing alone**, take $b\ne0$ rational in $V$. Both cylinder images c
 $$
                   b\cdot(-\Gamma\Gamma^t b)=-(\Gamma^t b)^2>0.
 $$
-For integral $b$, Lefschetz $(1,1)$ gives an integral divisor with class $-\Gamma^t b$. One may fix its line bundle uniquely by requiring trivial restrictions to the two base fibres, since the class is mixed and $\operatorname{Pic}^0(S)$ is the product of the two Jacobians. Push a divisor of a rational section through $\Gamma$ using the refined intersection. This gives a signed algebraic surface cycle on $\mathcal H$. Topologically capping with the same pulled-back class and pushing to $\mathcal H$ already suffices. This proof needs neither the multiplier formula nor a theta-divisor reconstruction.
+For integral $b$, Lefschetz $(1,1)$ gives an integral divisor with class $-\Gamma^t b$. One may fix its line bundle uniquely by requiring trivial restrictions to the two base fibres, since the class is mixed and $\mathop{\mathrm{Pic}}\nolimits^0(S)$ is the product of the two Jacobians. Push a divisor of a rational section through $\Gamma$ using the refined intersection. This gives a signed algebraic surface cycle on $\mathcal H$. Topologically capping with the same pulled-back class and pushing to $\mathcal H$ already suffices. This proof needs neither the multiplier formula nor a theta-divisor reconstruction.
 
 ## 2. The scalar and the sign
 
@@ -43,9 +43,9 @@ On a matching primitive line the binary join times its transpose is also $-d$, b
 $$
  \left.\Gamma\Gamma^t\right|_V
  =(-d)^3(-d)^2(-\lambda)(-6d^3)
-   \frac{(-38)(-57)}{d^2}\operatorname{id}
- =-d^8\lambda\operatorname{id}
- =-d^{11}m\operatorname{id}.
+   \frac{(-38)(-57)}{d^2}\mathop{\mathrm{id}}\nolimits
+ =-d^8\lambda\mathop{\mathrm{id}}\nolimits
+ =-d^{11}m\mathop{\mathrm{id}}\nolimits.
 $$
 These equalities on integral classes hold integrally since $H^4(X,\mathbf Z)$ is torsion free by weak Lefschetz on $H_3$ and universal coefficients. Inserting $B^2=7431424704$ proves the boxed formula. The [integer convolution check](check_pair.py) recomputes this Gram value and the label selection, with [output](pair.txt). By [the sheet conventions](../marked/SHEETS.md) the boxed integer is exactly the signed sum $m_0-m_6-m_{38}+m_{44}-m_{57}+m_{63}+m_{95}-m_{101}$ after putting a representative in general position in $X$. The level counts $m_j$ are distinct from the single multiplier $m$.
 

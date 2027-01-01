@@ -5,13 +5,13 @@ This classical note extends the [proper detector argument](https://github.com/Ph
 Let $X\subset\mathbf P^N$ be smooth connected projective of dimension $d=2q$, $q\ge2$. Write $L=c_1(\mathcal O_X(1))$ and use rational Betti cohomology. Put
 $$
  P=\ker(L:H^d(X)\to H^{d+2}(X)),\qquad
- A=\mathrm{span}_{\mathbf Q}\{[Z]:\operatorname{codim}_X Z=q\}.
+ A=\mathrm{span}_{\mathbf Q}\{[Z]:\mathop{\mathrm{codim}}\nolimits_X Z=q\}.
 $$
 Denote projection along $LH^{d-2}(X)$ onto $P$ by $p$.
 
 **Uniform image theorem.** For every sufficiently large $e$ there is an irreducible degree-$e$ section $D$ of $X$, smooth except for ordinary double points, with
 $$
- \operatorname{PD}_X\operatorname{im}(H_d(D)\longrightarrow H_d(X))
+ \mathop{\mathrm{PD}}\nolimits_X\mathop{\mathrm{im}}\nolimits(H_d(D)\longrightarrow H_d(X))
  =LH^{d-2}(X)+A. \tag{1}
 $$
 The same equality holds throughout a nonempty open subset of a single linear system with imposed base. If $X$ is defined over a subfield $K\subset\mathbf C$, the system and a good member can be taken over $K$. The individual generating cycles need not descend to $K$. Neither the threshold nor the system is computed from $X$ alone.
@@ -33,7 +33,7 @@ Take finitely many smooth connected $q$-folds $S_i$ in $X$ meeting pairwise tran
 
 For **each $e\ge a+1$**, a general member $D$ of $|\mathcal I_{Z/X}(e)|$ is nodal and satisfies
 $$
- \operatorname{PD}_X\operatorname{im}(H_d(D)\to H_d(X))
+ \mathop{\mathrm{PD}}\nolimits_X\mathop{\mathrm{im}}\nolimits(H_d(D)\to H_d(X))
  =LH^{d-2}(X)+\sum_i\mathbf Q [S_i]. \tag{3}
 $$
 Here the sections are sections on $X$. To realize them by homogeneous equations in the specified embedding, also take $e$ in the surjective range of restriction from $\mathbf P^N$, automatic for hypersurface hosts.
@@ -45,7 +45,7 @@ $$
 $$
 The divisor is connected by ampleness and normal since it is a hypersurface of dimension at least three with isolated singularities. Hence it is irreducible.
 
-**Exactness.** The blowup $\pi:B=\operatorname{Bl}_Z X\to X$ is smooth. Near each crossing it is the product of the two origin blowups in the separate coordinate blocks, as is seen from the graph of the products $x_j y_k$ and the Segre embedding. Away from crossings it is the usual smooth-center blowup or an isomorphism. Write $E_i$ for the divisors over $S_i$, so $\mathcal I_Z\mathcal O_B=\mathcal O_B(-\sum E_i)$. The line bundle
+**Exactness.** The blowup $\pi:B=\mathop{\mathrm{Bl}}\nolimits_Z X\to X$ is smooth. Near each crossing it is the product of the two origin blowups in the separate coordinate blocks, as is seen from the graph of the products $x_j y_k$ and the Segre embedding. Away from crossings it is the usual smooth-center blowup or an isomorphism. Write $E_i$ for the divisors over $S_i$, so $\mathcal I_Z\mathcal O_B=\mathcal O_B(-\sum E_i)$. The line bundle
 $$
  e\pi^*L-\sum_i E_i
 $$
@@ -118,7 +118,7 @@ Dividing this by $2^{64}$ bounds the bad fraction by the polynomial grid bound. 
 
 For an **arbitrary** nodal hypersurface section $Y$ of positive degree on $X$, put
 $$
- r(Y)=\operatorname{rank}_{\mathbf Q}\big(H_d(Y)\to H_d(X)\big)-b_{d-2}(X).
+ r(Y)=\mathop{\mathrm{rank}}\nolimits_{\mathbf Q}\big(H_d(Y)\to H_d(X)\big)-b_{d-2}(X).
 $$
 This is the rank of restriction on the **entire** primitive cohomology $P$, since the dual image contains $LH^{d-2}(X)$. In general the dimension of the extra cohomology of $Y$ alone can overcount this number. One must retain the map to the host.
 

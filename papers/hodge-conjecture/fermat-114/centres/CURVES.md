@@ -35,13 +35,13 @@ By the blowup formula or the supported homology argument in [support §4](../rul
 
 **Ordinary Gauss case.** Write $\nu(K^*)=h\mathbf Z$, choose $\nu(\pi)=h>0$ in $K$, put $r=\nu(t)$ and $g=\gcd(h,r)$. If
 $$
- z=\operatorname{res}(t^{h/g}\pi^{-r/g})
+ z=\mathop{\mathrm{res}}\nolimits(t^{h/g}\pi^{-r/g})
 $$
 is transcendental over $k$, then $\nu$ is invariant under $t\mapsto\xi t$ and its residue field is $k(z)$. In fact equal-order terms of a polynomial in $t$ differ in exponent by multiples of $h/g$, and their leading sum after dividing by one term is a nonzero Laurent polynomial in $z$. The same calculation for a quotient proves the residue-field statement. The residual action fixes $k$ and rotates $z$ by a constant. A smooth model of this surface is birational to a curve times a projective line with this action, since $k$ has transcendence degree one and is finitely generated (it is the residue field of a divisorial valuation of $K$, or use that $k(z)$ is finitely generated). The rotation acts trivially on $H^1$, by birational invariance and the product description, hence on $H_3$ by duality. Equivariance of pushforward and the absence of $\tau$-invariants in $H_3(Y)$ eliminate this case.
 
 **Shifted case.** Suppose $z$ is algebraic over $k$. Extend the valuation after an algebraic base extension to $\bar K(t)$, with residue constants $\bar k$. Set $T=t^{19}$. The residues of $t$ and $T$ after dividing by any constants in $\bar K$ of matching valuation belong to $\bar k$, by the equation for $z$. Factor all four source polynomials $a,b,c,y$ over $\bar K$. There must be a root $T_0$ with $\nu(T-T_0)>\nu(T)$. Otherwise every factor $T-\lambda$, divided by a constant of its valuation, has nonzero constant residue and so do all the resulting torus functions, contradicting transcendence degree two.
 
-Choose the closest such root, maximizing $\lambda_0=\nu(T-T_0)$. This value lies in the divisible value group of the constants because the original valuation is discrete and the extension is algebraic. Choose $\epsilon\in\bar K$ with that value. Then $u=\operatorname{res}((T-T_0)/\epsilon)$ is transcendental over $\bar k$. Indeed every root factor divided by a suitable constant has residue either a nonzero constant or $u+c$ for $c\in\bar k$, nonzero by maximality. The original functions
+Choose the closest such root, maximizing $\lambda_0=\nu(T-T_0)$. This value lies in the divisible value group of the constants because the original valuation is discrete and the extension is algebraic. Choose $\epsilon\in\bar K$ with that value. Then $u=\mathop{\mathrm{res}}\nolimits((T-T_0)/\epsilon)$ is transcendental over $\bar k$. Indeed every root factor divided by a suitable constant has residue either a nonzero constant or $u+c$ for $c\in\bar k$, nonzero by maximality. The original functions
 $$
  t^{-35}a(T),\quad t^{-10}b(T),\quad t^{-15}c(T),\quad t^{-60}y(T)
 $$

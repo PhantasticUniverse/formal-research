@@ -16,7 +16,7 @@ Conversely a dominant rational map from a product of these Fermat hosts to an ab
 
 ## Counting the simple factors
 
-Write $K=\mathbf Q(\zeta_{114})$, $U=\operatorname{Gal}(K/\mathbf Q)$ in unit coordinates. For each ordered triple $w=(a,b,c)$ of nonzero residues summing to zero modulo $114$, form
+Write $K=\mathbf Q(\zeta_{114})$, $U=\mathop{\mathrm{Gal}}\nolimits(K/\mathbf Q)$ in unit coordinates. For each ordered triple $w=(a,b,c)$ of nonzero residues summing to zero modulo $114$, form
 $$
  S_w=\{u\in U:[ua]_{114}+[ub]_{114}+[uc]_{114}=114\}.
 $$

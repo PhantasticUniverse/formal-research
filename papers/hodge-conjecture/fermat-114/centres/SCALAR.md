@@ -17,14 +17,14 @@ $$
 $$
 Products here are intersection products on the smooth projective fourfold, including excess intersections. The difference kills both even Künneth components since $g_0$ preserves the hyperplane class and $H^2,H^4$ of $X_1$ are generated rationally by its powers. Denote the remaining correspondence by $\Psi'=(1-A^{38})\Psi$. Then
 $$
- B_j=-\operatorname{Tr}_{H^3(X_1)}(A^j\Psi'\Psi'^t)
-     =3\operatorname{Tr}_{K/\mathbf Q}(\lambda\zeta^j).
+ B_j=-\mathop{\mathrm{Tr}}\nolimits_{H^3(X_1)}(A^j\Psi'\Psi'^t)
+     =3\mathop{\mathrm{Tr}}\nolimits_{K/\mathbf Q}(\lambda\zeta^j).
 $$
 For the first equality expand $[Z']=\sum_i u_i\boxtimes x_i$ in degrees one and three. Moving the first three-form past the second one-form contributes the minus sign. The action sends $c$ to $\sum_i(\int c\,u_i)x_i$ and the transpose sends $v$ to $\sum_i(\int x_i\,v)u_i$. Substitution gives the trace formula. For the second equality the factor $(1-A^{38})(1-A^{76})$ kills all nonunit labels in the invariant space and equals three on the units.
 
 Take $e_0=1$ and $e_h=\zeta^h+\zeta^{-h}$ for $1\le h\le17$. These form a rational basis of $K^+$ by the monic recurrence in $\zeta+\zeta^{-1}$. Write $\lambda=\sum_h v_h e_h$. For $0\le j\le17$ solve
 $$
- \sum_h \operatorname{Tr}_{K/\mathbf Q}(\zeta^j e_h)v_h=B_j/3.
+ \sum_h \mathop{\mathrm{Tr}}\nolimits_{K/\mathbf Q}(\zeta^j e_h)v_h=B_j/3.
 $$
 The rows test against $2,e_1,\ldots,e_{17}$ under the real-subfield trace pairing, hence are independent. The determinant is $215740909043556522851674674$. Additional checks are $3\mid B_j$, $6\mid B_0$, $B_{-j}=B_j$ and $B_{j+57}=-B_j$. The [script](check_scalar.py) checks the matrix and two synthetic calibrations. [Replay](scalar.txt) uses `python3 -IB check_scalar.py`. No geometric $B_j$ has been evaluated here.
 

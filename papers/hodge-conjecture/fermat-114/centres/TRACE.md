@@ -37,7 +37,7 @@ $$
  \begin{split}
   &q_i^{114}=-v_i D(v_i)^8/P(v_i)^9,\qquad
     \sum_i [E_i:L]\le334,\\
-  &\sum_i \operatorname{Tr}_{E_i/L}
+  &\sum_i \mathop{\mathrm{Tr}}\nolimits_{E_i/L}
      \left(H(v_i,q_i)\frac{dv_i}{d\beta}\right)
         =h\,\frac{\xi}{d\beta},\qquad h\in\overline{\mathbf Q}^{\times}.
  \end{split}

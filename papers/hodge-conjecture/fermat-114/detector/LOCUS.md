@@ -81,7 +81,7 @@ $$
 
 Form the polynomial
 $$
- E(X_0,X_2,x,y)=\operatorname{Res}_Y
+ E(X_0,X_2,x,y)=\mathop{\mathrm{Res}}\nolimits_Y
  \big(F(X_0,X_2,Y),G(Y,-1-X_0-X_2-Y,x,y)\big).
 $$
 It vanishes at all common finite roots, including specializations at which leading coefficients vanish, by the polynomial Bézout identity. To see $E\ne0$, work over $\mathbf Q(X_0,X_2)$. The product formula uses the leading coefficient of $F$ raised to the generic degree in $Y$ of the second polynomial, times its values at all roots of $F$. At $x=y=0$ all those values are nonzero by §2 and $Y+Z=-1-X_0-X_2$. The product formula keeps the generic exponent even if the second polynomial drops in degree.

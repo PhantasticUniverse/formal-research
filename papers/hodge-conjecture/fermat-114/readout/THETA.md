@@ -43,10 +43,10 @@ $$
 $$
 There is no extra sign in transposing this product of even shifts.
 
-Write $W=\prod_{j\in(a,b)}(1-\zeta^j)$, retaining repeated letters, and $\operatorname{Tr}=\operatorname{Tr}_{K/\mathbf Q}$. The source pairing on opposite pairs of external products is $-\sigma_u(W)/d^8$, with the minus from the two odd degrees. The unit conjugates of $W$ are positive by the sine product, since the ten nonzero residues sum to $5d$. Thus
+Write $W=\prod_{j\in(a,b)}(1-\zeta^j)$, retaining repeated letters, and $\mathop{\mathrm{Tr}}\nolimits=\mathop{\mathrm{Tr}}\nolimits_{K/\mathbf Q}$. The source pairing on opposite pairs of external products is $-\sigma_u(W)/d^8$, with the minus from the two odd degrees. The unit conjugates of $W$ are positive by the sine product, since the ten nonzero residues sum to $5d$. Thus
 $$
               \mathcal D^2=d\, M\cdot S
-              =-\frac{18}{d^3}\operatorname{Tr}(\lambda W)<0,
+              =-\frac{18}{d^3}\mathop{\mathrm{Tr}}\nolimits(\lambda W)<0,
 $$
 using $\gamma\bar\gamma=3$. We next realize the class by a specified effective divisor up to fibre classes.
 
@@ -86,15 +86,15 @@ $$
 To obtain a signed divisor of exactly the desired class one may subtract those two fibres with these multiplicities. Squaring the mixed sum using the interchange sign for two degree-one classes gives
 $$
  \mathcal D^2=-2\sum_i\int_{C_1}u_i\smile v_i'=-2e,\qquad
- e=\frac9{d^3}\operatorname{Tr}(\lambda W).
+ e=\frac9{d^3}\mathop{\mathrm{Tr}}\nolimits(\lambda W).
 $$
 The first equality also proves strict negativity without using the Pham Gram formula.
 
 For $c(p,q)=Z\cdot(U_p\boxtimes V_q)$ only the mixed component contributes. Adjunction and §2 give, with $s=p+q$,
 $$
- c(p,q)=-\frac6{d^4}\operatorname{Tr}((-\gamma)\lambda W\zeta^{-s}).
+ c(p,q)=-\frac6{d^4}\mathop{\mathrm{Tr}}\nolimits((-\gamma)\lambda W\zeta^{-s}).
 $$
-Since $\lambda W$ is real and $\gamma$ imaginary this function is odd in $s$. Directly $\operatorname{Tr}((-\gamma)\lambda W\zeta^{-38})=-\tfrac32\operatorname{Tr}(\lambda W)$ by averaging with the conjugate. Thus
+Since $\lambda W$ is real and $\gamma$ imaginary this function is odd in $s$. Directly $\mathop{\mathrm{Tr}}\nolimits((-\gamma)\lambda W\zeta^{-38})=-\tfrac32\mathop{\mathrm{Tr}}\nolimits(\lambda W)$ by averaging with the conjugate. Thus
 $$
  \boxed{ c(76,0)=-e/d,\quad c(38,0)=e/d,\quad
  d\,[c(76,0)-c(38,0)]=-2e=Z\cdot\mathcal D. }
@@ -109,7 +109,7 @@ $$
 $$
 Even before removing $\lambda$ the signed separator is nonzero. Its values on the individual word profiles are $2\chi_3(u)$ and $\sigma_u(\gamma)=\chi_3(u)\gamma$. The value is therefore
 $$
-                         -12d^5\gamma\,\operatorname{Tr}(\lambda)\ne0 .
+                         -12d^5\gamma\,\mathop{\mathrm{Tr}}\nolimits(\lambda)\ne0 .
 $$
 The [ordered transfers with their specified final rescalings](https://github.com/PhantasticUniverse/formal-research/blob/35379283154ce61d8c55dd350fd379d3c07580a5/papers/hodge-conjecture/fermat-114/join/TRANSFERS.md) preserve those coefficients on each of the three marked fourfold packets. This uses their auxiliary normalizations. Equality of separators alone would not specify the Betti class.
 
@@ -120,7 +120,7 @@ One option is the [rotation normalizer](README.md#5-certified-normalization-and-
 For $j=1,\ldots,18$ form
 $$
   p_j=-\tfrac12\deg\left(\Delta_{X_1}\cdot [R^j\circ P]\right)
-      =\tfrac12 \operatorname{Tr}(\lambda^j).
+      =\tfrac12 \mathop{\mathrm{Tr}}\nolimits(\lambda^j).
 $$
 The square brackets denote the algebraic correspondence, with compositions in rational Chow groups. Use intersection products even when the loci meet improperly. The diagonal degree is the alternating trace, as follows by expanding the diagonal in a homogeneous basis and its Poincaré dual basis with the graded interchange sign. Only degree three contributes, giving the minus. Counting the identical conjugates at $u$ and $-u$ explains the half.
 

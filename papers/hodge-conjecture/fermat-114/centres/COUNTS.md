@@ -16,7 +16,7 @@ Here $N_j$ uses two auxiliary projection centres specified below. Thus the theta
 
 Let $I_j=\deg(\Gamma\cdot\Gamma_j)$ using all excess terms. Write $a=\int_{\Gamma_x}H=24d^2$ for a generic ruling, $b=\int_\Gamma H^2$, $H$ the hyperplane class, and $E=2ab/d$. The even Künneth part is $(a/d)H^2+(b/d)[x]\boxtimes H$, so its square contributes $E$. As in SCALAR the remainder is
 $$
- I_j-E=\operatorname{Tr}(A^j R),\qquad R=-\Psi\Psi^t,\quad A=(g_0)_* .
+ I_j-E=\mathop{\mathrm{Tr}}\nolimits(A^j R),\qquad R=-\Psi\Psi^t,\quad A=(g_0)_* .
 $$
 Only the 54 labels $s\alpha$ with $\gcd(s,d)=1,3$ occur, with $A$ eigenvalue $\zeta^s$ and $\alpha=(1,25,43,57,102)$. The operator $R$ is diagonal there by the translated ages.
 

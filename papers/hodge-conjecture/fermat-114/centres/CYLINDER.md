@@ -70,7 +70,7 @@ $$
  q^*\eta_X(\alpha)=c_\alpha\,p^*\eta_W(M)\quad
  \text{in }H^1(\widehat W,\Omega^2),\qquad c_\alpha\ne0 ,
 $$
-and likewise for $\alpha'$. With the orders as displayed, logarithmic volumes contracted by the corresponding Euler fields and matching conormal convention, $c_{\alpha}=c_{\alpha'}=-1/114^3$. Indeed for $D=\operatorname{diag}(w)$ the factors relative to the ordinary logarithmic volume in the $s$ variables are $\det(mD)/24$ and $\det(114D)/114$, since the Euler fields scale by 24 and 114 respectively. Here $\det m=-24\cdot114$. This sign control, independently suggested in the support audit, concerns the ambient forms alone. It gives no normalization against an integral Betti cycle.
+and likewise for $\alpha'$. With the orders as displayed, logarithmic volumes contracted by the corresponding Euler fields and matching conormal convention, $c_{\alpha}=c_{\alpha'}=-1/114^3$. Indeed for $D=\mathop{\mathrm{diag}}\nolimits(w)$ the factors relative to the ordinary logarithmic volume in the $s$ variables are $\det(mD)/24$ and $\det(114D)/114$, since the Euler fields scale by 24 and 114 respectively. Here $\det m=-24\cdot114$. This sign control, independently suggested in the support audit, concerns the ambient forms alone. It gives no normalization against an integral Betti cycle.
 
 ## 4. The cylinder and its scope
 

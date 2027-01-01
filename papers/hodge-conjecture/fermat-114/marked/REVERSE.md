@@ -89,13 +89,13 @@ For the first use $z^{-39}=z^{75}$ and $1-z^{-92}=(1-z^{11})(1+z^{11})$. For the
 
 Let $S(x)$ denote the sum of the coupled external products of dual Pham generators at $uA,uB'$, weighted by $\sigma_u(x)$ for $u\in(\mathbf Z/d)^\times$. The unit part of the two-cylinder image of $D$ is $S(x)$ for some $x\in K$. The [sorted join Gram calculation](../join/period/JOIN.md#4-finite-betti-model) gives
 $$
- S(x)\cdot S(y)=-d^{-8}\operatorname{Tr}(\bar x y W).
+ S(x)\cdot S(y)=-d^{-8}\mathop{\mathrm{Tr}}\nolimits(\bar x y W).
 $$
 On the selected fourfold packet the output has coefficient $d r x$ by §3. Thus its [twisted period](SHEETS.md#3-a-normalized-period-from-the-same-data) is $d r x/(-\gamma)$. The sheet formula is
 $$
  (LD)\cdot B_t
- =d^{-1}\operatorname{Tr}(\overline{d r x}\,z^t F)
- =\operatorname{Tr}(\bar x z^t(-\gamma)W)
+ =d^{-1}\mathop{\mathrm{Tr}}\nolimits(\overline{d r x}\,z^t F)
+ =\mathop{\mathrm{Tr}}\nolimits(\bar x z^t(-\gamma)W)
  =-d^8 S(x)\cdot S(-\gamma z^t).
 $$
 The factor $d^{-1}$ is Fourier inversion on the 114 levels. The definition of $\mathcal D_t$ gives $d$ times the cylinder transpose of $S(-\gamma z^t)$, proving $(LD)\cdot B_t=-d^7 D\cdot\mathcal D_t$. Both sides of the adjoint identity on the curve product are rational Hodge classes of type $(1,1)$. Testing against all divisors suffices by Lefschetz $(1,1)$ and Hodge index.
@@ -115,7 +115,7 @@ For $Z$ the mixed component is $\mathcal D_0$, whose square equals $-2e$ by the 
 
 The reconstruction solves for the 36 coefficients of $s$ **without using the proposed polynomial in the system**. Write $\tau=H_{\rm den}/H_{\rm num}$ with $H_{\rm num}=\gamma(1-z^{-13})$. Apply the desired adjunction to the rational basis $x=z^iH_{\rm num}$. The matrix and target are
 $$
- M_{ij}=\operatorname{Tr}(z^{-i-j}\overline{H_{\rm den}}F),\qquad
- b_i=-\operatorname{Tr}(z^{-i}\overline{H_{\rm num}}\gamma W).
+ M_{ij}=\mathop{\mathrm{Tr}}\nolimits(z^{-i-j}\overline{H_{\rm den}}F),\qquad
+ b_i=-\mathop{\mathrm{Tr}}\nolimits(z^{-i}\overline{H_{\rm num}}\gamma W).
 $$
 The script checks the determinant by fraction-free elimination, uses SEGFAULT’s multiprime WASM solver to recover the rotation polynomial, and verifies the conjugation conventions by exact cyclotomic multiplication. Omitting the rotation, conjugating it and reversing the sign each fail. These tests certify the arithmetic of the correspondence. They do not supply a geometric intersection measurement or a universal support theorem.

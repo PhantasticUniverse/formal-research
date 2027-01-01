@@ -4,7 +4,7 @@
 
 ## 1. A topological cycle suffices, and the samples force a proper detector
 
-Let $d=s+1=\dim_{\mathbf C}X$ and $1\le k\le s$. Fix the admissible data in `CycleSamples`, including the retraction, radius, cover and prescribed interpolants. Write $\alpha=[\operatorname{Re}\eta|_X]\in H^{2k}(X,\mathbf Q)$, using rational singular cohomology. The tangent hypotheses include all chart directions and give a closed form of type $(k,k)$. Smooth singular homology computes singular homology. For simplices smooth up to an ambient neighborhood of the closed parameter simplex, multiply a local extension by a cutoff equal to one there to obtain the global ambient extension required by OMA. Hence the rational-period hypothesis gives the rational class, and positivity gives $\alpha\ne0$. Only smooth cycles are used for rationality.
+Let $d=s+1=\dim_{\mathbf C}X$ and $1\le k\le s$. Fix the admissible data in `CycleSamples`, including the retraction, radius, cover and prescribed interpolants. Write $\alpha=[\mathop{\mathrm{Re}}\nolimits\eta|_X]\in H^{2k}(X,\mathbf Q)$, using rational singular cohomology. The tangent hypotheses include all chart directions and give a closed form of type $(k,k)$. Smooth singular homology computes singular homology. For simplices smooth up to an ambient neighborhood of the closed parameter simplex, multiply a local extension by a cutoff equal to one there to obtain the global ambient extension required by OMA. Hence the rational-period hypothesis gives the rational class, and positivity gives $\alpha\ne0$. Only smooth cycles are used for rationality.
 
 The following three conditions are equivalent for these data.
 
@@ -59,7 +59,7 @@ For $q=1$ one even gets a contradiction to the smooth-divisor hypothesis. Lefsch
 
 ## 3. A linear projection transports a detector from a very general middle section
 
-Here is a direct reduction when $t>0$. It needs no assertion about algebraicity of the detector's dual homology class. Take a general linear system of $t+1$ hyperplanes with smooth base $B$ of dimension $2q-1$. On $\pi:\widetilde X=\operatorname{Bl}_B X\to X$ with exceptional divisor $E$, let $f:\widetilde X\to\mathbf P^t$ be the resolved projection. A general fibre $Y$ identifies with a smooth dimension-$2q$ linear section of $X$ because $B$ is Cartier there.
+Here is a direct reduction when $t>0$. It needs no assertion about algebraicity of the detector's dual homology class. Take a general linear system of $t+1$ hyperplanes with smooth base $B$ of dimension $2q-1$. On $\pi:\widetilde X=\mathop{\mathrm{Bl}}\nolimits_B X\to X$ with exceptional divisor $E$, let $f:\widetilde X\to\mathbf P^t$ be the resolved projection. A general fibre $Y$ identifies with a smooth dimension-$2q$ linear section of $X$ because $B$ is Cartier there.
 
 For the inclusion $i:B\to X$, weak Lefschetz gives surjectivity in degree $2q-2$. Its dual Gysin map is injective on $H^{2q}(B)$. Since $i_* i^*\beta=L^{t+1}\beta=0$, we have $i^*\beta=0$. Hence $[E]\pi^*\beta=0$ and
 $$

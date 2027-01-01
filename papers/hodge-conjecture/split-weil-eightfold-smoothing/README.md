@@ -11,9 +11,9 @@ Xavier Butler · 1 January 2027 · AI-assisted research notes
 ## Summary of Verified Results
 
 ### 1. Three-Tier Codimension-1 LCI Weil Cycle on $A_0 = E_i^8$ ([verify_eightfold_lci.py](verify_eightfold_lci.py))
-On the split product $A_0 = E_i^8 = (E_i^4)^2$ with $\mathbb{Q}(i)$-action $J = \operatorname{diag}(i,i,i,i,-i,-i,-i,-i)$, consider the 262-component effective 4-cycle
+On the split product $A_0 = E_i^8 = (E_i^4)^2$ with $\mathbb{Q}(i)$-action $J = \mathop{\mathrm{diag}}\nolimits(i,i,i,i,-i,-i,-i,-i)$, consider the 262-component effective 4-cycle
 $$W_8^{\mathrm{LCI}} = \underbrace{\sum_{\det M = 1} S_M}_{64\text{ diagonal graphs (wt }1\text{)}} + 4\underbrace{\sum H^{(2)}}_{192\text{ hybrid 4-tori (wt }4\text{)}} + 64\underbrace{\sum E_{p_1 p_2}}_{6\text{ coord 4-tori (wt }64\text{)}}.$$
-- **Exact cohomology class:** In the 70-dimensional basis of $\Lambda^4(\mathbb{C}^8)$, $[W_8^{\mathrm{LCI}}] = 64 H + 64 R$ (where $H = \Theta^4/24$ and $R = \operatorname{Re}\Omega_W$), with Euler-difference invariant $\Delta(W_8^{\mathrm{LCI}}) = 64 \times 1152 = 73{,}728 \ne 0$.
+- **Exact cohomology class:** In the 70-dimensional basis of $\Lambda^4(\mathbb{C}^8)$, $[W_8^{\mathrm{LCI}}] = 64 H + 64 R$ (where $H = \Theta^4/24$ and $R = \mathop{\mathrm{Re}}\nolimits\Omega_W$), with Euler-difference invariant $\Delta(W_8^{\mathrm{LCI}}) = 64 \times 1152 = 73{,}728 \ne 0$.
 - **Exact first-order LCI smoothing across all 16 $\mathrm{SU}(4,4)$ directions:** Across all 262 abelian 4-fold types, there are **3,264** codimension-1 (abelian-threefold) LCI intersections (`768` Tier 0–1, `2,112` Tier 1–1, `384` Tier 1–2) and **4,192** complex normal-bundle obstruction equations.
   - At the **exact Weil weights `(1, 4, 64)`**, all 4,192 equations collapse to machine zero across every direction of the 16-dimensional $\mathrm{SU}(4,4)$ tangent space:
     - Diagonal $b_{00}=1$: $\|\mathrm{ob}_1\| = 0$, residual $\approx 5.0 \times 10^{-15}$ (`0` nonzero residues).
@@ -32,9 +32,9 @@ $$W_8^{\mathrm{LCI}} = \underbrace{\sum_{\det M = 1} S_M}_{64\text{ diagonal gra
   establishing `48` as the universal sharp GCD over all integer slices $(a,b)\in\mathbb{Z}^2$, uniquely minimized at $(2,1)$.
 
 ### 3. Higher-Dimensional Obstruction Walls & Non-Abelian $\mathrm{Sp}(2)$ Rank Threshold ([verify_higher_dim_obstructions.py](verify_higher_dim_obstructions.py))
-- **Rank-0 semiregularity ceiling:** On fourfolds, any simple rank-0 object with $\operatorname{ch}_2(E) = \alpha$ satisfies $\operatorname{ext}^2(E,E) \ge \int_X \alpha^2 - 2$, overtaking $h^{1,3} + h^{2,4}$ quadratically under scaling $\alpha \mapsto m\alpha$.
+- **Rank-0 semiregularity ceiling:** On fourfolds, any simple rank-0 object with $\mathop{\mathrm{ch}}\nolimits_2(E) = \alpha$ satisfies $\mathop{\mathrm{ext}}\nolimits^2(E,E) \ge \int_X \alpha^2 - 2$, overtaking $h^{1,3} + h^{2,4}$ quadratically under scaling $\alpha \mapsto m\alpha$.
 - **AM–GM Cayley–Bacharach overdetermination:** Cutting codimension-2 cycles down to points gives $\text{eqs}/\text{DOF} \ge (n^n/n! - 1)/n$, which is `< 1` only for surfaces ($n=2$: `0.50`) and strictly overdetermined for $n \ge 3$ ($n=3$: `1.17`; $n=4$: `2.42`).
-- **Non-abelian $\mathfrak{sp}(2)\otimes\mathfrak{su}(r)$ spinor-instanton threshold:** On flat fourfolds, commuting curvatures and ranks $r \in \{2, 3\}$ are algebraically locked to $\operatorname{ch}_4 \ge 0$; negative $\operatorname{ch}_4$ first opens at $r = 4$ via the tautological $\mathfrak{sp}(2) \hookrightarrow \mathfrak{su}(4)$ spinor instanton ($\operatorname{ch}_2^2 = 0.075$, $2r\operatorname{ch}_4 = -0.050$), hits exact criticality $\chi = 0$ at $r = 6$, and admits strictly negative $\chi < 0$ at $r \ge 7$ (verified at $r = 8$).
+- **Non-abelian $\mathfrak{sp}(2)\otimes\mathfrak{su}(r)$ spinor-instanton threshold:** On flat fourfolds, commuting curvatures and ranks $r \in \{2, 3\}$ are algebraically locked to $\mathop{\mathrm{ch}}\nolimits_4 \ge 0$; negative $\mathop{\mathrm{ch}}\nolimits_4$ first opens at $r = 4$ via the tautological $\mathfrak{sp}(2) \hookrightarrow \mathfrak{su}(4)$ spinor instanton ($\mathop{\mathrm{ch}}\nolimits_2^2 = 0.075$, $2r\mathop{\mathrm{ch}}\nolimits_4 = -0.050$), hits exact criticality $\chi = 0$ at $r = 6$, and admits strictly negative $\chi < 0$ at $r \ge 7$ (verified at $r = 8$).
 
 ---
 

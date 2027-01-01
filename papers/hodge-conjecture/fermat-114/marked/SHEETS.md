@@ -52,7 +52,7 @@ In particular $\delta\cdot B=1$. [Exact elimination](sheets.txt) verifies the de
 
 The pairing with the $\delta_s$ differs from the intrinsic Gram matrix. The latter is
 $$
- B_i\cdot B_j=d^3 \operatorname{Tr}_{\mathbf Q(\zeta)/\mathbf Q}
+ B_i\cdot B_j=d^3 \mathop{\mathrm{Tr}}\nolimits_{\mathbf Q(\zeta)/\mathbf Q}
  \left(\zeta^{i-j}D(\zeta)D(\zeta^{-1})
  \frac{(1-\zeta)(1-\zeta^{-1})}{w_a}\right).
 $$
@@ -71,7 +71,7 @@ For integral $v$, $x\in\mathbf Z[\zeta]$ since $\Phi_{114}(1)=1$. Conversely eve
 
 ## 4. Why proper support is decisive
 
-A nonzero $r_t$ means that the rational primitive Hodge class $\operatorname{PD}(B_t)$ restricts nontrivially to the original proper algebraic subset. The [codimension-two argument](../../leaf-92-cycle-samples/geometry/FINE.md#a-sharp-consequence-in-codimension-two) gives an algebraic surface with nonzero pairing. Briefly, pull back to a resolution of a containing hypersurface component by strictness of weights. On the smooth threefold a nonzero rational $(2,2)$ class is the ample class times a rational divisor class by hard Lefschetz and $(1,1)$. The corresponding pairing with divisors is nondegenerate by Hodge index. Push a detecting divisor forward. Thus at least one algebraic surface has a nonzero component in this packet. Conversely such a surface pairs with some $B_t$ by perfect duality on the packet. Rotate the surface by $g_0^{-t}$ to get the boxed test. This existential equivalence uses no conjectural algebraicity input.
+A nonzero $r_t$ means that the rational primitive Hodge class $\mathop{\mathrm{PD}}\nolimits(B_t)$ restricts nontrivially to the original proper algebraic subset. The [codimension-two argument](../../leaf-92-cycle-samples/geometry/FINE.md#a-sharp-consequence-in-codimension-two) gives an algebraic surface with nonzero pairing. Briefly, pull back to a resolution of a containing hypersurface component by strictness of weights. On the smooth threefold a nonzero rational $(2,2)$ class is the ample class times a rational divisor class by hard Lefschetz and $(1,1)$. The corresponding pairing with divisors is nondegenerate by Hodge index. Push a detecting divisor forward. Thus at least one algebraic surface has a nonzero component in this packet. Conversely such a surface pairs with some $B_t$ by perfect duality on the packet. Rotate the surface by $g_0^{-t}$ to get the boxed test. This existential equivalence uses no conjectural algebraicity input.
 
 For a negative geometric control, a coordinate-paired plane is fixed by simultaneous rotation of each pair. None of the three words has a pair with sum zero modulo 114, so every primitive-frequency reading vanishes on these planes. For the positive topological control use the intersection form above. Raw sheets in $\delta$ overlap the testing sheets and cannot be counted without perturbation.
 

@@ -1,6 +1,6 @@
 # Proper detectors and the exact FineWitness statement
 
-Classical companion to [the geometric reduction](GEOMETRIC.md), using the `FineWitness` and `Fine` conventions in the Leaf 92 package and Hennyrick's OMA definitions. The argument is external to the Lean replay. Fix one admissible input before the output quantifiers of `FineWitness`. Write $d=s+1$, $q=d-k$, and $\alpha=[\operatorname{Re}(\eta|_X)]$. Use the rational class and comparison with smooth periods explained in §1 of the reduction.
+Classical companion to [the geometric reduction](GEOMETRIC.md), using the `FineWitness` and `Fine` conventions in the Leaf 92 package and Hennyrick's OMA definitions. The argument is external to the Lean replay. Fix one admissible input before the output quantifiers of `FineWitness`. Write $d=s+1$, $q=d-k$, and $\alpha=[\mathop{\mathrm{Re}}\nolimits(\eta|_X)]$. Use the rational class and comparison with smooth periods explained in §1 of the reduction.
 
 ## A continuous detector gives the precise smooth witness
 
