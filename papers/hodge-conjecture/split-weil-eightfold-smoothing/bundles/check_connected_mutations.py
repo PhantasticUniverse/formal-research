@@ -1,4 +1,4 @@
-"""Run ten baselines and deliberate negative controls on isolated source copies."""
+"""Run eleven baselines and deliberate negative controls on isolated source copies."""
 
 from pathlib import Path
 import shutil
@@ -17,7 +17,9 @@ pairs = "verify_pairs.py"
 coupling = "verify_coupling.py"
 overlap = "verify_overlap.py"
 swap = "verify_swap_arrows.py"
+prym = "verify_prym.py"
 baselines = (
+    prym,
     connected,
     curvature,
     scaled,
@@ -32,6 +34,45 @@ baselines = (
 
 # File, fault, unique replacement, expected failing assertion fragment.
 faults = [
+    (
+        prym,
+        "ramified cyclic subgroup",
+        'sigma = "1100"',
+        'sigma = "1000"',
+        "assert add(y, z)",
+    ),
+    (
+        prym,
+        "strict carry cutoff",
+        "int(b[j]) >= 4",
+        "int(b[j]) > 4",
+        'assert poles["0000"]',
+    ),
+    (prym, "non-harmonic quotient", "Q(2, 3)", "Q(1, 3)", "assert b0 * b0"),
+    (
+        prym,
+        "wrong polarization vector",
+        "((1, 0), (0, -1))",
+        "((1, 0), (0, 1))",
+        "assert ((-y[0]",
+    ),
+    (prym, "wrong Cech velocity", "t * t - c.pop()", "t * t + c.pop()", "assert r =="),
+    (
+        prym,
+        "lost graph correction",
+        "return t - Q(sum",
+        "return t + Q(sum",
+        "assert derivative ==",
+    ),
+    (prym, "wrong inverse gluing", "forms(-4)", "forms(4)", "assert len(V) == 12"),
+    (
+        prym,
+        "parallel second marking",
+        "signs = (1, 1, -1, -1)",
+        "signs = (1, 1, 1, 1)",
+        "assert abs(signs",
+    ),
+    (prym, "real endomorphism", "power((2, 1), a)", "power((2, 0), a)", "assert z =="),
     (connected, "drop rotated copy", "[1, 1, 0, 0]", "[1, 0, 0, 0]", "assert count =="),
     (
         connected,
@@ -397,7 +438,7 @@ def main():
             result = run(name)
             if result.returncode:
                 raise RuntimeError(result.stderr)
-        print("all ten baselines passed")
+        print("all eleven baselines passed")
         for name, description, old, new, needle in faults:
             file = target / name
             source = file.read_text(encoding="utf-8")

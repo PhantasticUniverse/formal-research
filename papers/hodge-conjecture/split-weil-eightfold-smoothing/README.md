@@ -6,6 +6,8 @@ Xavier Butler · 1 January 2027 · AI-assisted research notes
 
 ---
 
+**[Cyclic Pryms through the Gaussian point](bundles/PRYM.md).** The period rank is eleven at the centre and twelve nearby. [One rank-eight bundle on a reduced union](bundles/DESCENT.md) realizes all sixteen first-order directions across two markings. For each finite order, another reduced construction covers the full jet. Neither statement provides a smooth sixteen-parameter family.
+
 **[Quadratic theta equations on the 64 graphs](theta_jets/README.md).** The degree-three simultaneous first-order kernel has dimension nine, with opposite restriction of rank one. In degree five, replacing the separating equation gives a common quadratic section jet for all 16 directions and 136 direction pairs on open parts of the graphs. The six-dimensional central base loci and the unresolved hybrid and coordinate strata still prevent a global smoothing argument.
 
 **[Simple rank-eight bundles and period restrictions](bundles/README.md).** Trivial determinant and a nonzero Euler difference are attainable on the central product. Recovering the line summands from a lift limits these bundles to four period directions in one integral model and zero in the other. The local fourfold curvature calculation below alone gives no global eightfold bundle.
