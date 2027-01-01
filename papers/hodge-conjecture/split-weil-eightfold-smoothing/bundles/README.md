@@ -2,6 +2,8 @@
 
 On the central product we construct locally free, simple rank-eight bundles of trivial determinant. Their full Chern characters stay Hodge on the polarized Weil disk. **The bundles themselves move in only four of sixteen directions in the rotation model and none in the diagonal model.** This remains true for formal lifts, even after ramification. Simplicity, negative endomorphism Euler characteristic and the desired nonzero slice difference together are insufficient here. Stability is not asserted.
 
+**[One-swap overlapping splittings](OVERLAP.md).** For two eight-dimensional disks spanning twelve directions, the new primitive derivatives survive the joint first-trace test. The fourth character still detects every direction outside the corresponding disk. [Actual signed products](SWAP_ARROWS.md) in a weighted variant realize all eight grouped first traces with zero determinant residual and no off-diagonal returns. A smaller diagonal trace still obstructs the full equation. The three-splitting test leaves no quadratic direction for the specified models.
+
 **[Coupling complementary splittings](COUPLING.md).** The full exponential traces balance freely. Actual returns through a complementary moving bundle have zero primitive first Atiyah trace. A moving eight-corner realization excludes every nonzero quadratic period even with internal arrows, and a third transverse splitting cannot remove this obstruction. The [signed-line comparison](PAIR_CENSUS.md) includes exact Hom and Ext dimensions and an all-orders obstruction on the combined signed lists.
 
 **[Four open axes](AXES.md).** The rank-283 quotient and kernel factors give all sixteen determinant returns. The full quadratic equation still fails in every nonzero mixed direction. The obstruction applies whenever the composition traces on one side carry only degree one. The [strict curvature calculation](STRICT.md) matches local Chern–Weil moments through degree four for rank 16 and rank 283.
@@ -18,7 +20,7 @@ On the central product we construct locally free, simple rank-eight bundles of t
 
 **[Fourfold products and extensions](GLUING.md).** Four corners, eight bridges and a hub yield simple rank-1153 bundles with either primitive correction $2R$ or $-2I$ in the diagonal model. These examples have fixed period. The [mixed obstruction](YONEDA.md) gives an eight-direction upper bound for a wider class of gluings and an all-orders restriction for filtered products of mutually Hom-orthogonal simple factors.
 
-Run `sh replay.sh` with Python 3.10+ and assertions enabled, then `python3 -B check_connected_mutations.py` for the negative controls on eight verifiers. [Exterior and character checks](verify_presentation.py) and [period and Fourier checks](verify_periods.py) verify the finite computations. The geometric arguments follow below.
+Run `sh replay.sh` with Python 3.10+ and assertions enabled, then `python3 -B check_connected_mutations.py` for the negative controls on ten verifiers. [Exterior and character checks](verify_presentation.py) and [period and Fourier checks](verify_periods.py) verify the finite computations. The geometric arguments follow below.
 
 ## Two integral models
 

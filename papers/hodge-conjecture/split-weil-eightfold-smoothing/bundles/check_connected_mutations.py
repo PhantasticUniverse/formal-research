@@ -1,4 +1,4 @@
-"""Run eight baselines and deliberate negative controls on isolated source copies."""
+"""Run ten baselines and deliberate negative controls on isolated source copies."""
 
 from pathlib import Path
 import shutil
@@ -15,7 +15,20 @@ axes = "verify_axes.py"
 crossed = "verify_crossed.py"
 pairs = "verify_pairs.py"
 coupling = "verify_coupling.py"
-baselines = (connected, curvature, scaled, strict, axes, crossed, pairs, coupling)
+overlap = "verify_overlap.py"
+swap = "verify_swap_arrows.py"
+baselines = (
+    connected,
+    curvature,
+    scaled,
+    strict,
+    axes,
+    crossed,
+    pairs,
+    coupling,
+    overlap,
+    swap,
+)
 
 # File, fault, unique replacement, expected failing assertion fragment.
 faults = [
@@ -274,6 +287,83 @@ faults = [
         "(0, 10): q(0)",
         "assert all(ms)",
     ),
+    (
+        overlap,
+        "omit swap sign",
+        "2 if compensate",
+        "0 if compensate",
+        "assert add(*(mul(a, b)",
+    ),
+    (
+        overlap,
+        "duplicate polar kernel entry",
+        "for i in [0, 1] + left",
+        "for i in [0, 1] + left + [9, 8] + [n for n in W if n not in shared + left]",
+        "assert RANK(test)",
+    ),
+    (
+        overlap,
+        "replace fourth test by low test",
+        "high = mul(a, b)",
+        "high = low",
+        "assert RANK(second(high, union, new))",
+    ),
+    (
+        overlap,
+        "drop one factor correction",
+        "exp(times(xa, -2))",
+        "exp(times(xa, 0))",
+        "assert all(",
+    ),
+    (
+        overlap,
+        "drop far endpoint",
+        "for s in (0, 2)",
+        "for s in (0, 0)",
+        "assert RANK(stack(*endpoints))",
+    ),
+    (
+        swap,
+        "wrong phase in changed group",
+        "rel = (i + j",
+        "rel = (2 + i + j",
+        "assert rel ==",
+    ),
+    (
+        swap,
+        "omit opposite-phase channels",
+        "if a == b and s:",
+        "if s:",
+        "assert len(matrix)",
+    ),
+    (
+        swap,
+        "reverse row convention in full replay",
+        "g.qmul(q(4), z)",
+        "g.qmul(q(-4), z)",
+        "assert all(Counter",
+    ),
+    (
+        swap,
+        "halve high corner term",
+        "64 * WEIGHTS[side]",
+        "32 * WEIGHTS[side]",
+        "assert all(g.qnorm2",
+    ),
+    (
+        swap,
+        "reuse occupied copies",
+        "max(loads.values()) <= n",
+        "max(loads.values()) <= 1",
+        "assert max(loads.values())",
+    ),
+    (
+        swap,
+        "remove changed-group equation",
+        "add(mon(u, u + 4), mon(v, v + 4))",
+        "add(mon(u, u + 4))",
+        "assert columns([total]",
+    ),
 ]
 
 
@@ -289,6 +379,7 @@ def main():
             "verify_presentation.py",
             "verify_gluing.py",
             "verify_matching.py",
+            "swap_weights.json",
             *baselines,
         ):
             shutil.copyfile(here / name, target / name)
@@ -306,7 +397,7 @@ def main():
             result = run(name)
             if result.returncode:
                 raise RuntimeError(result.stderr)
-        print("all eight baselines passed")
+        print("all ten baselines passed")
         for name, description, old, new, needle in faults:
             file = target / name
             source = file.read_text(encoding="utf-8")
