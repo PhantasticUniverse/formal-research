@@ -1,0 +1,129 @@
+"""Run both baselines and deliberate negative controls on isolated source copies."""
+
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+here = Path(__file__).resolve().parent
+connected = "verify_connected.py"
+curvature = "verify_curvature.py"
+
+# File, fault, unique replacement, expected failing assertion fragment.
+faults = [
+    (connected, "drop rotated copy", "[1, 1, 0, 0]", "[1, 0, 0, 0]", "assert count =="),
+    (
+        connected,
+        "project onto occupied slot",
+        "(1 - j, 3 - j)",
+        "(j, 2 + j)",
+        "assert g.rank_sparse_cols_qi(cols)",
+    ),
+    (
+        connected,
+        "discard second line test",
+        "if projected_block(key, j):",
+        "if j == 0 and projected_block(key, j):",
+        "assert g.rank_sparse_cols_qi(equations)",
+    ),
+    (
+        connected,
+        "reuse product summands",
+        "4 * ((i // 2) ^ (j // 2))",
+        "0",
+        "assert i == j",
+    ),
+    (
+        connected,
+        "reverse odd product",
+        "mul(w, v)",
+        "mul(v, w)",
+        "assert all(not add(v, ob[h])",
+    ),
+    (connected, "remove polar correction", "q(-a * b)", "q(0)", "assert {k: c"),
+    (
+        connected,
+        "drop one crossing edge",
+        "for i, j in EDGES:\n        base",
+        "for i, j in EDGES[1:]:\n        base",
+        "assert all(not add(v, ob[h])",
+    ),
+    (
+        curvature,
+        "conjugation error",
+        "g.qmul(t, g.qconj(det))",
+        "g.qmul(t, det)",
+        "assert top(mul(sq, weil",
+    ),
+    (
+        curvature,
+        "remove determinant cross term",
+        "g.qsub(g.qmul(a, d), g.qmul(b, c))",
+        "g.qmul(a, d)",
+        "assert top(mul(sq, weil",
+    ),
+    (
+        curvature,
+        "relax rank floor on Y",
+        "range(4, rest + 1)",
+        "range(2, rest + 1)",
+        "assert (c * first)",
+    ),
+]
+
+
+def main():
+    with TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        target = root / "bundles"
+        target.mkdir()
+        shutil.copyfile(
+            here.parent / "verify_eightfold_lci.py", root / "verify_eightfold_lci.py"
+        )
+        for name in (
+            "verify_presentation.py",
+            "verify_gluing.py",
+            "verify_matching.py",
+            connected,
+            curvature,
+        ):
+            shutil.copyfile(here / name, target / name)
+
+        def run(name):
+            return subprocess.run(
+                [sys.executable, "-BSWerror", name],
+                cwd=target,
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+
+        for name in (connected, curvature):
+            result = run(name)
+            if result.returncode:
+                raise RuntimeError(result.stderr)
+        print("connected and curvature baselines passed")
+        for name, description, old, new, needle in faults:
+            file = target / name
+            source = file.read_text(encoding="utf-8")
+            if source.count(old) != 1:
+                raise RuntimeError(description + " requires an updated control")
+            file.write_text(source.replace(old, new), encoding="utf-8")
+            result = run(name)
+            file.write_text(source, encoding="utf-8")
+            if (
+                result.returncode != 1
+                or not result.stderr.strip().endswith("AssertionError")
+                or needle not in result.stderr
+            ):
+                raise RuntimeError(
+                    description
+                    + " did not fail at the expected assertion\n"
+                    + result.stderr
+                )
+            print("detected", description)
+
+
+if __name__ == "__main__":
+    main()

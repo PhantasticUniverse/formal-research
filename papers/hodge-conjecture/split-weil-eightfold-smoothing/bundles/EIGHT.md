@@ -71,4 +71,13 @@ $$
 $$
 negative for large $N$. If desired take $N$ divisible by $D-1$ and twist $G$ by $L^{-N/(D-1)}$ to remove $c_1$, then by a flat root to trivialize the determinant locally. This preserves simplicity and the period calculation, and $\Theta T_\tau=0$ preserves the primitive term.
 
+## Equivalence of the allowed Artin periods of $G$ and $U$
+
+Fix a local Artin deformation of the polarized torus. Then $G$ admits a lift if and only if $U$ does. The statement concerns existence over a fixed base, without identifying moduli functors.
+
+Starting with any lift of $G$, proceed across small extensions of Artin rings, retaining $U$ and the map $p$ up to the preceding order. Over a small extension the obstruction of $U$ maps under $p_*$ to the pullback of the obstruction of $G$, hence to zero. This naturality follows by composing local lifts of the map with the transition matrices. The difference between the two composed triple-overlap errors is the coboundary of the double-overlap map error. All obstruction groups are on the central fibre tensored with the small kernel. The same degree-two vanishing as above gives injectivity, so $U$ lifts. The remaining obstruction to lifting the map lies in $\mathrm{Ext}^1(U,G)$ tensored with the kernel. Changing the lift of $U$ can cancel it because $\mathrm{Ext}^1(U,U)\to\mathrm{Ext}^1(U,G)$ is surjective by $\mathrm{Ext}^2(U,L^{-N})=0$. The lifted map stays surjective. The kernel line may change by a flat twist.
+
+Conversely, for a lift of $U$ choose an extension of $L^{-N}$ from the polarization. The map $s$ lifts at each step by $\mathrm{Ext}^1(L^{-N},U)=H^1(U(N))=0$. The subbundle condition and local freeness of the quotient persist by reduction of the maximal minors. This proves the equivalence. It does not imply that a lifted $U$ stays split. The [connected test](CONNECTED.md) uses other fourfold characters and does not settle this remaining problem.
+
+
 The numerical identities are checked by [the replay](verify_moving.py). The existence and obstruction arguments are on paper. An eight-dimensional tangent image does not exclude a higher-order departure from the product locus for this quotient. The general sixteen-dimensional problem remains open.

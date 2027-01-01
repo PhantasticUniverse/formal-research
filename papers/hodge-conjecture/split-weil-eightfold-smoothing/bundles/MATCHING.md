@@ -145,6 +145,10 @@ $$
 Indeed the determinant equation on that vertex has a nonzero multiple of $\delta_\xi\theta_X$ on one side. Its matrix in $H^1(\mathcal O_X)\otimes H^1(\mathcal O_Y)$ has the displayed rank because its two off-block arrays use disjoint rows and columns. Each return contributes at most $p_{ij}q_{ij}$ simple tensors, obtained by tracing the two compositions on the separate factors. Loop squares have zero trace. Thus even with every available edge, a single decomposable arrow in each direction cannot handle a generic mixed period, whose rank is four. One needs a total budget $\sum_{\mathrm{edges}}p_{ij}q_{ij}\ge 8$ for such a period by summing the four inequalities. These are only necessary tests.
 
 
+## Connected follow-up
+
+The [connected calculation](CONNECTED.md) attains all the first traces simultaneously but finds a stronger obstruction on individual line summands, even with unrestricted arrows. The [curvature calculation](CURVATURE.md) excludes semistability for these characters. The stable arrow discussion above describes necessary conditions if the numerical data are changed to allow stable factors.
+
 ## Scope and replay
 
 [Exact replay](verify_matching.py) uses [RoyceKB0's Gaussian rational arithmetic](../verify_eightfold_lci.py). It checks both phase choices, constructs the simultaneous products on the eight basis directions and a dense combination, and checks the residual ranks, primitive separation and the four-by-four determinant matrices. The general rank and deformation arguments are mathematical proofs. Run `sh replay.sh` in this directory.

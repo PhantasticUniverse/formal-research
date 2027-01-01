@@ -8,3 +8,5 @@ python3 -B verify_gluing.py
 python3 -B verify_yoneda.py
 python3 -B verify_moving.py
 python3 -B verify_matching.py
+python3 -B verify_connected.py
+python3 -B verify_curvature.py
