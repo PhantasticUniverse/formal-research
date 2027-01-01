@@ -2,6 +2,8 @@
 
 On the central product we construct locally free, simple rank-eight bundles of trivial determinant. Their full Chern characters stay Hodge on the polarized Weil disk. **The bundles themselves move in only four of sixteen directions in the rotation model and none in the diagonal model.** This remains true for formal lifts, even after ramification. Simplicity, negative endomorphism Euler characteristic and the desired nonzero slice difference together are insufficient here. Stability is not asserted.
 
+**[Scaled characters](SCALED.md).** Adjacent Euler characteristics vanish. The curvature equality case excludes polystability at coefficient four. [Simple nonsplit rank-16 factors](NONSPLIT.md) have many maps on all four edges but their compositions miss the mixed directions. All iterated extensions with the specified graded lines have fixed period.
+
 **[Connected four-corner test](CONNECTED.md).** Cross-pair arrows solve all listed corner traces and off-diagonal returns, but the full equation fails on the split rank-80 factors at every tensor rank. The [curvature bound](CURVATURE.md) independently rules out semistable factors at this normalization. The [simple quotient](EIGHT.md) has the same Artin periods as its four-corner source, which uses different characters.
 
 **[Opposite-phase matching](MATCHING.md).** Rank-80 fourfold factors with positive paired discriminant give both Hom and reverse degree-one maps. The primitive traces can be matched simultaneously, while the full obstruction has rank eight. A partial-character argument excludes every disconnected partition of four corners under the stated positivity and invariance hypotheses.

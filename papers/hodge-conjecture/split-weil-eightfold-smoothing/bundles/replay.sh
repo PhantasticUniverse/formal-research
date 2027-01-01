@@ -10,3 +10,4 @@ python3 -B verify_moving.py
 python3 -B verify_matching.py
 python3 -B verify_connected.py
 python3 -B verify_curvature.py
+python3 -B verify_scaled.py

@@ -1,4 +1,4 @@
-"""Run both baselines and deliberate negative controls on isolated source copies."""
+"""Run three baselines and deliberate negative controls on isolated source copies."""
 
 from pathlib import Path
 import shutil
@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 here = Path(__file__).resolve().parent
 connected = "verify_connected.py"
 curvature = "verify_curvature.py"
+scaled = "verify_scaled.py"
 
 # File, fault, unique replacement, expected failing assertion fragment.
 faults = [
@@ -70,6 +71,55 @@ faults = [
         "range(2, rest + 1)",
         "assert (c * first)",
     ),
+    (
+        scaled,
+        "wrong single-slot correction",
+        "c + 6 - m + m * m",
+        "c + 5 - m + m * m",
+        "assert char(rows)",
+    ),
+    (
+        scaled,
+        "disconnect a middle component",
+        "(10, 0), (10, 4), (13, 2)",
+        "(10, 0), (13, 2)",
+        "assert len(seen)",
+    ),
+    (
+        scaled,
+        "free the common Hom twist",
+        "matrix(rows[anchor])",
+        "full",
+        "assert hom ==",
+    ),
+    (
+        scaled,
+        "rotate return into period image",
+        "plane = {(4, 13): one}",
+        "plane = {(4, 15): one}",
+        "assert g.rank_sparse_cols_qi(columns + [plane])",
+    ),
+    (
+        scaled,
+        "drop phase in equality space",
+        "g.qneg(sign)",
+        "g.qneg(one)",
+        "assert not mul(mul(a, b), add(weil",
+    ),
+    (
+        scaled,
+        "lose the centred cubic",
+        "x**3 / 6",
+        "x**3 / 3",
+        "assert mul(mul(h, exp)",
+    ),
+    (
+        scaled,
+        "omit one vertex in the edge balance",
+        "add(target[1], target[3])",
+        "target[1]",
+        "assert add(edges[i, 1]",
+    ),
 ]
 
 
@@ -87,6 +137,7 @@ def main():
             "verify_matching.py",
             connected,
             curvature,
+            scaled,
         ):
             shutil.copyfile(here / name, target / name)
 
@@ -99,11 +150,11 @@ def main():
                 timeout=60,
             )
 
-        for name in (connected, curvature):
+        for name in (connected, curvature, scaled):
             result = run(name)
             if result.returncode:
                 raise RuntimeError(result.stderr)
-        print("connected and curvature baselines passed")
+        print("connected, curvature and scaled baselines passed")
         for name, description, old, new, needle in faults:
             file = target / name
             source = file.read_text(encoding="utf-8")
