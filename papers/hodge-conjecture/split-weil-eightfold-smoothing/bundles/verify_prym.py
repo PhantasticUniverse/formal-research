@@ -3,6 +3,7 @@
 from collections import defaultdict
 from fractions import Fraction as Q
 from itertools import product
+from math import comb
 
 if not __debug__:
     raise RuntimeError("Enable assertions")
@@ -256,6 +257,43 @@ assert all((i, j) not in occupied for i, j in enumerate([0, 2, 1, 3]))
 print(
     "Two marked tangent images span 16. An invertible tangent avoids all five supports."
 )
+
+
+# A third marking places a fresh coordinate on every conormal.
+rows, cols = (0, 1, 3, 2), (3, 1, 2, 0)
+fresh = []
+for x, y, w, v in pairs:
+    support = {
+        (rows[A.index(x)], cols[B.index(y)]),
+        (rows[A.index(w)], cols[B.index(v)]),
+    }
+    outside = support - occupied
+    assert len(outside) == 1
+    fresh.extend(outside)
+assert fresh == [(3, 3), (0, 0), (2, 3), (1, 0), (2, 1)]
+print("Three independent conormal blocks 5+5+5. New coordinates", fresh)
+
+
+# The alternating product in matrix units of the unipotent padding.
+def compose(a, b):
+    return (a[0], b[1]) if a[1] == b[0] else None
+
+
+x, y = (1, 2), (2, 3)
+assert compose(x, y) == (1, 3) and compose(y, x) is None
+
+# Compare the two Hilbert polynomial formulas by coefficients.
+for D in (9, 24, 40):
+    for N in (8, 16, 32):
+        a = (D - 8) * N // 8
+        coef = [
+            256 * comb(8, j) * (D * (-a) ** j - (D - 8) * (-a - N) ** j)
+            for j in range(9)
+        ]
+        assert coef[:3] == [2048, 0, -896 * D * (D - 8) * N**2]
+        if D == 24:
+            assert a == 2 * N and a + N == 3 * N
+print("Mixed return E13 and normalized polynomial coefficients checked.")
 
 
 # Gaussian minimal polynomial and finite list of possible characters.

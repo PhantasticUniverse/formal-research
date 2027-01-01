@@ -19,3 +19,4 @@ python3 -B verify_coupling.py
 python3 -B verify_overlap.py
 python3 -B verify_swap_arrows.py
 python3 -B verify_prym.py
+python3 -B verify_e8.py

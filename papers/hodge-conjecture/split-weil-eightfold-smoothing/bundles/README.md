@@ -1,5 +1,7 @@
 # Simple bundles with a nonzero slice invariant
 
+**[Fifteen smooth parameters](E8_PRYM.md).** A paired degeneration gives a split Gaussian Weil hypersurface with invertible conormal. Its passage through the marked product is unknown. At that product [three Prym markings](MIXED.md) give a simultaneous second-order lift. The [one-arc criterion](UNIFORM.md) isolates the remaining generation bound.
+
 **[Cyclic Prym family](PRYM.md).** A simple rank-eight bundle extends across two smooth branches of period rank eleven at the split point and twelve nearby. [Descent over their union](DESCENT.md) yields all sixteen first-order directions for one bundle. The parameter space is singular. Smooth motion over the full Weil disk remains open. [The second derivatives](PRYM_JETS.md) give a separate calculation in graph coordinates.
 
 **Original slot construction.** On the central product we construct locally free, simple rank-eight bundles of trivial determinant. Their full Chern characters stay Hodge on the polarized Weil disk. **The bundles themselves move in only four of sixteen directions in the rotation model and none in the diagonal model.** This remains true for formal lifts, even after ramification. Simplicity, negative endomorphism Euler characteristic and the desired nonzero slice difference together are insufficient here. Stability is not asserted.
@@ -22,7 +24,7 @@
 
 **[Fourfold products and extensions](GLUING.md).** Four corners, eight bridges and a hub yield simple rank-1153 bundles with either primitive correction $2R$ or $-2I$ in the diagonal model. These examples have fixed period. The [mixed obstruction](YONEDA.md) gives an eight-direction upper bound for a wider class of gluings and an all-orders restriction for filtered products of mutually Hom-orthogonal simple factors.
 
-Run `sh replay.sh` with Python 3.10+ and assertions enabled, then `python3 -B check_connected_mutations.py` for the negative controls on eleven verifiers. [Exterior and character checks](verify_presentation.py) and [period and Fourier checks](verify_periods.py) verify the finite computations. The geometric arguments follow below.
+Run `sh replay.sh` with Python 3.10+ and assertions enabled, then `python3 -B check_connected_mutations.py` for the negative controls on twelve verifiers. [Exterior and character checks](verify_presentation.py) and [period and Fourier checks](verify_periods.py) verify the finite computations. The geometric arguments follow below.
 
 ## Two integral models
 

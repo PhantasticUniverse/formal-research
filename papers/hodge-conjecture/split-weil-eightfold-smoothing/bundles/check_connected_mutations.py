@@ -1,4 +1,4 @@
-"""Run eleven baselines and deliberate negative controls on isolated source copies."""
+"""Run twelve baselines and deliberate negative controls on isolated source copies."""
 
 from pathlib import Path
 import shutil
@@ -18,7 +18,9 @@ coupling = "verify_coupling.py"
 overlap = "verify_overlap.py"
 swap = "verify_swap_arrows.py"
 prym = "verify_prym.py"
+e8 = "verify_e8.py"
 baselines = (
+    e8,
     prym,
     connected,
     curvature,
@@ -34,6 +36,63 @@ baselines = (
 
 # File, fault, unique replacement, expected failing assertion fragment.
 faults = [
+    (
+        e8,
+        "wrong split prime embedding",
+        "SQRT_MINUS_ONE = 10",
+        "SQRT_MINUS_ONE = 11",
+        "assert SQRT_MINUS_ONE",
+    ),
+    (
+        e8,
+        "missing root span",
+        "rankker(R)[0]",
+        "rankker(R[:-1])[0]",
+        "assert rankker(R",
+    ),
+    (
+        e8,
+        "wrong residue sign",
+        "a[k], sign * J(a)[k]",
+        "a[k], -sign * J(a)[k]",
+        "assert residue",
+    ),
+    (
+        e8,
+        "lost Laurent cross term",
+        "(s + q) * x[k]",
+        "(s - q) * x[k]",
+        "assert sum(row",
+    ),
+    (
+        e8,
+        "repeat one evaluation",
+        "for u in range(9, 24)",
+        "for u in [9, *range(9, 23)]",
+        "assert g.rank_dense_qi",
+    ),
+    (
+        e8,
+        "drop a conormal column",
+        "matrix = [relation[k : k + 4]",
+        "matrix = [relation[k : k + 3]",
+        "assert rankker(matrix)",
+    ),
+    (
+        prym,
+        "degenerate third marking",
+        "(3, 1, 2, 0)",
+        "(0, 1, 2, 3)",
+        "assert len(outside)",
+    ),
+    (prym, "commuting padding", "(1, 2), (2, 3)", "(1, 2), (1, 3)", "assert compose"),
+    (
+        prym,
+        "wrong normalizing twist",
+        "a = (D - 8) * N // 8",
+        "a = (D - 8) * N // 4",
+        "assert coef",
+    ),
     (
         prym,
         "ramified cyclic subgroup",
@@ -438,7 +497,7 @@ def main():
             result = run(name)
             if result.returncode:
                 raise RuntimeError(result.stderr)
-        print("all eleven baselines passed")
+        print("all twelve baselines passed")
         for name, description, old, new, needle in faults:
             file = target / name
             source = file.read_text(encoding="utf-8")

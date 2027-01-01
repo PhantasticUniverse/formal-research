@@ -6,6 +6,8 @@ Xavier Butler · 1 January 2027 · AI-assisted research notes
 
 ---
 
+**[Fifteen smooth parameters](bundles/E8_PRYM.md).** A paired degeneration gives a split Gaussian Weil hypersurface with invertible conormal. Its passage through the marked product is unknown. At that product [three Prym markings](bundles/MIXED.md) give a simultaneous second-order lift. The [one-arc criterion](bundles/UNIFORM.md) isolates the remaining generation bound.
+
 **[Cyclic Pryms through the Gaussian point](bundles/PRYM.md).** The period rank is eleven at the centre and twelve nearby. [One rank-eight bundle on a reduced union](bundles/DESCENT.md) realizes all sixteen first-order directions across two markings. For each finite order, another reduced construction covers the full jet. Neither statement provides a smooth sixteen-parameter family.
 
 **[Quadratic theta equations on the 64 graphs](theta_jets/README.md).** The degree-three simultaneous first-order kernel has dimension nine, with opposite restriction of rank one. In degree five, replacing the separating equation gives a common quadratic section jet for all 16 directions and 136 direction pairs on open parts of the graphs. The six-dimensional central base loci and the unresolved hybrid and coordinate strata still prevent a global smoothing argument.
