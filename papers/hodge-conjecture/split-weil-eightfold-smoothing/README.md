@@ -6,6 +6,8 @@ Xavier Butler · 1 January 2027 · AI-assisted research notes
 
 ---
 
+**[Quadratic theta equations on the 64 graphs](theta_jets/README.md).** The degree-three simultaneous first-order kernel has dimension nine, with opposite restriction of rank one. In degree five, replacing the separating equation gives a common quadratic section jet for all 16 directions and 136 direction pairs on open parts of the graphs. The six-dimensional central base loci and the unresolved hybrid and coordinate strata still prevent a global smoothing argument.
+
 ## Summary of Verified Results
 
 ### 1. Three-Tier Codimension-1 LCI Weil Cycle on $A_0 = E_i^8$ ([verify_eightfold_lci.py](verify_eightfold_lci.py))
