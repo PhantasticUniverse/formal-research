@@ -2,7 +2,7 @@
 """Verify the 3-tier codimension-1 LCI Weil cycle W_8^LCI on A_0 = E_i^8 (SU(4,4), 16-dim).
 
 Checks:
-1. Exact cohomology class [W_8^LCI] = 64*H + 64*R in Lambda^4(C^8) (dim 70), Delta = 73,728 != 0.
+1. Exact cohomology class [W_8^LCI] = 64*H + 64*R in Lambda^4(C^8) (dim 70), Delta = 147,456 != 0.
 2. All 3,264 codimension-1 (abelian-threefold) LCI edges across 262 abelian 4-fold types:
    {(0,1): 768, (1,1): 2112, (1,2): 384}.
 3. Exact first-order normal-bundle obstruction collapse across all 4,192 complex equations:
@@ -16,6 +16,26 @@ Checks:
 import itertools
 import time
 import numpy as np
+
+
+def graph_slice(a, b):
+    """Pull back the determinant-one graphs by (a+ib, a-ib) in every slot."""
+    z = (a, b)
+    w = (a, -b)
+    def squared_distance(k):
+        x, y = z
+        for _ in range(k % 4):
+            x, y = -y, x
+        return (w[0] - x) ** 2 + (w[1] - y) ** 2
+
+    total = 0
+    for u, v, t in itertools.product(range(4), repeat=3):
+        degree = 1
+        for k in (u, v, t, -u - v - t):
+            degree *= squared_distance(k)
+        total += degree
+    return total
+
 
 
 def verify_cohomology_class():
@@ -81,7 +101,10 @@ def verify_cohomology_class():
     target[i1, i0] = 64.0
     err = np.linalg.norm(P_tot - target)
     assert err < 1e-12, f"Cohomology mismatch: {err}"
-    print(f"[PASS] Cohomology class [W_8^LCI] = 64*H + 64*R verified (err = {err:.2e}, Delta = {64 * 1152})")
+    assert (graph_slice(1, 0), graph_slice(2, 1)) == (1152, 572544)
+    delta = 625 * graph_slice(1, 0) - graph_slice(2, 1)
+    assert delta == 147456
+    print(f"[PASS] Cohomology class [W_8^LCI] = 64*H + 64*R verified (err = {err:.2e}, Delta = {delta})")
 
 
 def main():

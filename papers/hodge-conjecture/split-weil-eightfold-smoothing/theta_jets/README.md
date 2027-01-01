@@ -6,7 +6,9 @@
 
 **[Boundary and cubic follow-up](BOUNDARY.md).** With this graph motion the full first-order restriction to a collapsed sixfold falls from 73 dimensions to one at second order. The cubic coefficient for $B_{01}B_{02}B_{03}$ fails even allowing the second coefficients to vary with the chosen first coefficients held fixed.
 
-Run `sh replay.sh` in this directory with Python 3.10+ and NumPy (see [requirements](../requirements.txt)). Keep assertions enabled. The first seven scripts use integer and rational arithmetic. The last two use floating point. The arguments identifying the algebra with the geometric questions below are mathematical derivations, separate from the executable checks.
+**[Nonlinear follow-up](NONLINEAR.md).** The repeated triple 01, 01, 02 admits a repair. The star 01, 02, 03 fails with arbitrary first corrections in the prescribed rotation characters. Mixing characters defeats three specific tests while leaving another obstruction for that choice.
+
+Run `sh replay.sh` in this directory with Python 3.10+ and NumPy (see [requirements](../requirements.txt)). Keep assertions enabled. The first eight scripts use integer and rational arithmetic. The last two use floating point. The arguments identifying the algebra with the geometric questions below are mathematical derivations, separate from the executable checks.
 
 ## Results at a glance
 

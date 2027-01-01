@@ -135,6 +135,8 @@ def reject(cols, rhs):
     u = C.solve(rows, {len(cols): 1})
     assert u is not None and A.combine(rows, u) == {len(cols): 1}
     print("exact left certificate", len(u), "nonzero entries, pairing 1", flush=True)
+    support = list(dict.fromkeys(k for v in cols + [rhs] for k in v))
+    return {support[i]: x for i, x in u.items()}
 
 
 def fix(sol, triples):
@@ -179,7 +181,7 @@ def fix(sol, triples):
     print("columns", len(cols), "nonzero", sum(map(len, cols.values())), flush=True)
 
     assert len(cols) == 894
-    reject(list(cols.values()), rhs)
+    return reject(list(cols.values()), rhs)
 
 
 def run():

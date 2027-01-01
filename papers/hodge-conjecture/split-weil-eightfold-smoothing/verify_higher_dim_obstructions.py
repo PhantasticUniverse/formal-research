@@ -9,7 +9,7 @@ Checks:
    - r = 2, 3: 2*r*ch_4 / ch_2^2 locked >= 1/3 (r=2) and >= 1/2 (r=3).
    - r = 4: tautological sp(2) -> su(4) spinor instanton gives ch_2^2 = +0.075, 2r*ch_4 = -0.050, chi = +0.025 > 0.
    - r = 6: critical rank with chi = 0.000.
-   - r = 8: strictly negative chi = -0.025 < 0 with nonzero Weil projection.
+   - r = 8: strictly negative chi = -0.025 < 0 (pointwise calculation, Weil projection untested).
 """
 import itertools
 import math
