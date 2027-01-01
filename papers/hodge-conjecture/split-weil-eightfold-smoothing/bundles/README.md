@@ -2,6 +2,10 @@
 
 On the central product we construct locally free, simple rank-eight bundles of trivial determinant. Their full Chern characters stay Hodge on the polarized Weil disk. **The bundles themselves move in only four of sixteen directions in the rotation model and none in the diagonal model.** This remains true for formal lifts, even after ramification. Simplicity, negative endomorphism Euler characteristic and the desired nonzero slice difference together are insufficient here. Stability is not asserted.
 
+**[Four open axes](AXES.md).** The rank-283 quotient and kernel factors give all sixteen determinant returns. The full quadratic equation still fails in every nonzero mixed direction. The obstruction applies whenever the composition traces on one side carry only degree one. The [strict curvature calculation](STRICT.md) matches local Chern–Weil moments through degree four for rank 16 and rank 283.
+
+**[Moving in the mixed directions](CROSSED.md).** A direct signed-line quotient has rank 1023 and moves in exactly four mixed directions. Regrouping the moving fourfold input gives a different quotient moving in all eight mixed directions. For general enough flat twists a relative cohomology argument excludes filtrations by external products on the original splitting. These families do not increase the dimension of the best single family beyond eight.
+
 **[Scaled characters](SCALED.md).** Adjacent Euler characteristics vanish. The curvature equality case excludes polystability at coefficient four. [Simple nonsplit rank-16 factors](NONSPLIT.md) have many maps on all four edges but their compositions miss the mixed directions. All iterated extensions with the specified graded lines have fixed period.
 
 **[Connected four-corner test](CONNECTED.md).** Cross-pair arrows solve all listed corner traces and off-diagonal returns, but the full equation fails on the split rank-80 factors at every tensor rank. The [curvature bound](CURVATURE.md) independently rules out semistable factors at this normalization. The [simple quotient](EIGHT.md) has the same Artin periods as its four-corner source, which uses different characters.
@@ -12,7 +16,7 @@ On the central product we construct locally free, simple rank-eight bundles of t
 
 **[Fourfold products and extensions](GLUING.md).** Four corners, eight bridges and a hub yield simple rank-1153 bundles with either primitive correction $2R$ or $-2I$ in the diagonal model. These examples have fixed period. The [mixed obstruction](YONEDA.md) gives an eight-direction upper bound for a wider class of gluings and an all-orders restriction for filtered products of mutually Hom-orthogonal simple factors.
 
-Run `sh replay.sh` with Python 3.10+ and assertions enabled. [Exterior and character checks](verify_presentation.py) and [period and Fourier checks](verify_periods.py) verify the finite computations. The geometric arguments follow below.
+Run `sh replay.sh` with Python 3.10+ and assertions enabled, then `python3 -B check_connected_mutations.py` for the six connected and subsequent tests with negative controls. [Exterior and character checks](verify_presentation.py) and [period and Fourier checks](verify_periods.py) verify the finite computations. The geometric arguments follow below.
 
 ## Two integral models
 

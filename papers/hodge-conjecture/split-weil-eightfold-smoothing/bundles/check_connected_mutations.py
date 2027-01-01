@@ -1,4 +1,4 @@
-"""Run three baselines and deliberate negative controls on isolated source copies."""
+"""Run six baselines and deliberate negative controls on isolated source copies."""
 
 from pathlib import Path
 import shutil
@@ -10,6 +10,10 @@ here = Path(__file__).resolve().parent
 connected = "verify_connected.py"
 curvature = "verify_curvature.py"
 scaled = "verify_scaled.py"
+strict = "verify_strict.py"
+axes = "verify_axes.py"
+crossed = "verify_crossed.py"
+baselines = (connected, curvature, scaled, strict, axes, crossed)
 
 # File, fault, unique replacement, expected failing assertion fragment.
 faults = [
@@ -120,6 +124,84 @@ faults = [
         "target[1]",
         "assert add(edges[i, 1]",
     ),
+    (strict, "force quadratic equality", "(16, 1)", "(36, 1)", "assert rho > 1"),
+    (
+        strict,
+        "reverse quaternionic sign",
+        "if swap and row:",
+        "if not swap and row:",
+        "assert part(result, 2)",
+    ),
+    (
+        strict,
+        "lose triple multiplicity",
+        "6 * r**2 * big**3",
+        "3 * r**2 * big**3",
+        "assert part(result, 3)",
+    ),
+    (
+        strict,
+        "confuse squared moment with fourth trace",
+        "2 * u - v / 12",
+        "2 * u - v / 16",
+        "assert squares ==",
+    ),
+    (
+        axes,
+        "flip a padding sign",
+        "tuple(-int(k == i)",
+        "tuple(int(k == i)",
+        "assert sum(values)",
+    ),
+    (
+        axes,
+        "misplace outgoing triple",
+        "if i != missing",
+        "if i == missing",
+        "assert (n, r)",
+    ),
+    (
+        axes,
+        "repeat an axis",
+        "not mul(d, basis[axis])",
+        "not mul(d, basis[0])",
+        "assert not mul(d",
+    ),
+    (
+        axes,
+        "reverse horizontal cup",
+        "mul(w, v)",
+        "mul(v, w)",
+        "assert all(not add(x, y)",
+    ),
+    (
+        crossed,
+        "change relative sign of graph packets",
+        "+ tau) % 4",
+        "- tau) % 4",
+        "assert add(*terms)",
+    ),
+    (
+        crossed,
+        "duplicate relative antiholomorphic leg",
+        "plus[0], poincare(1)",
+        "plus[0], poincare(0)",
+        "assert probe.get",
+    ),
+    (
+        crossed,
+        "test wrong surviving parameter",
+        "columns(all_slots, PAIRS)",
+        "columns(all_slots, BLOCK)",
+        "assert RANK(columns(all_slots",
+    ),
+    (
+        crossed,
+        "twist along occupied coordinate",
+        "ys[0]), poincare(0)",
+        "ys[0]), poincare(2)",
+        "assert h.get(key)",
+    ),
 ]
 
 
@@ -135,9 +217,7 @@ def main():
             "verify_presentation.py",
             "verify_gluing.py",
             "verify_matching.py",
-            connected,
-            curvature,
-            scaled,
+            *baselines,
         ):
             shutil.copyfile(here / name, target / name)
 
@@ -150,11 +230,11 @@ def main():
                 timeout=60,
             )
 
-        for name in (connected, curvature, scaled):
+        for name in baselines:
             result = run(name)
             if result.returncode:
                 raise RuntimeError(result.stderr)
-        print("connected, curvature and scaled baselines passed")
+        print("all six baselines passed")
         for name, description, old, new, needle in faults:
             file = target / name
             source = file.read_text(encoding="utf-8")

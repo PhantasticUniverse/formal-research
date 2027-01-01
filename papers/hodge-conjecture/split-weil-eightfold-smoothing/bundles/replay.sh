@@ -11,3 +11,6 @@ python3 -B verify_matching.py
 python3 -B verify_connected.py
 python3 -B verify_curvature.py
 python3 -B verify_scaled.py
+python3 -B verify_strict.py
+python3 -B verify_axes.py
+python3 -B verify_crossed.py
