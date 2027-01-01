@@ -10,7 +10,7 @@ The phase sum works in cohomology. The shared-factor extensions can even make a 
 | Any iterated extension of products from simple, mutually Hom-orthogonal lists on each side | All mixed period coordinates vanish over every Artin base. This allows arbitrary extension entries and repetitions. See [the filtered proof](YONEDA.md). |
 | Explicit simple bundle below | The image of the period tangent map is zero. The period is fixed even on Artin lifts. |
 
-The bound eight is an upper bound. We do not obtain a bundle moving in eight directions. In particular, [Markman's fourfold algebraicity statement](https://arxiv.org/pdf/2502.03415#page=9) derives algebraicity via degeneration. It does not supply the particular simultaneously deforming bundles assumed by this test.
+For the fixed unit normalization this is an upper bound. [A separate existence argument](EIGHT.md) attains eight for an unspecified positive multiple, making the bundle simple by a further polar correction. In particular, [Markman's fourfold algebraicity statement](https://arxiv.org/pdf/2502.03415#page=9) derives algebraicity via degeneration. It does not supply the particular simultaneously deforming bundles assumed by this test.
 
 ## The character and the consistency checks
 

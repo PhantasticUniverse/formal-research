@@ -6,3 +6,4 @@ python3 -B verify_presentation.py
 python3 -B verify_periods.py
 python3 -B verify_gluing.py
 python3 -B verify_yoneda.py
+python3 -B verify_moving.py

@@ -10,6 +10,8 @@ Xavier Butler · 1 January 2027 · AI-assisted research notes
 
 **[Simple rank-eight bundles and period restrictions](bundles/README.md).** Trivial determinant and a nonzero Euler difference are attainable on the central product. Recovering the line summands from a lift limits these bundles to four period directions in one integral model and zero in the other. The local fourfold curvature calculation below alone gives no global eightfold bundle.
 
+**[Eight moving directions](bundles/EIGHT.md).** A relative cycle and vector-bundle argument using Markman's fourfold result attains the block disk with a simple bundle. Its tangent image is exactly eight-dimensional. The construction allows a multiple of the Weil class and an additional polar term.
+
 **[Fourfold products and extensions](bundles/GLUING.md).** The phase sum gives both Weil directions. Sixteen nonzero extension classes connect thirteen summands into a simple rank-1153 bundle, but the constructed bundle has fixed period. The [mixed obstruction](bundles/YONEDA.md) rules out the eight off-block directions for the specified shared-factor diagram. For filtered products of mutually Hom-orthogonal simple factors the restriction persists over every Artin base.
 
 [RoyceKB0](https://github.com/RoyceKB0) contributed the [exact Gaussian-rational port, symbolic identities and tests](https://github.com/RoyceKB0/hodge-for-programmers/tree/2a0f89d76e0de83e98658529931250fb11b08f53/tasks/03-w8-exact-qi). This integration keeps the newer theta and bundle calculations and checks the graph normalization by direct restriction.
