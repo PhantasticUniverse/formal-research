@@ -52,7 +52,15 @@ The [pinned upstream revision](https://github.com/lefttosolve2/open-math-agents/
 | [Pruning](Prune.lean) | [#420544](https://github.com/lefttosolve2/open-math-agents/pull/420544), imports adjusted and solution renamed. |
 | Finite, Bridge, Assemble, Transport, Variation, Path and Witness | New work. The input portions of CycleSamples and FineWitness follow the common hypotheses of #420348. |
 
-With Lean and Mathlib v4.33.1, run this from a Lake project with the Mathlib imports built. Supply the absolute path to this directory's [verifier](verify.py).
+[RoyceKB0](https://github.com/RoyceKB0) contributed the [pinned Lake configuration, module replay and CI checks](https://github.com/RoyceKB0/hodge-for-programmers/tree/2a0f89d76e0de83e98658529931250fb11b08f53/tasks/04b-r2-l92-ci). With Elan installed, run the following from this directory. The workflow also checks all eleven modules with `leanchecker`, audits ten axiom reports and compares both finite geometry controls.
+
+~~~sh
+lake exe cache get
+lake build Leaf92CycleSamples
+lake env python3 -IB verify.py
+~~~
+
+Alternatively use an existing Lean and Mathlib v4.33.1 project with the imports built and supply the path to this directory's [verifier](verify.py).
 
 ~~~sh
 lake env python3 -IB /path/to/leaf-92-cycle-samples/verify.py

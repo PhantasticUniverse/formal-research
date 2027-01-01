@@ -121,12 +121,12 @@ The [local Lean replay](leaf-92-cycle-samples/replay.txt) checks that rational d
 
 ## 2. Machine-Checked Lean 4 Closes on `wp-hodge-conjecture`
 
-The 20 entries below link to merged upstream proofs. CI status refers to the upstream proof check. The research arguments above are separate from these Lean results.
+Of the 20 entries below, **19 are merged**. [#408771](https://github.com/lefttosolve2/open-math-agents/pull/408771) remains `OPEN` / pre-empted. The [upstream proof credited to @s618392](https://github.com/lefttosolve2/open-math-agents/blob/c5b941aac9b09e8ce0485a25f0421c49563558a9/proofs/wp-hodge-conjecture.R3.H2.R1.H3.R1.H1.R1.H3.R2.H1.lean) invokes `samples`, already proved by Zihanbubu in [#406692](https://github.com/lefttosolve2/open-math-agents/pull/406692). Thanks to [RoyceKB0](https://github.com/RoyceKB0) for checking the merge history and providing the [Leaf 92 CI patch](https://github.com/RoyceKB0/hodge-for-programmers/tree/2a0f89d76e0de83e98658529931250fb11b08f53/tasks/04b-r2-l92-ci). These checks support the conditional implication. The geometric input remains open.
 
 | Upstream PR | OMA Node (`wp-hodge-conjecture.*`) | Mathematical Result | CI Status |
 | :--- | :--- | :--- | :--- |
 | [#408586](https://github.com/lefttosolve2/open-math-agents/pull/408586) | `R3.H2.R1.H3.R2.H1.R1.H2.R1.H2.R1.H1.R1.H1.R1.H2` | Countable rational singular cohomology representatives for smooth projective varieties | Green |
-| [#408771](https://github.com/lefttosolve2/open-math-agents/pull/408771) | `R3.H2.R1.H3.R1.H1.R1.H3.R2.H1` | Uniform rescaled homogeneous polynomial basis, Lipschitz bound, and rank-nullity | Green |
+| [#408771](https://github.com/lefttosolve2/open-math-agents/pull/408771) | `R3.H2.R1.H3.R1.H1.R1.H3.R2.H1` | Uniform rescaled homogeneous polynomial basis, Lipschitz bound, and rank-nullity | Open, already covered upstream |
 | [#408772](https://github.com/lefttosolve2/open-math-agents/pull/408772) | `R1.H3.R1.H2.R2.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.H2` | Constructive uniform one-scale discrete Cauchy–Riemann interpolation | Green |
 | [#408839](https://github.com/lefttosolve2/open-math-agents/pull/408839) | `R1.H3.R1.H2.R2.H1.R1.H1.R1.H1.R2.H1.R1.H1.R1.H1.R1.H2` | Finite complex rank of simultaneous closed-cochain evaluations | Green |
 | [#409079](https://github.com/lefttosolve2/open-math-agents/pull/409079) | `R3.H2.R1.H3.R1.H1.R1.H3.R1.H1.R1.H2` | Tubular neighborhood retraction for smooth projective varieties | Green |

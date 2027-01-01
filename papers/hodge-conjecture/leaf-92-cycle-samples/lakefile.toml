@@ -1,0 +1,13 @@
+name = "leaf_92_cycle_samples"
+version = "0.1.0"
+keywords = ["math", "algebraic-geometry", "hodge-conjecture", "lean4"]
+defaultTargets = ["Leaf92CycleSamples"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Leaf92CycleSamples"
+roots = ["OMAStatements.S_wp_hodge_conjecture", "Reductions", "Prune", "Grid", "Finite", "Bridge", "Assemble", "Transport", "Variation", "Path", "Witness"]
