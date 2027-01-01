@@ -190,9 +190,41 @@ def lattice_check(d):
     print("direct sum", d, "relative derivative error", f"{err:.2e}", flush=True)
 
 
+def gauge_check():
+    """Compare all five exact basis jets with direct Fourier derivatives."""
+    from math import comb
+
+    from verify_cubic import jet
+
+    z = np.array([0.15 + 0.1j, -0.28 + 0.21j, 0.29 - 0.13j, 0.2 + 0.32j])
+    theta = [a @ basis(5) for a in raw(z, 5, 0, 3)]
+    a, b, la, m = derivs(z)
+    x = (a / b) ** 2
+    y = x * (la - m) / kap
+    f = a * b**4
+    L = 5 * (pi * z - pval(z))
+    w = [np.ones(len(z)), L, L * L + 5 * pi, L**3 + 15 * pi * L]
+    for j in range(4):
+        t = (
+            sum(comb(j, r) * w[j - r][:, None] * theta[r] for r in range(j + 1))
+            * (2 / kap) ** j
+        )
+        pred = f[:, None] * np.stack(
+            [
+                sum(coef * x**u * y**v for (u, v), coef in jet(c, j).items())
+                for c in A.basis(5)
+            ],
+            axis=1,
+        )
+        e = np.max(abs(t - pred) / (1 + abs(t)))
+        print("frozen gauge", j, e)
+        assert e < 1e-10
+
+
 if __name__ == "__main__":
     for d in (3, 4, 5):
         basis(d)
         lattice_check(d)
         for om in [1, -1, 1j, -1j]:
             check4(d, om)
+    gauge_check()

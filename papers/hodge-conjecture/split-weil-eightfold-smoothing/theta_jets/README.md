@@ -4,7 +4,9 @@
 
 **The global deformation is open.** The central equations contain six-dimensional base loci. There is no inference of flatness, a fundamental class for a nearby fibre, or a solution of the Hodge conjecture.
 
-Run `sh replay.sh` in this directory with Python 3.10+ and NumPy (see [requirements](../requirements.txt)). Keep assertions enabled. The first four scripts use integer and rational arithmetic. The last two use floating point. The arguments identifying the algebra with the geometric questions below are mathematical derivations, separate from the executable checks.
+**[Boundary and cubic follow-up](BOUNDARY.md).** With this graph motion the full first-order restriction to a collapsed sixfold falls from 73 dimensions to one at second order. The cubic coefficient for $B_{01}B_{02}B_{03}$ fails even allowing the second coefficients to vary with the chosen first coefficients held fixed.
+
+Run `sh replay.sh` in this directory with Python 3.10+ and NumPy (see [requirements](../requirements.txt)). Keep assertions enabled. The first seven scripts use integer and rational arithmetic. The last two use floating point. The arguments identifying the algebra with the geometric questions below are mathematical derivations, separate from the executable checks.
 
 ## Results at a glance
 
