@@ -1,1 +1,1 @@
-numpy>=1.24
+# Pure Python 3.12+ standard library only (zero third-party dependencies; NumPy removed).
